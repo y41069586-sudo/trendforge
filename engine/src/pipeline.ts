@@ -229,6 +229,8 @@ export type Options = {
   core?: Core;
   /** A style sheet that is written already, otherwise the stylist writes one. */
   sheet?: StyleSheet;
+  /** What the customer said about looks alone, whatever the game is. */
+  looks?: string;
   /** What reading real games of this kind found out. */
   found?: Findings;
   /** What the wish means, thought through before the concept. */
@@ -826,6 +828,7 @@ export async function generate(
         [
           "place-designer",
           "reader",
+          "art-director",
           "stylist",
           "inventor",
           "lead",
@@ -897,6 +900,7 @@ export async function generate(
     stage: options.stage,
     core: options.core,
     sheet: options.core?.sheet ?? options.sheet,
+    ...(options.looks ? { looks: options.looks } : {}),
     found: options.found,
     sense: options.sense,
     said: [asked.prompt],

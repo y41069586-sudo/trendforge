@@ -1,3 +1,4 @@
+import "./exact.ts";
 import { type Sense, sameShape, understoodFor } from "./mind.ts";
 import { z } from "zod";
 import { loadAbilities } from "./abilities.ts";
@@ -104,7 +105,9 @@ export const Concept = z.strictObject({
     .describe("Reasons to come back"),
   social: line(20, 220).describe("What players live through with each other"),
   look: z.strictObject({
-    place: line(15, 200),
+    place: line(15, 200).describe(
+      "Where it is and what stands there. No word about style, blocks, thickness or toys unless the customer said it: how it looks is decided by the art director afterwards",
+    ),
     light: line(8, 140),
     colours: z
       .array(
@@ -188,7 +191,7 @@ export const goodGame = {
     "It is a game and no film: a round comes back within minutes, chance, people and choices make it another one, losing is quick and funny and starts the next try. People see their own figure among others.",
   return:
     "Always a near, a middle and a far goal. Something of your own to show. Other players make it better, not just fuller.",
-  look: "A clear landmark from the start. Calm ground, colour on what matters, very large things at the edge. One mood throughout. Nothing stands around by chance.",
+  look: "A clear landmark from the start. Calm ground, colour on what matters, something large in the distance. One mood and one art direction throughout, chosen for this idea. Nothing stands around by chance.",
   sale: "Fair, easy to understand, nothing blocks play without paying.",
   share: "At least one moment you would send to a friend.",
 } as const;

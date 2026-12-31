@@ -96,7 +96,7 @@ if rolls and (process.args[4] or ""):find("window:", 1, true) then
 end
 if not process.args[4] then
 	local parts = read()
-	fs.writeFile(target, serde.encode("json", { parts = parts }))
+	fs.writeFile(target, serde.encode("json", { parts = parts, land = require("./land")(map) }))
 	print(`{#parts} parts`)
 	return
 end

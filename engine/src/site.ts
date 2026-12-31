@@ -27,6 +27,15 @@ import {
   spotMarks,
 } from "./building.ts";
 import { Recipe, recipeProblems } from "./figures.ts";
+import {
+  flatLevel,
+  grow as growLand,
+  Land,
+  landNode,
+  landProblems,
+  waterLevel,
+  type LandField,
+} from "./terrain.ts";
 import { blend, partsOf, pattern } from "./models.ts";
 import {
   buildCity,
@@ -234,6 +243,11 @@ export const Site = z.strictObject({
   /** Streets with houses and shops around the places of the map, see city.ts. */
   city: City.optional(),
   water: hex.default("2f8fb0"),
+  /**
+   * Grown land instead of a flat sheet: smooth hills, mountains, shores and real
+   * water, see terrain.ts. Without it the ground is one plate, right for studs.
+   */
+  land: Land.optional(),
   /** Models spread over free ground. */
   scatter: z.array(key).max(6).default([]),
   /** Low plants along ways and borders. Without it they follow the ground, empty for a bare lawn. */
@@ -858,6 +872,19 @@ export function siteProblems(w: World): string[] {
   if (new Set(ids).size !== ids.length)
     out.push(`Areas and routes need different ids: ${ids.join()}`);
   out.push(...setProblems(site, areas));
+  if (site.land) {
+    if (!landed(site))
+      out.push(
+        `site.land goes with surround hills, forest, sea or open, not with ${site.surround}`,
+      );
+    else if (areas.length === w.rooms.length && areas.length)
+      out.push(
+        ...landProblems(site.land, landOf(w)!, {
+          flats: floorsOf(w),
+          step: site.step,
+        }),
+      );
+  }
   if (site.city) {
     if (ids.includes("City"))
       out.push(
@@ -1334,13 +1361,54 @@ export function siteBounds(w: World) {
   };
 }
 
+/** Surroundings the land takes over. A yard, cliffs or the void close themselves. */
+export const landed = (site: Site) =>
+  !!site.land && ["hills", "forest", "sea", "open"].includes(site.surround);
+const grown = new WeakMap<World, LandField>();
+const floorsOf = (w: World): Rect[] => {
+  const site = w.site!;
+  const out = w.rooms
+    .filter((r) => r.area)
+    .map((r) => rectOf(site, r))
+    .map((r) => ({ ...r, w: r.w + 6, d: r.d + 6 }));
+  if (site.city) out.push(cityPlan(site.city, site.step).bounds);
+  return out;
+};
+/** The land of a map, nothing where the ground is a plate. */
+export function landOf(w: World): LandField | undefined {
+  const site = w.site;
+  if (!site || !landed(site)) return undefined;
+  let field = grown.get(w);
+  if (!field) {
+    field = growLand(site.land!, {
+      seed: w.seed ?? 0,
+      bounds: siteBounds(w),
+      flats: floorsOf(w),
+      // A way through the air needs no level ground under it.
+      ways: site.routes
+        .filter((r) => r.kind !== "rings")
+        .map((r) => ({
+          half: r.width / 2 + 2,
+          line: sample(site, r, 8).filter((p) => p[1] < 8),
+        })),
+      step: site.step,
+      sea: site.surround === "sea",
+    });
+    grown.set(w, field);
+  }
+  return field;
+}
+
 export function buildSite(w: World, map: Node, tools: SiteTools) {
   const site = w.site!;
   const seed = w.seed ?? 0;
   const bounds = siteBounds(w);
   const land: Node = { $className: "Model" };
   map.Landscape = land;
-  landscape(site, seed, bounds, land, w, tools);
+  const field = landOf(w);
+  if (field)
+    map.Land = landNode(field, site.land!, site.water, site.surround === "sea");
+  landscape(site, seed, bounds, land, w, tools, field);
   for (const route of site.routes) {
     const m: Node = { $className: "Model" };
     map[route.id] = m;
@@ -1443,6 +1511,7 @@ function landscape(
   land: Node,
   w: World,
   tools: SiteTools,
+  field?: LandField,
 ) {
   const put = builder(land, flat([0, 0, 0]));
   const roll = dice(seed, "landscape");
@@ -1467,23 +1536,48 @@ function landscape(
     }
     return;
   }
-  put("Ground", [b.x, -1, b.z], [b.w, 2, b.d], color, material);
-  const lying = pavedWith(site, {}, material);
-  if (lying === "meadow" || lying === "earth")
-    (land.Ground as Node).$attributes = { Relief: lying };
-  if (site.surround === "sea") {
-    put("Beach", [b.x, -2.1, b.z], [b.w + 26, 2, b.d + 26], "e6d2a0", "Sand");
+  if (field) {
+    // The land grows when the game starts. Until then these carry whoever is there.
+    floorsOf(w).forEach((r, i) =>
+      put(
+        i ? "Footing" + i : "Ground",
+        [r.x, -1.6, r.z],
+        [Math.min(2040, r.w), 2, Math.min(2040, r.d)],
+        color,
+        material,
+        { clear: 1, airy: true },
+      ),
+    );
+    beyond(site, field, put);
+  } else {
+    put("Ground", [b.x, -1, b.z], [b.w, 2, b.d], color, material);
+    const lying = pavedWith(site, {}, material);
+    if (lying === "meadow" || lying === "earth")
+      (land.Ground as Node).$attributes = { Relief: lying };
+  }
+  if (field) {
+    // Hills, shore and islands are part of the land.
+  } else if (site.surround === "sea") {
+    coast(b, color, material, put, roll);
     put(
       "Shallows",
       [b.x, -3.6, b.z],
-      [b.w + 70, 1, b.d + 70],
+      [b.w + 110, 1, b.d + 110],
       lighter(site.water, 0.3),
       "SmoothPlastic",
       { solid: false },
     );
-    put("Sea", [b.x, -4.4, b.z], [2040, 1, 2040], site.water, "SmoothPlastic", {
-      solid: false,
-    });
+    // From a plane, a mast or a tower one sees far. Nobody may see the sea end.
+    for (const i of [-1, 0, 1])
+      for (const j of [-1, 0, 1])
+        put(
+          i || j ? `Sea${i + 1}${j + 1}` : "Sea",
+          [b.x + i * 2040, -4.4, b.z + j * 2040],
+          [2040, 1, 2040],
+          site.water,
+          "SmoothPlastic",
+          { solid: false },
+        );
   } else if (site.surround === "forest" && !site.scatter.length)
     woods(b, color, put, roll);
   else if (site.surround === "cliffs") cliffs(site, b, put, roll, land, tools);
@@ -1524,6 +1618,8 @@ function landscape(
 
   if (site.skyline && site.surround !== "sea")
     skyline(site.skyline, b, put, roll);
+  // Trees go on over the hills behind the places.
+  const g = field ? { ...b, w: b.w + 260, d: b.d + 260 } : b;
 
   const areas = w.rooms.map((r) => rectOf(site, r));
   const lines = site.routes
@@ -1569,7 +1665,7 @@ function landscape(
   const laid: number[][] = [];
   for (
     let i = 0;
-    i < (["cliffs", "walls"].includes(site.surround) ? 0 : 46);
+    i < (field || ["cliffs", "walls"].includes(site.surround) ? 0 : 46);
     i++
   ) {
     const x = b.x + (roll() - 0.5) * (b.w - 40),
@@ -1649,10 +1745,14 @@ function landscape(
     const reach = reachOf(parts) * k;
     // Past the edge there is a lower beach or nothing, plants would hover.
     if (
-      Math.abs(x - b.x) + reach > b.w / 2 ||
-      Math.abs(z - b.z) + reach > b.d / 2
+      Math.abs(x - g.x) + reach > g.w / 2 ||
+      Math.abs(z - g.z) + reach > g.d / 2
     )
       return false;
+    // On grown land they stand where it is neither steep nor wet.
+    if (field && (field.at(x, z) < waterLevel + 3 || field.slope(x, z) > 0.62))
+      return false;
+    const y = field ? field.at(x, z) - field.slope(x, z) * 0.8 : 0;
     if (spent + parts.length > 2100 || !open(x, z, reach + room)) return false;
     spent += parts.length;
     stood.push([x, z, reach]);
@@ -1660,7 +1760,7 @@ function landscape(
     for (const p of parts) {
       const slim = Math.min(p.size[0], p.size[2]) * k < 2.6;
       model(
-        builder(land, turned(flat([x, 0, z]), turn)),
+        builder(land, turned(flat([x, y, z]), turn)),
         `${name}_${key}`,
         [p],
         [0, 0, 0],
@@ -1684,7 +1784,7 @@ function landscape(
     ]),
   ];
   // A pond close to the middle gives the map a second quiet place.
-  if (grassy && low.length && site.surround !== "sea")
+  if (grassy && low.length && site.surround !== "sea" && !field)
     pond(put, b, site.water, roll, open, plant, stood);
 
   // On large maps ways and edges get fewer low plants, otherwise nothing is
@@ -1734,8 +1834,8 @@ function landscape(
   });
   const pitch = 34 - 2 * site.density;
   const cells: [number, number, number][] = [];
-  for (let x = b.x - b.w / 2 + 14; x < b.x + b.w / 2 - 8; x += pitch)
-    for (let z = b.z - b.d / 2 + 14; z < b.z + b.d / 2 - 8; z += pitch)
+  for (let x = g.x - g.w / 2 + 14; x < g.x + g.w / 2 - 8; x += pitch)
+    for (let z = g.z - g.d / 2 + 14; z < g.z + g.d / 2 - 8; z += pitch)
       cells.push([
         x + (roll() - 0.5) * pitch * 0.7,
         z + (roll() - 0.5) * pitch * 0.7,
@@ -1796,6 +1896,157 @@ function strata(site: Site) {
   if (site.ground.material === "Grass" && (high - low) / high < 0.35)
     return ["3a3a3e", "4a494c", "5b595a"].map(rgb);
   return [darker(base, 0.3), darker(base, 0.12), lighter(base, 0.1)];
+}
+/** Where the grown land ends, a plain sheet goes on to the horizon. */
+function beyond(site: Site, f: LandField, put: Put) {
+  const sea = site.surround === "sea";
+  const far = 2040;
+  const [w, d] = [f.cell * (f.columns - 1), f.cell * (f.rows - 1)];
+  const across = [
+    [f.x - far, far],
+    [f.x, w],
+    [f.x + w, far],
+  ];
+  const along = [
+    [f.z - far, far],
+    [f.z, d],
+    [f.z + d, far],
+  ];
+  let n = 0;
+  for (const [i, [x, wide]] of across.entries())
+    for (const [k, [z, deep]] of along.entries()) {
+      if (i === 1 && k === 1) continue;
+      for (let from = 0; from < wide; from += far)
+        for (let start = 0; start < deep; start += far) {
+          const [sx, sz] = [
+            Math.min(far, wide - from),
+            Math.min(far, deep - start),
+          ];
+          put(
+            "Beyond" + n++,
+            [
+              x + from + sx / 2,
+              sea ? waterLevel - 0.7 : flatLevel - 1.2,
+              z + start + sz / 2,
+            ],
+            [sx, 1, sz],
+            sea ? site.water : site.land!.top[1],
+            sea ? "SmoothPlastic" : site.land!.top[0],
+            { solid: false },
+          );
+        }
+    }
+}
+/**
+ * The shore of an island: land and sand reach out in steps, so nobody sees the
+ * rectangle the map is made of, and small islands lie around it. One of them is an
+ * arch to go through, by boat, by plane or swimming.
+ */
+function coast(
+  b: Rect,
+  color: string,
+  material: string,
+  put: Put,
+  roll: () => number,
+) {
+  const sand = "e6d2a0";
+  put("Beach", [b.x, -2.1, b.z], [b.w + 26, 2, b.d + 26], sand, "Sand");
+  const sides = [
+    { x: 0, z: -1, long: b.w, far: b.d },
+    { x: 1, z: 0, long: b.d, far: b.w },
+    { x: 0, z: 1, long: b.w, far: b.d },
+    { x: -1, z: 0, long: b.d, far: b.w },
+  ];
+  sides.forEach((side, k) => {
+    for (let along = 0, i = 0; along < side.long; i++) {
+      const wide = Math.min(side.long - along, 22 + roll() * 34);
+      const middle = along + wide / 2 - side.long / 2;
+      const out = i % 3 === 2 ? 0 : 5 + roll() * 15;
+      const beach = 13 + out + 5 + roll() * 12;
+      const lay = (
+        name: string,
+        reach: number,
+        y: number,
+        tone: string,
+        what: string,
+      ) =>
+        put(
+          `${name}${k}_${i}`,
+          [
+            b.x + side.x * (side.far / 2 + reach / 2) + (side.x ? 0 : middle),
+            y,
+            b.z + side.z * (side.far / 2 + reach / 2) + (side.x ? middle : 0),
+          ],
+          side.x ? [reach, 2, wide] : [wide, 2, reach],
+          tone,
+          what,
+        );
+      if (out) lay("Cape", out, -1, color, material);
+      // A hair lower than the beach under it, two planes at one height flicker.
+      lay("Sandbank", beach, -2.14 - (i % 2) * 0.03, sand, "Sand");
+      along += wide;
+    }
+  });
+  const stone = "9aa3a8";
+  const around = 7;
+  const first = roll() * Math.PI * 2;
+  for (let i = 0; i < around; i++) {
+    const angle = first + ((i + roll() * 0.5) / around) * Math.PI * 2;
+    const far = Math.hypot(b.w, b.d) / 2 + 130 + ((i * 3) % around) * 85;
+    const x = b.x + Math.cos(angle) * far;
+    const z = b.z + Math.sin(angle) * far;
+    const k = 0.9 + roll() * 0.7;
+    let n = 0;
+    const block = (
+      at: number[],
+      size: number[],
+      tone: string | number[],
+      what = material === "Plastic" ? "Plastic" : "Slate",
+    ) =>
+      put(
+        `Islet${i}_${n++}`,
+        [x + at[0] * k, at[1] * k - 4, z + at[2] * k],
+        size.map((v) => v * k),
+        tone,
+        what,
+      );
+    if (i % 3 === 1) {
+      // Wide enough for a small plane.
+      for (const s of [-1, 1]) {
+        block([s * 27, 8, 0], [20, 16, 22], stone);
+        block([s * 25, 24, 1], [14, 16, 17], lighter(stone, 0.12));
+        block([s * 22, 37, 0], [14, 10, 15], stone);
+      }
+      block([0, 46, 0], [60, 9, 16], lighter(stone, 0.12));
+      block([5, 52, 0], [34, 4, 12], color, material);
+      continue;
+    }
+    block([0, 1.6, 0], [52, 4.8, 40], sand, "Sand");
+    block([4, 3, -3], [34, 5, 26], color, material);
+    block([-11, 5.2, 6], [11, 9, 10], stone);
+    block([-7, 3.6, 13], [7, 6, 7], lighter(stone, 0.12));
+    const tall = 13 + roll() * 6;
+    for (let s = 0; s < 3; s++)
+      block(
+        [8 + s * 1.3, 5.5 + (s + 0.5) * (tall / 3), -4],
+        [2.6 - s * 0.3, tall / 3 + 0.2, 2.6 - s * 0.3],
+        "9a6a3c",
+        "Wood",
+      );
+    for (const [dx, dz] of [
+      [6, 0],
+      [-6, 0],
+      [0, 6],
+      [0, -6],
+    ])
+      block(
+        [11 + dx, 5.2 + tall, -4 + dz],
+        [dx ? 11 : 4, 1.4, dz ? 11 : 4],
+        "4fae4a",
+        "SmoothPlastic",
+      );
+    block([11, 6 + tall, -4], [5, 1.8, 5], "5fc257", "SmoothPlastic");
+  }
 }
 /**
  * Steep walls of layered rock around a compact map. Every block has its own
@@ -3113,9 +3364,7 @@ function area(w: World, r: Room, m: Node, tools: SiteTools) {
   const arrival = first ? [0, front] : clearOf(site, a, front, wide);
   put(
     "Waypoint",
-    first
-      ? [first[0], 3 + top, first[1]]
-      : [arrival[0], 3 + top, arrival[1]],
+    first ? [first[0], 3 + top, first[1]] : [arrival[0], 3 + top, arrival[1]],
     [1, 1, 1],
     "ffffff",
     "Concrete",

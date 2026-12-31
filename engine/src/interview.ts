@@ -1264,3 +1264,20 @@ export function withAnswers(
 }
 const omit = (answers: Answers, asked: Map<string, unknown>) =>
   Object.fromEntries(Object.entries(answers).filter(([id]) => !asked.has(id)));
+
+/** One round of a talk as the website gets it: no source, no reading, no name. */
+export type Round = {
+  round: number;
+  questions: (Question & { changed: Record<string, string> })[];
+  answers: Answers;
+  /** There from the second round on: what the game becomes. */
+  sentences?: string[];
+  dials?: {
+    id: string;
+    label: string;
+    more: string;
+    less: string;
+  }[];
+  /** After that nobody waits any longer and the engine decides. */
+  minutes: number;
+};

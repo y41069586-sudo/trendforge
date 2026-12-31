@@ -6,7 +6,7 @@
  * can fill them 1:1. View models at the bottom are what the UI consumes;
  * they are composed from the table rows and are produced server-side later.
  */
-import type { Round } from "@/engine/src/talk";
+import type { Round } from "@/engine/src/interview";
 
 // ---------------------------------------------------------------------------
 // Shared primitives

@@ -58,6 +58,17 @@ export const materials = [
   "Neon",
   "Fabric",
   "Wood",
+  "WoodPlanks",
+  "Leather",
+  "Rubber",
+  "Concrete",
+  "Plaster",
+  "Brick",
+  "Slate",
+  "Rock",
+  "Marble",
+  "CorrodedMetal",
+  "DiamondPlate",
 ] as const;
 const path = z
   .array(z.tuple([n, n, n, n.min(0.004).max(30)]))
@@ -404,7 +415,7 @@ export const figureHow = [
   "Furniture is joined like the real one, never boxes side by side. A door or panel: two stiles and two or three rails as blocks (round 0.06), a field set back between them, a raised panel with round 0.09 on it, slats tilted by 36 degrees where one looks through. Under it a plinth and turned feet, on top a cornice of two or three blocks that reach out further each time. Legs, columns, knobs, feet, vases and bells are lathes with 6 to 11 rings that swell and narrow. Knobs, hinges, plates and corners are Metal in another colour.",
   "Upholstery is soft: a box (round 0.28) with an egg on it (melt 0.3) for each cushion, a back of 6 to 16 eggs in rows (melt 0.07) with a brass knob between them, arms that end in a roll. Cloth hangs over an edge as one soft piece. Cast iron and wire are tubes with 3 to 7 points. Crates are single boards in three or four browns with a post, a diagonal and iron corners, steps 1. A ribbon or a tape is a row of short flat blocks along a spiral. Plants: one tube for the stem of a leaf and nine thin tubes on each side. A cloud is one soft piece, never a heap of balls: a broad flat body and two or three hills (melt 2.4), then 30 small heads that sit on its skin (melt 0.9), dark below and paler the higher they are.",
   "A wall, table or panel with a hole is one flat soft form with a cut form in it (cells 100 or more, plain true), never strips side by side: pieces that share a plane flicker and turn black where they overlap.",
-  "A strong outline comes first: one part far too big (head, claws, wings, jaw), the rest small. 6 to 20 pieces for creatures and up to 120 for a thing people sit in, tris 2000 to 4000 for creatures, 12000 for people seen up close and 6000 for a crowd, less for things. Neon only for what really glows. stiff true for things.",
+  "A strong outline comes first. Where the art direction exaggerates, one part is far too big (head, claws, wings, jaw) and the rest small, where it is true to life the outline comes from right proportions and one telling detail. 6 to 20 pieces for creatures and up to 120 for a thing people sit in, tris 2000 to 4000 for creatures, 12000 for people seen up close and 6000 for a crowd, less for things. Neon only for what really glows. stiff true for things.",
 ];
 /** One small creature, complete. Shows the order of things, not a look to copy. */
 export const figureExample = {

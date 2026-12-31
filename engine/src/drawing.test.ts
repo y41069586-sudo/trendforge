@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { applyChange, shownAgain } from "./drawing.ts";
+import {
+  applyChange,
+  outside,
+  shownAgain,
+  shownModels,
+  wantedModels,
+} from "./drawing.ts";
 
 const line = "block|0,4,0|4,8,3|5a3a26|WoodPlanks";
 const map = (lines: number) => ({
@@ -37,4 +43,46 @@ test("a large map comes back for correction with the models in question only", (
 test("a small map is shown as it is", () => {
   const drawn = map(3);
   assert.equal(shownAgain(drawn, []), drawn);
+});
+
+test("things only the rules show are drawn too, places and words are not", () => {
+  const plan = {
+    rooms: [{ id: "Field", area: { spots: { StandA: [1, 2] } } }],
+    site: { models: {} },
+  };
+  const missing = [
+    {
+      title: "Climb in and fly",
+      tune: {
+        machines: {
+          value: ["StandA;RedPlane"],
+          says: "stand and what stands there",
+        },
+        jar: { value: "LightJar", says: "what fills up" },
+        speed: { value: 40, says: "how fast" },
+      },
+    },
+  ];
+  const draw = "RedPlane is a small plane. StandA is where it stands.";
+  const shown = shownModels(missing, draw, plan);
+  // LightJar is described nowhere, StandA is a place and no thing.
+  assert.deepEqual(Object.keys(shown), ["RedPlane"]);
+  assert.match(shown.RedPlane, /Climb in and fly/);
+  assert.match(JSON.stringify(wantedModels(plan, [], {}, shown)), /RedPlane/);
+});
+test("a map outside needs no kinds, light and doors of rooms", () => {
+  const got = outside({
+    site: {},
+    rooms: [{ id: "A" }, { id: "B", kind: "hall" }],
+  });
+  assert.deepEqual(got, {
+    site: {},
+    links: [],
+    rooms: [
+      { kind: "yard", light: 1, id: "A" },
+      { kind: "hall", light: 1, id: "B" },
+    ],
+  });
+  const house = { rooms: [{ id: "A" }] };
+  assert.equal(outside(house), house);
 });

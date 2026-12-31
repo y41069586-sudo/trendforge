@@ -449,6 +449,14 @@ local function open(path: string, keeps: boolean?)
 		end
 		return node
 	end
+	-- Terrain keeps no voxels here, only that somebody wrote them and where.
+	function methods.SetMaterialColor(_self: any, _material: any, _color: any) end
+	function methods.WriteVoxelChannels(self: any, region: any, resolution: number, channels: any)
+		local size = region.Size / resolution
+		assert(resolution == 4 and #channels.SolidMaterial == size.X, "The voxels do not fit their region")
+		assert(#channels.SolidOccupancy[1] == size.Y and #channels.LiquidOccupancy[1][1] == size.Z, "The voxels do not fit their region")
+		data[self].props.Written = (data[self].props.Written or 0) + 1
+	end
 	function methods.IsDescendantOf(self: any, other: any): boolean
 		local node = data[self].parent
 		while node and node ~= other do

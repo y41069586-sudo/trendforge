@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { answerBuild } from "@/app/[lang]/dashboard/actions";
 import { Button } from "@/components/ui/Button";
-import type { Answers, Question } from "@/engine/src/interview";
-import type { Round } from "@/engine/src/talk";
+import type { Answers, Question, Round } from "@/engine/src/interview";
 import type { Build } from "@/lib/types";
 import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";

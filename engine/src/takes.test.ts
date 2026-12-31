@@ -68,6 +68,20 @@ const concept = {
   special: "The wind",
   mood: "cold",
 } as unknown as Concept;
+test("a beginner wins a little at first, or the toy is too hard", () => {
+  const n = (beginner: number) =>
+    weakIn({
+      skill: { idle: 0, random: 0.05, beginner, practised: 0.6, master: 1 },
+      answer: 0.3,
+      silent: 1,
+      courses: 18,
+      seconds: 30,
+      kinds: ["a", "b", "c", "d"],
+    } as Parameters<typeof weakIn>[0]).join();
+  assert.match(n(0.08), /reaches only 0\.08/);
+  assert.doesNotMatch(n(0.2), /reaches only/);
+});
+
 test("weak versions come back with numbers, a standing one is taken with a reason", async () => {
   const asked: Record<string, unknown>[] = [];
   const answers = [

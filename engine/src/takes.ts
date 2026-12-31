@@ -59,6 +59,8 @@ export const bounds = {
   courses: 10,
   /** How much more practice brings, measured against the span to a master. */
   practice: 0.12,
+  /** What a beginner gets at least: whoever wins nothing at first leaves. */
+  first: 0.1,
 };
 export type Numbers = {
   /** Mean result of each player, the master is 1 and doing nothing is 0. */
@@ -121,6 +123,10 @@ export function weakIn(n: Numbers): string[] {
     if (practised - beginner < bounds.practice)
       out.push(
         `A beginner reaches ${beginner} of a master, somebody with practice ${practised}. Nobody gets better at it, so the twentieth time is like the first`,
+      );
+    if (beginner < Math.max(bounds.first, random))
+      out.push(
+        `A beginner reaches only ${beginner} of a master, pressing at random ${random}. The first tries have to work a little, otherwise people leave before they learn it: wider, slower or more forgiving at the start`,
       );
     if (beginner > 0.9)
       out.push("A beginner is as good as a master at once, nothing to learn");

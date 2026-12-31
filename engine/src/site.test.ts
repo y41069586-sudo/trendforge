@@ -226,6 +226,23 @@ describe("open worlds", { concurrency: true }, () => {
     assert.deepEqual(world("Obby in Candy"), world("Obby in Candy"));
   });
 
+  test("an island has a coast, islands around it and a sea without an end", () => {
+    const beach = parseSpec(compileWorld("Collect shells on a beach"));
+    assert.equal(beach.world!.site!.surround, "sea");
+    const { Map: map } = workspaceFor(
+      beach.world!,
+      beach.assets,
+    ) as unknown as {
+      Map: { Landscape: object };
+    };
+    const names = Object.keys(map.Landscape);
+    assert.equal(names.filter((k) => /^Sea\d*$/.test(k)).length, 9);
+    assert.ok(names.filter((k) => k.startsWith("Cape")).length >= 4);
+    const islets = new Set(
+      names.flatMap((k) => k.match(/^Islet\d+/)?.[0] ?? []),
+    );
+    assert.equal(islets.size, 7);
+  });
   test("a place for one activity is closed by walls and giants of its world", () => {
     const around = (prompt: string) => world(prompt).site!.surround;
     assert.equal(around("Collect mushrooms in a magic forest"), "cliffs");

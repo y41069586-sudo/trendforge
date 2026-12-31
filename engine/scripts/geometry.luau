@@ -62,5 +62,5 @@ if spawn then
 		look = { round(look.X), round(look.Y), round(look.Z) },
 	}
 end
-fs.writeFile(target, serde.encode("json", { spawn = pose, parts = parts }))
+fs.writeFile(target, serde.encode("json", { spawn = pose, parts = parts, land = require("./land")(game.Workspace:FindFirstChild("Map")) }))
 print(`{#parts} parts`)

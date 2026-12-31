@@ -30,7 +30,7 @@ import { parseArgs } from "node:util";
 import { coreOf } from "../src/core.ts";
 import { type Model, type Turn, sizeOf } from "../src/llm.ts";
 import { buildSentence } from "../src/sentence.ts";
-import { chosenOf } from "../src/session.ts";
+import { chosenOf, fileOf, load, type Session } from "../src/session.ts";
 
 const tokens = (text: string) => Math.ceil(Buffer.byteLength(text) / 3.6);
 /** Readers must never see half a file. */
@@ -131,11 +131,29 @@ export function answer(folder: string, text: string) {
   put(question.replace(".request.", ".answer."), text);
 }
 
+/** The concepts this folder already agreed on for the same sentence. */
+export function agreed(base: string, idea: string): Session | undefined {
+  const folder = join(base, "concepts");
+  if (!existsSync(folder)) return undefined;
+  return readdirSync(folder)
+    .sort()
+    .reverse()
+    .map((name) => join(folder, name))
+    .filter((dir) => existsSync(fileOf(dir)))
+    .map((dir) => load(dir))
+    .find((s) => s.idea === idea && s.chosen !== undefined);
+}
+
 async function main(args: string[]) {
   const { values: v, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { core: { type: "boolean" }, on: { type: "string" } },
+    options: {
+      core: { type: "boolean" },
+      on: { type: "string" },
+      // What the customer wants to see, apart from what they want to play.
+      looks: { type: "string" },
+    },
   });
   const [command, target, extra, number] = positionals;
   if (!target || !["start", "next"].includes(command))
@@ -184,7 +202,8 @@ async function main(args: string[]) {
                 found: chosen.found,
                 sense: chosen.sense,
               }
-            : { look: {} }),
+            : { look: {}, session: agreed(base, extra) }),
+          ...(v.looks ? { looks: v.looks } : {}),
           ...(v.core ? { stage: "core" as const } : {}),
           ...(v.on ? { core: coreOf(resolve(v.on)) } : {}),
           onStage: (stage) => note(`stage ${stage}`),

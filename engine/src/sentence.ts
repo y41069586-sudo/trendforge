@@ -173,6 +173,11 @@ export async function buildSentence(
     /** Asks the customer. Without it nobody is asked. */
     reply?: Reply;
     talk?: Talk;
+    /**
+     * The concepts of a build that was interrupted. The charts have moved on
+     * since then, asking again would invent another game.
+     */
+    session?: Session;
     note?: (text: string) => void;
   } = {},
 ) {
@@ -216,43 +221,45 @@ export async function buildSentence(
     inputTokens: cost.inputTokens + talk.cost.input,
     outputTokens: cost.outputTokens + talk.cost.output,
   });
-  let session: Session;
+  let session = options.session;
   const ask = (agent: string, data: unknown) => talk.ask(agent, data);
-  try {
-    const heard =
-      options.talk ??
-      // Whoever may not look outside reads nothing.
-      (options.look
-        ? await understand(asked.prompt, ask, dir, {
-            get: options.look.get,
-            reply: options.reply,
-            note: options.note,
-          })
-        : undefined);
-    session = await conceive(
-      asked.prompt,
-      ask,
-      {
-        ...(options.look ?? {
-          get: () => Promise.reject(Error("switched off")),
-        }),
-        dir: join(skills, "studies"),
-      },
-      heard,
-    );
-  } finally {
-    options.onCost?.(
-      whole({
-        usd: 0,
-        unconfirmedUsd: 0,
-        inputTokens: 0,
-        outputTokens: 0,
-      } as Costs),
-    );
-  }
+  if (!session)
+    try {
+      const heard =
+        options.talk ??
+        // Whoever may not look outside reads nothing.
+        (options.look
+          ? await understand(asked.prompt, ask, dir, {
+              get: options.look.get,
+              reply: options.reply,
+              note: options.note,
+            })
+          : undefined);
+      session = await conceive(
+        asked.prompt,
+        ask,
+        {
+          ...(options.look ?? {
+            get: () => Promise.reject(Error("switched off")),
+          }),
+          dir: join(skills, "studies"),
+        },
+        heard,
+      );
+    } finally {
+      options.onCost?.(
+        whole({
+          usd: 0,
+          unconfirmedUsd: 0,
+          inputTokens: 0,
+          outputTokens: 0,
+        } as Costs),
+      );
+    }
   store(dir, session);
-  const conceptOf = (n: number) =>
-    session.concepts.find((c) => c.n === n)!.concept;
+  const { concepts, wish, found, sense, chosen } = session;
+  const order = ranked(session);
+  const conceptOf = (n: number) => concepts.find((c) => c.n === n)!.concept;
   const spent = talk.cost;
   const build = (
     concept: Concept,
@@ -262,7 +269,7 @@ export async function buildSentence(
     generate(
       {
         ...asked,
-        prompt: session.wish.said.join("\n").slice(0, 4000),
+        prompt: wish.said.join("\n").slice(0, 4000),
         budgetUsd: Math.max(
           0,
           asked.budgetUsd - spent.usd - spent.unconfirmedUsd - used.usd,
@@ -279,8 +286,8 @@ export async function buildSentence(
       {
         ...options,
         look: undefined,
-        found: session.found,
-        sense: session.sense,
+        found,
+        sense,
         specialists: true,
         concept,
         ...extra,
@@ -291,9 +298,7 @@ export async function buildSentence(
     );
   const made = await grow(
     // Another idea only gets its chance when the first one does not carry.
-    [session.chosen!, ...ranked(session).filter((n) => n !== session.chosen)]
-      .slice(0, 2)
-      .map(conceptOf),
+    [chosen!, ...order.filter((n) => n !== chosen)].slice(0, 2).map(conceptOf),
     build,
     {
       // Somebody who builds a core or around one said so themselves.

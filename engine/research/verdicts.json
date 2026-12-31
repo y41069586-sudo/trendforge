@@ -16,7 +16,7 @@
     {
       "id": "no-geometry",
       "said": "It has a geometry vibe, not a Roblox vibe.",
-      "rule": "Nothing looks like a lesson in geometry. Large plain surfaces get studs, layers, trims, stripes or things on them.",
+      "rule": "Nothing looks like a lesson in geometry. Large plain surfaces get what the art direction has for them: a real material with joints and a border, layers, trims, windows, things on them, and studs only where studs are the chosen look.",
       "for": ["map", "things", "critic"]
     },
     {
@@ -46,7 +46,7 @@
     {
       "id": "not-blank",
       "said": "It looks like a bad copy because it is so blank and ugly.",
-      "rule": "Colours are strong and clean, neighbours differ clearly in tone, nothing is pale, greyish or washed out unless the mood of the game asks for it. Ground, sky and special things never share one tone.",
+      "rule": "Neighbours differ clearly in tone, ground, sky and special things never share one, and nothing is washed out unless the mood of the game asks for it. How strong the colours are is up to the art direction, clear never means every colour at full strength.",
       "for": ["map", "things", "critic"]
     },
     {
@@ -98,7 +98,7 @@
     {
       "id": "nothing-looks-like-blocks",
       "said": "Blocks, walls, floors, objects, wardrobes, shelves, simply everything one walks past looks too much like AI and too blocky.",
-      "rule": "Inside rooms nobody sees a bare box: walls have skirting, panels or a print, floors are laid in boards or tiles, furniture has edges, legs and handles, goods are recognisable one by one, signs carry real words. Outside and in bright games large plain blocks with studs in strong colours are the look and stay so. Look at every place from the height of a player before showing it.",
+      "rule": "Inside rooms nobody sees a bare box: walls have skirting, panels or a print, floors are laid in boards or tiles, furniture has edges, legs and handles, goods are recognisable one by one, signs carry real words. Outside the same holds in its own way: large plain blocks with studs only belong to a game whose art direction chose them.",
       "for": ["concept", "map", "things", "critic"]
     },
     {
@@ -671,7 +671,7 @@
     {
       "id": "alive-at-first-sight",
       "said": "It simply looks so dead. Everything looks rotten. The clouds are right there at the start.",
-      "rule": "The first picture outside of horror is bright and full of life: blue sky, clean strong colours, others doing the thing already, something large that moves. No storm, fog, cloud, puddle or wreck stands where one starts. What the storm is about waits where it is met.",
+      "rule": "The first picture outside of horror is inviting and full of life: one sees far, others are doing the thing already, something large moves, light has a direction. No storm, fog, cloud, puddle or wreck stands where one starts. What the storm is about waits where it is met.",
       "for": ["map", "things", "critic"]
     },
     {
@@ -679,6 +679,13 @@
       "said": "The sign does not go away and one cannot get into the plane.",
       "rule": "Every window can be left with the mouse, a finger and a key, also in first person, and what stands behind it cannot be walked through blindly.",
       "for": ["critic"]
+    },
+    {
+      "id": "platform-is-no-style",
+      "said": "You are confusing Roblox game design with Roblox geometry. The plane and the environment look like a children's toy set.",
+      "rule": "Belonging on Roblox comes from play, other players, progress, animation, feedback, pacing and a complete flow. Which style a game has is decided for its idea and by the words of the customer. Blocks, thick toy proportions, loud colours and plastic are one choice among many, never the default.",
+      "for": ["concept", "map", "things", "critic"],
+      "check": "the look is chosen for the idea and measured, blocks are no default"
     }
   ]
 }

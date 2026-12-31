@@ -10,6 +10,7 @@ import {
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readingOf, type Findings } from "./research.ts";
+import { type Art, artHow, directArt, landWanted, offArt } from "./art.ts";
 import { barRule, measureLook, verdictsFor, type Bar } from "./bar.ts";
 import { craftFor } from "./techniques.ts";
 import { z } from "zod";
@@ -53,6 +54,8 @@ import {
   shownAgain,
   Things,
   type Wanted,
+  outside,
+  shownModels,
   wantedModels,
 } from "./drawing.ts";
 import {
@@ -630,6 +633,17 @@ const sheetHow = [
   "Compose the looks of look.sheet.views: goal in the clear, calm around it, something at the rim in front, something far behind. The first one is what a player sees on joining.",
   "Things stand the way people use them: a chair pushed back, a pile half gone, turned to whoever works there. Loose things never stand in even rows or all at right angles.",
 ];
+/** The page and the art direction on it, for whoever draws. */
+const drawnHow = (look: Concept["look"]) =>
+  "sheet" in look
+    ? [...sheetHow, ...artRules((look.sheet as Partial<StyleSheet>).art)]
+    : artRules();
+const artRules = (art?: Art) =>
+  art
+    ? artHow(art)
+    : [
+        "Bright, funny and busy games may be built of studs: ground and large blocks of the material Plastic, small details of SmoothPlastic, trees and hills of stacked blocks. Everything else uses the materials things have in life and no studs.",
+      ];
 /** Blocks of the material Plastic carry studs, somebody has to draw them. */
 const studded = (w?: World) =>
   w?.site?.ground.material === "Plastic" ||
@@ -664,8 +678,14 @@ export function compose(
   )
     systems.set("world/studs", {});
   // Toy blocks in plain daylight look washed out next to the games people know.
+  // Whoever decided on an art direction decided on the light as well.
   const light = systems.get("world/atmosphere");
-  if (light && systems.has("world/studs") && (light.preset ?? "day") === "day")
+  if (
+    light &&
+    !sheet?.art &&
+    systems.has("world/studs") &&
+    (light.preset ?? "day") === "day"
+  )
     systems.set("world/atmosphere", { ...light, preset: "vivid" });
   // The screen, the sound and the light follow the same feeling unless told otherwise.
   const under = (id: string, config: Record<string, unknown>) => {
@@ -1045,7 +1065,7 @@ function levelRequest(
     ...mindFor(mind, "map"),
     ...hitsOf(bar),
     how: [
-      ...("sheet" in c.look ? sheetHow : []),
+      ...drawnHow(c.look),
       "Position in studs is grid x or z times site.step, the grid goes from -240 to 240. Areas keep 8 studs between their edges and stay off the routes.",
       "In an area x and z start at its middle, the front (entrance) is -z. set places models by at [x, z], y, turn, scale. The way in from the front to the middle stays free.",
       "Model lines: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz. Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0.",
@@ -1058,7 +1078,7 @@ function levelRequest(
       "At night light makes the place: lamps, windows and signs with a Neon part get shine, the studs they light around them. Pools of light with dark between them, brightest where players should go.",
       "No wall shows an empty square of 9 studs, also not at its side or back: windows with frames and sills, beams, shelves, posters, plants. Every building has a path to its door and within 9 studs what its people use: fence, bench, crates, lamp, garden.",
       "People, animals and small stories bring a place to life. Shops and stands carry a name through sign.",
-      "Bright, funny and busy games are built like most big Roblox games: ground and large blocks of the material Plastic, which shows studs, small details of SmoothPlastic, trees and hills of stacked blocks, strong plain colours, one calm green. Dark, quiet or realistic concepts use Wood, Brick, Slate and similar and no studs.",
+      "Land outside: site.land grows real terrain instead of a flat plate, with surround hills, forest, sea or open. top is what lies on level ground, steep what shows on slopes, shore what lies at the water, cap what covers great heights, each a terrain material and its colour. rises are the forms of this very place, at in grid steps like rooms, wide and high in studs: hill, peak (a mountain with ridges), mesa, dune, island (stands up out of the sea), basin (a hollow, wet below -4). Floors and ways stay level by themselves. Compose it like a painter: one large form as a landmark off the middle, two or three smaller ones that frame the way there, far ones behind each other in the haze, open sight where players look first. Use it in every look but studs, voxels and retro. There a plate is right.",
       "A game in one busy yard: surround walls closes it with stepped earth and grass, skyline puts towers of that colour behind. cover [] keeps the lawn bare. Areas next to each other share the lawn, pens take slots up to 24 and a fence, opens names the window a plate in the area opens (Shop, Rewards, Collection), stations own lets a gym hold your bars.",
       "A launch flies through site.zones. Give each zone a place: ground of its own with what stands on it, drawn like a small map. The object passes these places, comes down at land in the highest one it reached and opens there. Front is -z, the camera stands there, so the largest thing stands at the back in the middle (30 to 50 studs tall), smaller groups left and right, residents of the zone near the landing, the way in front of it free. Every place is a world of its own that one look explains, with its own ground colour, buildings and a small joke. scenery then only floats beside the way. At most 1,400 parts each.",
       "A whole map does not fit into one answer. Decide the plan: rooms with their sets, zones with their places, sky. Name things clearly (IceCave, not Model7) and leave them out of models, you are asked for them place by place afterwards.",
@@ -1104,7 +1124,7 @@ function thingsRequest(
   bar?: Bar,
   said: string[] = [],
 ) {
-  const sheet = "sheet" in c.look ? sheetHow.length : 0;
+  const sheet = drawnHow(c.look).length;
   const { how, kit } = levelRequest(c, b, []);
   return {
     task: `Draw the things of ${wanted.place}. The plan of the map stands already and says how often and how large each one is used. One look has to say what each thing is, and together they are one place of its own.`,
@@ -1232,8 +1252,11 @@ export type Studio = {
   folder: string;
   dir: string;
   build: string;
+  /** What the customer said about looks alone, apart from the game. */
+  looks?: string;
   ask: (
     role:
+      | "art-director"
       | "stylist"
       | "lead"
       | "guest"
@@ -1305,7 +1328,12 @@ async function drawThings(o: Studio, b: Blueprint, plan: unknown) {
   ) as Record<string, unknown>[];
   let world = plan;
   const told = storyModels(b.systems);
-  for (const wanted of wantedModels(plan, finds, told)) {
+  const shown = shownModels(
+    b.missing,
+    "draw" in b.ground ? b.ground.draw : b.ground.sentence,
+    plan,
+  );
+  for (const wanted of wantedModels(plan, finds, told, shown)) {
     const site = (world as { site?: { models?: Record<string, unknown> } })
       .site;
     if (!site) break;
@@ -1359,7 +1387,7 @@ async function drawMap(
       };
       continue;
     }
-    drawn = await drawThings(o, b, drawn);
+    drawn = await drawThings(o, b, outside(drawn));
     const world = unpackKit(drawn);
     const parsed = World.safeParse(world);
     const findings = parsed.success
@@ -1370,6 +1398,14 @@ async function drawMap(
     // Things and words can only be looked at on a map that stands.
     if (parsed.success && !siteProblems(parsed.data).length)
       findings.push(
+        ...(o.sheet?.art
+          ? offArt(
+              o.sheet.art,
+              (drawn as { site?: { models?: Record<string, unknown> } }).site
+                ?.models ?? {},
+            )
+          : []),
+        ...(o.sheet?.art ? landWanted(o.sheet.art, parsed.data.site) : []),
         ...plainThings(
           parsed.data,
           o.core?.spec.world,
@@ -1598,9 +1634,18 @@ export async function designGame(
   const prompt = said.join("\n");
   // Decided before anything is drawn, and kept for every later try.
   if (!o.sheet) {
+    const seen = o.looks ? [...said, o.looks] : said;
+    const art = await directArt({
+      concept,
+      said: seen,
+      ...(o.found ? { found: readingOf(o.found) } : {}),
+      ask: (data) => o.ask("art-director", data),
+    });
+    o.save("art.json", art);
     o.sheet = await writeSheet({
       concept,
-      said,
+      said: seen,
+      art,
       ...(o.found ? { found: readingOf(o.found) } : {}),
       others: elsewhere(o),
       ask: (data) => o.ask("stylist", data),

@@ -106,12 +106,27 @@ export type Wanted = {
 };
 /** One answer draws at most so many things. */
 export const batch = 14;
+/**
+ * Rooms of a house have a kind, a light and doors. For a map outside there is
+ * only one right answer to that, nobody is sent back because of it.
+ */
+export function outside(plan: unknown): unknown {
+  const w = plan as Drawn & { links?: unknown };
+  if (!w?.site || !Array.isArray(w.rooms)) return plan;
+  return {
+    ...w,
+    links: w.links ?? [],
+    rooms: w.rooms.map((r) => ({ kind: "yard", light: 1, ...r })),
+  };
+}
 /** What the plan names and nobody drew yet, place by place. */
 export function wantedModels(
   drawn: unknown,
   finds: Row[] = [],
   /** Things a story names: model and what it is there for. */
   told: Record<string, string> = {},
+  /** Things the rules of this game show by themselves: model and what for. */
+  shown: Record<string, string> = {},
 ): Wanted[] {
   const w = drawn as Drawn;
   const known = new Set(Object.keys(w.site?.models ?? {}));
@@ -166,12 +181,49 @@ export function wantedModels(
     add("Area " + r.id, names, { role: "building" });
   }
   add("The story", new Map(Object.entries(told)));
+  add("Shown by the rules of the game", new Map(Object.entries(shown)));
   const rest = used(w.site?.sky);
   if (w.site?.goods) rest.set(w.site.goods, "what players collect");
   for (const f of finds)
     if (!rest.has(String(f.model)))
       rest.set(String(f.model), `the find ${String(f.name)}`);
   add("Above and everywhere", rest);
+  return out;
+}
+
+/**
+ * What a new ability shows while one plays is named in its values and stands
+ * nowhere on the map: a machine one climbs into, a thing that fills up. These
+ * are the things one looks at most, so they are drawn with the others and not
+ * left to whoever writes the code.
+ */
+export function shownModels(
+  missing: {
+    title: string;
+    tune: Record<string, { value: unknown; says: string }>;
+  }[],
+  draw: string,
+  plan: unknown,
+): Record<string, string> {
+  const rooms = (plan as Drawn)?.rooms ?? [];
+  const places = new Set(
+    rooms.flatMap((r) => [
+      String(r.id),
+      ...Object.keys((r.area as { spots?: Row } | undefined)?.spots ?? {}),
+    ]),
+  );
+  const out: Record<string, string> = {};
+  for (const m of missing)
+    for (const t of Object.values(m.tune))
+      for (const text of [t.value].flat())
+        if (typeof text === "string")
+          for (const name of text.split(/[;,|]/).map((v) => v.trim()))
+            if (
+              /^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+$/.test(name) &&
+              !places.has(name) &&
+              new RegExp(`\\b${name}\\b`).test(draw)
+            )
+              out[name] ??= `shown while one plays by "${m.title}": ${t.says}`;
   return out;
 }
 

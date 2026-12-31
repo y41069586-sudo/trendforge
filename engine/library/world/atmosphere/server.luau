@@ -225,6 +225,8 @@ local function lookOf(presetName: string): Look?
 		outdoor = toned(outdoor, 0.75)
 	end
 	local density, haze = System.rules.fog(preset.density, preset.haze, config.fog or 0.5)
+	-- The art direction says how painted or how natural everything is.
+	local natural = System.rules.natural(config.depth or 0.5)
 	return {
 		clock = preset.clockTime,
 		brightness = preset.brightness * brightness,
@@ -232,13 +234,14 @@ local function lookOf(presetName: string): Look?
 		outdoor = outdoor,
 		exposure = preset.exposure,
 		density = density,
-		haze = haze,
+		haze = haze * natural.haze,
+		diffuse = natural.diffuse,
 		glare = preset.glare,
 		air = if own then toned(preset.atmosphereColor, 1.25) else preset.atmosphereColor,
 		decay = if own then toned(preset.decay, 1) else preset.decay,
 		-- A chosen colour is not washed out again.
-		saturation = if own then math.max(preset.saturation, -0.08) else preset.saturation,
-		contrast = preset.contrast,
+		saturation = (if own then math.max(preset.saturation, -0.08) else preset.saturation) + natural.saturation,
+		contrast = preset.contrast + natural.contrast,
 		bloom = preset.bloom,
 		cover = math.clamp(preset.cover * (config.clouds or 0.5) * 2, 0, 1),
 		thick = preset.thick,
@@ -253,7 +256,7 @@ local function put(v: Look)
 	Lighting.ExposureCompensation = v.exposure
 	Lighting.GlobalShadows = true
 	-- Metal and water show the sky, shadows get some of its light.
-	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = 0.5, 1
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = v.diffuse, 1
 	Lighting.GeographicLatitude = 20
 
 	local atmosphere = ensure("Atmosphere", "TrendforgeAtmosphere") :: Atmosphere

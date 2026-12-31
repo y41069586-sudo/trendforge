@@ -6,7 +6,16 @@
   "config": {
     "preset": {
       "type": "enum",
-      "values": ["day", "vivid", "dawn", "dusk", "night", "horror", "space", "underwater"],
+      "values": [
+        "day",
+        "vivid",
+        "dawn",
+        "dusk",
+        "night",
+        "horror",
+        "space",
+        "underwater"
+      ],
       "default": "day",
       "description": "Grundstimmung der Welt"
     },
@@ -40,6 +49,19 @@
       "type": "color",
       "default": "#000000",
       "description": "Farbe von Himmel, Dunst und Schatten (schwarz = wie im Preset). Zwei Nächte sehen damit nie gleich aus"
+    },
+    "style": {
+      "type": "enum",
+      "values": ["realistic", "soft"],
+      "default": "realistic",
+      "description": "Lichtart von Roblox: realistic mit genauen Schatten und Spiegelungen, soft flach und weich wie früher. Steht in der Datei des Spiels, kein Skript kann es ändern"
+    },
+    "depth": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Wie naturnah Farben und Schatten sind: 0 klar und flach wie gemalt, 0.5 wie im Preset, 1 gedeckt mit Tiefe und Dunst in der Ferne"
     }
   }
 }

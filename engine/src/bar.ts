@@ -151,7 +151,7 @@ export async function measureLook(files: string[]): Promise<Bar["look"]> {
   return look && { bright: look.bright, colour: look.colour };
 }
 export const barRule =
-  "hits show the most played games of this kind, moments out of recordings, or posters where shows says so. They are the bar for how much there is to see, how large the special things are, how strong colours and light are and how loud a rare moment is. Take over that quality, never a figure, a name, a text, a logo or a place from them. Posters exaggerate, the game itself has to come close.";
+  "hits show the most played games of this kind, moments out of recordings, or posters where shows says so. They are the bar for how much there is to see, how large the special things are, how well things and light are made and how loud a rare moment is. Take over that quality, not their style, that one is decided by the art direction. Never take a figure, a name, a text, a logo or a place from them. Posters exaggerate, the game itself has to come close.";
 
 const parts = ["concept", "map", "things", "critic"] as const;
 type Part = (typeof parts)[number];

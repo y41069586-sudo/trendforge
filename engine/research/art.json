@@ -1,0 +1,196 @@
+{
+  "checked": "2026-12-31",
+  "note": "How games on Roblox look, and what each way of looking is good for. Own words, no names. Rests on the look of the 500 studied games of games.json (style, light and a note each, from frames of recordings and posters), on frames of flight games looked at again on 2026-12-31, and on the pages of the creator documentation named under sources. The advice under here is about what this engine can really draw. What a style does for players is a judgement, not a measurement: popular games exist in every one of these styles.",
+  "sources": [
+    "https://create.roblox.com/docs/tutorials/curriculums/environmental-art/develop-polished-assets",
+    "https://create.roblox.com/docs/environment/lighting",
+    "https://create.roblox.com/docs/environment/atmosphere",
+    "https://create.roblox.com/docs/environment/post-processing-effects",
+    "https://create.roblox.com/docs/art/modeling/surface-appearance"
+  ],
+  "principles": [
+    "Roblox is a platform and no style. What makes a game belong there is how it plays, who one meets, how it answers and how it grows. How it looks is a second decision, made for this idea alone.",
+    "The look serves the wish behind the idea: whoever dreams of being a pilot wants a machine that could fly, whoever wants to pile up nonsense wants shapes that are funny at once. Ask what would disappoint this player if it looked cheap.",
+    "Fidelity is a budget. Work it out where eyes and hands stay longest, keep the middle distance clean, let the far away be shape, haze and light. A world in which everything has the same amount of detail looks like noise, one in which nothing has any looks like a draft.",
+    "Large forms first, then what they are assembled from, then edges, seams, labels and wear. A thing looks expensive through right proportions, clean curves and thickness, not through the number of its parts.",
+    "Rest is part of quality: large calm surfaces with a real material, broken by joints, a kerb, a change of tone, so that the special things have something to stand against.",
+    "Readable in every style: players, goals and dangers stand out through contrast of tone, light and movement, also on a phone. In a lifelike world that is done with light, markings and silhouettes instead of loud paint.",
+    "One hand: the same roundness of edges, the same thickness, the same scale of texture and the same sun on everything. Mixed fidelity is what looks thrown together, more than any single weak thing.",
+    "Light is half of the picture in every style: a direction, a warm and a cool side, contact with the ground, a sky that belongs to the hour."
+  ],
+  "families": [
+    {
+      "id": "classic-studs",
+      "styles": ["studs-classic"],
+      "is": "The look of the first years: visible studs, stacked blocks, pure colours.",
+      "carries": "Quick silly loops of getting and stealing, building with bricks, nostalgia. Goals are read in a blink because ground and houses are plain.",
+      "hurts": "Every wish to be in a real place or to handle a real machine: it turns into a toy set. Also worn out by the many games that use it.",
+      "make": "Boxes of Plastic with studs, hills and trees of stacked blocks, small parts SmoothPlastic, no soft lighting tricks.",
+      "dials": {
+        "fidelity": [0, 0.35],
+        "detail": [0, 0.5],
+        "curves": [0, 0.4],
+        "texture": [0, 0.3],
+        "saturation": [0.55, 1]
+      }
+    },
+    {
+      "id": "clean-graphic",
+      "styles": ["plain-parts", "neon"],
+      "is": "Large flat surfaces in two or three tones, exact edges, hardly any texture.",
+      "carries": "Duels, races, puzzles and skill, where a moving body has to stand out in every moment.",
+      "hurts": "Places one wants to live in or explore: without a second layer of detail it looks unfinished.",
+      "make": "Few large forms with bevels, one accent colour, trims and joints that show how a wall is made, strong light and shadow instead of texture.",
+      "dials": {
+        "fidelity": [0.1, 0.5],
+        "detail": [0.15, 0.6],
+        "curves": [0, 0.7],
+        "texture": [0, 0.35],
+        "saturation": [0.2, 1]
+      }
+    },
+    {
+      "id": "bright-cartoon",
+      "styles": ["bright-cartoon"],
+      "is": "Smooth rounded forms, exaggerated on purpose, clear strong colours.",
+      "carries": "Pets, collecting, families, comedy. Characters are loved for face and roundness.",
+      "hurts": "Danger one should believe, machines one wants to master, grief and awe.",
+      "make": "Recipes with soft shapes and big radii, thick limbs, gradients from dark to light, plain ground, no fine texture.",
+      "dials": {
+        "fidelity": [0.1, 0.5],
+        "detail": [0.2, 0.7],
+        "curves": [0.5, 1],
+        "texture": [0, 0.35],
+        "saturation": [0.55, 1]
+      }
+    },
+    {
+      "id": "soft-cosy",
+      "styles": ["cute-pastel"],
+      "is": "Rounded, warm, few pale colours with cream and wood, light that flatters.",
+      "carries": "Bakeries, homes, dressing, caring, being together without hurry.",
+      "hurts": "Speed and threat.",
+      "make": "Rounded furniture as recipes, cloth and wood, thick edges, striped walls, lamps with a warm pool of light.",
+      "dials": {
+        "fidelity": [0.2, 0.6],
+        "detail": [0.4, 0.9],
+        "curves": [0.45, 1],
+        "texture": [0.1, 0.6],
+        "saturation": [0.2, 0.65]
+      }
+    },
+    {
+      "id": "low-poly",
+      "styles": ["low-poly"],
+      "is": "Faceted nature, flat colours, haze that puts mountains behind each other.",
+      "carries": "Woods, islands, fishing, survival, long views and changing weather.",
+      "hurts": "Interiors and machines seen up close, unless they are worked out more than the land.",
+      "make": "Leaning blocks of rock, gems, slopes, trees with few large facets, colours by height, fog in the colour of the sky.",
+      "dials": {
+        "fidelity": [0.15, 0.55],
+        "detail": [0.15, 0.6],
+        "curves": [0.1, 0.6],
+        "texture": [0, 0.35],
+        "saturation": [0.25, 0.8]
+      }
+    },
+    {
+      "id": "polished-stylised",
+      "styles": ["semi-real", "bright-cartoon", "mixed"],
+      "is": "Believable things with cleaned up forms: true proportions, smooth curves, real materials a little simplified, colours a little clearer than life.",
+      "carries": "Vehicles, cities, work, adventure, everything with a dream of a real role in it, for all ages. Ages well and reads well.",
+      "hurts": "It is expensive: half finished it looks like a cheap model. Not for a joke that lives from being crude.",
+      "make": "Hulls, lathes and soft recipes for what one uses, panel lines, seams, handles, lettering, bevelled architecture with depth in its windows, Metal, Concrete, Asphalt, Grass and glass used as what they are, natural land with slopes instead of steps.",
+      "dials": {
+        "fidelity": [0.45, 0.8],
+        "detail": [0.55, 1],
+        "curves": [0.45, 1],
+        "texture": [0.3, 0.8],
+        "saturation": [0.3, 0.7]
+      }
+    },
+    {
+      "id": "semi-real",
+      "styles": ["semi-real", "dark-real"],
+      "is": "Things as they are, simplified only where the engine or a phone needs it.",
+      "carries": "Driving, services, jobs, horror, liminal rooms, history. The world itself is what people come for.",
+      "hurts": "Every wrong proportion is seen at once, and emptiness looks like neglect.",
+      "make": "Measures looked up, material on every surface, wear where hands and feet are, muted land and one meaning per strong colour, light from real lamps.",
+      "dials": {
+        "fidelity": [0.65, 0.95],
+        "detail": [0.6, 1],
+        "curves": [0.3, 1],
+        "texture": [0.5, 1],
+        "saturation": [0.05, 0.5]
+      }
+    },
+    {
+      "id": "lifelike",
+      "styles": ["real"],
+      "is": "As near to a photograph as the platform allows.",
+      "carries": "Showing a place, nature, tension that lives from surfaces and light.",
+      "hurts": "Without scanned textures this engine cannot reach it over a whole map: small places and light carry it, never a wide world.",
+      "make": "Few rooms or one place, natural light, material first, nothing pure white or pure black, imperfect edges.",
+      "dials": {
+        "fidelity": [0.85, 1],
+        "detail": [0.7, 1],
+        "curves": [0.3, 1],
+        "texture": [0.7, 1],
+        "saturation": [0, 0.4]
+      }
+    },
+    {
+      "id": "drawn",
+      "styles": ["anime"],
+      "is": "Like a drawing that moves: flat shade, dark lines, a dull stage on which effects explode.",
+      "carries": "Fighting with powers, heroes, rolls of rare figures.",
+      "hurts": "Quiet work and exploring.",
+      "make": "Simple stage with bent roofs or strong silhouettes, two tones per surface, one glowing colour for each power, impact shapes larger than bodies.",
+      "dials": {
+        "fidelity": [0.2, 0.6],
+        "detail": [0.25, 0.8],
+        "curves": [0.2, 0.9],
+        "texture": [0, 0.4],
+        "saturation": [0.35, 0.95]
+      }
+    },
+    {
+      "id": "voxel",
+      "styles": ["voxel"],
+      "is": "Everything from cubes of one size, and the cube is a rule of the game.",
+      "carries": "Digging, building, breaking down to the last cube.",
+      "hurts": "Whenever cubes are only a look, it seems lazy.",
+      "make": "One cube size everywhere, colour noise between neighbours, real light.",
+      "dials": {
+        "fidelity": [0, 0.35],
+        "detail": [0.1, 0.6],
+        "curves": [0, 0.1],
+        "texture": [0, 0.5],
+        "saturation": [0.3, 0.9]
+      }
+    },
+    {
+      "id": "retro",
+      "styles": ["retro"],
+      "is": "An older machine or film on purpose: coarse shapes, few tones, flat light.",
+      "carries": "Uncanny places, memories, jokes about old games.",
+      "hurts": "Taken without a reason it only looks old.",
+      "make": "Few faces, flat light, narrow palette, hard cuts of fog.",
+      "dials": {
+        "fidelity": [0.05, 0.45],
+        "detail": [0.05, 0.5],
+        "curves": [0, 0.5],
+        "texture": [0, 0.7],
+        "saturation": [0.05, 0.7]
+      }
+    }
+  ],
+  "cheap": [
+    "Aircraft, cars or ships as short barrels with thick limbs in a game that never asked for toys.",
+    "One flat colour from edge to edge of a wall, a field or a wing, without joint, border, material or change of tone.",
+    "Hills as steps and trees as green cubes beside a machine with smooth lines.",
+    "Every colour at full strength at once, so none of them says anything.",
+    "Small repeated props strewn evenly over a lawn instead of places with a reason.",
+    "A lamp, a window or an edge without thickness."
+  ]
+}

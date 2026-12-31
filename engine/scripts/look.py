@@ -492,6 +492,12 @@ for (name, clear, lit), parts in groups.items():
         mesh.polygons.foreach_set("material_index", np.array(below, dtype=np.int32))
     scene.collection.objects.link(thing)
 
+if geometry.get("land"):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import ground
+
+    ground.lay(geometry["land"], scene, surface, veiled, linear, hexed)
+
 ruler = bpy.data.scenes.new("Ruler")
 # Sculpted figures, one mesh for all copies of the same one.
 moulds, paints = {}, {}

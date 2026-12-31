@@ -5,6 +5,7 @@
  * measures every picture against it. Knows no genre and no single game.
  */
 import { readFileSync } from "node:fs";
+import { Art, artLight } from "./art.ts";
 import sharp from "sharp";
 import { z } from "zod";
 import {
@@ -39,7 +40,8 @@ const thing = z
   .regex(/^[A-Z][A-Za-z0-9]{2,30}$/)
   .describe("Short English name of the model, like HalfEatenSoup");
 
-export const StyleSheet = z.strictObject({
+/** What the stylist writes. How the game looks at all is decided before. */
+const Written = z.strictObject({
   idea: line(40, 260).describe(
     "What one of its pictures looks like when title and windows are covered, so nobody mixes it up",
   ),
@@ -172,6 +174,10 @@ export const StyleSheet = z.strictObject({
     .max(8)
     .describe("What never appears in this game"),
 });
+export const StyleSheet = Written.extend({
+  /** The direction of the art director, older sheets have none. */
+  art: Art.optional(),
+});
 export type StyleSheet = z.infer<typeof StyleSheet>;
 
 /** Words that sound like a decision and leave it to somebody else. */
@@ -228,6 +234,7 @@ export function reviewSheet(
   concept: Concept,
   said: string[] = [],
   others: Faces = [],
+  art?: Art,
 ): { findings: string[]; sheet?: StyleSheet } {
   const parsed = StyleSheet.safeParse(answer);
   if (!parsed.success)
@@ -236,8 +243,18 @@ export function reviewSheet(
         .slice(0, 14)
         .map((i) => i.path.join(".") + ": " + i.message),
     };
-  const s = parsed.data;
+  const s: StyleSheet = art ? { ...parsed.data, art } : parsed.data;
   const findings: string[] = [];
+  if (art && art.family !== "classic-studs") {
+    if (s.materials.some((m) => m.roblox === "Plastic"))
+      findings.push(
+        `materials: Plastic shows studs, the art direction is ${art.family} and has none`,
+      );
+    if (s.screen.surface === "studs")
+      findings.push(
+        "screen.surface: studs belong to another art direction than the one decided",
+      );
+  }
   const ours = concept.look.colours.map((c) => plain(c.hex));
   const lost = ours.filter((h) => !s.colours.some((c) => plain(c.hex) === h));
   if (lost.length)
@@ -336,6 +353,7 @@ export function configs(
       fog: s.light.fog,
       tint: s.light.tint,
       ...(s.light.air ? { air: s.light.air } : {}),
+      ...(s.art ? artLight(s.art) : {}),
     },
     "fx/feel": {
       voice: {
@@ -384,6 +402,7 @@ export function sheetRequest(
   said: string[],
   o: {
     found?: unknown;
+    art?: Art;
     last?: { answer: unknown; findings: string[] };
   } = {},
 ) {
@@ -401,9 +420,18 @@ export function sheetRequest(
       look: concept.look,
     },
     ...(o.found ? { found: o.found } : {}),
+    ...(o.art ? { art: o.art } : {}),
     rules: [
+      ...(o.art
+        ? [
+            "art is the decision of the art director and fixed: how believable, how detailed, how round, how strongly coloured, which proportions, which light. Your page makes it exact for this game. Where words of the concept push another style, thick, toy or blocky, art wins.",
+          ]
+        : []),
       "Decide from large to small: outline, big forms, light, then things, then details. Details never save a bad form.",
-      "Look at the real world this game comes from and take over how things are made there: how thick, how heavy, how worn, which lamps. Then exaggerate one thing.",
+      "Look at the real world this game comes from and take over how things are made there: how thick, how heavy, how worn, which lamps." +
+        (!o.art || o.art.proportions === "exaggerated"
+          ? " Then exaggerate one thing."
+          : " Keep those measures, what makes it this game is a detail, a colour, a use."),
       "Every sentence decides something somebody can draw or play. Nobody can draw fitting or atmospheric.",
       "The three colours are those of the concept. Each has one job in the world and on the screen, and nothing else wears it.",
       "The display is an object of this world. Whoever sees only the menu knows which game it is.",
@@ -414,7 +442,7 @@ export function sheetRequest(
       "Write in the language of the concept, names of things in English.",
     ],
     ...(o.last ?? {}),
-    schema: z.toJSONSchema(StyleSheet, { io: "input" }),
+    schema: z.toJSONSchema(Written, { io: "input" }),
   };
 }
 /** Asks for the sheet until it holds. */
@@ -423,18 +451,20 @@ export async function writeSheet(o: {
   said: string[];
   found?: unknown;
   others?: Faces;
+  art?: Art;
   ask: (data: unknown) => Promise<unknown>;
 }): Promise<StyleSheet> {
   let last: { answer: unknown; findings: string[] } | undefined;
   for (let i = 0; i < 4; i++) {
     const answer = await o.ask(
-      sheetRequest(o.concept, o.said, { found: o.found, last }),
+      sheetRequest(o.concept, o.said, { found: o.found, art: o.art, last }),
     );
     const { findings, sheet } = reviewSheet(
       answer,
       o.concept,
       o.said,
       o.others,
+      o.art,
     );
     if (!findings.length) return sheet!;
     last = { answer, findings: findings.slice(0, 16) };

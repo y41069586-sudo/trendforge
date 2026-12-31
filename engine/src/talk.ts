@@ -18,6 +18,7 @@ import {
   type Answers,
   type Language,
   type Question,
+  type Round,
 } from "./interview.ts";
 import {
   overlap,
@@ -27,6 +28,8 @@ import {
   type Findings,
   type Known,
 } from "./research.ts";
+
+export type { Round };
 
 const line = (min: number, max: number) => z.string().trim().min(min).max(max);
 const id = z.string().regex(/^[a-z][a-z0-9-]{1,30}$/);
@@ -234,22 +237,6 @@ export const shown = (a: Asking): Question[] =>
     options: options.map(({ id, label, say }) => ({ id, label, say })),
   }));
 
-/** One round of a talk as the website gets it: no source, no reading, no name. */
-export type Round = {
-  round: number;
-  questions: (Question & { changed: Record<string, string> })[];
-  answers: Answers;
-  /** There from the second round on: what the game becomes. */
-  sentences?: string[];
-  dials?: {
-    id: string;
-    label: string;
-    more: string;
-    less: string;
-  }[];
-  /** After that nobody waits any longer and the engine decides. */
-  minutes: number;
-};
 export const roundOf = (t: Talk, round: number, minutes: number): Round => ({
   round,
   minutes,

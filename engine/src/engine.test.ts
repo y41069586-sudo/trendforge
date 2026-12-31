@@ -40,6 +40,8 @@ test("config is checked against the manifest and defaults are filled", () => {
     brightness: 1,
     clouds: 0.5,
     fog: 0.5,
+    depth: 0.5,
+    style: "realistic",
     tint: "#ffffff",
   });
   assert.throws(() => resolveConfig(config, { preset: "scary" }, "x"), ConfigError);

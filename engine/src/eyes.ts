@@ -643,12 +643,13 @@ export function critiqueRequest(
       ...(bar?.hits.length
         ? [
             barRule,
-            "beside: lay every picture next to the hits and say honestly which one a player would click. Wherever hits is the answer, a finding says what exactly lifts ours to their level: larger, more of it, stronger colour, more light, a clearer shape.",
+            "beside: lay every picture next to the hits and say honestly which one a player would click. Wherever hits is the answer, a finding says what exactly lifts ours to their level: larger, more of it, a clearer shape, better light, finer work, richer surroundings, within the own art direction.",
           ]
         : []),
       ...(page
         ? [
             "idea.look.sheet is the page this game was made from. Hold every picture against it: outlines, jobs of the colours, light, traces, the composed views, what never appears. About taste the sheet is right, not you.",
+            "idea.look.sheet.art is the art direction. Judge two things apart from each other: how the game plays and what it offers to do, and how well this very look is done. Never ask for studs, thicker forms or louder colours because it is Roblox. Things that look like a toy although art is believable, wrong proportions of real things, flat empty surfaces and mixed fidelity are a must.",
             "page has the numbers: how much is black, how much each colour covers, strong colours of no line, calm surface. off is measured and true, every line of it is a finding, or say in because of another one why it is no fault of the game.",
           ]
         : []),

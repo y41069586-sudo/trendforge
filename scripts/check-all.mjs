@@ -3,7 +3,7 @@
 //   npm run check:all -- engine    nur die Engine (oder: site)
 // Volle Ausgaben liegen in engine/out/check/<name>.log.
 import { spawn, spawnSync } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { chmodSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +26,8 @@ env.RISEBRICK_TYPES ||= ["/opt/roblox", join(homedir(), "roblox")]
 
 // Ein Lauf legt rund 5 GB Testspiele an. Früher blieben sie liegen, bis die Platte voll war.
 const scratch = mkdtempSync(join(tmpdir(), "pruefung-"));
+// Postgres läuft als eigener Nutzer und muss durch diesen Ordner hindurch.
+chmodSync(scratch, 0o711);
 env.TMPDIR = scratch;
 process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(130));

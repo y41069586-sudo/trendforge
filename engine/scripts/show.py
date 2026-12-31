@@ -39,9 +39,9 @@ def surface(material, clear=0):
     tone = n.new("ShaderNodeVertexColor")
     tone.layer_name = "Col"
     l.new(tone.outputs[0], body.inputs["Base Color"])
-    rough = {"SmoothPlastic": 0.42, "Metal": 0.28, "Glass": 0.08, "Fabric": 0.95, "Plastic": 0.5}.get(material, 0.6)
+    rough = {"SmoothPlastic": 0.42, "Metal": 0.28, "Glass": 0.08, "Fabric": 0.95, "Plastic": 0.5, "Rubber": 0.85, "Leather": 0.5, "Concrete": 0.9, "Plaster": 0.9}.get(material, 0.6)
     body.inputs["Roughness"].default_value = rough
-    if material == "Metal":
+    if material in ("Metal", "DiamondPlate"):
         body.inputs["Metallic"].default_value = 0.55
     if material == "Neon":
         l.new(tone.outputs[0], body.inputs["Emission Color"])

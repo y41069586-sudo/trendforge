@@ -165,6 +165,7 @@ export function writeProject(
   const lights = land.match(/"\$className":"(Point|Spot|Surface)Light"/g)?.length ?? 0;
   for (const [id, wanted, own] of [
     ["world/studs", land.includes('"Relief":'), { blocks: false }],
+    ["world/land", land.includes('"Land":{"$className":"Folder"'), {}],
     ["world/lamps", lights > 24, {}],
   ] as const) {
     if (!wanted || configs[id] || !library.has(id)) continue;
@@ -273,8 +274,15 @@ export function writeProject(
       $className: "DataModel",
       ReplicatedStorage: { Trendforge: { $path: "src/shared" } },
       ServerScriptService: { Trendforge: { $path: "src/server" } },
-      // Shadows and lamps as every new place of Studio has them, a script cannot set it.
-      Lighting: { $properties: { Technology: "Future" } },
+      // Shadows and lamps are set in the file, a script cannot do it. Soft is the flat
+      // light of earlier years, everything else takes the exact one.
+      Lighting: {
+        $properties: {
+          Technology: "Future",
+          LightingStyle: configs["world/atmosphere"]?.style === "soft" ? "Soft" : "Realistic",
+          PrioritizeLightingQuality: Number(configs["world/atmosphere"]?.depth ?? 0) >= 0.6,
+        },
+      },
       StarterPlayer: {
         StarterPlayerScripts: { Trendforge: { $path: "src/client" } },
       },

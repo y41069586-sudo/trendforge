@@ -336,6 +336,7 @@ return function(world: any, emulator: any)
 			sculpted = figures,
 			smooth = if studs and studs.tile then nil else true,
 			parts = parts,
+			land = require("./land")(world.workspace:FindFirstChild("Map")),
 			drawings = if next(drawings) then drawings else nil,
 			people = if shot.first or #bodies == 0 then nil else bodies,
 			veils = if #veils == 0 then nil else table.clone(veils),

@@ -607,7 +607,12 @@ export const boardFonts = [
   "SpecialElite",
   "Fondamento",
   "PatrickHand",
+  "LuckiestGuy",
+  "FredokaOne",
+  "Bangers",
 ] as const;
+/** Fat letters of bright games, they wear the outline people know from there. */
+const playful = /^(?:LuckiestGuy|FredokaOne|Bangers)$/;
 export function lettering(
   text: string,
   [w, h]: number[],
@@ -650,6 +655,18 @@ export function lettering(
         TextWrapped: true,
         ...(side ? { TextXAlignment: side === "left" ? "Left" : "Right" } : {}),
       },
+      ...(playful.test(font)
+        ? {
+            Outline: {
+              $className: "UIStroke",
+              $properties: {
+                Color: [0.11, 0.12, 0.2],
+                Thickness: Math.max(2, Math.round(h * fit * 0.045)),
+                LineJoinMode: "Round",
+              },
+            },
+          }
+        : {}),
     },
   };
 }

@@ -57,15 +57,15 @@
       "for": ["concept", "lead", "map", "things", "critic"]
     },
     {
-      "id": "simple-and-loud",
-      "rule": "Few, large and simple shapes in strong colours that are read at once from thirty steps, on a phone too. Work goes into what one uses, wins and fears, the rest stays plain on purpose. Real is no goal. A flat green ground with studs, a red carpet and three huge things beat a hundred well made small ones.",
-      "why": "The largest games of all are built out of a few dozen shapes. Fine detail is not seen while running and makes everything look like a sample of a PC game.",
+      "id": "read-at-a-glance",
+      "rule": "Whatever matters is read at once from thirty steps, on a phone too: one clear outline, one meaning, enough contrast to what is around it. Work goes into what one uses, wins and fears, the rest stays calm on purpose. That holds in every style, from plain blocks to nearly real. Which style it is belongs to the art direction and says nothing about how well a game fits here.",
+      "why": "Of the 500 studied games 92 are bright cartoons, 91 nearly real, 64 low poly, 63 have studs. Popular games exist in all of them. What they share is that one sees at once what to do.",
       "for": ["concept", "lead", "map", "things", "critic"]
     },
     {
       "id": "written-on-the-world",
-      "rule": "The world talks in big words with an outline: the name of the place over the door, the price on the plate, the number that jumps up when one gets something, the name and value over the thing. Two or three words, never a paragraph.",
-      "why": "That lettering is part of how the platform looks and lets anybody play without reading a text.",
+      "rule": "The world talks in few words one reads while running: the name of the place over the door, the price at the thing, the number that jumps up when one gets something, the name and value over what somebody owns. Two or three words, never a paragraph, in lettering that belongs to the art direction.",
+      "why": "It lets anybody play without reading a text.",
       "for": ["map", "things", "critic", "lead"]
     },
     {
@@ -100,7 +100,7 @@
     },
     {
       "id": "bright-unless-it-frightens",
-      "rule": "Outside of horror it is day, the sky is blue and one sees far. Bad weather, night or a disaster arrives while one plays and passes again, it does not stand at the start.",
+      "rule": "Outside of horror one sees far and knows where one is when it starts. Bad weather, night or a disaster arrives while one plays and passes again, it does not stand at the start, unless the idea lives in it.",
       "why": "Of the 450 studied games outside horror 38 are dark as a whole. Dark ones keep one warm light and strong colours.",
       "for": ["map", "things", "critic", "lead"]
     }
@@ -203,7 +203,8 @@
     "Dark, brown and foggy because it looks serious. On a phone it looks dirty and broken.",
     "A start screen, a scene, a voice and a sign before the player may do the thing in the title.",
     "Things that stand there well made and do nothing.",
-    "Being one of six players who never need, see or hinder each other."
+    "Being one of six players who never need, see or hinder each other.",
+    "Mistaking the platform for a style: studs, thick toys and loud plastic although the wish was about a real machine or a real place."
   ],
-  "order": "First this, then the wish decides which shape fits, then the rules about looks and detail. Where a rule of learned about detail, scenes or a view asks for something else than a law here, the law wins, unless the customer said so in their own words for this game. No law is a stamp: where this very idea gets stronger by breaking one, break it, say which one and what the player gets instead. Calm places, tales and games without a goal are games too."
+  "order": "First this, then the wish decides which shape fits, then the rules about detail. These laws are about playing, not about looks: how the game looks is decided by the art direction alone. Where a rule of learned about scenes or a view asks for something else than a law here, the law wins, unless the customer said so in their own words for this game. No law is a stamp: where this very idea gets stronger by breaking one, break it, say which one and what the player gets instead. Calm places, tales and games without a goal are games too."
 }
