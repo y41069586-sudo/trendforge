@@ -15,7 +15,7 @@ import { episode } from "../two/kit";
 import LAYOUT from "./layout.json";
 import RAW from "./words.json";
 
-export const COUCH_DURATION = 2604;
+export const COUCH_DURATION = 2664;
 const END = COUCH_DURATION / 60;
 type T = { t: number };
 const { VO, WORDS, at: raw, Mascot } = episode({ raw: RAW, layout: LAYOUT, tips: {}, dir: "couch", frames: COUCH_DURATION, keywords: "" });
@@ -139,6 +139,9 @@ function Soft({ t, a, b, children }: T & { a: number; b: number; children: React
 function Hook({ t }: T) {
   const say = at("from");
   const big = at("sentence");
+  const save = at("Save");
+  const card = pop(t, save);
+  const fill = ez(t, at("this", 1), at("this", 1) + 0.45, INOUT);
   return (
     <>
       <div style={{ position: "absolute", left: 60, top: 690, width: 580, height: 1010, borderRadius: 52, border: "10px solid #fff", boxSizing: "border-box", overflow: "hidden", background: DARK, boxShadow: "0 50px 110px rgba(15,20,40,0.3)" }}>
@@ -153,6 +156,15 @@ function Hook({ t }: T) {
         {t > say - 0.05 && <div><Word t={t} w="from one" a={say} size={92} /></div>}
         {t > big - 0.12 && <Slab k={ez(t, big - 0.12, big + 0.35, SMOOTH)} style={{ padding: "0 14px 10px", marginTop: 6 }}><Word t={t} w="sentence" a={big} size={86} color={LIME_INK} /></Slab>}
       </div>
+      {t > save && (
+        <div style={{ position: "absolute", left: 672, top: 1096, background: "#fff", boxShadow: "0 30px 70px rgba(15,20,40,0.2), inset 0 0 0 3px #e7e9ee", borderRadius: 32, padding: "18px 28px 22px 24px", display: "flex", alignItems: "center", gap: 16, transform: `translateY(${((1 - card) * 60).toFixed(1)}px) scale(${lerp(0.92, 1, card).toFixed(4)})`, opacity: Math.min(1, card) }}>
+          <svg width={48} height={58} viewBox="0 0 92 112">
+            <defs><clipPath id="cbm"><rect x={0} y={112 - 112 * fill} width={92} height={112} /></clipPath></defs>
+            {["#dfe2e7", "#ffc91f"].map((c, i) => <path key={c} d="M14 4h64a10 10 0 0 1 10 10v92L46 78 4 106V14A10 10 0 0 1 14 4z" fill={c} clipPath={i ? "url(#cbm)" : undefined} />)}
+          </svg>
+          <div style={{ ...type(58), whiteSpace: "nowrap" }}>Save this</div>
+        </div>
+      )}
     </>
   );
 }
@@ -447,7 +459,7 @@ function Sound() {
   const own = (n: string, a: number, volume: number) => ({ at: a, file: `${DIR}${n}`, volume });
   const url = at("risebrickcom", 2);
   const fx = [
-    own("LandsOnPile-2", at("AI") + 0.2, 0.3), ...[...STEPS, BUILD, GAME, OUTRO].map((x) => who(x - 0.05, 0.14)),
+    own("LandsOnPile-2", at("AI") + 0.2, 0.3), coin(at("this", 1) + 0.1, 0.16), ...[...STEPS, BUILD, GAME, OUTRO].map((x) => who(x - 0.05, 0.14)),
     click(U0 - 0.15, 0.4), ...keys(U0, U0 + TYPED), click(MAIL, 0.4), ...keys(MAIL + 0.1, PASS - 0.15), click(PASS, 0.4), ...keys(PASS + 0.1, TICK - 0.2), click(TICK, 0.4), click(MAKE, 0.5), click(TAB, 0.5), click(LENS - 0.1, 0.4),
     ...keys(at("Stack"), at("truck") + 0.3), ...keys(at("and", 2), at("hill") + 0.2), ...keys(at("without"), at("anything") + 0.45), own("LandsOnPile-1", at("truck") + 0.65, 0.25), own("LandsOnPile-2", at("anything") + 0.6, 0.3), coin(at("anything") + 0.85, 0.2),
     ...TAPS.map((x) => click(x, 0.5)), ...[at("map"), at("scripts"), at("sounds")].map((x) => coin(x + 0.25, 0.16)),

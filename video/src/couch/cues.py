@@ -4,8 +4,9 @@ H = os.path.dirname(os.path.abspath(__file__))
 cues = {
     "start": "hold",
     "gestures": [
-        [0.0, "hold", {"hold": 2.6}],
-        [["one", 1], "oneR", {"hold": 0.6}],
+        [0.0, "hold", {"hold": 2.2}],
+        ["Save", "you", {"hold": 0.6}],
+        [["one", 2], "oneR", {"hold": 0.6}],
         ["Go", "aimR", {"hold": 2.0}],
         ["account", "thumbs2", {"hold": 1.1}],
         ["two", "twoR", {"hold": 0.5}],

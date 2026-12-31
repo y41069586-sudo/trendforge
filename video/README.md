@@ -225,9 +225,9 @@ Ruhige, sonnige Flächen, Instrument Sans, ein Gedanke pro Bild. Der Hund wächs
 - Echte Bildschirme in `public/props/dog/real/` und `page0.jpg`/`page1.jpg` (nicht eingecheckt). `page*` sind Aufnahmen von risebrick.com/en/skill. `real/` stammt aus Roblox/creator-docs (Lizenz CC BY 4.0), teils zugeschnitten und bearbeitet. Im Film steht „Screen: Roblox docs“, die Quelle samt Lizenz gehört in die Videobeschreibung.
 - Stimme: `public/voiceover/dog.wav` (ElevenLabs, nicht eingecheckt).
 
-## TikTok „How to create Roblox games with AI“ mit dem Sofa-Spiel (`CatchMyCouch`, 1080×1920, 60 fps, 43 s)
+## TikTok „How to create Roblox games with AI“ mit dem Sofa-Spiel (`CatchMyCouch`, 1080×1920, 60 fps, 44 s)
 Drei Schritte durch Risebrick, dann unser Spiel „Catch My Couch!“, am Ende „Not out yet, join the waitlist“. Dateien in `src/couch/`. **Ruhig halten (Owner, 31.12.: „alles passiert Ultra schnell“):** immer nur eine Sache auf einmal, weiche Wege ohne Wackeln und Zoom-Stöße, kurzes Atemholen statt langer Pausen („zu starke Pausen“), das Spiel mit höchstens einem weichen Schnitt.
-- **Stimme:** ElevenLabs „James“ (eleven_v4), ein Take. `python3 src/couch/voice.py <take.mp3>` lässt ihm sein Tempo, nimmt „Save this!“ heraus, setzt kurze Pausen, wo das Bild sie braucht, und schreibt `words.json`. Kostenloses Konto: keine kommerzielle Lizenz, vor dem Posten klären.
+- **Stimme:** ElevenLabs „James“ (eleven_v4), ein Take. `python3 src/couch/voice.py <take.mp3>` lässt ihm sein Tempo, setzt kurze Pausen, wo das Bild sie braucht, und schreibt `words.json`. Kostenloses Konto: keine kommerzielle Lizenz, vor dem Posten klären.
 - **Spielszenen:** `engine/film-job.json` (Seed 2, 60 Bilder/s, Hochformat) → GitHub zeichnet → die Bilder nach `public/film/couch/g/#####.jpg`. Blender-Vorschau, nie Studio, steht so im Bild. Möbel, Laster, Karte, Codezeilen und Klänge stammen aus demselben Spiel.
 - **Website:** echte Klicks und Tippen im lokalen Build (Demo-Konto `player@example.com`), Bild für Bild nach `public/film/couch/site/`. Das Spiel entstand aus derselben Idee über die Engine, nicht über genau diese Klicks, deshalb „Sneak peek“.
 - **Figur:** `cues.py` → `anim.json` → `mascot-render.yml`. Rendern: `PARTS="0 1 … 11" node scripts/two-render.mjs <out> CatchMyCouch couch 12`, Ton einzeln mit `node scripts/two-sound.mjs <out.wav> CatchMyCouch`.
