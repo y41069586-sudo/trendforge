@@ -206,7 +206,7 @@ test("answers to the questions become part of the order", async () => {
 
 test("a build runs from click to file and only its owner gets it", async () => {
   await order("Throw a pie across the sea and collect crabs");
-  const w = engine(`say({stage:"static"});await wait(3500);const f=base+"/game.rbxlx";writeFileSync(f,"<roblox>"+request.prompt+request.budgetUsd);say({status:"local-pass",file:f,checks:[{gate:"boot",ok:true}],notes:["Set by the sea."],acceptance:{customer:{ok:true},quality:{ok:false},technical:{ok:true}},evidence:{looks:"nobody saw it"},cost:{usd:0,inputTokens:0}})`);
+  const w = engine(`say({stage:"static"});await wait(3500);const f=base+"/game.rbxlx";writeFileSync(f,"<roblox>"+request.prompt+request.budgetUsd);say({status:"local-pass",file:f,checks:[{gate:"boot",ok:true}],notes:["Set by the sea."],open:["A lighthouse that answers"],acceptance:{customer:{ok:true},quality:{ok:false},technical:{ok:true}},evidence:{looks:"nobody saw it"},cost:{usd:0,inputTokens:0}})`);
   assert.equal(await w.step(), true);
   const link = page.getByRole("link", { name: "Download file" });
   await link.waitFor();
@@ -216,6 +216,7 @@ test("a build runs from click to file and only its owner gets it", async () => {
   const judged = await text();
   assert.match(judged, /Is it your idea\?\s*Yes\s*Is it good\?\s*Not yet\s*Does all of it work\?\s*Yes/);
   assert.match(judged, /Nobody has played it in Roblox Studio yet[\s\S]*Nobody saw what it looks like/);
+  assert.match(judged, /Still missing from your idea\s*A lighthouse that answers\s*None of it was dropped/);
   await shot("build-done");
   const href = await link.getAttribute("href");
   const file = await page.request.get(site + href);

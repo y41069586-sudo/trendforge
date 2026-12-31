@@ -4,6 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { knowhow, shelves } from "./knowhow.ts";
+import { engineMark } from "./gates.ts";
 import type { Model } from "./llm.ts";
 import { meter } from "./meter.ts";
 import { Project } from "./project.ts";
@@ -52,6 +53,30 @@ test("files are written, searched, changed in one place and compared", async () 
     use("write_file", { path: "game.json", content: "{" }),
     /JSON/,
   );
+});
+
+test("what passed is not played again after a restart, unless anything has changed", async () => {
+  const full = (p: Project) => workbench(p).use("check", { stage: "full" });
+  const first = fresh();
+  // A made-up check, so it is plain whether the answer was looked up or worked out.
+  const gates = [{ gate: "made-up", ok: true, findings: [] }];
+  first.version("one", true, 0, [], { mark: engineMark(), gates });
+  // Another day, another machine: only what `pack` carries is there.
+  const dir = mkdtempSync(join(tmpdir(), "workbench-"));
+  const next = Project.unpack(join(dir, "a"), first.pack(), "go on");
+  assert.match((await full(next)).text, /made-up/);
+
+  // Another engine may judge differently.
+  const old = fresh();
+  old.version("one", true, 0, [], { mark: "an older engine", gates });
+  assert.doesNotMatch((await full(old)).text, /made-up/);
+  // One letter more is another game.
+  next.files.set("notes.md", "x");
+  assert.doesNotMatch((await full(next)).text, /made-up/);
+  // What failed is looked at again, it may have been the machine.
+  const bad = fresh();
+  bad.version("one", false, 0, ["made-up"], { mark: engineMark(), gates });
+  assert.doesNotMatch((await full(bad)).text, /made-up/);
 });
 
 test("what no other system knows of is found", () => {

@@ -14,10 +14,17 @@ export function rates(env: NodeJS.ProcessEnv = process.env) {
   // Kept for an hour instead of five minutes. Dearer to write, so it only pays
   // when the bill shows how much the pauses cost (spent in meter.ts).
   const hour = cache && env.RISEBRICK_CACHE_TTL === "1h";
-  const writeHour = hour
-    ? rate.parse(env.RISEBRICK_CACHE_WRITE_HOUR_USD)
-    : undefined;
-  return { input, output, write, read, cache, hour, writeHour } as Prices;
+  return {
+    input,
+    output,
+    write,
+    read,
+    cache,
+    hour,
+    ...(hour
+      ? { writeHour: rate.parse(env.RISEBRICK_CACHE_WRITE_HOUR_USD) }
+      : {}),
+  } as Prices;
 }
 export type Prices = {
   input: number;

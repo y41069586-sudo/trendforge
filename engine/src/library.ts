@@ -17,13 +17,30 @@ import { z } from "zod";
 import { SystemId } from "./spec.ts";
 
 type FieldDef =
-  | { type: "number" | "integer"; min?: number; max?: number; default?: number; description: string }
-  | { type: "string"; maxLength?: number; default?: string; description: string }
+  | {
+      type: "number" | "integer";
+      min?: number;
+      max?: number;
+      default?: number;
+      description: string;
+    }
+  | {
+      type: "string";
+      maxLength?: number;
+      default?: string;
+      description: string;
+    }
   | { type: "boolean"; default?: boolean; description: string }
   | { type: "enum"; values: string[]; default?: string; description: string }
   | { type: "color"; default?: string; description: string }
   | { type: "vector3"; default?: [number, number, number]; description: string }
-  | { type: "list"; items: FieldDef; maxItems?: number; default?: unknown[]; description: string }
+  | {
+      type: "list";
+      items: FieldDef;
+      maxItems?: number;
+      default?: unknown[];
+      description: string;
+    }
   | { type: "object"; fields: Record<string, FieldDef>; description: string };
 
 const FieldDef: z.ZodType<FieldDef> = z.lazy(() =>
@@ -41,7 +58,11 @@ const FieldDef: z.ZodType<FieldDef> = z.lazy(() =>
       default: z.string().optional(),
       description: z.string(),
     }),
-    z.object({ type: z.literal("boolean"), default: z.boolean().optional(), description: z.string() }),
+    z.object({
+      type: z.literal("boolean"),
+      default: z.boolean().optional(),
+      description: z.string(),
+    }),
     z.object({
       type: z.literal("enum"),
       values: z.array(z.string()).min(1),
@@ -50,7 +71,10 @@ const FieldDef: z.ZodType<FieldDef> = z.lazy(() =>
     }),
     z.object({
       type: z.literal("color"),
-      default: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+      default: z
+        .string()
+        .regex(/^#[0-9a-fA-F]{6}$/)
+        .optional(),
       description: z.string(),
     }),
     z.object({
@@ -89,21 +113,29 @@ export type LibrarySystem = SystemManifest & {
   sides: { server: boolean; client: boolean; shared: boolean };
 };
 
-export const LIBRARY_DIR = fileURLToPath(new URL("../library/", import.meta.url));
+export const LIBRARY_DIR = fileURLToPath(
+  new URL("../library/", import.meta.url),
+);
 
 export function loadLibrary(root = LIBRARY_DIR): Map<string, LibrarySystem> {
   const systems = new Map<string, LibrarySystem>();
   for (const category of readdirSync(root, { withFileTypes: true })) {
     if (!category.isDirectory()) continue;
-    for (const entry of readdirSync(join(root, category.name), { withFileTypes: true })) {
+    for (const entry of readdirSync(join(root, category.name), {
+      withFileTypes: true,
+    })) {
       if (!entry.isDirectory()) continue;
       const dir = join(root, category.name, entry.name);
       const manifestPath = join(dir, "system.json");
       if (!existsSync(manifestPath)) continue;
-      const manifest = SystemManifest.parse(JSON.parse(readFileSync(manifestPath, "utf8")));
+      const manifest = SystemManifest.parse(
+        JSON.parse(readFileSync(manifestPath, "utf8")),
+      );
       const expected = `${category.name}/${entry.name}`;
       if (manifest.id !== expected) {
-        throw new Error(`${manifestPath}: id "${manifest.id}" passt nicht zum Ordner "${expected}"`);
+        throw new Error(
+          `${manifestPath}: id "${manifest.id}" passt nicht zum Ordner "${expected}"`,
+        );
       }
       const sides = {
         server: existsSync(join(dir, "server.luau")),
@@ -111,7 +143,9 @@ export function loadLibrary(root = LIBRARY_DIR): Map<string, LibrarySystem> {
         shared: existsSync(join(dir, "shared.luau")),
       };
       if (!sides.server && !sides.client && !sides.shared) {
-        throw new Error(`${dir}: braucht server.luau, client.luau oder shared.luau`);
+        throw new Error(
+          `${dir}: braucht server.luau, client.luau oder shared.luau`,
+        );
       }
       systems.set(manifest.id, { ...manifest, dir, sides });
     }
@@ -127,7 +161,8 @@ export function resolveConfig(
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(input)) {
-    if (!Object.hasOwn(fields,key)) throw new ConfigError(`${path}.${key}: unbekanntes Feld`);
+    if (!Object.hasOwn(fields, key))
+      throw new ConfigError(`${path}.${key}: unbekanntes Feld`);
   }
   for (const [key, def] of Object.entries(fields)) {
     const value = resolveField(def, input[key], `${path}.${key}`);
@@ -139,26 +174,33 @@ export function resolveConfig(
 function resolveField(def: FieldDef, value: unknown, path: string): unknown {
   if (value === undefined) {
     if (def.type === "object") return resolveConfig(def.fields, {}, path);
-    if (def.default === undefined) throw new ConfigError(`${path}: fehlt (kein Standardwert)`);
+    if (def.default === undefined)
+      throw new ConfigError(`${path}: fehlt (kein Standardwert)`);
     value = structuredClone(def.default);
   }
   switch (def.type) {
     case "number":
     case "integer": {
-      if (typeof value !== "number" || !Number.isFinite(value)) throw new ConfigError(`${path}: Zahl erwartet`);
-      if (def.type === "integer" && !Number.isInteger(value)) throw new ConfigError(`${path}: Ganzzahl erwartet`);
-      if (def.min !== undefined && value < def.min) throw new ConfigError(`${path}: mindestens ${def.min}`);
-      if (def.max !== undefined && value > def.max) throw new ConfigError(`${path}: höchstens ${def.max}`);
+      if (typeof value !== "number" || !Number.isFinite(value))
+        throw new ConfigError(`${path}: Zahl erwartet`);
+      if (def.type === "integer" && !Number.isInteger(value))
+        throw new ConfigError(`${path}: Ganzzahl erwartet`);
+      if (def.min !== undefined && value < def.min)
+        throw new ConfigError(`${path}: mindestens ${def.min}`);
+      if (def.max !== undefined && value > def.max)
+        throw new ConfigError(`${path}: höchstens ${def.max}`);
       return value;
     }
     case "string":
-      if (typeof value !== "string") throw new ConfigError(`${path}: Text erwartet`);
+      if (typeof value !== "string")
+        throw new ConfigError(`${path}: Text erwartet`);
       if (def.maxLength !== undefined && value.length > def.maxLength) {
         throw new ConfigError(`${path}: höchstens ${def.maxLength} Zeichen`);
       }
       return value;
     case "boolean":
-      if (typeof value !== "boolean") throw new ConfigError(`${path}: true/false erwartet`);
+      if (typeof value !== "boolean")
+        throw new ConfigError(`${path}: true/false erwartet`);
       return value;
     case "enum":
       if (typeof value !== "string" || !def.values.includes(value)) {
@@ -171,16 +213,23 @@ function resolveField(def: FieldDef, value: unknown, path: string): unknown {
       }
       return value;
     case "vector3":
-      if (!Array.isArray(value) || value.length !== 3 || !value.every((n) => typeof n === "number" && Number.isFinite(n))) {
+      if (
+        !Array.isArray(value) ||
+        value.length !== 3 ||
+        !value.every((n) => typeof n === "number" && Number.isFinite(n))
+      ) {
         throw new ConfigError(`${path}: Vektor als [x, y, z] erwartet`);
       }
       return value;
     case "list": {
-      if (!Array.isArray(value)) throw new ConfigError(`${path}: Liste erwartet`);
+      if (!Array.isArray(value))
+        throw new ConfigError(`${path}: Liste erwartet`);
       if (def.maxItems !== undefined && value.length > def.maxItems) {
         throw new ConfigError(`${path}: höchstens ${def.maxItems} Einträge`);
       }
-      return value.map((item, i) => resolveField(def.items, item, `${path}[${i}]`));
+      return value.map((item, i) =>
+        resolveField(def.items, item, `${path}[${i}]`),
+      );
     }
     case "object":
       if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -191,15 +240,23 @@ function resolveField(def: FieldDef, value: unknown, path: string): unknown {
 }
 
 /** Every model a config names, as far as its manifest says that the field is one. */
-export function namedModels(def: FieldDef, value: unknown, path: string): { path: string; name: string }[] {
+export function namedModels(
+  def: FieldDef,
+  value: unknown,
+  path: string,
+): { path: string; name: string }[] {
   if (def.type === "list" && Array.isArray(value))
     return value.flatMap((v, i) => namedModels(def.items, v, `${path}[${i}]`));
   if (def.type === "object" && value && typeof value === "object")
     return Object.entries(def.fields).flatMap(([k, f]) =>
       namedModels(f, (value as Record<string, unknown>)[k], `${path}.${k}`),
     );
-  const own = def.type === "string" && /^(Model of|Key in) world\.site\.models/.test(def.description);
-  return own && typeof value === "string" && value ? [{ path, name: value }] : [];
+  const own =
+    def.type === "string" &&
+    /^(Model of|Key in) world\.site\.models/.test(def.description);
+  return own && typeof value === "string" && value
+    ? [{ path, name: value }]
+    : [];
 }
 
 export class ConfigError extends Error {
@@ -210,15 +267,22 @@ export class ConfigError extends Error {
  * Adds missing dependencies and returns the systems in load order
  * (dependencies first). Throws on unknown ids and cycles.
  */
-export function resolveOrder(requested: string[], library: Map<string, LibrarySystem>): string[] {
+export function resolveOrder(
+  requested: string[],
+  library: Map<string, LibrarySystem>,
+): string[] {
   const order: string[] = [];
   const state = new Map<string, "visiting" | "done">();
   const visit = (id: string, from: string) => {
     const system = library.get(id);
-    if (!system) throw new ConfigError(`${from}: System "${id}" gibt es nicht in der Bibliothek`);
+    if (!system)
+      throw new ConfigError(
+        `${from}: System "${id}" gibt es nicht in der Bibliothek`,
+      );
     const s = state.get(id);
     if (s === "done") return;
-    if (s === "visiting") throw new ConfigError(`Zyklische Abhängigkeit bei "${id}"`);
+    if (s === "visiting")
+      throw new ConfigError(`Zyklische Abhängigkeit bei "${id}"`);
     state.set(id, "visiting");
     for (const dep of system.dependsOn) visit(dep, id);
     state.set(id, "done");
@@ -227,3 +291,6 @@ export function resolveOrder(requested: string[], library: Map<string, LibrarySy
   for (const id of requested) visit(id, "spec.systems");
   return order;
 }
+
+/** RISEBRICK_LIBRARY=off hides the building blocks from the developer. Only for measuring what they are worth. */
+export const withoutLibrary = () => process.env.RISEBRICK_LIBRARY === "off";

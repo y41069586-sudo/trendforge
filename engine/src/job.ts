@@ -133,6 +133,7 @@ process.once("message", async (message) => {
     const notes = existsSync(reference)
       ? (JSON.parse(readFileSync(reference, "utf8")).choices ?? [])
       : [];
+    const open = "open" in report ? report.open : [];
     process.send?.({
       status: report.status,
       build: report.id,
@@ -144,11 +145,19 @@ process.once("message", async (message) => {
       ...("acceptance" in report
         ? { acceptance: report.acceptance, evidence: report.evidence }
         : {}),
+      ...(open.length ? { open: open.slice(0, 20) } : {}),
       // Whoever gets a game with a flaw learns it from us, not from players.
       notes: [
         ...notes,
         ...(report.status === "local-pass" && !report.ready
-          ? [draftNote(languageOf(request.prompt), report.look, report.flaws)]
+          ? [
+              draftNote(
+                languageOf(request.prompt),
+                report.look,
+                // Those have a list of their own.
+                (report.flaws ?? []).filter((f) => !open.includes(f)),
+              ),
+            ]
           : []),
       ],
       // No plan covers the idea without a model. That is not a broken build.

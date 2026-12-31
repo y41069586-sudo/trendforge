@@ -430,6 +430,14 @@ export async function deliver(
     pack,
     gates,
     issues,
+    /** Wished for and not shown to be there yet. The customer goes on from here. */
+    open: [
+      ...book.criteria.filter((c) => !c.proof),
+      // Stopped so early that nobody had written them down as criteria.
+      ...(book.customer ? criteriaOf(book.customer) : []).filter(
+        (c) => !book.criteria.some((x) => x.id === c.id),
+      ),
+    ].map((c) => c.what),
     versions: book.versions.length,
     turns: book.turns,
     reviews: book.reviews,

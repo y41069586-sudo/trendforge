@@ -667,6 +667,35 @@ function libraryMark(): string {
     }
   return mark.digest("hex");
 }
+let engine: string | undefined;
+/**
+ * What a passed check depends on besides the game: our code, the building blocks,
+ * the scripts, Roblox's own definitions and the versions of the tools. By content,
+ * so it means the same on another machine. Read once, a running engine does not
+ * change under itself.
+ */
+export function engineMark(): string {
+  if (engine) return engine;
+  const mark = createHash("sha256");
+  const add = (name: string, path: string) =>
+    mark.update(name + "\0").update(readFileSync(path));
+  for (const part of ["library", "runtime", "scripts", "src"])
+    for (const f of (
+      readdirSync(join(ENGINE_DIR, part), { recursive: true }) as string[]
+    ).sort())
+      if (
+        !/\.test\.|__pycache__/.test(f) &&
+        statSync(join(ENGINE_DIR, part, f)).isFile()
+      )
+        add(`${part}/${f}`, join(ENGINE_DIR, part, f));
+  for (const f of ["selene.toml", "roblox.yml"]) add(f, join(ENGINE_DIR, f));
+  if (process.env.RISEBRICK_TYPES) add("types", process.env.RISEBRICK_TYPES);
+  for (const tool of ["selene", "rojo", "lune", "luau-lsp"])
+    mark.update(
+      `${tool} ${spawnSync(tool, ["--version"], { encoding: "utf8" }).stdout}\n`,
+    );
+  return (engine = mark.digest("hex").slice(0, 32));
+}
 let proved: { mark: string; results: GateResult[] } | undefined;
 /**
  * Lint and tests of the whole library, started before the gates of a game and read

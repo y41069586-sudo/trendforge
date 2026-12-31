@@ -1,13 +1,91 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import make from "../fixtures/developer/model.ts";
 import { readLearned } from "./learned.ts";
-import { summary, trials, tryOut } from "./trial.ts";
+import {
+  blindfold,
+  compare,
+  inArm,
+  summary,
+  trials,
+  tryOut,
+  type TrialResult,
+} from "./trial.ts";
+import { system } from "./developer.ts";
+
+test("an arm changes one thing, puts it back, and says when it is no other way", async () => {
+  const before = { ...process.env };
+  delete process.env.RISEBRICK_MODELS;
+  const { REPEAT, LIBRARY } = await inArm("D", async () => ({
+    REPEAT: process.env.RISEBRICK_REPEAT,
+    LIBRARY: system().includes("THE LIBRARY"),
+  }));
+  assert.deepEqual([REPEAT, LIBRARY], ["on", false]);
+  assert.ok(system().includes("THE LIBRARY"));
+  assert.equal(process.env.RISEBRICK_REPEAT, before.RISEBRICK_REPEAT);
+  await assert.rejects(
+    inArm("C", async () => {}),
+    /needs RISEBRICK_MODELS/,
+  );
+  await assert.rejects(
+    inArm("B", async () => {
+      throw Error("broke");
+    }),
+    /broke/,
+  );
+  assert.equal(process.env.RISEBRICK_REPEAT, before.RISEBRICK_REPEAT);
+});
+
+test("a comparison counts drafts, needs the same tasks and names no winner from few", () => {
+  const one = (id: string, arm: "A" | "E", usd: number, ready = true) =>
+    ({
+      id,
+      arm,
+      usd,
+      ready,
+      scripted: false,
+      human: null,
+      wishes: { proven: 1, all: 2 },
+    }) as unknown as TrialResult;
+  const all = [
+    one("bees", "A", 10),
+    one("bees", "E", 4),
+    one("metal", "A", 10),
+    one("metal", "E", 6, false),
+    one("kites", "E", 1),
+  ];
+  const c = compare([...all, { ...all[0], scripted: true, usd: 0 }]);
+  assert.deepEqual(
+    c.rows.map((r) => [r.arm, r.tasks, r.finished, r.usdPerFinished]),
+    [
+      ["A", 2, 2, 10],
+      ["E", 3, 2, 5.5],
+    ],
+  );
+  assert.equal(c.shared, 2);
+  assert.deepEqual(c.cheaperThanA, { E: 2 });
+  assert.match(c.says, /Too few/);
+
+  const base = mkdtempSync(join(tmpdir(), "trial-"));
+  mkdirSync(join(base, "A/bees"), { recursive: true });
+  writeFileSync(join(base, "A/bees/game.rbxlx"), "A");
+  const names = blindfold(base, all.slice(0, 2));
+  assert.deepEqual(names.sort(), ["bees-1", "bees-2"]);
+  const key = JSON.parse(readFileSync(join(base, "blind-key.json"), "utf8"));
+  assert.deepEqual(Object.values(key).sort(), ["A", "E"]);
+  assert.deepEqual(readdirSync(join(base, "blind")).sort(), names);
+});
 
 test("the tasks kept back are nowhere else in the engine", () => {
   const all = trials();

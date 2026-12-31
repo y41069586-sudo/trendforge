@@ -378,5 +378,13 @@ export function meter(
         (end - Date.now()) / (o.minutes * 60_000),
       ),
     );
-  return { ask, send, left, signal, cost, dry: () => dry };
+  return {
+    ask,
+    send,
+    left,
+    signal,
+    cost,
+    dry: () => dry,
+    agreedUsd: o.budgetUsd,
+  };
 }

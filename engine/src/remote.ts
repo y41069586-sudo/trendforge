@@ -63,6 +63,8 @@ type Message = {
   /** Whether it is theirs, good and working, and what kind of proof there is. */
   acceptance?: unknown;
   evidence?: unknown;
+  /** Wishes that are not in the game yet. */
+  open?: string[];
   reason?: string;
   cost?: Cost;
 };
@@ -299,6 +301,7 @@ export function remote(options: RemoteOptions) {
             ...(last.acceptance
               ? { acceptance: last.acceptance, evidence: last.evidence }
               : {}),
+            ...(last.open?.length ? { open: last.open } : {}),
             notes: [
               ...(last.notes ?? []),
               ...(job.change && !existsSync(packed)

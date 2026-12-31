@@ -28,6 +28,7 @@ import { judged, playFun, reportOf, storyOf } from "./fun.ts";
 import {
   ENGINE_DIR,
   rojoGate,
+  engineMark,
   runGates,
   seleneGate,
   typeGate,
@@ -45,7 +46,7 @@ import {
 import { compileWith } from "./invent.ts";
 import { Beat, holesIn, Journey, tellJourney, type Walked } from "./journey.ts";
 import { knowhow, shelves } from "./knowhow.ts";
-import { loadLibrary } from "./library.ts";
+import { loadLibrary, withoutLibrary } from "./library.ts";
 import type { Seen } from "./llm.ts";
 import type { Overlooked } from "./overlooked.ts";
 import { paint, strip } from "./paint.ts";
@@ -739,10 +740,23 @@ export function workbench(
   let checked: { digest: string; gates: GateResult[] } | undefined;
   function check(full: boolean, why = ""): GateResult[] {
     if (full && checked?.digest === project.digest) return checked.gates;
+    // Also after a restart, on another machine or back at an earlier version. Only
+    // what passed counts, and only while the engine is still the same.
+    const mark = full ? engineMark() : "";
+    const known = full
+      ? book.versions.find(
+          (v) =>
+            v.digest === project.digest && v.green && v.proof?.mark === mark,
+        )?.proof?.gates
+      : undefined;
     const spec = specOf(project.files);
     const result = writeProject(spec, build);
     let gates: GateResult[];
-    if (full) gates = runGates(result);
+    if (known) {
+      // The game itself still has to be there.
+      const rojo = rojoGate(result);
+      gates = rojo.ok ? known : [rojo];
+    } else if (full) gates = runGates(result);
     else {
       gates = [seleneGate(result.projectDir)];
       if (process.env.RISEBRICK_TYPES)
@@ -763,10 +777,11 @@ export function workbench(
         passed(gates),
         scenarios,
         failed,
+        passed(gates) ? { mark, gates } : undefined,
       );
       project.note(
         "check",
-        `version ${v.n}: ${v.green ? "everything passes" : "fails " + failed.join(", ")}`,
+        `version ${v.n}${known ? ", the same files as checked before" : ""}: ${v.green ? "everything passes" : "fails " + failed.join(", ")}`,
       );
     }
     return gates;
@@ -1783,6 +1798,7 @@ return S
       return cut(readPage(page, where), 40_000);
     },
     search_library: ({ query }) => {
+      if (withoutLibrary()) throw Error("There is no library in this build");
       const item = loadLibrary().get(query);
       if (item) {
         const { id, summary, config, dependsOn } = item;
@@ -1805,6 +1821,7 @@ return S
       });
     },
     read_library: ({ id, side }) => {
+      if (withoutLibrary()) throw Error("There is no library in this build");
       if (id.startsWith("ability/")) {
         const one = loadAbilities().find((a) => "ability/" + a.id === id);
         if (!one) throw Error("There is no " + id);

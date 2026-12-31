@@ -28,6 +28,7 @@ type Finish = {
   report: {
     checks: { gate: string; ok: boolean }[];
     notes: string[];
+    open?: string[];
     acceptance?: Acceptance;
     evidence?: Record<string, string>;
   };
@@ -269,6 +270,9 @@ test(
       [poor.ok, poor.resumable, poor.error],
       [false, true, "credits_used"],
     );
+    // What was wished for and is not there yet is named, not lost.
+    assert.ok(poor.report.open?.length);
+    assert.equal(web.done[0].report.open, undefined);
     assert.ok(web.stored.has("/files/four/project.json"));
     assert.ok(!web.stored.has("/files/four/game.rbxlx"));
     // Going on is no new wish, and nothing that was promised is dropped.

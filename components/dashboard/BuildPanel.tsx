@@ -318,6 +318,19 @@ export function BuildPanel({
             ))}
           </ul>
         )}
+        {live && state === "done" && Boolean(build?.report?.open?.length) && (
+          <div className="mt-5 border-t border-white/[0.07] pt-4">
+            <h3 className="text-display text-[1.05rem] font-black text-fg">{de ? "Das fehlt noch von deiner Idee" : "Still missing from your idea"}</h3>
+            <ul className="mt-2 grid list-disc gap-1.5 pl-5 text-[14px] leading-relaxed text-fg-2 marker:text-subtle">
+              {build!.report!.open!.map((o) => (
+                <li key={o}>{o}</li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
+              {de ? "Nichts davon ist gestrichen. Unter Meine Spiele baust du mit „Ändern“ daran weiter, auch mit den Credits vom nächsten Monat." : "None of it was dropped. Under My games you go on with “Change”, also with next month’s credits."}
+            </p>
+          </div>
+        )}
         {(failed || (live && state === "running")) && (
           <div className="pt-5">
             <Button variant="secondary" onClick={() => (failed ? onReset() : void cancelBuild(run!.build!))}>

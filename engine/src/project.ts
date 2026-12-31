@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import { partsOf, type Direction, type Look, type Part } from "./imagine.ts";
 import type { Acceptance } from "./acceptance.ts";
+import type { GateResult } from "./gates.ts";
 import type { Journey, Walked } from "./journey.ts";
 import type { Overlooked } from "./overlooked.ts";
 import { wished, type Vision } from "./vision.ts";
@@ -267,6 +268,8 @@ export type Version = {
   green: boolean;
   scenarios: number;
   failed?: string[];
+  /** The checks that passed and what they were made with. A failure is never kept, it may have been the machine. */
+  proof?: { mark: string; gates: GateResult[] };
   at: string;
 };
 export type Entry = { at: number; kind: string; text: string };
@@ -468,11 +471,17 @@ export class Project {
     if (this.book.log.length > 400)
       this.book.log.splice(0, this.book.log.length - 400);
   }
-  version(why: string, green: boolean, scenarios: number, failed?: string[]) {
+  version(
+    why: string,
+    green: boolean,
+    scenarios: number,
+    failed?: string[],
+    proof?: Version["proof"],
+  ) {
     const last = this.book.versions.at(-1);
     const { digest } = this;
     if (last?.digest === digest) {
-      Object.assign(last, { green, scenarios, failed });
+      Object.assign(last, { green, scenarios, failed, proof });
       this.store();
       return last;
     }
@@ -483,6 +492,7 @@ export class Project {
       green,
       scenarios,
       ...(failed?.length ? { failed } : {}),
+      ...(proof ? { proof } : {}),
       at: new Date().toISOString(),
     };
     mkdirSync(join(this.dir, "versions"), { recursive: true });
