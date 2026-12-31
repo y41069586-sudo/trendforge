@@ -480,6 +480,9 @@ create or replace function claim_generation(p_worker text, p_seconds int default
 language plpgsql security definer set search_path = '' as $$
 declare job public.generations; run public.generation_runs;
 begin
+  -- One worker after the other. Otherwise two that ask in the same moment do not
+  -- see each other's choice yet and start two builds of one customer.
+  perform pg_advisory_xact_lock(hashtext('claim_generation'));
   perform public.sweep_builds();
   -- One build per customer at a time, oldest first.
   select g.* into job from public.generations g

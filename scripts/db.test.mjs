@@ -140,6 +140,24 @@ test("workers never share a build, crashes are retried once", async () => {
   assert.equal(db.sql(`select status, error is not null from generations where id = '${mine.id}';`), "failed|t");
 });
 
+test("two workers in the same moment cannot start two builds of one customer", async () => {
+  const mia = user("mia@example.com");
+  subscribe(mia, "solo");
+  const ids = [build(mia, "mia-000001"), build(mia, "mia-000002")];
+  db.sql(`update generations set created_at = '2000-01-01' where user_id = '${mia}';`);
+  // The first one has taken its build but has not committed yet when the second one asks.
+  const slow = new Promise((done) => spawn("psql", ["-h", db.dir, "-U", "postgres", "-XqAt", "-c", "select claim_generation('slow'); select pg_sleep(1);"]).on("close", done));
+  let busy = "0";
+  for (let i = 0; i < 100 && busy === "0"; i++) busy = db.sql("select count(*) from pg_stat_activity where wait_event = 'PgSleep';");
+  assert.equal(busy, "1");
+  const second = claim("quick");
+  await slow;
+  assert.ok(!ids.includes(second?.id), "a second build of the same customer was started");
+  assert.equal(db.sql(`select count(*) from generations where user_id = '${mia}' and status = 'running';`), "1");
+  if (second) db.sql(`update generations set status = 'queued' where id = '${second.id}';`);
+  db.sql(`delete from auth.users where id = '${mia}';`);
+});
+
 test("costs stay on record, a cancelled build cannot finish", () => {
   const cara = user("cara@example.com");
   subscribe(cara, "solo");
