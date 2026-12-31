@@ -99,6 +99,15 @@ const Form = z.strictObject({
   /** Takes away instead of adding: mouths, holes. */
   cut: z.boolean().optional(),
 });
+/** size is as wide as the largest heads, deep how far they stand out of the form in
+    parts of it, below base they only ripple, color is the shade between them. */
+const Billow = z.strictObject({
+  size: n.min(0.2).max(60),
+  deep: n.min(0.05).max(0.6).optional(),
+  base: n.optional(),
+  seed: z.int().min(0).max(9999).optional(),
+  color: hex.optional(),
+});
 const Paint = z.strictObject({
   paint: z.enum(["patch", "bands", "dots"]),
   form: z.enum(["ball", "box", "can"]).optional(),
@@ -310,6 +319,8 @@ const Piece = z.discriminatedUnion("kind", [
     paints: z.array(Paint).max(16).optional(),
     cells: z.int().min(8).max(110).optional(),
     fold: n.min(0.05).max(5).optional(),
+    /** Heads on heads on heads: clouds, steam, smoke, foam, treetops. */
+    billow: Billow.optional(),
     tris,
   }),
   z.strictObject({
@@ -413,7 +424,7 @@ export const figureHow = [
   "Dolls, mannequins, statues and beings with only the shape of a person are sculpted, never blocks with a ball on top: head 1/6 to 1/7 of the height, 1/3 only for toys, a brow, sockets cut out with a wide melt, a nose, slim arms that bend, hands with fingers. Hair as a dark bed with 20 to 30 tubes over it, thick 0.15 to 0.03, melt 0.02, each in another tone. Such a piece may use cells 110 and 3000 to 4000 tris.",
   "The body of a plane, ship, train, car, rocket or submarine is one piece of kind hull: rings from the front to the back [z, y, half width, up, down] with many rings where it curves (a nose ends in a ring of width 0, the three before it 0.5, 2 and 5 studs behind it), areas for windows (clear 0.4 to 0.9, edge as frame, deep as thickness), doors (open), paint and stripes, drawn as seen from side, front or back, repeated with count and every. inside [colour, thickness] if somebody is in it. A wing, fin or blade is a hull too: rings along its length, a sixth number moves the middle sideways for the sweep, tilt [0,90,0] lays its length to +x (its front is then +x of the drawing), mirror makes the other one. Look at how real ones are built: windows are small against the body, noses round and lower than the middle.",
   "Furniture is joined like the real one, never boxes side by side. A door or panel: two stiles and two or three rails as blocks (round 0.06), a field set back between them, a raised panel with round 0.09 on it, slats tilted by 36 degrees where one looks through. Under it a plinth and turned feet, on top a cornice of two or three blocks that reach out further each time. Legs, columns, knobs, feet, vases and bells are lathes with 6 to 11 rings that swell and narrow. Knobs, hinges, plates and corners are Metal in another colour.",
-  "Upholstery is soft: a box (round 0.28) with an egg on it (melt 0.3) for each cushion, a back of 6 to 16 eggs in rows (melt 0.07) with a brass knob between them, arms that end in a roll. Cloth hangs over an edge as one soft piece. Cast iron and wire are tubes with 3 to 7 points. Crates are single boards in three or four browns with a post, a diagonal and iron corners, steps 1. A ribbon or a tape is a row of short flat blocks along a spiral. Plants: one tube for the stem of a leaf and nine thin tubes on each side. A cloud is one soft piece, never a heap of balls: a broad flat body and two or three hills (melt 2.4), then 30 small heads that sit on its skin (melt 0.9), dark below and paler the higher they are.",
+  "Upholstery is soft: a box (round 0.28) with an egg on it (melt 0.3) for each cushion, a back of 6 to 16 eggs in rows (melt 0.07) with a brass knob between them, arms that end in a roll. Cloth hangs over an edge as one soft piece. Cast iron and wire are tubes with 3 to 7 points. Crates are single boards in three or four browns with a post, a diagonal and iron corners, steps 1. A ribbon or a tape is a row of short flat blocks along a spiral. Plants: one tube for the stem of a leaf and nine thin tubes on each side. A cloud, steam, smoke, foam or a full treetop is one soft piece with billow, never a heap of balls: 4 to 9 broad eggs of unequal size that melt widely (a third of their height) make the outline, billow grows the heads on it (size a fifth to a third of the height, deep 0.35 to 0.5, base just above a flat bottom, color the shade in the folds), cells 110 and tris 5000 or more, each egg darker below and paler above. What kind it is shows in the outline: fair weather is low and broad with a flat bottom, a storm towers up on a dark base and spreads flat and wide at the top, mist is a long thin bank.",
   "A wall, table or panel with a hole is one flat soft form with a cut form in it (cells 100 or more, plain true), never strips side by side: pieces that share a plane flicker and turn black where they overlap.",
   "A strong outline comes first. Where the art direction exaggerates, one part is far too big (head, claws, wings, jaw) and the rest small, where it is true to life the outline comes from right proportions and one telling detail. 6 to 20 pieces for creatures and up to 120 for a thing people sit in, tris 2000 to 4000 for creatures, 12000 for people seen up close and 6000 for a crowd, less for things. Neon only for what really glows. stiff true for things.",
 ];

@@ -268,6 +268,14 @@ if shapes and board then
 	if clear() > 0 then
 		complain(`A loose {board} stays glass`)
 	end
+	-- What they ride or wear is welded to them and stays as solid as they are.
+	local joint = world.internal.env.Instance.new("WeldConstraint")
+	joint.Part0, joint.Part1 = p.Character.PrimaryPart, thing.PrimaryPart
+	joint.Parent = thing
+	shapes:Clear(head, head + (one.Position - head) * 2, p.Character)
+	if clear() > 0 then
+		complain(`Their own {board} turns to glass around whoever rides it`)
+	end
 	thing:Destroy()
 end
 -- Every button moves and speaks when it is pressed, and is large enough for a
@@ -365,6 +373,10 @@ for name in client.bindings do
 end
 table.sort(names)
 for _, name in names do
+	-- A key such as getting out takes the other keys of the vehicle with it.
+	if not client.bindings[name] then
+		continue
+	end
 	client.press(name)
 	if client.bindings[name] then
 		client.press(name, true)
@@ -648,6 +660,8 @@ for _, rig in if people and own then people.rigs else {} do
 	local back = own.CFrame
 	-- To the front and to the side, only a turned head sees somebody there.
 	own.CFrame = rig.root.CFrame * r.CFrame.new(-6, 0, -6)
+	-- The camera of Roblox comes along with its player, whatever held it before.
+	world.workspace.CurrentCamera.CFrame = own.CFrame * r.CFrame.new(0, 4, 12)
 	for _ = 1, 12 do
 		world.run(0.1)
 	end

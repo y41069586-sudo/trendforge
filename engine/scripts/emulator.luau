@@ -257,6 +257,38 @@ local function open(path: string, keeps: boolean?)
 			end
 		end
 	end
+	-- The part everything hangs on that holds together with this one: what is
+	-- anchored first, then a body, then the biggest. Whoever sits hangs on the seat.
+	local function heart(self: any): any
+		local met, list, best, most = { [self] = true }, { self }, self, -1
+		while #list > 0 do
+			local part = table.remove(list) :: any
+			local size = part.Size
+			local worth = if part.Anchored then 1e12 elseif part.Name == "HumanoidRootPart" then 1e11 else size.X * size.Y * size.Z
+			if worth > most or worth == most and part.Name < best.Name then
+				best, most = part, worth
+			end
+			local near = {}
+			for _, weld in data[part].welds or {} do
+				local w = data[weld]
+				if not w.gone and w.props.Enabled ~= false then
+					table.insert(near, w.props.Part0)
+					table.insert(near, w.props.Part1)
+				end
+			end
+			local body = if part.Name == "HumanoidRootPart" then part.Parent:FindFirstChildOfClass("Humanoid") else nil
+			table.insert(near, body and body.SeatPart)
+			local rider = data[part].props.Occupant
+			table.insert(near, rider and rider.Parent and rider.Parent.PrimaryPart)
+			for _, other in near do
+				if not met[other] and not data[other].gone then
+					met[other] = true
+					table.insert(list, other)
+				end
+			end
+		end
+		return best
+	end
 	function meta.__index(self: any, k: string): any
 		local d = data[self]
 		local own = special[d.class]
@@ -275,6 +307,8 @@ local function open(path: string, keeps: boolean?)
 		elseif events[k] then
 			d.signals[k] = d.signals[k] or signal()
 			return d.signals[k]
+		elseif k == "AssemblyRootPart" and d.cframe then
+			return heart(self)
 		elseif k == "Position" and d.cframe then
 			-- Terrain is a BasePart too, it lies at the origin and stores no frame.
 			if d.class == "Terrain" then
@@ -306,6 +340,26 @@ local function open(path: string, keeps: boolean?)
 		end
 		error(`{k} is not a valid member of {d.class} "{self:GetFullName()}"`, 2)
 	end
+	-- Whatever is welded to a part and not anchored goes where it went.
+	local function carry(self: any, from: any, to: any, but: any?)
+		local delta = to * from:Inverse()
+		local met, list = { [self] = true }, { self }
+		if but then
+			met[but] = true
+		end
+		while #list > 0 do
+			for _, weld in data[table.remove(list) :: any].welds or {} do
+				local w = data[weld]
+				for _, other in if w.gone or w.props.Enabled == false then {} else { w.props.Part0, w.props.Part1 } do
+					if other and not met[other] and not data[other].gone and not other.Anchored then
+						met[other] = true
+						table.insert(list, other)
+						data[other].props.CFrame = delta * other.CFrame
+					end
+				end
+			end
+		end
+	end
 	function meta.__newindex(self: any, k: string, value: any)
 		local d = data[self]
 		if k == "Parent" then
@@ -327,32 +381,23 @@ local function open(path: string, keeps: boolean?)
 		end
 		local before = d.props[k]
 		-- An anchored part takes along whatever is welded to it and not anchored itself.
-		local crew = if k == "CFrame" and d.welds and self.Anchored then d.welds else nil
-		local from = if crew then self.CFrame else nil
+		local from = if k == "CFrame" and d.welds and (self.Anchored or self.Name == "HumanoidRootPart") then self.CFrame else nil
 		d.props[k] = value
-		if crew and from ~= value then
-			local delta = value * from:Inverse()
-			local met, list = { [self] = true }, { self }
-			while #list > 0 do
-				for _, weld in data[table.remove(list) :: any].welds or {} do
-					local w = data[weld]
-					for _, other in if w.gone or w.props.Enabled == false then {} else { w.props.Part0, w.props.Part1 } do
-						if other and not met[other] and not data[other].gone and not other.Anchored then
-							met[other] = true
-							table.insert(list, other)
-							data[other].props.CFrame = delta * other.CFrame
-						end
-					end
-				end
-			end
+		if from and from ~= value then
+			carry(self, from, value)
 		end
-		if d.class == "WeldConstraint" and (k == "Part0" or k == "Part1") and value then
+		if (d.class == "WeldConstraint" or d.class == "Weld") and (k == "Part0" or k == "Part1") and value then
 			data[value].welds = data[value].welds or {}
 			table.insert(data[value].welds, self)
 		end
-		-- A weld with offsets holds its second part where they say.
+		-- A weld with offsets holds its second part where they say, and what hangs on that one.
 		if d.class == "Weld" and (k == "C0" or k == "Part1") and d.props.Part0 and d.props.Part1 and d.props.C0 then
-			d.props.Part1.CFrame = d.props.Part0.CFrame * d.props.C0
+			local held = d.props.Part1
+			local was, now = held.CFrame, d.props.Part0.CFrame * d.props.C0
+			data[held].props.CFrame = now
+			if was ~= now and not held.Anchored then
+				carry(held, was, now, d.props.Part0)
+			end
 		end
 		if before ~= value and k == "Health" and d.signals.HealthChanged then
 			d.signals.HealthChanged.fire(value)
@@ -605,6 +650,7 @@ local function open(path: string, keeps: boolean?)
 		end)
 	end
 	function methods.ChangeState() end
+	function methods.SetStateEnabled() end
 	function methods.GetState(self: any)
 		return if self.FloorMaterial == roblox.Enum.Material.Air
 			then roblox.Enum.HumanoidStateType.Freefall
@@ -1157,6 +1203,17 @@ local function open(path: string, keeps: boolean?)
 			part.CFrame = roblox.CFrame.new(shape[1], shape[2], 0)
 		end
 		character.PrimaryPart = character:FindFirstChild("HumanoidRootPart")
+		-- Roblox holds a body together with its own joints.
+		for _, part in character:GetChildren() do
+			if part ~= character.PrimaryPart then
+				local joint = {}
+				data[joint] = { props = { Part0 = character.PrimaryPart, Part1 = part } }
+				for _, one in { part, character.PrimaryPart } do
+					data[one].welds = data[one].welds or {}
+					table.insert(data[one].welds, joint)
+				end
+			end
+		end
 		local h = env.Instance.new("Humanoid", character)
 		h.Health, h.MaxHealth = 100, 100
 		data[p].props.Character = character
@@ -1435,6 +1492,13 @@ local function open(path: string, keeps: boolean?)
 				best, hit = near, row.part
 			end
 		end
+		-- Grown land has no parts, its own system knows how high it lies.
+		local map = services.Workspace:FindFirstChild("Map")
+		local land = if map and map:FindFirstChild("Land") then world.system("world/land") else nil
+		local high = land and land:Height(x, z)
+		if high and y >= high and y - high < best then
+			best, hit = y - high, services.Workspace:FindFirstChild("Terrain")
+		end
 		return if hit
 			then { Instance = hit, Distance = best, Position = from - roblox.Vector3.new(0, best, 0), Normal = roblox.Vector3.yAxis }
 			else nil
@@ -1450,6 +1514,20 @@ local function open(path: string, keeps: boolean?)
 			seat.Occupant = h
 		end
 		world.run(0.1)
+	end
+	-- A body its own client moves, with LinearVelocity and AlignOrientation on the
+	-- root as in every arcade vehicle of code. It has no weight and hits nothing.
+	function world.drive(p: any, dt: number)
+		local root = p.Character and p.Character.PrimaryPart
+		local pull = root and root:FindFirstChildOfClass("LinearVelocity")
+		if not pull or root.Anchored then
+			return
+		end
+		local turn = root:FindFirstChildOfClass("AlignOrientation")
+		local from = root.CFrame
+		local to = roblox.CFrame.new(from.Position + pull.VectorVelocity * dt) * (if turn then turn.CFrame.Rotation else from.Rotation)
+		root.AssemblyLinearVelocity = pull.VectorVelocity
+		root.CFrame = to
 	end
 	-- Carries a plane along an arc and sets it down at the sink speed. There is no
 	-- flight physics here, only ground contact and what the game makes of it.

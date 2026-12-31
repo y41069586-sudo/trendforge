@@ -368,6 +368,7 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		for _, step in list do
 			i.task.spawn(step.fn, dt)
 		end
+		world.drive(player, dt)
 		local run = i.data[i.services.RunService].signals
 		for _, name in { "RenderStepped", "PreRender", "PreSimulation" } do
 			if run[name] then

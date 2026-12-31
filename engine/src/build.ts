@@ -167,6 +167,7 @@ export function writeProject(
     ["world/studs", land.includes('"Relief":'), { blocks: false }],
     ["world/land", land.includes('"Land":{"$className":"Folder"'), {}],
     ["world/lamps", lights > 24, {}],
+    ["world/clouds", !!spec.world?.site?.clouds, { ...spec.world?.site?.clouds }],
   ] as const) {
     if (!wanted || configs[id] || !library.has(id)) continue;
     for (const dep of resolveOrder([id], library)) {

@@ -204,8 +204,74 @@ class Several:
         return np.minimum.reduce([b.far(p) for b in self.bodies])
 
 
+class Billow:
+    """Heads on heads, as steam, smoke, clouds, foam and treetops grow: large ones
+    sit on the form, small ones on the large ones, close together and never in rows."""
+
+    def __init__(self, d, body):
+        self.base, self.size = d.get("base"), d["size"]
+        self.ink = rgb(d["color"]) if d.get("color") else None
+        self.reach = self.size * 0.75
+        self.heads = []
+        dice = np.random.default_rng(d.get("seed", 1))
+        for wide, out in ((self.size, d.get("deep", 0.4)), (self.size * 0.44, 0.34)):
+            r = wide / 2
+            spots = self.spread(body, wide * 0.62, dice)
+            if self.heads and d["tris"] / len(spots) < 6:
+                # A head of a handful of triangles is a splinter, not a head.
+                break
+            way = body.slope(spots, wide * 0.1)
+            r = r * dice.uniform(0.68, 1.22, len(spots)).astype(F)
+            if self.base is not None:
+                # A cloud is flat below, its heads begin above that and grow upwards.
+                t = (spots[:, 1] - self.base) / self.size
+                on = (t > 0.02) & (way[:, 1] > -0.55)
+                spots, way, r = spots[on], way[on], r[on] * np.clip(0.45 + t[on] * 0.8, 0, 1)
+            if not len(spots):
+                continue
+            self.heads.append((spots + way * (r * (2 * out - 1))[:, None], r, wide * 0.055))
+            body.billow = self
+
+    def spread(self, body, gap, dice):
+        """Points on the skin of a body, no two closer than gap."""
+        low, high = body.box()
+        spots, _ = nets(body, int(min(100, max(24, float((high - low).max()) / gap * 2.2))))
+        spots = spots[dice.permutation(len(spots))].astype(F)
+        kept, cells = [], {}
+        for p in spots:
+            c = tuple(np.floor(p / gap).astype(int))
+            near = [q for o in np.ndindex(3, 3, 3) for q in cells.get((c[0] + o[0] - 1, c[1] + o[1] - 1, c[2] + o[2] - 1), ())]
+            if any(((p - q) ** 2).sum() < gap * gap for q in near):
+                continue
+            cells.setdefault(c, []).append(p)
+            kept.append(p)
+        return np.array(kept, dtype=F)
+
+    def far(self, p, d):
+        for at, r, k in self.heads:
+            many = np.full(len(p), 1e6, dtype=F)
+            # Neighbours are asked together and only meet the heads around them.
+            wide = float(r.max()) * 3
+            key = np.floor(p / wide).astype(np.int64)
+            _, home = np.unique(key[:, 0] * 73856093 ^ key[:, 1] * 19349663 ^ key[:, 2] * 83492791, return_inverse=True)
+            order = np.argsort(home, kind="stable")
+            for part in np.split(order, np.flatnonzero(np.diff(home[order])) + 1):
+                q = p[part]
+                near = ((at > q.min(0) - wide / 2) & (at < q.max(0) + wide / 2)).all(1)
+                if not near.any():
+                    continue
+                e = np.sqrt(((q[:, None, :] - at[None, near]) ** 2).sum(2)) - r[near]
+                low = e.min(1)
+                many[part] = low - k * np.log(np.exp(-(e - low[:, None]) / k).sum(1))
+            h = np.clip(0.5 + 0.5 * (d - many) / (k * 2), 0, 1)
+            d = d + (many - d) * h - k * 2 * h * (1 - h)
+        return d
+
+
 class Body:
     """Forms that melt into each other."""
+
+    billow = None
 
     def __init__(self, shapes):
         self.add = [Shape(s) for s in shapes if not s.get("cut")]
@@ -247,15 +313,30 @@ class Body:
             if color:
                 w = np.clip(h * 2, 0, 1)[:, None]
                 tones = tones + (s.tone(along) - tones) * w
+        b = self.billow
+        if b:
+            # Deep inside and far outside no head changes anything.
+            near = np.abs(d) < b.reach
+            if near.any():
+                plain, d = d, d.copy()
+                d[near] = b.far(p[near], plain[near])
+                if color:
+                    # Folds between the heads lie in the shade.
+                    fold = np.clip(1 - plain[near] / (b.size * 0.42), 0, 1)
+                    ink = b.ink if b.ink is not None else tones.mean(0) * 0.55
+                    tones = np.array(tones, dtype=F)
+                    tones[near] += (ink - tones[near]) * (fold * fold * 0.75)[:, None]
         return (d, tones) if color else d
 
-    def slope(self, p, h=0.02):
+    def slope(self, p, h=None):
+        h = h or (self.billow.size * 0.03 if self.billow else 0.02)
         g = np.stack([self.far(p + np.array(e, dtype=F) * h) - self.far(p - np.array(e, dtype=F) * h) for e in np.eye(3)], axis=1)
         return g / np.maximum(1e-9, np.linalg.norm(g, axis=1))[:, None]
 
     def box(self):
         b = [s.box() for s in self.add]
-        return np.min([x[0] for x in b], axis=0), np.max([x[1] for x in b], axis=0)
+        more = self.billow.reach + max(s.melt for s in self.add) if self.billow else 0
+        return np.min([x[0] for x in b], axis=0) - more, np.max([x[1] for x in b], axis=0) + more
 
 
 def nets(body, cells):
@@ -446,6 +527,8 @@ def welded(verts, faces, normals, corner):
 
 def soft(piece, whole):
     body = Body(piece["shapes"])
+    if piece.get("billow"):
+        Billow({**piece["billow"], "tris": piece.get("tris", 1600)}, body)
     verts, faces = nets(body, piece.get("cells", 60))
     verts, faces = thin(verts, faces, piece.get("tris", 1600))
     verts = verts - body.slope(verts) * np.clip(body.far(verts), -0.08, 0.08)[:, None]
@@ -470,6 +553,15 @@ def soft(piece, whole):
         low, high = verts[:, 1].min(), verts[:, 1].max()
         h = np.clip((verts[faces][:, :, 1:2] - low) / (high - low), 0, 1)
         corner = np.where((tag == i + 1)[:, None, None], c[0] + (c[-1] - c[0]) * h, corner)
+    if body.billow:
+        # Few triangles cannot follow the smallest heads: the light follows what is
+        # really there, the colours keep what is too fine for it.
+        way = np.cross(verts[faces[:, 1]] - verts[faces[:, 0]], verts[faces[:, 2]] - verts[faces[:, 0]])
+        n = np.zeros_like(verts)
+        for i in range(3):
+            np.add.at(n, faces[:, i], way)
+        n = n / np.maximum(1e-9, np.linalg.norm(n, axis=1))[:, None]
+        return verts, faces, n[faces], (tones * light(verts, n, whole or body, piece))[faces]
     shade = light(verts, n, whole or body, piece)
     return verts, faces, level(body, verts, faces, n[faces]), corner * shade[faces]
 

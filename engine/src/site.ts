@@ -93,6 +93,34 @@ const Placed = z.strictObject({
   /** A lamp, a fire, a lit window: its lightest Neon part lights this many studs around. */
   shine: z.number().min(4).max(60).optional(),
 });
+/** The air as a place: banks of drawn clouds in several heights. */
+const Clouds = z
+  .strictObject({
+    banks: z
+      .array(
+        z.strictObject({
+          models: z.array(key).min(1).max(4),
+          from: z.number().min(-400).max(2000),
+          to: z.number().min(-400).max(2400),
+          much: z.number().min(0.05).max(1),
+          small: z.number().min(0.2).max(20),
+          large: z.number().min(0.2).max(24),
+          near: z.number().min(0).max(2000).default(0),
+          reach: z.number().min(200).max(2000).default(1100),
+        }),
+      )
+      .min(1)
+      .max(5),
+    wind: z.tuple([z.number(), z.number()]).default([3, 1]),
+    most: z.int().min(6).max(120).default(72),
+    mist: z
+      .string()
+      .regex(/^#[0-9a-f]{6}$/i)
+      .default("#eef3f8"),
+  })
+  .describe(
+    "Clouds of the running game. Whoever flies, floats, climbs or falls plays in the air, and there a clear sky is an empty room: nothing shows how fast and how high one is. Give it three banks: small broken clouds (scale 1 to 3) at the height one plays in, near = as far as the start should stay free, large ones above, and towers far away (reach 1800). They drift, never end and turn to white mist around whoever flies in. Weather decides much and the models: fair 0.4, restless 0.7, a storm 0.9 with darker ones. Two to four different models, each up to 3000 tris. Things one flies to for the game need to stand out from them by light or colour.",
+  );
 /** Somewhere to land: its own ground with what stands on it, front at -z. */
 export const Stop = z.strictObject({
   width: z.int().min(60).max(220),
@@ -277,6 +305,8 @@ export const Site = z.strictObject({
     )
     .max(60)
     .optional(),
+  /** What fills the air, see world/clouds. */
+  clouds: Clouds.optional(),
   /** Places far away that only exist during a flight there, nearest first. */
   zones: z
     .array(
@@ -872,6 +902,8 @@ function setProblems(site: Site, rooms: Room[]) {
     if (!models[k] && !nature.some((n) => n.key === k))
       out.push(`${what} ${k} is unknown`);
   for (const s of site.sky ?? []) known(s.model, "The sky");
+  for (const b of site.clouds?.banks ?? [])
+    for (const m of b.models) known(m, "A bank of clouds");
   for (const zone of site.zones ?? [])
     for (const s of zone.scenery) known(s, "Zone " + zone.name);
   for (const zone of site.zones ?? [])

@@ -57,6 +57,12 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	-- Who plays an animal wears its body, that is no thing in the way.
 	local worn = body(own)
+	-- Neither is what they sit in or carry on their back: it hangs together with them.
+	local heart = own:FindFirstChild("HumanoidRootPart")
+	local base = if heart and heart:IsA("BasePart") then heart.AssemblyRootPart else nil
+	local function mine(part: BasePart): boolean
+		return base ~= nil and part.AssemblyRootPart == base
+	end
 	local skip: { Instance } = { own }
 	if worn then
 		table.insert(skip, worn)
@@ -69,7 +75,7 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 		end
 		local part = hit.Instance :: BasePart
 		table.insert(skip, part)
-		if hit.Position.Y < head.Y + 2 or part.CanCollide then
+		if hit.Position.Y < head.Y + 2 or part.CanCollide or mine(part) then
 			continue
 		end
 		over[part] = true
@@ -92,7 +98,7 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 		if not model.Parent or not root then
 			loose[model] = nil
 			continue
-		elseif model == worn or model:IsDescendantOf(own) then
+		elseif model == worn or model:IsDescendantOf(own) or mine(root) then
 			continue
 		end
 		local all: { Instance }? = nil
@@ -147,7 +153,7 @@ function S:Clear(head: Vector3, eye: Vector3, own: Instance)
 		local before = (part.Position - eye):Dot(ahead) > 0
 		-- A lamp is solid too, but it hangs higher than anybody reaches and is small.
 		local hangs = part.Position.Y > head.Y + 2 and part.Size.Magnitude < 8
-		if before and (not part.CanCollide or hangs) and part.Transparency < 1 and part.Position.Y > head.Y and not part:IsDescendantOf(own) and not (worn and part:IsDescendantOf(worn)) then
+		if before and (not part.CanCollide or hangs) and part.Transparency < 1 and part.Position.Y > head.Y and not part:IsDescendantOf(own) and not (worn and part:IsDescendantOf(worn)) and not mine(part) then
 			over[part] = true
 			for _, mesh in S.figures:Dressed(part) do
 				over[mesh] = true
