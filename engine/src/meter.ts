@@ -342,9 +342,10 @@ export function meter(
       if (!error.again)
         note({ ...event, ms: Date.now() - then, result: error.message });
       await tell({ call: id, status: "rejected" });
+      // Ours is empty there, not what the customer allowed. They pay nothing for that.
       if (error.status === 402) {
-        dry ??= "money";
-        throw Error("Cost or token budget exhausted");
+        dry ??= "stopped";
+        throw Error("Budget: the account at the service has no money left");
       }
       throw error;
     }

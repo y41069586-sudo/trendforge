@@ -194,6 +194,20 @@ test("a busy service costs nothing, an answer that got lost costs the most", asy
     /exhausted/,
   );
 });
+test("an empty account at the service ends the build at our cost, not at theirs", async () => {
+  const { bank, log } = books();
+  const m = purse(
+    fake(async () => {
+      throw new Rejected(402, 0, false, "You have reached your limits");
+    }),
+    folder(),
+    { bank },
+  );
+  await assert.rejects(m.send("critic", "{}"), /no money left/);
+  assert.equal(m.dry(), "stopped");
+  assert.equal(m.cost.usd + m.cost.unconfirmedUsd, 0);
+  assert.equal(log.at(-1)!.call.status, "rejected");
+});
 test("a request that was on its way when the machine died counts in full", async () => {
   const dir = folder();
   void purse(

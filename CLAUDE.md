@@ -13,7 +13,7 @@ Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners
 - **Beispiele sind nie die ganze Liste (Owner, 31.12.):** Immer fragen, was ein Profi-Studio noch bedenkt (`src/overlooked.ts`). Annahmen nie als Kundenwunsch ausgeben.
 - **Engine vor Spielen (Owner, 30.12.):** Verbessert wird, wie Engine und KI zusammen herausfinden, was Spaß macht. Spiele sind nur Beweis und Messung. „Don't Wake The House“ liegt deshalb geparkt.
 - **Erster Blick in Studio (Owner, 30.12.): 1 von 10**, „wie ein Spiel auf Steam“, „sieht so tot aus“. **Erst Roblox verstehen, dann bauen:** `engine/research/essence.json` steht über allen anderen Spielregeln (Runden, jedes Mal anders, eigene Figur, auf einen Blick lesbar, andere Spieler). Etwas wie „Doors“ erst nach seinem Ja.
-- **Größte Lücke:** kein bezahlter Lauf, keine echten Dienste.
+- **Größte Lücke:** kein bezahlter Lauf (`npm run starter` bereit, nur nach Ja), keine echten Dienste.
 - **Nachschlagen:** Engine `engine/README.md`, Oberfläche `DESIGN.md` (vor jeder UI-Arbeit Pflicht), Produkt `PRODUCT.md`, Einrichtung `README.md`.
 - **Prüfen:** `npm run check:all` (oder `-- engine` / `-- site`). Fehlen Werkzeuge: `bash scripts/setup-tools.sh`.
 
@@ -157,7 +157,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 
 ## Stand (31.12.2026)
 - **Live:** risebrick.com mit Warteliste. **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
-- **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft, 0 USD.
+- **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft.
 - **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. **Es fehlt das Urteil des Owners** (4 von 5 „würde ich spielen“).
 - **Etappe 2 gebaut (24.12.):** Konzept → Bauplan von Claude mit Begründung und Zahlen → Karte → fehlende Fähigkeit → Prüfungen → Abgleich mit dem Konzept (`src/blueprint.ts`, `src/pace.ts`). Fehlt Kern oder Besonderes, gilt der Bau als nicht fertig.
 - **„Throw An Egg“ als Kundenauftrag (24.12.):** `engine/concepts/wurf-ei/spiele/egg-up/`, **ungesehen**. Kritik: „blank und eklig“, Treffer „komplett krass“ je nach Stärke, es muss **beim ersten Mal** sitzen.

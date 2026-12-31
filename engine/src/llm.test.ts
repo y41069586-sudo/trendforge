@@ -212,6 +212,35 @@ test("what the service will never take is free and not sent twice", async (t) =>
   // Somebody in between said this, so nobody knows what became of the request.
   await assert.rejects(ask1(), (e) => !(e instanceof Rejected));
 });
+test("our own limit at the service is no fault of the request, whatever number it comes with", async (t) => {
+  const no = (status: number, error: object) =>
+    Response.json({ type: "error", error }, { status });
+  service(t, [
+    no(400, {
+      type: "invalid_request_error",
+      message:
+        "You have reached your specified workspace API usage limits. You will regain access on 2027-02-01 at 00:00 UTC.",
+    }),
+    no(429, {
+      type: "rate_limit_error",
+      message: "You have reached your API usage limits: your organization …",
+      details: { error_code: "enforced_spend_limit_reached" },
+    }),
+    no(402, { type: "billing_error", message: "Your credit is too low" }),
+    no(429, { type: "rate_limit_error", message: "Slow down" }),
+  ]);
+  const seen: unknown[] = [];
+  for (let i = 0; i < 4; i++)
+    await anthropic()
+      .complete(JSON.stringify(ask("critic")), soon())
+      .catch((e: Rejected) => seen.push([e.status, e.again]));
+  assert.deepEqual(seen, [
+    [402, false],
+    [402, false],
+    [402, false],
+    [429, true],
+  ]);
+});
 test("a server that is down is asked again, a refusal is told as one", async (t) => {
   service(t, [new Response("", { status: 503 }), say([], "refusal")]);
   const model = anthropic();

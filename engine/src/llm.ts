@@ -680,8 +680,20 @@ export const serviceUrl = () => {
 };
 /** Busy for a moment is worth another try, everything else is an end. */
 export async function refusedBy(res: Response): Promise<Error> {
-  // No money there. Nothing was billed, and trying again does not help.
-  if (res.status === 402) return new Rejected(402, 0);
+  const said = Refusal.safeParse(await res.json().catch(() => undefined));
+  const { type, message, details } = said.data?.error ?? {};
+  // Our account there is empty or at a limit we set. Depending on the limit that
+  // comes as 402, 400 or 429. Nothing was billed, and again does not help.
+  if (
+    res.status === 402 ||
+    type === "billing_error" ||
+    details?.error_code === "enforced_spend_limit_reached" ||
+    (res.status < 500 &&
+      /^You have reached your (specified )?(workspace )?API usage limits/.test(
+        message ?? "",
+      ))
+  )
+    return new Rejected(402, 0, false, message ?? "no money");
   if (
     [429, 500, 502, 503, 529].includes(res.status) &&
     res.headers.get("x-should-retry") !== "false"
@@ -692,13 +704,8 @@ export async function refusedBy(res: Response): Promise<Error> {
   }
   // The service itself says that it will not do this. No answer was written, so
   // there is no bill, and the same request would be turned away again.
-  if (res.status >= 400 && res.status < 500) {
-    const said = Refusal.safeParse(await res.json().catch(() => undefined));
-    if (said.success) {
-      const { type, message } = said.data.error;
-      return new Rejected(res.status, 0, false, `${type}, ${message}`);
-    }
-  }
+  if (res.status >= 400 && res.status < 500 && said.success)
+    return new Rejected(res.status, 0, false, `${type}, ${message}`);
   return Error("Model unavailable");
 }
 const Refusal = z.object({
@@ -706,6 +713,7 @@ const Refusal = z.object({
   error: z.object({
     type: z.string().max(60),
     message: z.string().transform((s) => s.slice(0, 300)),
+    details: z.object({ error_code: z.string().optional() }).nullish(),
   }),
 });
 function service(key: string, name: string, prices: Prices): Model {
