@@ -1,5 +1,5 @@
 /**
- * "How to create Roblox games with AI" (9:16, 60 fps, about a minute): the way through Risebrick in three
+ * "How to create Roblox games with AI" (9:16, 60 fps, about 45 s): the way through Risebrick in three
  * steps and the game "Catch My Couch!" our engine built from that sentence. Look of src/guide.
  * Game pictures: engine/film-job.json, 60 a second, drawn in Blender from the running game (a preview
  * render, never Studio). Furniture, truck, map, code and sounds come from the same game. Website:
@@ -15,7 +15,7 @@ import { episode } from "../two/kit";
 import LAYOUT from "./layout.json";
 import RAW from "./words.json";
 
-export const COUCH_DURATION = 3660;
+export const COUCH_DURATION = 2604;
 const END = COUCH_DURATION / 60;
 type T = { t: number };
 const { VO, WORDS, at: raw, Mascot } = episode({ raw: RAW, layout: LAYOUT, tips: {}, dir: "couch", frames: COUCH_DURATION, keywords: "" });
@@ -33,22 +33,24 @@ const pop = (t: number, a: number) => sp(t, a, { damping: 24, stiffness: 110 });
 const kick = (t: number, a: number, tau = 0.09) => (t < a ? 0 : ((t - a) / tau) * Math.exp(1 - (t - a) / tau));
 
 const STEPS = [at("Step", 1), at("Step", 2), at("Step", 3)];
-const BUILD = at("and", 3) - 0.02;
+const BUILD = at("Risebrick") - 0.2;
 const GAME = at("is") - 0.05;
 const NAME = at("game");
 const OUTRO = at("Its") - 0.1;
 
 /* ------------------------------------------------------------ the game */
 
-/** which second of the game is shown: the piano lands on "AI" in the hook, then one run without a cut */
+/** which second of the game is shown: the piano lands on "AI" in the hook, then the run with one soft cut */
 const LANDS = 40.35;
 const HOOK_W = LANDS - (at("AI") + 0.2);
-const RUN_W = 27.13;
-const world = (t: number) => (t < STEPS[0] + 0.5 ? HOOK_W + t : RUN_W + (t - GAME));
+const RUN_W = 30.4 - (at("couch") + 0.25 - GAME);
+const CUT = at("Dont") - 0.15;
+const LAST_W = LANDS - (at("piano") + 0.45 - CUT);
+const world = (t: number) => (t < STEPS[0] + 0.5 ? HOOK_W + t : t < CUT ? RUN_W + (t - GAME) : LAST_W + (t - CUT));
 /** when a second of the run is seen in the video */
-const seen = (w: number) => GAME + w - RUN_W;
-function Play({ t, w, h, style }: T & { w: number; h: number; style?: React.CSSProperties }) {
-  const n = Math.min(2712, Math.max(1627, Math.round(world(t) * 60)));
+const seen = (w: number) => (w < LAST_W ? GAME + w - RUN_W : CUT + w - LAST_W);
+function Play({ t, w, h, style, from = world(t) }: T & { from?: number; w: number; h: number; style?: React.CSSProperties }) {
+  const n = Math.min(2712, Math.max(1627, Math.round(from * 60)));
   return <Img src={file(`g/${pad(n, 5)}.jpg`)} style={{ position: "absolute", width: w, height: (w * 16) / 9, top: (h - (w * 16) / 9) / 2, left: 0, ...style }} />;
 }
 
@@ -69,6 +71,20 @@ function Word({ t, w, a, size, color = INK, hop = 0 }: T & { w: string; a: numbe
     </span>
   );
 }
+
+/** a line of the title: its letters rise out of the line one after another */
+const Rise = ({ t, text, a, size, color = INK }: T & { text: string; a: number; size: number; color?: string }) => (
+  <span style={{ display: "inline-flex", ...type(size, color), letterSpacing: "-0.06em" }}>
+    {[...text].map((c, i) => {
+      const k = ez(t, a + i * 0.03, a + i * 0.03 + 0.55, SMOOTH);
+      return (
+        <span key={i} style={{ display: "inline-block", overflow: k < 0.999 ? "hidden" : undefined, padding: "0.08em 0.06em 0.16em", margin: "-0.08em -0.06em -0.16em" }}>
+          <span style={{ display: "inline-block", whiteSpace: "pre", transform: `translate3d(0, ${((1 - k) * 125).toFixed(2)}%, 0) rotate(${((1 - k) * 8).toFixed(2)}deg)` }}>{c}</span>
+        </span>
+      );
+    })}
+  </span>
+);
 
 const KEY = new Set("risebrickcom account idea furniture truck steep dropping risebrick map scripts sounds game couch tip piano questions".split(" "));
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -113,8 +129,8 @@ function Captions({ t }: T) {
 /** a scene fades and rises in; the one before has left by then */
 function Soft({ t, a, b, children }: T & { a: number; b: number; children: React.ReactNode }) {
   if (t < a || t > b) return null;
-  const k = a <= 0 ? 1 : ez(t, a, a + 0.55, SMOOTH);
-  const out = ez(t, b - 0.4, b, INOUT);
+  const k = a <= 0 ? 1 : ez(t, a, a + 0.5, SMOOTH);
+  const out = ez(t, b - 0.28, b, INOUT);
   return <AbsoluteFill style={{ opacity: k * (1 - out), transform: `translate3d(0, ${((1 - k) * 50).toFixed(1)}px, 0)` }}>{children}</AbsoluteFill>;
 }
 
@@ -129,9 +145,9 @@ function Hook({ t }: T) {
         <Play t={t} w={560} h={990} />
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 160, textAlign: "center", whiteSpace: "nowrap" }}>
-        <div><Word t={t} w="How to create" a={-1} size={112} /></div>
-        <div style={{ marginTop: 2 }}><Word t={t} w="Roblox games" a={-1} size={152} /></div>
-        <Slab style={{ marginTop: 10 }}><Word t={t} w="with AI" a={-1} size={164} color={LIME_INK} /></Slab>
+        <div><Rise t={t} text="How to create" a={0} size={112} /></div>
+        <div style={{ marginTop: 2 }}><Rise t={t} text="Roblox games" a={at("Roblox") - 0.2} size={152} /></div>
+        <Slab k={ez(t, at("with") - 0.1, at("with") + 0.4, SMOOTH)} style={{ marginTop: 10 }}><Rise t={t} text="with AI" a={at("with") + 0.02} size={164} color={LIME_INK} /></Slab>
       </div>
       <div style={{ position: "absolute", left: 668, top: 800 }}>
         {t > say - 0.05 && <div><Word t={t} w="from one" a={say} size={92} /></div>}
@@ -206,29 +222,29 @@ const letters = (t: number) => {
 };
 
 const U0 = at("risebrickcom");
-const TYPED = 1.05;
-const LOAD = U0 + TYPED + 0.2;
-const SIGN = at("create", 2) + 0.35;
-const MAIL = SIGN + 1;
-const PASS = MAIL + 0.95;
-const TICK = PASS + 0.85;
-const MAKE = TICK + 0.7;
+const TYPED = 0.9;
+const LOAD = U0 + TYPED + 0.1;
+const SIGN = at("create", 2) + 0.1;
+const MAIL = SIGN + 0.75;
+const PASS = MAIL + 0.72;
+const TICK = PASS + 0.62;
+const MAKE = TICK + 0.5;
 const TAB = at("Type") + 0.05;
-const LENS = at("idea") + 0.85;
+const LENS = at("idea") + 0.6;
 /** one page slides over the other */
-const SLIDE = 0.65;
+const SLIDE = 0.55;
 function Website({ t }: T) {
   const url = SITE.slice(0, Math.max(0, Math.ceil(((t - U0) / TYPED) * SITE.length)));
   const rise = pop(t, STEPS[0] + 0.1);
   const home = ez(t, LOAD, LOAD + SLIDE, INOUT);
   const sign = ez(t, SIGN, SIGN + SLIDE, INOUT);
-  const dash = ez(t, MAKE + 0.25, MAKE + 0.25 + SLIDE, INOUT);
-  const idea = ez(t, TAB + 0.15, TAB + 0.15 + SLIDE, INOUT);
-  const form = t < MAIL ? 0 : t < PASS ? Math.min(18, Math.max(0, Math.ceil((t - MAIL - 0.1) / 0.034))) : t < TICK ? 18 + Math.min(11, Math.max(0, Math.ceil((t - PASS - 0.1) / 0.045))) : 30;
-  const fo = lerp(90, 292, ez(t, SIGN + 0.2, SIGN + 0.95, INOUT));
-  const dof = lerp(0, 443, ez(t, STEPS[1] + 0.5, TAB - 0.2, INOUT));
+  const dash = ez(t, MAKE + 0.12, MAKE + 0.12 + SLIDE, INOUT);
+  const idea = ez(t, TAB + 0.08, TAB + 0.08 + SLIDE, INOUT);
+  const form = t < MAIL ? 0 : t < PASS ? Math.min(18, Math.max(0, Math.ceil((t - MAIL - 0.06) / 0.028))) : t < TICK ? 18 + Math.min(11, Math.max(0, Math.ceil((t - PASS - 0.06) / 0.035))) : 30;
+  const fo = lerp(90, 292, ez(t, SIGN + 0.1, SIGN + 0.7, INOUT));
+  const dof = lerp(0, 443, ez(t, STEPS[1] + 0.3, TAB - 0.1, INOUT));
   const io = 262;
-  const lens = ez(t, LENS, LENS + 0.8, INOUT);
+  const lens = ez(t, LENS, LENS + 0.65, INOUT);
   const gone = ez(t, LENS + 0.05, LENS + 0.6, INOUT);
   const press = (a: number) => 1 - 0.012 * kick(t, a, 0.05);
   const LY = 778;
@@ -256,26 +272,26 @@ function Website({ t }: T) {
           </div>
         </>
       )}
-      {t < LENS + 0.1 && <Cursor t={t} path={[[U0 - 1.1, 800, 760], [U0 - 0.15, 560, 352, true], [LOAD, 700, 460], [SIGN, 780, 700], [MAIL, ...px(150, 415, 292), true], [PASS, ...px(150, 505, 292), true], [TICK, ...px(57, 556, 292), true], [MAKE, ...px(250, 612, 292), true], [STEPS[1] + 0.5, 640, 640], [TAB, ...px(215, 752, 443), true], [LENS - 0.1, ...px(200, 530, io), true]]} />}
+      {t < LENS + 0.1 && <Cursor t={t} path={[[U0 - 1.1, 800, 760], [U0 - 0.15, 560, 352, true], [LOAD, 700, 460], [SIGN, 780, 700], [MAIL, ...px(150, 415, 292), true], [PASS, ...px(150, 505, 292), true], [TICK, ...px(57, 556, 292), true], [MAKE, ...px(250, 612, 292), true], [STEPS[1] + 0.3, 640, 640], [TAB, ...px(215, 752, 443), true], [LENS - 0.1, ...px(200, 530, io), true]]} />}
     </>
   );
 }
 
 /** what is typed happens above it, with the models of the game */
 function Hill({ t }: T) {
-  const come = ez(t, at("on") - 0.25, at("truck") + 0.45, SMOOTH);
+  const come = ez(t, at("on") - 0.35, at("truck") + 0.2, SMOOTH);
   const chair = pop(t, at("Stack") - 0.1);
   const couch = pop(t, at("furniture") - 0.05);
-  const land = at("truck") + 0.95;
-  const drop = ez(t, land - 0.55, land, INOUT);
+  const land = at("truck") + 0.65;
+  const drop = ez(t, land - 0.45, land, INOUT);
   const down = ez(t, at("drive"), at("steep") + 0.7, INOUT);
   const deg = 21 * down;
   const run = ez(t, at("drive"), STEPS[2] + 1, Easing.bezier(0.3, 0, 0.8, 0.9)) * 2300;
-  const last = at("anything") + 0.75;
+  const last = at("anything") + 0.6;
   const pf = ez(t, last - 0.6, last, Easing.bezier(0.5, 0, 0.8, 0.6));
   const wob = t > at("without") ? Math.sin((t - at("without")) * 3.6) * 3 * (1 - ez(t, last, last + 0.8)) : 0;
   const bump = 6 * kick(t, last, 0.14) + (down > 0 ? 1.2 * Math.sin(t * 16) * down : 0);
-  const ok = pop(t, last + 0.3);
+  const ok = pop(t, last + 0.2);
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 776, overflow: "hidden", zIndex: 2, WebkitMaskImage: "linear-gradient(to bottom, #000 0, #000 88%, transparent 100%)" }}>
       <div style={{ position: "absolute", inset: 0, transform: `rotate(${deg.toFixed(2)}deg) scale(0.92)`, transformOrigin: "540px 700px" }}>
@@ -296,13 +312,13 @@ function Hill({ t }: T) {
 
 /* ------------------------------------------------------------ 3 questions */
 
-const TAPS = [at("questions") + 0.45, at("questions") + 1.8, at("questions") + 3.05];
+const TAPS = [at("few") + 0.1, at("questions") + 0.75, at("questions") + 1.6];
 function Questions({ t }: T) {
   const s = STEPS[2];
   const rise = pop(t, s + 0.1);
-  const q1 = ez(t, TAPS[0] + 0.25, TAPS[0] + 0.85, INOUT);
-  const q2 = ez(t, TAPS[1] + 0.25, TAPS[1] + 0.85, INOUT);
-  const o0 = lerp(486, 716, ez(t, at("Answer") - 0.2, TAPS[0] - 0.25, INOUT));
+  const q1 = ez(t, TAPS[0] + 0.12, TAPS[0] + 0.62, INOUT);
+  const q2 = ez(t, TAPS[1] + 0.12, TAPS[1] + 0.62, INOUT);
+  const o0 = lerp(486, 716, ez(t, s + 0.45, TAPS[0] - 0.1, INOUT));
   const tap = TAPS.reduce((v, a) => v + kick(t, a, 0.05), 0);
   const flash = (x: number, y: number, w: number, h: number, off: number, a: number) => <div style={{ position: "absolute", left: x * Z, top: (y - off) * Z, width: w * Z, height: h * Z, borderRadius: 24, boxShadow: `inset 0 0 0 7px ${LIME}`, background: "rgba(166,255,77,0.18)", opacity: ez(t, a - 0.02, a + 0.15) }} />;
   return (
@@ -314,7 +330,7 @@ function Questions({ t }: T) {
           {q2 > 0 && <div style={{ position: "absolute", inset: 0, transform: `translateX(${(880 * (1 - q2)).toFixed(1)}px)` }}><Page n="p-5a" off={486} tall={2860} />{flash(41, 645, 348, 58, 486, TAPS[2])}</div>}
         </Browser>
       </div>
-      <Cursor t={t} path={[[s + 0.8, 850, 940], [TAPS[0], ...px(195, 1016, 716), true], [TAPS[1], ...px(150, 632, 486), true], [TAPS[2], ...px(170, 676, 486), true]]} />
+      <Cursor t={t} path={[[s + 0.4, 850, 940], [TAPS[0], ...px(195, 1016, 716), true], [TAPS[1], ...px(150, 632, 486), true], [TAPS[2], ...px(170, 676, 486), true]]} />
     </>
   );
 }
@@ -328,7 +344,7 @@ const Done = ({ t, a, text }: T & { a: number; text: string }) => {
 };
 function Build({ t }: T) {
   const logo = BUILD + 0.1;
-  const up = ez(t, at("The", 1) - 1, at("The", 1) - 0.2, INOUT);
+  const up = ez(t, at("The", 1) - 0.65, at("The", 1) - 0.05, INOUT);
   const m = at("map");
   const s = at("scripts");
   const n = at("sounds");
@@ -373,10 +389,11 @@ function Game({ t }: T) {
   const k = ez(t, GAME, GAME + 0.8, SMOOTH);
   const out = ez(t, OUTRO - 0.1, OUTRO + 0.6, INOUT);
   const name = pop(t, NAME);
-  const nameOut = ez(t, at("Catch") - 0.45, at("Catch") - 0.1, INOUT);
+  const nameOut = ez(t, at("Catch") - 0.4, at("Catch") - 0.1, INOUT);
   return (
     <div style={{ position: "absolute", inset: 0, borderRadius: 70 * Math.max(1 - k, out), overflow: "hidden", background: DARK, zIndex: 50, transform: `scale(${(lerp(0.9, 1, k) - 0.1 * out).toFixed(4)})`, opacity: ez(t, GAME, GAME + 0.4) * (1 - out) }}>
       <Play t={t} w={1080} h={1920} />
+      {t >= CUT && t < CUT + 0.4 && <Play t={t} w={1080} h={1920} from={RUN_W + t - GAME} style={{ opacity: 1 - ez(t, CUT, CUT + 0.4, INOUT) }} />}
       {t > NAME && nameOut < 1 && (
         <div style={{ position: "absolute", left: 0, right: 0, top: 380, textAlign: "center", transform: `translateY(${((1 - name) * 50).toFixed(1)}px)`, opacity: Math.min(1, name) * (1 - nameOut) }}>
           <div style={{ ...type(150, "#fff"), WebkitTextStroke: `22px ${INK}`, paintOrder: "stroke fill", letterSpacing: "-0.05em" }}>Catch My</div>
@@ -397,7 +414,7 @@ function Outro({ t }: T) {
   const bar = pop(t, url - 0.2);
   const n = Math.ceil(clamp01((t - url) / 1.1) * SITE.length);
   const c = pop(t, join), p = pop(t, at("waitlist"));
-  const go = url + 1.65;
+  const go = url + 1.4;
   const beat = 1 + 0.012 * Math.sin((t - go) * 3.5) * ez(t, go, go + 0.5);
   return (
     <>
@@ -432,10 +449,10 @@ function Sound() {
   const fx = [
     own("LandsOnPile-2", at("AI") + 0.2, 0.3), ...[...STEPS, BUILD, GAME, OUTRO].map((x) => who(x - 0.05, 0.14)),
     click(U0 - 0.15, 0.4), ...keys(U0, U0 + TYPED), click(MAIL, 0.4), ...keys(MAIL + 0.1, PASS - 0.15), click(PASS, 0.4), ...keys(PASS + 0.1, TICK - 0.2), click(TICK, 0.4), click(MAKE, 0.5), click(TAB, 0.5), click(LENS - 0.1, 0.4),
-    ...keys(at("Stack"), at("truck") + 0.3), ...keys(at("and", 2), at("hill") + 0.2), ...keys(at("without"), at("anything") + 0.45), own("LandsOnPile-1", at("truck") + 0.95, 0.25), own("LandsOnPile-2", at("anything") + 0.75, 0.3), coin(at("anything") + 1.05, 0.2),
+    ...keys(at("Stack"), at("truck") + 0.3), ...keys(at("and", 2), at("hill") + 0.2), ...keys(at("without"), at("anything") + 0.45), own("LandsOnPile-1", at("truck") + 0.65, 0.25), own("LandsOnPile-2", at("anything") + 0.6, 0.3), coin(at("anything") + 0.85, 0.2),
     ...TAPS.map((x) => click(x, 0.5)), ...[at("map"), at("scripts"), at("sounds")].map((x) => coin(x + 0.25, 0.16)),
     own("LandsOnPile-1", seen(30.4), 0.35), coin(seen(30.45), 0.16), own("Whistle-1", seen(39.3), 0.16), own("LandsOnPile-2", seen(LANDS), 0.55), coin(seen(LANDS) + 0.1, 0.2), own("Creak-1", seen(LANDS) + 0.6, 0.25),
-    ...keys(url, url + 1.1), click(url + 1.65, 0.5),
+    ...keys(url, url + 1.1), click(url + 1.4, 0.5),
   ];
   return (
     <>

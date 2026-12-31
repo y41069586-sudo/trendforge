@@ -5,7 +5,7 @@
    0.0,
    "hold",
    {
-    "hold": 3.2
+    "hold": 2.6
    }
   ],
   [
@@ -15,35 +15,35 @@
    ],
    "oneR",
    {
-    "hold": 1.0
+    "hold": 0.6
    }
   ],
   [
    "Go",
    "aimR",
    {
-    "hold": 2.6
+    "hold": 2.0
    }
   ],
   [
    "account",
    "thumbs2",
    {
-    "hold": 1.6
+    "hold": 1.1
    }
   ],
   [
    "two",
    "twoR",
    {
-    "hold": 0.8
+    "hold": 0.5
    }
   ],
   [
    "furniture",
    "aimR",
    {
-    "hold": 2.4
+    "hold": 2.0
    }
   ],
   [
@@ -57,14 +57,14 @@
    "questions",
    "aimR",
    {
-    "hold": 2.6
+    "hold": 1.5
    }
   ],
   [
    "map",
    "aimR",
    {
-    "hold": 2.6
+    "hold": 2.0
    }
   ],
   [
