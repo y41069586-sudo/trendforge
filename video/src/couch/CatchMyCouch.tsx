@@ -224,7 +224,7 @@ function Website({ t }: T) {
   const sign = ez(t, SIGN, SIGN + SLIDE, INOUT);
   const dash = ez(t, MAKE + 0.25, MAKE + 0.25 + SLIDE, INOUT);
   const idea = ez(t, TAB + 0.15, TAB + 0.15 + SLIDE, INOUT);
-  const form = t < MAIL ? 0 : t < PASS ? Math.min(18, Math.ceil((t - MAIL - 0.1) / 0.034)) : t < TICK ? 18 + Math.min(11, Math.ceil((t - PASS - 0.1) / 0.045)) : 30;
+  const form = t < MAIL ? 0 : t < PASS ? Math.min(18, Math.max(0, Math.ceil((t - MAIL - 0.1) / 0.034))) : t < TICK ? 18 + Math.min(11, Math.max(0, Math.ceil((t - PASS - 0.1) / 0.045))) : 30;
   const fo = lerp(90, 292, ez(t, SIGN + 0.2, SIGN + 0.95, INOUT));
   const dof = lerp(0, 443, ez(t, STEPS[1] + 0.5, TAB - 0.2, INOUT));
   const io = 262;
