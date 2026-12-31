@@ -153,6 +153,7 @@ local function context(side)
 		systems = systems,
 		shared = {},
 		world = config.world,
+		models = (config.world and config.world.site and config.world.site.models) or config.models or {},
 		story = config.story,
 		meta = config.meta,
 		monetization = config.monetization,

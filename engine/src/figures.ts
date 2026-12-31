@@ -1547,7 +1547,9 @@ export function sculptAll(
 type Wanted = { recipes: Record<string, Recipe>; drawn: number };
 /** Only what was sculpted for this very game. Nothing is added or converted by itself. */
 export function figuresOf(spec: GameSpec): Wanted {
-  const recipes = (spec.world?.site?.figures ?? {}) as Record<string, Recipe>;
+  const recipes = (spec.world?.site?.figures ??
+    spec.drawn?.figures ??
+    {}) as Record<string, Recipe>;
   return { recipes, drawn: Object.keys(recipes).length };
 }
 export type Figures = {
@@ -1604,7 +1606,9 @@ export function addFigures(
   const moved = limbsIn(settings);
   const driven = drivenIn(settings);
   if (process.env.RISEBRICK_FIGURES !== "off")
-    for (const [name, lines] of Object.entries(spec.world?.site?.models ?? {}))
+    for (const [name, lines] of Object.entries(
+      spec.world?.site?.models ?? spec.drawn?.models ?? {},
+    ))
       if (!figures[name] && craftable(lines))
         things[name] = moved[name]
           ? craftLimbs(blocksOf(lines), jointsOf(moved[name]))

@@ -17,20 +17,35 @@ export interface Model {
   prices?: ReturnType<typeof rates>;
   protocol?: "messages";
   fixture?: boolean;
-  reserve: (text: string) => { tokens: number; usd: number };
+  /** known: what the same conversation was billed for when it was last sent. */
+  reserve: (
+    text: string,
+    known?: { bytes: number; tokens: number },
+  ) => { tokens: number; usd: number };
   complete: (text: string, signal: AbortSignal) => Promise<Completion>;
 }
 const tokens = z.int().nonnegative();
+/**
+ * What a model answers with. Current models always think, and what they thought
+ * has to go back exactly as it came, otherwise the next request is refused. So
+ * nothing of a block is dropped and nothing is rewritten.
+ */
 const block = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("text"), text: z.string() }),
-  z.object({
+  z.looseObject({ type: z.literal("text"), text: z.string() }),
+  z.looseObject({
     type: z.literal("tool_use"),
     id: z.string().min(1),
     name: z.string(),
     input: z.unknown(),
   }),
+  z.looseObject({ type: z.literal(["thinking", "redacted_thinking"]) }),
 ]);
-export type Block = z.infer<typeof block>;
+export type Block =
+  | { type: "text"; text: string }
+  | { type: "tool_use"; id: string; name: string; input?: unknown }
+  | { type: "thinking" | "redacted_thinking"; [more: string]: unknown };
+/** A picture the engine took. Kept as a file name until the request leaves. */
+export type Seen = { type: "picture"; name: string; file: string };
 export type Message = {
   role: "user" | "assistant";
   content:
@@ -40,13 +55,17 @@ export type Message = {
         | { type: "text"; text: string }
         | {
             type: "image";
-            source: { type: "base64"; media_type: "image/png"; data: string };
+            source: {
+              type: "base64";
+              media_type: string;
+              data: string;
+            };
           }
       )[]
     | {
         type: "tool_result";
         tool_use_id: string;
-        content: string;
+        content: string | ({ type: "text"; text: string } | Seen)[];
         is_error: boolean;
       }[];
 };
@@ -57,6 +76,9 @@ export function sizeOf(turn: Turn) {
   const first = turn.messages[0]?.content;
   const agent =
     typeof first === "string" ? /^\{"agent":"([\w-]+)"/.exec(first)?.[1] : "";
+  // One conversation in which a whole game grows. Bytes, about a quarter of the window.
+  if (agent === "developer") return { context: 900000, output: 32000 };
+  if (agent === "reviewer") return { context: 200000, output: 12000 };
   if (agent === "inventor") return { context: 480000, output: 24000 };
   // Three whole concepts are a long answer.
   if (agent === "concept-designer") return { context: 200000, output: 16000 };
@@ -72,8 +94,41 @@ export function sizeOf(turn: Turn) {
   if (agent === "lead") return { context: 240000, output: 16000 };
   if (agent === "level-builder" && /"draw":/.test(String(first).slice(0, 4000)))
     return { context: 240000, output: 24000 };
-  return { context: 120000, output: maxOutput };
+  // A level builder that reads one of its drafts again was over half of this already.
+  return { context: 240000, output: maxOutput };
 }
+const agentOf = (turn: Turn) => {
+  const first = turn.messages[0]?.content;
+  return typeof first === "string"
+    ? (/^\{"agent":"([\w-]+)"/.exec(first)?.[1] ?? "")
+    : "";
+};
+const levels = ["low", "medium", "high", "xhigh", "max"] as const;
+/** Who decides what a game becomes thinks longer than who fills in a form. */
+const deep =
+  /^(?:developer|reviewer|thinker|concept-designer|lead|inventor|director|level-builder|sculptor)$/;
+/**
+ * How hard a role thinks. RISEBRICK_EFFORT sets one level for all of them, "off"
+ * leaves it out for models that do not know it.
+ */
+export function effortOf(turn: Turn): (typeof levels)[number] | undefined {
+  const set = process.env.RISEBRICK_EFFORT;
+  if (set === "off") return undefined;
+  if (set) return z.enum(levels).parse(set);
+  return deep.test(agentOf(turn)) ? "high" : "medium";
+}
+/** Thinking counts as output, an answer needs room behind it. */
+const thought = {
+  low: 4000,
+  medium: 8000,
+  high: 16000,
+  xhigh: 32000,
+  max: 48000,
+};
+const answerSize = (turn: Turn) => {
+  const effort = effortOf(turn);
+  return sizeOf(turn).output + (effort ? thought[effort] : 0);
+};
 /** Upper bound for one picture of 900 by 506 points, with its caption. */
 const pictureTokens = 1200;
 type Shown = { name: string; file: string };
@@ -86,7 +141,9 @@ export function picturesOf(turn: Turn): Shown[] {
   const first = turn.messages[0]?.content;
   if (typeof first !== "string") return [];
   const critic =
-    /^\{"agent":"(critic|artist|sculptor|director|researcher)"/.test(first);
+    /^\{"agent":"(critic|reviewer|artist|sculptor|director|researcher)"/.test(
+      first,
+    );
   if (!critic && !first.startsWith('{"agent":"level-builder"')) return [];
   const { data } = JSON.parse(first) as {
     data: {
@@ -109,6 +166,45 @@ export function picturesOf(turn: Turn): Shown[] {
       : []),
   ];
 }
+const seenIn = (turn: Turn) =>
+  turn.messages.flatMap((m) =>
+    m.role === "user" && Array.isArray(m.content)
+      ? m.content.flatMap((b) =>
+          b.type === "tool_result" && Array.isArray(b.content)
+            ? b.content.filter((x) => x.type === "picture")
+            : [],
+        )
+      : [],
+  );
+const imageOf = (file: string) => ({
+  type: "image" as const,
+  source: {
+    type: "base64" as const,
+    media_type: file.endsWith(".jpg") ? "image/jpeg" : "image/png",
+    data: readFileSync(file, "base64"),
+  },
+});
+/** Pictures inside tool results. Only the engine writes those, never a model. */
+const openSeen = (turn: Turn) => ({
+  ...turn,
+  messages: turn.messages.map((m) =>
+    m.role === "user" && Array.isArray(m.content)
+      ? {
+          ...m,
+          content: m.content.map((b) =>
+            b.type === "tool_result" && Array.isArray(b.content)
+              ? {
+                  ...b,
+                  content: b.content.map((x) =>
+                    x.type === "picture" ? imageOf(x.file) : x,
+                  ),
+                }
+              : b,
+          ),
+        }
+      : m,
+  ),
+});
 const ownOf = (data: {
   pictures?: Shown[];
   before?: { pictures?: Shown[] };
@@ -133,14 +229,7 @@ export function showPictures(turn: Turn): Turn {
           { type: "text", text: String(first.content) },
           ...shown.flatMap(({ name, file }) => [
             { type: "text" as const, text: `Picture ${name}:` },
-            {
-              type: "image" as const,
-              source: {
-                type: "base64" as const,
-                media_type: "image/png" as const,
-                data: readFileSync(file, "base64"),
-              },
-            },
+            imageOf(file),
           ]),
         ],
       },
@@ -156,6 +245,58 @@ export class Rejected extends Error {
   }
 }
 
+type Raw = Record<string, unknown>;
+/**
+ * Puts a streamed answer together again. Long answers have to be streamed, a
+ * connection on which nothing arrives for minutes is cut.
+ */
+export async function received(res: Response): Promise<unknown> {
+  if (!res.headers.get("content-type")?.includes("text/event-stream"))
+    return res.json();
+  let message: Raw | undefined;
+  const blocks: Raw[] = [];
+  const typed: string[] = [];
+  const take = (event: Raw) => {
+    const at = Number(event.index);
+    if (event.type === "message_start") message = event.message as Raw;
+    else if (event.type === "content_block_start") {
+      blocks[at] = { ...(event.content_block as Raw) };
+      typed[at] = "";
+    } else if (event.type === "content_block_delta") {
+      const d = event.delta as Raw;
+      const b = blocks[at];
+      const more = (key: string) =>
+        (b[key] = String(b[key] ?? "") + String(d[key]));
+      if (d.type === "text_delta") more("text");
+      else if (d.type === "thinking_delta") more("thinking");
+      else if (d.type === "signature_delta") more("signature");
+      else if (d.type === "input_json_delta") typed[at] += d.partial_json;
+    } else if (event.type === "content_block_stop" && typed[at]) {
+      try {
+        blocks[at].input = JSON.parse(typed[at]);
+      } catch {
+        // Cut off in the middle. The reason for stopping says so.
+        blocks[at].input = {};
+      }
+    } else if (event.type === "message_delta") {
+      const usage = { ...(message?.usage as Raw), ...(event.usage as Raw) };
+      message = { ...message, ...(event.delta as Raw), usage };
+    } else if (event.type === "error")
+      throw Error("The answer broke off: " + JSON.stringify(event.error));
+  };
+  let rest = "";
+  const text = new TextDecoder();
+  for await (const piece of res.body!) {
+    rest += text.decode(piece, { stream: true });
+    const lines = rest.split("\n");
+    rest = lines.pop()!;
+    for (const line of lines)
+      if (line.startsWith("data:")) take(JSON.parse(line.slice(5)) as Raw);
+  }
+  if (!message?.stop_reason) throw Error("The answer broke off");
+  return { ...message, content: blocks };
+}
+
 // Messages API, client tools and 5-minute prefix caching. No implicit network fallback.
 export function anthropic(): Model {
   const {
@@ -168,27 +309,38 @@ export function anthropic(): Model {
   const prices = rates();
   const { input: base, output: out, write, read, cache } = prices;
   const body = (text: string) => {
-    const turn = showPictures(JSON.parse(text) as Turn);
+    const asked = JSON.parse(text) as Turn;
+    const effort = effortOf(asked);
+    const kept = { cache_control: { type: "ephemeral" } };
     return JSON.stringify({
-      ...turn,
+      ...openSeen(showPictures(asked)),
+      // Tools and rules stay the same from one conversation to the next.
+      ...(cache
+        ? { system: [{ type: "text", text: asked.system, ...kept }] }
+        : {}),
       model: name,
-      max_tokens: sizeOf(turn).output,
-      ...(cache ? { cache_control: { type: "ephemeral" } } : {}),
+      max_tokens: answerSize(asked),
+      stream: true,
+      ...(effort ? { output_config: { effort } } : {}),
+      ...(cache ? kept : {}),
     });
   };
   return {
     name,
     protocol: "messages",
     prices,
-    reserve(text) {
+    reserve(text, known) {
       const turn = JSON.parse(text) as Turn;
+      const shown = picturesOf(turn).length + seenIn(turn).length;
+      const bytes = Buffer.byteLength(text);
+      if (bytes + 4096 > sizeOf(turn).context) throw Error("Context limit");
       // A picture costs by its size on the screen, not by the length of its file.
+      // What was sent before is known to the token, only the rest is guessed.
       const input =
-        Buffer.byteLength(text) +
         4096 +
-        picturesOf(turn).length * pictureTokens;
-      const { context, output } = sizeOf(turn);
-      if (input > context) throw Error("Context limit");
+        shown * pictureTokens +
+        (known ? known.tokens + Math.max(0, bytes - known.bytes) : bytes);
+      const output = answerSize(turn);
       return {
         tokens: input + output,
         usd: (input * Math.max(base, write, read) + output * out) / 1e6,
@@ -208,7 +360,7 @@ export function anthropic(): Model {
       });
       if (!res.ok) {
         if (
-          [429, 529].includes(res.status) &&
+          [429, 500, 502, 503, 529].includes(res.status) &&
           res.headers.get("x-should-retry") !== "false"
         ) {
           const delay = Number(res.headers.get("retry-after") ?? 0) * 1000;
@@ -228,7 +380,7 @@ export function anthropic(): Model {
             cache_read_input_tokens: tokens.nullish(),
           }),
         })
-        .parse(await res.json());
+        .parse(await received(res));
       const { input_tokens: input, output_tokens: output } = data.usage;
       const cacheRead = data.usage.cache_read_input_tokens ?? 0,
         cacheWrite = data.usage.cache_creation_input_tokens ?? 0;
@@ -236,7 +388,7 @@ export function anthropic(): Model {
         text: data.content
           .map((b) => (b.type === "text" ? b.text : ""))
           .join(""),
-        content: data.content,
+        content: data.content as Block[],
         stop: data.stop_reason,
         input: input + cacheRead + cacheWrite,
         output,

@@ -37,7 +37,7 @@ import {
   resolveOrder,
   type LibrarySystem,
 } from "./library.ts";
-import type { GameSpec } from "./spec.ts";
+import { modelsOf, type GameSpec } from "./spec.ts";
 
 const RUNTIME_DIR = fileURLToPath(new URL("../runtime/", import.meta.url));
 
@@ -89,7 +89,7 @@ export function writeProject(
   }
 
   // A name without a model stops the system in the middle of the game.
-  const drawn = spec.world?.site?.models ?? {};
+  const drawn = modelsOf(spec);
   const missing = order.flatMap((id) =>
     namedModels({ type: "object", fields: (library.get(id) as LibrarySystem).config, description: "" }, configs[id], id),
   ).filter((m) => !drawn[m.name]);
@@ -224,9 +224,11 @@ export function writeProject(
         name,
         side,
         checks: checks ?? [],
+        // Nothing to assert here: the whole game starts it in the boot, client
+        // and scenario gates. The small run knows few services of Roblox and
+        // would refuse good code.
+        covered: !checks?.length && !isolated,
         // Its scenario runs Start on the full emulated server instead of stubs.
-        // Nothing to assert here: scenarios and the client gate run it in full.
-        covered: !checks?.length && !isolated && (side === "client" || !!spec.scenarios?.some((s) => s.covers === name)),
         played: !checks?.some((c) => c.kind === "count") && !!spec.scenarios?.some((s) => s.covers === name),
       })),
     ),
@@ -249,6 +251,7 @@ export function writeProject(
     world: spec.world?.site?.figures
       ? { ...spec.world, site: { ...spec.world.site, figures: undefined } }
       : spec.world,
+    models: spec.drawn?.models,
     multiplayer: spec.multiplayer,
     story: spec.story,
     meta: {

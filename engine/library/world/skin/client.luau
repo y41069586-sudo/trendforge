@@ -43,7 +43,7 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["world/skin"]
 	S.models = ctx.shared["world/models"] :: any
-	S.book = ctx.world and ctx.world.site and ctx.world.site.models or {}
+	S.book = ctx.models or (ctx.world and ctx.world.site and ctx.world.site.models) or {}
 	S.figures = ctx.systems["world/figures"]
 	S.baked = ctx.systems["core/baked"]
 end

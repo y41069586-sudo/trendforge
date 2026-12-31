@@ -1,0 +1,1241 @@
+/**
+ * The hands and eyes of the model that develops a game. With these it reads and
+ * changes every file, writes any mechanic as code, tries things in the running
+ * game, looks at what a player would see, lets test players in, compares and
+ * brings back versions, and keeps a notebook of what it wanted, decided and saw.
+ * None of them decides what is built or in which order.
+ *
+ * What it writes runs only in the closed emulator of the checks. No tool takes a
+ * path of the machine, opens the network or shows a key.
+ */
+import { execFile } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import { diff, promisify } from "node:util";
+import { z } from "zod";
+import { install, loadAbilities } from "./abilities.ts";
+import { lifeOf, tellLife } from "./alive.ts";
+import { writeProject } from "./build.ts";
+import { canSee, twice } from "./eyes.ts";
+import { figureExample, figureHow } from "./figures.ts";
+import { judged, playFun, reportOf } from "./fun.ts";
+import {
+  ENGINE_DIR,
+  rojoGate,
+  runGates,
+  seleneGate,
+  typeGate,
+  type GateResult,
+} from "./gates.ts";
+import { compileWith } from "./invent.ts";
+import { knowhow, shelves } from "./knowhow.ts";
+import { loadLibrary } from "./library.ts";
+import type { Seen } from "./llm.ts";
+import { paint } from "./paint.ts";
+import {
+  Criterion,
+  filesOf,
+  isFile,
+  kinds,
+  Problem,
+  specOf,
+  Task,
+  type Project,
+} from "./project.ts";
+import { lookupApi, searchDocs, searchLibrary } from "./reference.ts";
+import { CustomModule, GameSpec, modelsOf, Scenario } from "./spec.ts";
+import { reviewVisits } from "./stranger.ts";
+import { runtimeApi } from "./tools.ts";
+import { wiring } from "./wiring.ts";
+
+const run = promisify(execFile);
+export type Shot = { name: string; shows: string; file: string };
+export type Result = { text: string; pictures?: Shot[] };
+/** One problem somebody found who did not build the game. */
+export const Review = z.strictObject({
+  criteria: z.array(
+    z.strictObject({
+      id: z.string(),
+      met: z.boolean(),
+      because: z.string().min(10).max(500),
+    }),
+  ),
+  problems: z
+    .array(
+      z.strictObject({
+        what: z.string().min(10).max(600),
+        weight: z.enum(["blocking", "minor"]),
+      }),
+    )
+    .max(12),
+  good: z.array(z.string().max(300)).max(6),
+  ship: z.boolean(),
+});
+export type Review = z.infer<typeof Review>;
+export const limits = { shots: 8, steps: 80, reviews: 4 };
+
+const name = z.string().max(80);
+const path = z
+  .string()
+  .max(140)
+  .refine(
+    isFile,
+    "This is no file of a game. list_files says what there may be",
+  );
+const point = z.tuple([z.number(), z.number(), z.number()]);
+const spot = z.union([z.string().max(160), point]);
+const Try = z.strictObject({
+  do: z.enum([
+    "join",
+    "leave",
+    "wait",
+    "walk",
+    "go",
+    "use",
+    "touch",
+    "hurt",
+    "give",
+    "send",
+    "press",
+    "click",
+    "look",
+  ]),
+  who: name.optional(),
+  at: spot
+    .optional()
+    .describe(
+      "A part (Room/Part, Workspace/Name/Name, Ann/HumanoidRootPart, role@1/Part), a point [x,y,z] for walk and look, a key for press, a text for click, a topic for send",
+    ),
+  from: spot
+    .optional()
+    .describe(
+      "look: where the camera stands. Without it one sees what the first player sees",
+    ),
+  phone: z.boolean().optional().describe("look: on the screen of a phone"),
+  seconds: z.number().min(0).max(600).optional(),
+  speed: z.number().min(1).max(200).optional(),
+  attribute: z.string().max(60).optional(),
+  value: z.union([z.number(), z.string().max(200), z.boolean()]).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
+});
+const only = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape);
+const definitions = {
+  status: [
+    "The notebook: request, vision, criteria with their proof, tasks that can be done now, open problems, last versions, last entries.",
+    only({}),
+  ],
+  plan: [
+    "Writes down what this game is and what has to be done, in any order and as often as things change. A task with a known id is changed, a new id is added. needs names tasks that have to be done before.",
+    only({
+      vision: z.string().max(3000).optional(),
+      tasks: z.array(Task).max(40).optional(),
+    }),
+  ],
+  criteria: [
+    "What has to be true before the customer gets the game. add: every wish of the customer (from = their words) and your own demands. prove: by scenario (what = file name of the scenario without folder), picture (what = name of a picture you looked at) or play (what = what you saw happen). drop: only your own demands.",
+    only({
+      add: z.array(Criterion).max(40).optional(),
+      prove: z
+        .array(
+          only({
+            id: z.string(),
+            by: z.enum(["scenario", "picture", "play"]),
+            what: z.string().min(3).max(400),
+          }),
+        )
+        .max(40)
+        .optional(),
+      drop: z
+        .array(only({ id: z.string(), why: z.string().min(5).max(300) }))
+        .max(20)
+        .optional(),
+    }),
+  ],
+  note: [
+    "Keeps something for later: a decision and its reason, something you observed, an open question. The conversation ends some time, the notebook stays.",
+    only({
+      kind: z.enum(["decision", "observation", "question"]),
+      text: z.string().min(5).max(1200),
+    }),
+  ],
+  problem: [
+    "Opens, changes or closes problems by id. tried says what did not help. A blocking one has to be solved before the game is finished.",
+    only({
+      problems: z
+        .array(Problem.omit({ review: true }))
+        .min(1)
+        .max(20),
+    }),
+  ],
+  recall: [
+    "Searches everything that was ever noted, also what no longer stands in the notebook.",
+    only({ text: z.string().min(2).max(120) }),
+  ],
+  list_files: [
+    "All files of the game with their size, and what kinds of files a game may have.",
+    only({}),
+  ],
+  read_file: [
+    "Reads a file, or the lines from to to.",
+    only({
+      path,
+      from: z.int().min(1).optional(),
+      to: z.int().min(1).optional(),
+    }),
+  ],
+  search_files: [
+    "Finds a text in all files of the game. inside narrows it to paths that begin so.",
+    only({ text: z.string().min(1).max(200), inside: name.optional() }),
+  ],
+  write_file: [
+    "Writes a whole file. For a new file or one that becomes another one.",
+    only({ path, content: z.string().max(200_000) }),
+  ],
+  edit_file: [
+    "Changes a place in a file: old has to stand there exactly once, otherwise give more of its surroundings or say all.",
+    only({
+      path,
+      old: z.string().min(1).max(60_000),
+      new: z.string().max(60_000),
+      all: z.boolean().optional(),
+    }),
+  ],
+  delete_file: ["Removes a file of the game.", only({ path })],
+  connections: [
+    "What is connected to what, read out of the code: values written and read, messages, who uses whom, and what is loose. about: one module, system, value or message.",
+    only({ about: name.optional() }),
+  ],
+  check: [
+    "quick: does it build, is the code sound. full: starts the real server and client, plays every scenario and all checks of the systems. A full check keeps a version.",
+    only({
+      stage: z.enum(["quick", "full"]),
+      why: z
+        .string()
+        .max(300)
+        .optional()
+        .describe("What is new in this version"),
+    }),
+  ],
+  play: [
+    "Tries something in the running game and tells what every step changed, what appeared, moved, sounded and went wrong. Nothing is expected, nothing is kept. Also takes pictures: do look. watch follows values over time, such as Ann.Health, Ann.Position, Server.Phase, Workspace/Door.Transparency.",
+    only({
+      steps: z.array(Try).min(1).max(limits.steps),
+      watch: z.array(name).max(12).optional(),
+      seed: z.int().min(1).max(9999).optional(),
+    }),
+  ],
+  engine_draft: [
+    "Lets the planner of the engine build a whole running game with an open map from a sentence, for kinds of play it knows (collecting, throwing, racing, climbing, building, farming, tycoons and others). Fast and plain. A start to change everything about, or a source to learn from. Replaces all files, what was there stays as a version.",
+    only({ sentence: z.string().min(10).max(1500) }),
+  ],
+  add_ability: [
+    "Installs a learned ability into the game: its modules, models, areas and scenarios become files. Its id is ability/<id> in search_library.",
+    only({ id: name }),
+  ],
+  view_models: [
+    "Pictures of models on an empty stage, the way the game shows them, from in front and from behind.",
+    only({ names: z.array(name).min(1).max(4) }),
+  ],
+  test_players: [
+    "Lets players in who know nothing: one careful, one hasty, one in between. Tells what they met and when, how often they got stuck, waited or were hit without a warning, and how alive the place is while one stands still. They follow the goal on the screen (attributes Objective, Focus, GoalAt), a game that shows none leaves them standing.",
+    only({ minutes: z.int().min(1).max(10) }),
+  ],
+  versions: [
+    "All versions with what was new and whether they passed.",
+    only({}),
+  ],
+  compare: [
+    "What is different between two versions, 0 is the state right now.",
+    only({ from: z.int().min(0), to: z.int().min(0) }),
+  ],
+  restore: [
+    "Brings all files back to a version. The state before it is kept as a version too.",
+    only({ version: z.int().min(1) }),
+  ],
+  format: [
+    "How a kind of file is written.",
+    only({
+      of: z.enum(["game", "scenario", "module", "model", "figure", "world"]),
+    }),
+  ],
+  lookup_api: [
+    "Check a Roblox class or member, inherited ones too. Null means it does not exist or is not known.",
+    only({
+      class: z.string().regex(/^\w{1,80}$/),
+      member: z
+        .string()
+        .regex(/^\w{1,80}$/)
+        .optional(),
+    }),
+  ],
+  search_docs: [
+    "Short dated summaries of the official documentation for creators.",
+    only({ query: z.string().min(2).max(240) }),
+  ],
+  search_library: [
+    "Finds ready systems and learned abilities. An exact id gives settings, methods, signals and dependencies.",
+    only({ query: z.string().min(2).max(240) }),
+  ],
+  read_library: [
+    "Source of a system (id and side) or of a learned ability (ability/<id>), to use, to copy from or to do better.",
+    only({
+      id: name,
+      side: z.enum(["shared", "server", "client"]).optional(),
+    }),
+  ],
+  knowledge: [
+    "What is known about why games are fun, scary, understood and played again. Ask with a question, or with an id to get it whole. Without a question: all ids.",
+    only({ question: z.string().max(300).optional() }),
+  ],
+  finish: [
+    "Says that the game is done. The engine then looks for itself: everything passes on exactly these files, every criterion has its proof, players were in, and somebody who did not build it judges it. What is missing comes back.",
+    only({ summary: z.string().min(20).max(2000) }),
+  ],
+} as const;
+export type ToolName = keyof typeof definitions;
+export const workTools = Object.entries(definitions).map(
+  ([name, [description, schema]]) => ({
+    name,
+    description,
+    input_schema: z.toJSONSchema(schema, { target: "draft-7", io: "input" }),
+  }),
+);
+/** They change nothing, so several of them may run at the same time. */
+export const reading = new Set<string>([
+  "list_files",
+  "read_file",
+  "search_files",
+  "connections",
+  "format",
+  "lookup_api",
+  "search_docs",
+  "search_library",
+  "read_library",
+  "knowledge",
+  "recall",
+  "versions",
+  "compare",
+  "status",
+]);
+
+const cut = (text: string, most: number) =>
+  text.length > most
+    ? text.slice(0, most) + `\n[cut, ${text.length - most} more letters]`
+    : text;
+const told = (v: unknown, most = 16_000) => cut(JSON.stringify(v), most);
+/** The checks never need to know a key. */
+export const quiet = (env: NodeJS.ProcessEnv = process.env) =>
+  Object.fromEntries(
+    Object.entries(env).filter(
+      ([k]) => !/KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL/i.test(k),
+    ),
+  ) as NodeJS.ProcessEnv;
+const passed = (gates: GateResult[]) => gates.every((g) => g.ok);
+
+type Row = {
+  n: number;
+  step: string;
+  look?: { file: string; from: string; screen: string[] };
+};
+export type Bench = ReturnType<typeof workbench>;
+export function workbench(
+  project: Project,
+  o: {
+    /** Somebody else judges the game. Without it nobody can call it finished. */
+    review?: (shots: Shot[]) => Promise<Review>;
+    /** How many pictures are drawn at the same time. */
+    painters?: number;
+  } = {},
+) {
+  const { book } = project;
+  const build = join(project.dir, "build");
+  const album = join(project.dir, "pictures");
+  const taken = new Map<string, Shot>();
+  let built: { digest: string; place: string; spec: GameSpec } | undefined;
+  let shot = existsSync(album) ? readdirSync(album).length : 0;
+
+  /** The game as it is right now, ready to run. */
+  function made() {
+    const { digest } = project;
+    if (built?.digest === digest && existsSync(built.place)) return built;
+    const spec = specOf(project.files);
+    const result = writeProject(spec, build);
+    const rojo = rojoGate(result);
+    if (!rojo.ok) throw Error(rojo.findings.join("\n"));
+    built = { digest, place: result.placeFile, spec };
+    return built;
+  }
+  /** Messages of the tools, with the names the files have in this project. */
+  function plain(text: string): string {
+    const named = text
+      .replaceAll(build + "/", "")
+      .replaceAll(ENGINE_DIR.replace(/\/?$/, "/"), "")
+      // The trace of the harness itself helps nobody.
+      .replace(
+        /^ *(?:\[Stack (?:Begin|End)\]|Script '(?:\[C\]|stack traceback|scripts\/)[^\n]*|\[string "DataModel\.ReplicatedStorage\.Trendforge\.Boot"\][^\n]*)\n/gm,
+        "",
+      )
+      .replace(
+        /(?:src\/(server|client|shared)\/|\bDataModel\.([\w.]+?)\.)Systems[/.]custom[/.](\w+)(?:\.luau)?(\\?"\]|')?(?:(?::|, Line |\()(\d+)(?:,\d+\))?)?/g,
+        (_, side, root: string | undefined, module, _end, line) =>
+          `modules/${side ?? (root!.startsWith("Server") ? "server" : root!.startsWith("Replicated") ? "shared" : "client")}/${module}.luau${line ? ":" + line : ""}`,
+      )
+      .replaceAll('[string "modules/', "modules/")
+      .replaceAll('[string \\"modules/', "modules/")
+      .replaceAll("Script 'modules/", "modules/");
+    const places = new Set(named.match(/modules\/\w+\/\w+\.luau:\d+/g));
+    const lines = [...places].slice(0, 6).flatMap((p) => {
+      const at = p.lastIndexOf(":");
+      const line = project.files.get(p.slice(0, at))?.split("\n")[
+        Number(p.slice(at + 1)) - 1
+      ];
+      return line?.trim() && !named.includes(line.trim())
+        ? [`${p}: ${line.trim().slice(0, 200)}`]
+        : [];
+    });
+    return (
+      named + (lines.length ? "\nThere it says:\n" + lines.join("\n") : "")
+    );
+  }
+  const keep = <T>(value: T): T => (project.store(), value);
+
+  async function probe(
+    place: string,
+    plan: Record<string, unknown>,
+    label: string,
+  ): Promise<{ out: Record<string, unknown>; shots: Shot[] }> {
+    mkdirSync(album, { recursive: true });
+    const folder = join(project.dir, "probe");
+    mkdirSync(folder, { recursive: true });
+    const file = join(folder, "plan.json");
+    writeFileSync(file, JSON.stringify(plan));
+    await run("lune", ["run", "scripts/probe.luau", place, file, folder], {
+      cwd: ENGINE_DIR,
+      timeout: 300_000,
+      killSignal: "SIGKILL",
+      maxBuffer: 1 << 24,
+      env: quiet(),
+    }).catch((e: Error & { stderr?: string; killed?: boolean }) => {
+      throw Error(
+        e.killed
+          ? "This took longer than five minutes. Try fewer steps or look for a loop without a wait"
+          : cut((e.stderr || e.message).trim(), 1500),
+      );
+    });
+    const out = JSON.parse(
+      readFileSync(join(folder, "probe-result.json"), "utf8"),
+    ) as Record<string, unknown> & { steps: Row[] };
+    const shots: Shot[] = [];
+    const jobs = out.steps
+      .filter((s) => s.look)
+      .map((s) => {
+        const one = {
+          name: `${label}-${++shot}`,
+          shows: `step ${s.n}, camera at ${s.look!.from}`,
+          file: join(album, `${shot}.jpg`),
+          scene: s.look!.file,
+        };
+        delete (s.look as Partial<Row["look"]>)!.file;
+        return { ...one, row: s };
+      });
+    if (canSee()) {
+      const queue = [...jobs];
+      const work = async () => {
+        for (let j = queue.shift(); j; j = queue.shift()) {
+          const { scene, row, ...one } = j;
+          try {
+            await twice(() => paint(scene, one.file, 900, 8));
+            shots.push(one);
+            taken.set(one.name, one);
+          } catch (error) {
+            Object.assign(row, {
+              picture: "failed: " + cut((error as Error).message, 200),
+            });
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: o.painters ?? 3 }, work));
+      const order = jobs.map((j) => j.name);
+      shots.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+    }
+    return { out, shots };
+  }
+
+  function check(full: boolean, why = ""): GateResult[] {
+    const spec = specOf(project.files);
+    const result = writeProject(spec, build);
+    let gates: GateResult[];
+    if (full) gates = runGates(result);
+    else {
+      gates = [seleneGate(result.projectDir)];
+      if (process.env.RISEBRICK_TYPES)
+        gates.push(typeGate(result.projectDir, "src"));
+      gates.push(rojoGate(result));
+    }
+    if (gates.find((g) => g.gate === "rojo")?.ok)
+      built = { digest: project.digest, place: result.placeFile, spec };
+    if (full) {
+      const failed = gates.filter((g) => !g.ok).map((g) => g.gate);
+      const scenarios = Number(
+        gates.find((g) => g.gate === "scenario")?.evidence?.scenariosPassed ??
+          0,
+      );
+      const v = project.version(
+        why || "checked",
+        passed(gates),
+        scenarios,
+        failed,
+      );
+      project.note(
+        "check",
+        `version ${v.n}: ${v.green ? "everything passes" : "fails " + failed.join(", ")}`,
+      );
+    }
+    return gates;
+  }
+  /** What a player sees first, for whoever judges the game without having built it. */
+  async function firstLook(): Promise<Shot[]> {
+    const { place } = made();
+    const me = { who: "Ann" };
+    const { shots } = await probe(
+      place,
+      {
+        steps: [
+          { do: "join", ...me },
+          { do: "wait", seconds: 3 },
+          { do: "look" },
+          { do: "look", phone: true },
+          { do: "wait", seconds: 60 },
+          { do: "look" },
+        ],
+      },
+      "first",
+    );
+    return shots;
+  }
+  const proven = (id: string) => {
+    const { proof } = book.criteria.find((c) => c.id === id)!;
+    if (!proof) return false;
+    return (
+      proof.by !== "scenario" ||
+      project.files.has(`scenarios/${proof.what}.json`)
+    );
+  };
+  /** What still stands between this game and the customer. */
+  function missing(): string[] {
+    const { digest } = project;
+    const now = book.versions.findLast((v) => v.digest === digest);
+    const open = book.problems.filter(
+      (p) => p.state === "open" && p.weight === "blocking",
+    );
+    return [
+      ...(now?.green
+        ? []
+        : [
+            now
+              ? `Version ${now.n} does not pass: ${now.failed?.join(", ")}`
+              : "These files were never fully checked",
+          ]),
+      ...(process.env.RISEBRICK_TYPES
+        ? []
+        : [
+            "The types of Roblox are not installed, nobody can vouch for the code",
+          ]),
+      ...(book.criteria.length
+        ? []
+        : [
+            "There are no criteria, so nobody knows when the wish is fulfilled",
+          ]),
+      ...(book.criteria.length && !book.criteria.some((c) => c.from)
+        ? ["No criterion says what the customer asked for (from)"]
+        : []),
+      ...(book.seen.refused === digest
+        ? ["Nothing was changed since the reviewer said not yet"]
+        : []),
+      ...book.criteria
+        .filter((c) => !proven(c.id))
+        .map((c) => `No proof for ${c.id}: ${c.what}`),
+      ...book.tasks
+        .filter((t) => t.state === "open" || t.state === "doing")
+        .map((t) => `Not done: ${t.id}: ${t.what}`),
+      ...open.map((p) => `Open problem ${p.id}: ${p.what}`),
+      ...(book.seen.played
+        ? []
+        : ["No test player was ever in this game (test_players)"]),
+    ];
+  }
+
+  const hands: {
+    [K in ToolName]: (
+      a: z.infer<(typeof definitions)[K][1]>,
+    ) => string | Result | Promise<string | Result>;
+  } = {
+    status: () => told(brief(project)),
+    plan: ({ vision, tasks = [] }) => {
+      if (vision) book.vision = vision;
+      for (const t of tasks) {
+        const old = book.tasks.findIndex((x) => x.id === t.id);
+        if (old < 0) book.tasks.push(t);
+        else book.tasks[old] = { ...book.tasks[old], ...t };
+      }
+      const ids = new Set(book.tasks.map((t) => t.id));
+      const lost = book.tasks.flatMap((t) =>
+        t.needs.filter((n) => !ids.has(n)).map((n) => `${t.id} needs ${n}`),
+      );
+      const circle = book.tasks.filter((t) => t.state === "open").length
+        ? project.ready().length === 0
+        : false;
+      return keep(
+        told({
+          ready: project.ready().map((t) => t.id),
+          left: book.tasks.filter((t) => /open|doing/.test(t.state)).length,
+          ...(lost.length ? { unknown: lost } : {}),
+          ...(circle ? { warning: "The tasks wait for each other" } : {}),
+        }),
+      );
+    },
+    criteria: ({ add = [], prove = [], drop = [] }) => {
+      for (const c of add) {
+        const old = book.criteria.find((x) => x.id === c.id);
+        if (old?.from && (c.from !== old.from || c.what !== old.what))
+          throw Error(`${c.id} is a wish of the customer and stays as it is`);
+        if (old) Object.assign(old, c);
+        else book.criteria.push(c);
+      }
+      for (const d of drop) {
+        const at = book.criteria.findIndex((c) => c.id === d.id);
+        if (at < 0) throw Error("There is no criterion " + d.id);
+        if (book.criteria[at].from)
+          throw Error(
+            `${d.id} is what the customer asked for. If it cannot be done, open a problem that says why`,
+          );
+        book.criteria.splice(at, 1);
+        project.note("decision", `dropped criterion ${d.id}: ${d.why}`);
+      }
+      for (const p of prove) {
+        const c = book.criteria.find((x) => x.id === p.id);
+        if (!c) throw Error("There is no criterion " + p.id);
+        if (
+          p.by === "scenario" &&
+          !project.files.has(`scenarios/${p.what}.json`)
+        )
+          throw Error(`There is no scenarios/${p.what}.json`);
+        if (
+          p.by === "picture" &&
+          !taken.has(p.what) &&
+          !book.log.some(
+            (l) => l.kind === "picture" && l.text.startsWith(p.what + ":"),
+          )
+        )
+          throw Error(`There is no picture ${p.what}. Take it with play`);
+        if (p.by === "play" && !book.seen.played && !book.seen.pictures)
+          throw Error("Nobody played this game yet");
+        c.proof = {
+          by: p.by,
+          what: p.what,
+          digest: project.digest,
+          version: book.versions.at(-1)?.n ?? 0,
+        };
+      }
+      return keep(
+        told({
+          open: book.criteria.filter((c) => !proven(c.id)).map((c) => c.id),
+          proven: book.criteria.filter((c) => proven(c.id)).map((c) => c.id),
+        }),
+      );
+    },
+    note: ({ kind, text }) => {
+      project.note(kind, text);
+      return keep("kept");
+    },
+    problem: ({ problems }) => {
+      for (const p of problems) {
+        const old = book.problems.find((x) => x.id === p.id);
+        if (old?.review && p.state === "accepted")
+          throw Error(
+            `${p.id} was found by the reviewer. It is solved or it stays open`,
+          );
+        if (
+          old?.review &&
+          p.state === "solved" &&
+          book.seen.refused === project.digest
+        )
+          throw Error(
+            `${p.id}: the files are exactly those in which it was found`,
+          );
+        if (old?.review && old.weight === "blocking" && p.weight === "minor")
+          throw Error(`${p.id}: how much it weighs is for the reviewer to say`);
+        if (old)
+          Object.assign(old, p, {
+            tried: [...new Set([...old.tried, ...p.tried])].slice(-20),
+          });
+        else book.problems.push(p);
+      }
+      return keep(
+        told({
+          open: book.problems
+            .filter((p) => p.state === "open")
+            .map((p) => `${p.id} (${p.weight})`),
+        }),
+      );
+    },
+    recall: ({ text }) => {
+      const file = join(project.dir, "log.jsonl");
+      const find = text.toLowerCase();
+      const rows = existsSync(file)
+        ? readFileSync(file, "utf8")
+            .split("\n")
+            .filter((l) => l.toLowerCase().includes(find))
+        : [];
+      return rows.length ? cut(rows.slice(-25).join("\n"), 12_000) : "nothing";
+    },
+    list_files: () =>
+      told({
+        files: [...project.files].map(
+          ([p, t]) => `${p} (${t.split("\n").length} lines)`,
+        ),
+        kinds: kinds.map(({ path, about }) => ({ path, about })),
+      }),
+    read_file: ({ path, from = 1, to }) => {
+      const text = project.files.get(path);
+      if (text === undefined) throw Error("There is no file " + path);
+      const lines = text.split("\n");
+      return cut(
+        lines
+          .slice(from - 1, to)
+          .map((l, i) => `${from + i}\t${l}`)
+          .join("\n"),
+        60_000,
+      );
+    },
+    search_files: ({ text, inside = "" }) => {
+      const rows = [...project.files]
+        .filter(([p]) => p.startsWith(inside))
+        .flatMap(([p, t]) =>
+          t
+            .split("\n")
+            .flatMap((l, i) =>
+              l.includes(text)
+                ? [`${p}:${i + 1}: ${l.trim().slice(0, 200)}`]
+                : [],
+            ),
+        );
+      return rows.length
+        ? rows.slice(0, 80).join("\n") +
+            (rows.length > 80 ? `\nand ${rows.length - 80} more` : "")
+        : "nothing";
+    },
+    write_file: ({ path, content }) => {
+      if (path.endsWith(".json")) JSON.parse(content);
+      const old = project.files.get(path);
+      project.files.set(path, content);
+      return keep(
+        `${old === undefined ? "new" : "replaced"}: ${path}, ${content.split("\n").length} lines`,
+      );
+    },
+    edit_file: ({ path, old, new: next, all }) => {
+      const text = project.files.get(path);
+      if (text === undefined) throw Error("There is no file " + path);
+      const often = text.split(old).length - 1;
+      if (!often) throw Error("old does not stand in " + path);
+      if (often > 1 && !all)
+        throw Error(`old stands in ${path} ${often} times, say which one`);
+      const now = text.split(old).join(next);
+      if (path.endsWith(".json"))
+        try {
+          JSON.parse(now);
+        } catch (error) {
+          throw Error(
+            `${path} would no longer be JSON: ${(error as Error).message}`,
+          );
+        }
+      project.files.set(path, now);
+      return keep(`changed ${often} place${often > 1 ? "s" : ""} in ${path}`);
+    },
+    delete_file: ({ path }) => {
+      if (path === "game.json") throw Error("A game needs its game.json");
+      if (!project.files.delete(path)) throw Error("There is no file " + path);
+      return keep("removed " + path);
+    },
+    connections: ({ about }) => told(wiring(project.files, about)),
+    check: ({ stage, why }) => {
+      const gates = check(stage === "full", why);
+      const ok = gates.filter((g) => g.ok).map((g) => g.gate);
+      const bad = gates.filter((g) => !g.ok);
+      const v = book.versions.at(-1);
+      return keep(
+        cut(
+          [
+            ...(stage === "full" && v
+              ? [
+                  `Version ${v.n}: ${v.green ? "everything passes" : "does not pass"}, ${v.scenarios} scenarios played`,
+                ]
+              : []),
+            ...bad.map(
+              (g) =>
+                `${g.gate} FAILED\n` +
+                g.findings
+                  .slice(0, 12)
+                  .map((f) => "- " + f.slice(0, 900))
+                  .join("\n"),
+            ),
+            "passed: " + (ok.join(", ") || "nothing"),
+            ...(process.env.RISEBRICK_TYPES
+              ? []
+              : ["types were NOT checked, they are not installed"]),
+          ].join("\n"),
+          24_000,
+        ),
+      );
+    },
+    play: async ({ steps, watch, seed }) => {
+      if (steps.filter((s) => s.do === "look").length > limits.shots)
+        throw Error(`At most ${limits.shots} pictures at once`);
+      const { place } = made();
+      const { out, shots } = await probe(place, { steps, watch, seed }, "play");
+      for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
+      if (shots.length) book.seen.pictures = project.digest;
+      return keep({
+        text:
+          told(out, 24_000) +
+          (steps.some((s) => s.do === "look") && !canSee()
+            ? "\nNo pictures: this machine cannot draw."
+            : ""),
+        pictures: shots,
+      });
+    },
+    engine_draft: ({ sentence }) => {
+      const spec = compileWith(sentence, []);
+      project.version("before the draft of the engine", false, 0, [
+        "not checked",
+      ]);
+      project.files = filesOf({
+        ...spec,
+        meta: {
+          ...spec.meta,
+          source: { kind: "prompt", prompt: book.request.slice(0, 4000) },
+        },
+      });
+      project.note("decision", "began from a draft of the engine: " + sentence);
+      return keep(
+        `The planner built ${spec.meta.title}: ${spec.design.coreLoop}\n${project.files.size} files, list_files shows them. It decided everything itself, check whether it is what was asked for.`,
+      );
+    },
+    add_ability: ({ id }) => {
+      const one = loadAbilities().find(
+        (a) => a.id === id.replace("ability/", ""),
+      );
+      if (!one) throw Error("There is no ability " + id);
+      const spec = specOf(project.files);
+      install(spec, one);
+      const next = filesOf(spec);
+      const more = [...next.keys()].filter((p) => !project.files.has(p));
+      project.files = next;
+      project.note("decision", "installed " + one.id);
+      return keep("New files: " + more.join(", "));
+    },
+    view_models: async ({ names }) => {
+      if (!canSee()) throw Error("This machine cannot draw pictures");
+      const spec = specOf(project.files);
+      const models = modelsOf(spec);
+      const figures = (spec.world?.site?.figures ??
+        spec.drawn?.figures ??
+        {}) as NonNullable<GameSpec["drawn"]>["figures"];
+      const unknown = names.filter((n) => !models[n]);
+      if (unknown.length)
+        throw Error("There is no model " + unknown.join(", "));
+      // Far enough apart that none stands in front of another.
+      const reach = names.map((n) =>
+        Math.max(
+          4,
+          ...models[n].map((l) => {
+            const [, at, size] = l
+              .split("|")
+              .map((x) => x.split(",").map(Number));
+            return Math.max(
+              ...[0, 1, 2].map(
+                (k) =>
+                  Math.abs(at?.[k] || 0) + (size?.[k] || 0) / (k === 1 ? 1 : 2),
+              ),
+            );
+          }),
+        ),
+      );
+      let x = 0;
+      const places = reach.map((r, i) => {
+        x += i ? reach[i - 1] + r + 4 : 0;
+        return x;
+      });
+      const stage: GameSpec = {
+        ...spec,
+        world: undefined,
+        story: [],
+        assets: [],
+        entry: undefined,
+        scenarios: undefined,
+        systems: ["world/models", "world/figures"].map((id) => ({
+          id,
+          config: {},
+        })),
+        drawn: {
+          models: Object.fromEntries(names.map((n) => [n, models[n]])),
+          figures: Object.fromEntries(
+            names.filter((n) => figures[n]).map((n) => [n, figures[n]]),
+          ),
+        },
+        custom: [
+          {
+            name: "Stage",
+            side: "server",
+            purpose: "Shows models",
+            source: `--!strict
+local S = {} :: any
+function S:Init(_cfg: any, ctx: any)
+	local all = { ${names.map((n, i) => `{ "${n}", ${places[i]} }`).join(", ")} } :: { { any } }
+	for _, one in all do
+		local model = ctx.systems["world/models"]:Make(one[1])
+		model:PivotTo(CFrame.new(one[2], 0, 0))
+		model.Parent = workspace
+	end
+end
+return S
+`,
+          },
+        ],
+      };
+      const result = writeProject(stage, join(project.dir, "stage"));
+      const rojo = rojoGate(result);
+      if (!rojo.ok) throw Error(rojo.findings.join("\n"));
+      const looks = names.flatMap((_, i) =>
+        [
+          [0.9, -2],
+          [-1.4, 1.7],
+        ].map(([a, b]) => ({
+          do: "look",
+          from: [places[i] + reach[i] * a, reach[i] * 0.9, reach[i] * b],
+          at: [places[i], reach[i] * 0.4, 0],
+        })),
+      );
+      const { shots } = await probe(
+        result.placeFile,
+        {
+          steps: [
+            { do: "join", who: "Ann" },
+            // Whoever watches does not stand in the picture.
+            { do: "walk", who: "Ann", at: [0, 0, 40], speed: 200 },
+            ...looks,
+          ],
+        },
+        "model",
+      );
+      const named = shots.map((s, i) => ({
+        ...s,
+        shows: `${names[Math.floor(i / 2)]}, ${i % 2 ? "from behind" : "from in front"}`,
+      }));
+      for (const s of named) {
+        taken.set(s.name, s);
+        project.note("picture", `${s.name}: ${s.shows}`);
+      }
+      return keep({
+        text: named.map((s) => `${s.name}: ${s.shows}`).join("\n"),
+        pictures: named,
+      });
+    },
+    test_players: async ({ minutes }) => {
+      const { place, spec } = made();
+      const party = await playFun(place, spec, { minutes, seeds: [1] });
+      const life = await lifeOf(place).catch(() => undefined);
+      const visits = Object.values(party).flat();
+      const found = reviewVisits(visits);
+      book.seen.played = project.digest;
+      project.note(
+        "players",
+        `${minutes} minutes: ${found.slice(0, 4).join(" ") || "no findings"}`,
+      );
+      return keep(
+        told(
+          {
+            ...reportOf(judged(party)),
+            findings: found,
+            ...(life ? { standingStill: tellLife(life) } : {}),
+            note: "Bots in a rebuilt server. They find what cannot be fun, never that something is",
+          },
+          24_000,
+        ),
+      );
+    },
+    versions: () =>
+      told(
+        book.versions.map(
+          (v) =>
+            `${v.n}: ${v.green ? "passes" : "fails " + (v.failed?.join(", ") ?? "")}, ${v.why}`,
+        ),
+      ),
+    compare: ({ from, to }) => {
+      const [a, b] = [from, to].map((n) =>
+        n ? project.filesAt(n) : project.files,
+      );
+      const names = [...new Set([...a.keys(), ...b.keys()])].filter(
+        (p) => a.get(p) !== b.get(p),
+      );
+      if (!names.length) return "no difference";
+      return cut(
+        names
+          .map((p) => {
+            const [x, y] = [a.get(p), b.get(p)];
+            if (x === undefined) return `+++ ${p} is new`;
+            if (y === undefined) return `--- ${p} was removed`;
+            const rows = diff(x.split("\n"), y.split("\n")) as [
+              number,
+              string,
+            ][];
+            return (
+              `*** ${p}\n` +
+              rows
+                .filter(([op]) => op)
+                .map(([op, line]) => (op > 0 ? "- " : "+ ") + line)
+                .join("\n")
+            );
+          })
+          .join("\n"),
+        30_000,
+      );
+    },
+    restore: ({ version }) => {
+      const next = project.filesAt(version);
+      const now = book.versions.findLast((v) => v.digest === project.digest);
+      if (!now)
+        project.version(`before going back to version ${version}`, false, 0, [
+          "not checked",
+        ]);
+      project.files = next;
+      project.note("decision", `went back to version ${version}`);
+      return keep(`The files are those of version ${version} again`);
+    },
+    format: ({ of }) => {
+      const schema = (s: z.ZodType) =>
+        z.toJSONSchema(s, { io: "input", target: "draft-7" });
+      if (of === "game")
+        return told(
+          schema(
+            GameSpec.omit({
+              systems: true,
+              custom: true,
+              scenarios: true,
+              world: true,
+              drawn: true,
+            }),
+          ),
+          40_000,
+        );
+      if (of === "scenario") return told(schema(Scenario), 40_000);
+      if (of === "module")
+        return told(
+          schema(CustomModule.omit({ name: true, side: true, source: true })),
+          40_000,
+        );
+      if (of === "world")
+        return told(schema(GameSpec.shape.world.unwrap()), 90_000);
+      if (of === "figure")
+        return told({ how: figureHow, example: figureExample.figure }, 60_000);
+      return [
+        "One form a line: form|x,y,z|w,h,d|rrggbb|Material, optional |tiltx,tilty,tiltz.",
+        "Forms: box, round (upright cylinder), roundX, roundZ, ball, egg, slope0 to slope3. Ground is y 0, front is -z, at most 90 lines.",
+        "Code builds it with world/models :Make(name). A figure with the same name is shown instead of the forms, so for that a few lines with the right outline are enough.",
+      ].join("\n");
+    },
+    lookup_api: (a) => told(lookupApi(a.class, a.member) ?? null, 12_000),
+    search_docs: ({ query }) => told(searchDocs(query)),
+    search_library: ({ query }) => {
+      const item = loadLibrary().get(query);
+      if (item) {
+        const { id, summary, config, dependsOn } = item;
+        return told(
+          { id, summary, config, dependsOn, runtime: runtimeApi(item) },
+          24_000,
+        );
+      }
+      const words = query
+        .toLowerCase()
+        .split(/\W+/)
+        .filter((w) => w.length > 2);
+      return told({
+        systems: searchLibrary(query),
+        abilities: loadAbilities()
+          .filter((a) =>
+            words.some((w) => `${a.id} ${a.say}`.toLowerCase().includes(w)),
+          )
+          .map((a) => ({ id: "ability/" + a.id, does: a.say })),
+      });
+    },
+    read_library: ({ id, side }) => {
+      if (id.startsWith("ability/")) {
+        const one = loadAbilities().find((a) => "ability/" + a.id === id);
+        if (!one) throw Error("There is no " + id);
+        return told(one, 60_000);
+      }
+      const item = loadLibrary().get(id);
+      if (!item) throw Error("The library has no " + id);
+      const sides = (["shared", "server", "client"] as const).filter(
+        (s) => item.sides[s],
+      );
+      if (!side || !item.sides[side])
+        throw Error(`${id} has the sides ${sides.join(", ")}`);
+      return cut(readFileSync(join(item.dir, side + ".luau"), "utf8"), 60_000);
+    },
+    knowledge: ({ question }) =>
+      told(question ? knowhow(question) : shelves(), 20_000),
+    finish: async ({ summary }) => {
+      const first = missing();
+      if (first.length)
+        return keep("Not finished:\n" + first.map((m) => "- " + m).join("\n"));
+      // Everything measurable holds. Now somebody looks who did not build it.
+      if (!o.review)
+        return keep("Not finished:\n- There is nobody here who could judge it");
+      if (book.seen.reviewed !== project.digest) {
+        const shots = canSee() ? await firstLook() : [];
+        for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
+        const seen = await o.review([
+          ...shots,
+          ...[...taken.values()].filter((s) => !shots.includes(s)).slice(-6),
+        ]);
+        book.reviews++;
+        book.seen.reviewed = project.digest;
+        // What the last review found is judged again with the new eyes.
+        for (const p of book.problems)
+          if (p.review && p.state === "open") p.state = "solved";
+        const unmet = seen.criteria.filter(
+          (c) => !c.met && book.criteria.some((x) => x.id === c.id),
+        );
+        for (const c of unmet)
+          delete book.criteria.find((x) => x.id === c.id)!.proof;
+        const found = [
+          ...unmet.map((c) => ({
+            what: `${c.id} is not met: ${c.because}`,
+            weight: "blocking" as const,
+          })),
+          ...seen.problems,
+        ];
+        found.forEach((f, i) =>
+          book.problems.push({
+            id: `review-${book.reviews}-${i + 1}`,
+            what: f.what.slice(0, 600),
+            weight: f.weight,
+            state: "open",
+            tried: [],
+            review: true,
+          }),
+        );
+        if (seen.ship && !found.some((f) => f.weight === "blocking"))
+          delete book.seen.refused;
+        else book.seen.refused = project.digest;
+        project.note(
+          "review",
+          `${seen.ship ? "ready" : "not yet"}. ${found.map((f) => f.what).join(" | ")}`,
+        );
+        if (!seen.ship && !found.some((f) => f.weight === "blocking"))
+          book.problems.push({
+            id: `review-${book.reviews}-0`,
+            what: "The reviewer would not give it to the customer yet",
+            weight: "blocking",
+            state: "open",
+            tried: [],
+            review: true,
+          });
+      }
+      const left = missing();
+      if (left.length)
+        return keep(
+          `Somebody looked at it who did not build it (review ${book.reviews}). Not finished:\n` +
+            left.map((m) => "- " + m).join("\n"),
+        );
+      book.state = "finished";
+      project.note("finished", summary);
+      return keep("finished");
+    },
+  };
+
+  async function use(tool: string, input: unknown): Promise<Result> {
+    const one = Object.hasOwn(definitions, tool)
+      ? definitions[tool as ToolName]
+      : undefined;
+    if (!one) throw Error("There is no tool " + tool);
+    const args = one[1].safeParse(input ?? {});
+    if (!args.success) throw Error(z.prettifyError(args.error).slice(0, 2000));
+    const answer = await Promise.resolve()
+      .then(() =>
+        (hands[tool as ToolName] as (a: unknown) => Result | string)(args.data),
+      )
+      .catch((error: Error) => {
+        throw Error(plain(error.message));
+      });
+    const { text, pictures } =
+      typeof answer === "string" ? { text: answer, pictures: [] } : answer;
+    return { text: plain(text), pictures };
+  }
+  return { use, missing, made, check, taken };
+}
+/** Pictures behind the words that name them, the way a model gets them. */
+export const shown = ({ text, pictures = [] }: Result) =>
+  pictures.length
+    ? [
+        { type: "text" as const, text },
+        ...pictures.flatMap((p) => [
+          { type: "text" as const, text: `Picture ${p.name}: ${p.shows}` },
+          { type: "picture", name: p.name, file: p.file } as Seen,
+        ]),
+      ]
+    : text;
+
+/** Everything somebody needs who opens this project for the first time. */
+export function brief(project: Project) {
+  const { book } = project;
+  const by = (state: string) =>
+    book.tasks
+      .filter((t) => t.state === state)
+      .map((t) => `${t.id}: ${t.what}`);
+  return {
+    request: book.request,
+    ...(book.wishes.length ? { laterWishes: book.wishes } : {}),
+    vision: book.vision ?? "not written yet",
+    criteria: book.criteria.map((c) => ({
+      id: c.id,
+      what: c.what,
+      ...(c.from ? { from: c.from } : {}),
+      proof: c.proof
+        ? `${c.proof.by}: ${c.proof.what}${c.proof.digest === project.digest ? "" : " (the files changed since)"}`
+        : "open",
+    })),
+    tasks: {
+      now: project
+        .ready()
+        .map(
+          (t) => `${t.id}${t.state === "doing" ? " (begun)" : ""}: ${t.what}`,
+        ),
+      waiting: book.tasks
+        .filter((t) => t.state === "open" && !project.ready().includes(t))
+        .map((t) => `${t.id} needs ${t.needs.join(", ")}`),
+      done: by("done"),
+    },
+    problems: book.problems
+      .filter((p) => p.state === "open")
+      .map(({ id, what, weight, tried }) => ({ id, what, weight, tried })),
+    versions: book.versions
+      .slice(-8)
+      .map((v) => `${v.n}: ${v.green ? "passes" : "fails"}, ${v.why}`),
+    best: project.best?.n ?? "none passes yet",
+    decisions: book.log
+      .filter((l) => l.kind === "decision" || l.kind === "question")
+      .slice(-40)
+      .map((l) => l.text),
+    lately: book.log.slice(-12).map((l) => `${l.kind}: ${l.text}`),
+    files: [...project.files.keys()],
+    turns: book.turns,
+  };
+}

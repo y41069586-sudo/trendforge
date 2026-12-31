@@ -8,6 +8,8 @@
 import { assetsFor, validateWorld, World } from "./world.ts";
 import { ruleProblems, type Rule } from "./rules.ts";
 import { thingIds } from "./things.ts";
+import { Recipe, recipeProblems } from "./figures.ts";
+import { Lines } from "./site.ts";
 import { z } from "zod";
 
 /** Library systems are addressed as `<category>/<name>`, e.g. `horror/jumpscare`. */
@@ -172,6 +174,16 @@ export const GameSpec = z.object({
       death: z.enum(["revive", "checkpoint", "spectate"]),
     })
     .optional(),
+  /**
+   * Models and sculpted figures of a game that builds its place in its own code
+   * instead of describing it in world. With an open world they belong into site.
+   */
+  drawn: z
+    .strictObject({
+      models: z.record(Identifier, Lines).default({}),
+      figures: z.record(Identifier, Recipe).default({}),
+    })
+    .optional(),
   story: z
     .array(
       z.object({
@@ -230,6 +242,9 @@ export const GameSpec = z.object({
 export type GameSpec = z.infer<typeof GameSpec>;
 export type SystemUse = z.infer<typeof SystemUse>;
 
+/** Everything drawn for a game, wherever it is written down. */
+export const modelsOf = (spec: GameSpec) =>
+  spec.world?.site?.models ?? spec.drawn?.models ?? {};
 export function parseSpec(input: unknown): GameSpec {
   if (
     input &&
@@ -256,6 +271,17 @@ export function parseSpec(input: unknown): GameSpec {
     throw new SpecError("Duplicate system");
   if (multiplayer && multiplayer.min > multiplayer.max)
     throw new SpecError("Invalid party size");
+  const { drawn } = result.data;
+  if (drawn) {
+    const wrong = [
+      ...(world?.site ? ["Models of an open world belong into world.site"] : []),
+      ...Object.entries(drawn.figures).flatMap(([name, figure]) => [
+        ...(drawn.models[name] ? [] : [`${name}: a figure needs a model`]),
+        ...recipeProblems(name, figure),
+      ]),
+    ];
+    if (wrong.length) throw new SpecError(wrong.slice(0, 12).join("\n"));
+  }
   if (world) validateWorld(world, assets);
   else assetsFor(assets);
   if (new Set(story.map((s) => s.key)).size !== story.length)

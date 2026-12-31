@@ -974,6 +974,23 @@ local function open(path: string, keeps: boolean?)
 	for _, name in { "Workspace", "ReplicatedStorage", "ServerScriptService", "Lighting", "StarterPlayer" } do
 		services[name] = import(place:GetService(name), game)
 	end
+	-- A game that says nothing about its light has the light of an empty place.
+	for key, value in
+		{
+			ClockTime = 14.5,
+			Brightness = 3,
+			ExposureCompensation = 0,
+			Ambient = roblox.Color3.fromRGB(70, 70, 70),
+			OutdoorAmbient = roblox.Color3.fromRGB(70, 70, 70),
+		} :: { [string]: any }
+	do
+		local ok, set = pcall(function()
+			return data[services.Lighting].real[key]
+		end)
+		if not ok or set == nil then
+			data[services.Lighting].props[key] = value
+		end
+	end
 	if not services.Workspace:FindFirstChild("Terrain") then
 		make(nil, "Terrain").Parent = services.Workspace
 	end

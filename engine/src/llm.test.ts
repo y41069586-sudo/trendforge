@@ -1,0 +1,272 @@
+// The network is replaced everywhere in this file. Nothing here proves that the
+// real service answers like this, only that we follow its documentation.
+import { test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { converse } from "./agents.ts";
+import { anthropic, Rejected, type Completion, type Turn } from "./llm.ts";
+
+type Sent = {
+  messages: { role: string; content: unknown }[];
+  [more: string]: unknown;
+};
+/** Answers one request after the other and keeps what was sent. */
+function service(t: TestContext, answers: Response[]) {
+  const old = process.env;
+  process.env = {
+    ...old,
+    RISEBRICK_MODEL: "offline",
+    RISEBRICK_PAID: "approved",
+    ANTHROPIC_API_KEY: "fixture",
+    RISEBRICK_INPUT_USD: "4",
+    RISEBRICK_OUTPUT_USD: "20",
+    RISEBRICK_CACHE: "1",
+    RISEBRICK_CACHE_READ_USD: "0.2",
+    RISEBRICK_CACHE_WRITE_USD: "5",
+  };
+  delete process.env.RISEBRICK_EFFORT;
+  t.after(() => (process.env = old));
+  const sent: Sent[] = [];
+  t.mock.method(globalThis, "fetch", (_: string, o: RequestInit) => {
+    sent.push(JSON.parse(String(o.body)));
+    return Promise.resolve(answers.shift()!);
+  });
+  return sent;
+}
+const usage = { input_tokens: 10, output_tokens: 5 };
+const say = (content: unknown[], stop_reason: string) =>
+  Response.json({ stop_reason, content, usage });
+const stream = (events: object[]) => {
+  const text = events
+    .map((e) => `event: x\ndata: ${JSON.stringify(e)}\n\n`)
+    .join("");
+  const bytes = new TextEncoder().encode(text);
+  return new Response(
+    new ReadableStream({
+      start(c) {
+        // Cut anywhere, also inside a letter.
+        for (let i = 0; i < bytes.length; i += 7)
+          c.enqueue(bytes.slice(i, i + 7));
+        c.close();
+      },
+    }),
+    { headers: { "content-type": "text/event-stream; charset=utf-8" } },
+  );
+};
+const soon = () => AbortSignal.timeout(5000);
+const ask = (agent: string): Turn => ({
+  system: "rules",
+  tools: [],
+  messages: [{ role: "user", content: JSON.stringify({ agent, data: {} }) }],
+});
+const thinking = { type: "thinking", thinking: "", signature: "abc==" };
+
+test("what a model thought goes back exactly as it came", async (t) => {
+  const call = {
+    type: "tool_use",
+    id: "a",
+    name: "search_docs",
+    input: { query: "x" },
+    caller: { type: "direct" },
+  };
+  const sent = service(t, [
+    say([thinking, call], "tool_use"),
+    say(
+      [thinking, { type: "text", text: 'Here: ```json\n{"a":1}\n```' }],
+      "end_turn",
+    ),
+  ]);
+  const model = anthropic();
+  const answer = await converse(
+    "critic",
+    {},
+    model,
+    () => "found",
+    (text) => model.complete(text, soon()),
+    soon,
+  );
+  assert.deepEqual(answer, { a: 1 });
+  const [first, second] = sent;
+  assert.deepEqual(second.messages[1].content, [thinking, call]);
+  // History only grows, a changed beginning would be refused.
+  assert.deepEqual(second.messages.slice(0, 1), first.messages);
+  assert.equal(first.stream, true);
+  assert.ok(!("temperature" in first) && !("tool_choice" in first));
+});
+test("a streamed answer is put together again", async (t) => {
+  service(t, [
+    stream([
+      {
+        type: "message_start",
+        message: {
+          id: "m",
+          usage: {
+            input_tokens: 100,
+            output_tokens: 1,
+            cache_read_input_tokens: 50,
+          },
+        },
+      },
+      {
+        type: "content_block_start",
+        index: 0,
+        content_block: { type: "thinking", thinking: "", signature: "" },
+      },
+      {
+        type: "content_block_delta",
+        index: 0,
+        delta: { type: "signature_delta", signature: "sig" },
+      },
+      { type: "content_block_stop", index: 0 },
+      { type: "ping" },
+      {
+        type: "content_block_start",
+        index: 1,
+        content_block: { type: "text", text: "" },
+      },
+      {
+        type: "content_block_delta",
+        index: 1,
+        delta: { type: "text_delta", text: "Für " },
+      },
+      {
+        type: "content_block_delta",
+        index: 1,
+        delta: { type: "text_delta", text: "dich" },
+      },
+      { type: "content_block_stop", index: 1 },
+      {
+        type: "content_block_start",
+        index: 2,
+        content_block: { type: "tool_use", id: "b", name: "go", input: {} },
+      },
+      {
+        type: "content_block_delta",
+        index: 2,
+        delta: { type: "input_json_delta", partial_json: '{"way":' },
+      },
+      {
+        type: "content_block_delta",
+        index: 2,
+        delta: { type: "input_json_delta", partial_json: '"ä"}' },
+      },
+      { type: "content_block_stop", index: 2 },
+      {
+        type: "message_delta",
+        delta: { stop_reason: "tool_use" },
+        usage: { output_tokens: 40 },
+      },
+      { type: "message_stop" },
+    ]),
+  ]);
+  const got: Completion = await anthropic().complete(
+    JSON.stringify(ask("developer")),
+    soon(),
+  );
+  assert.equal(got.text, "Für dich");
+  assert.equal(got.stop, "tool_use");
+  assert.deepEqual(got.content?.[0], {
+    type: "thinking",
+    thinking: "",
+    signature: "sig",
+  });
+  assert.deepEqual(got.content?.[2], {
+    type: "tool_use",
+    id: "b",
+    name: "go",
+    input: { way: "ä" },
+  });
+  assert.equal(got.input, 150);
+  assert.ok(Math.abs(got.usd - (100 * 4 + 50 * 0.2 + 40 * 20) / 1e6) < 1e-12);
+});
+test("a stream that breaks off is no answer", async (t) => {
+  service(t, [
+    stream([{ type: "message_start", message: { usage } }]),
+    stream([
+      { type: "message_start", message: { usage } },
+      { type: "error", error: { type: "overloaded_error" } },
+    ]),
+  ]);
+  for (let i = 0; i < 2; i++)
+    await assert.rejects(
+      anthropic().complete(JSON.stringify(ask("critic")), soon()),
+      /broke off/,
+    );
+});
+test("a server that is down is asked again, a refusal is told as one", async (t) => {
+  service(t, [new Response("", { status: 503 }), say([], "refusal")]);
+  const model = anthropic();
+  await assert.rejects(
+    model.complete(JSON.stringify(ask("critic")), soon()),
+    Rejected,
+  );
+  await assert.rejects(
+    converse(
+      "critic",
+      {},
+      model,
+      () => "",
+      (text) => model.complete(text, soon()),
+      soon,
+    ),
+    /refused/,
+  );
+});
+test("pictures of a tool result travel as pictures, effort follows the role", async (t) => {
+  const sent = service(t, [
+    say([thinking], "end_turn"),
+    say([thinking], "end_turn"),
+  ]);
+  const file = join(mkdtempSync(join(tmpdir(), "llm-")), "a.png");
+  writeFileSync(file, "png");
+  const turn = ask("developer");
+  turn.messages.push(
+    {
+      role: "assistant",
+      content: [{ type: "tool_use", id: "a", name: "play", input: {} }],
+    },
+    {
+      role: "user",
+      content: [
+        {
+          type: "tool_result",
+          tool_use_id: "a",
+          is_error: false,
+          content: [
+            { type: "text", text: "seen" },
+            { type: "picture", name: "x", file },
+          ],
+        },
+      ],
+    },
+  );
+  const model = anthropic();
+  const text = JSON.stringify(turn);
+  await model.complete(text, soon());
+  await model.complete(JSON.stringify(ask("asset-curator")), soon());
+  const result = (sent[0].messages[2].content as { content: unknown[] }[])[0];
+  assert.deepEqual(result.content[1], {
+    type: "image",
+    source: {
+      type: "base64",
+      media_type: "image/png",
+      data: Buffer.from("png").toString("base64"),
+    },
+  });
+  assert.deepEqual(
+    sent.map((s) => s.output_config),
+    [{ effort: "high" }, { effort: "medium" }],
+  );
+  // Room for the answer stays behind the thinking.
+  assert.equal(sent[0].max_tokens, 48000);
+  // What was billed before is known, only the rest is guessed.
+  const all = model.reserve(text);
+  const grown = model.reserve(text, {
+    bytes: Buffer.byteLength(text) - 10,
+    tokens: 30,
+  });
+  assert.ok(grown.tokens < all.tokens);
+  assert.equal(grown.tokens, 4096 + 1200 + 30 + 10 + 48000);
+});

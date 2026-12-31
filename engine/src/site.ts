@@ -251,7 +251,7 @@ export const Route = z.strictObject({
   color: hex.optional(),
 });
 /** The lines one model is drawn with. */
-const Lines = z.array(z.string().regex(pattern)).min(1).max(90);
+export const Lines = z.array(z.string().regex(pattern)).min(1).max(90);
 export const Site = z.strictObject({
   /** Studs per grid step of areas and routes. */
   step: z.int().min(4).max(16).default(8),
