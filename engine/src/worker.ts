@@ -1,3 +1,4 @@
+import { keyNames } from "./llm.ts";
 import {
   Credits,
   CreditError,
@@ -119,7 +120,7 @@ export function worker(
     const env = { ...process.env };
     delete env.RISEBRICK_JOB_TOKEN;
     delete env.RISEBRICK_CREDIT_POLICY;
-    if (!job.request.budgetUsd) delete env.ANTHROPIC_API_KEY;
+    if (!job.request.budgetUsd) for (const n of keyNames) delete env[n];
     const child = fork(
       fileURLToPath(new URL("./job.ts", import.meta.url)),
       [],

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 // The network is replaced everywhere in this file. Nothing here proves that the
 // real service answers like this, only that we follow its documentation.
 import { test, type TestContext } from "node:test";
@@ -319,4 +320,19 @@ test("a role may have its own model, and the bill says who cost what", async (t)
     purse(0.0001).send("developer", turn("developer")),
     /exhausted/,
   );
+});
+
+test("nothing the engine starts inherits the key", (t) => {
+  service(t, []);
+  process.env.RISEBRICK_API_KEY = "not-a-real-one";
+  anthropic();
+  const child = execFileSync(process.execPath, [
+    "-p",
+    "JSON.stringify(process.env)",
+  ]).toString();
+  assert.doesNotMatch(child, /not-a-real-one|_API_KEY":"fixture/);
+  // The engine itself goes on working, without permission it does not.
+  anthropic();
+  delete process.env.RISEBRICK_PAID;
+  assert.throws(() => anthropic(), /Paid model disabled/);
 });

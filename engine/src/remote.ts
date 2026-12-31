@@ -1,3 +1,4 @@
+import { keyNames } from "./llm.ts";
 import { fork } from "node:child_process";
 import {
   existsSync,
@@ -140,7 +141,7 @@ export function remote(options: RemoteOptions) {
     try {
       const env = { ...process.env };
       delete env.RISEBRICK_WORKER_TOKEN;
-      if (!options.usd) delete env.ANTHROPIC_API_KEY;
+      if (!options.usd) for (const n of keyNames) delete env[n];
       const running = fork(
         options.job ?? fileURLToPath(new URL("./job.ts", import.meta.url)),
         [],

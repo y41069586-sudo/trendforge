@@ -16,6 +16,7 @@
     "upload": "node scripts/upload.ts",
     "change": "node scripts/change.ts",
     "learn": "node scripts/learn.ts",
+    "key": "node scripts/key.ts",
     "concepts": "node scripts/concepts.ts",
     "server-check": "node src/cloud.ts",
     "benchmark": "node src/benchmark.ts",

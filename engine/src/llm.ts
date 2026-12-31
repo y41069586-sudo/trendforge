@@ -313,14 +313,23 @@ export async function received(res: Response): Promise<unknown> {
 }
 
 // Messages API, client tools and 5-minute prefix caching. No implicit network fallback.
+/**
+ * RISEBRICK_API_KEY is read first: a name only this engine knows, so that no
+ * other program on the machine spends from it by accident.
+ */
+export const keyNames = ["RISEBRICK_API_KEY", "ANTHROPIC_API_KEY"] as const;
+let kept: string | undefined;
+export const apiKey = () =>
+  keyNames.map((n) => process.env[n]?.trim()).find(Boolean) ?? kept;
 export function anthropic(): Model {
-  const {
-    ANTHROPIC_API_KEY: key,
-    RISEBRICK_MODEL: name,
-    RISEBRICK_PAID: permission,
-  } = process.env;
+  const key = apiKey();
+  const { RISEBRICK_MODEL: name, RISEBRICK_PAID: permission } = process.env;
   if (!key || !name || permission !== "approved")
     throw Error("Paid model disabled");
+  // From here on only this process knows it. Whatever it starts (Lune with the
+  // code of a game, Blender, a browser) inherits an environment without a key.
+  kept = key;
+  for (const n of keyNames) delete process.env[n];
   const base = rates();
   const main = service(key, name, base);
   const others = routes();
