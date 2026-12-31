@@ -19,6 +19,17 @@ export type Options = {
 	drawn: (() -> any)?,
 	-- Everybody walks to where they are moved, around walls, friends one behind the other.
 	glide: boolean?,
+	-- Pictures a second, 10 without it. Time passes in these steps all along, so a
+	-- game goes the same way whichever parts of it are filmed.
+	rate: number?,
+	-- Only every n-th picture, to look for good moments first.
+	every: number?,
+	-- How far the camera turns to p, 0 to 1: an upright picture is narrow, and whoever
+	-- drives at the edge of a wide one would leave it. The game does not notice.
+	aim: number?,
+	-- Width and height of the screen, 1280 x 720 without it.
+	wide: number?,
+	tall: number?,
 }
 return function(world: any, emulator: any, client: any, p: any, o: Options)
 	local process = require("@lune/process")
@@ -29,6 +40,7 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 	local eyes = require("./eye")
 	local feet = require("./feet")(world, r)
 	local film = {}
+	local rate, shots = o.rate or 10, 0
 	local function at(who: any): any
 		return who.Character.PrimaryPart.Position
 	end
@@ -177,6 +189,14 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 		end
 	end
 
+	local function within(): boolean
+		for _, part in parts do
+			if world.now >= part[1] and world.now < part[2] then
+				return true
+			end
+		end
+		return false
+	end
 	local function shoot()
 		local camera = world.workspace.CurrentCamera
 		local frame, fov, own = camera.CFrame, camera.FieldOfView, false
@@ -190,10 +210,7 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 				camera.CFrame = frame
 			end
 		end
-		local wanted = false
-		for _, part in parts do
-			wanted = wanted or world.now >= part[1] and world.now < part[2]
-		end
+		local wanted = within()
 		if hands and taken < 10 and world.now >= begun + taken then
 			wanted = true
 			taken += 1
@@ -203,7 +220,8 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			wanted = true
 			table.remove(moments, 1)
 		end
-		if not wanted then
+		shots += if wanted then 1 else 0
+		if not wanted or (shots - 1) % (o.every or 1) ~= 0 then
 			return
 		end
 		if not own and camera.CameraType ~= r.Enum.CameraType.Scriptable then
@@ -211,12 +229,16 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			-- The game clears what stands before their camera, so it has to know where that is.
 			camera.CFrame = frame
 		end
-		local name = if moment then `played-{moment.name}` elseif hands then `film-{taken}` else string.format("%05d", math.round(world.now * 10))
+		if o.aim then
+			local to = frame:PointToObjectSpace(at(p))
+			frame *= r.CFrame.Angles(0, -math.atan2(to.X, -to.Z) * o.aim, 0)
+		end
+		local name = if moment then `played-{moment.name}` elseif hands then `film-{taken}` else string.format("%05d", math.round(world.now * rate))
 		reader.write(`{o.folder}/{name}.json`, {
 			client = client,
 			film = true,
-			wide = 1280,
-			tall = 720,
+			wide = o.wide or 1280,
+			tall = o.tall or 720,
 			frame = frame,
 			fov = fov,
 			ahead = ahead,
@@ -229,7 +251,7 @@ return function(world: any, emulator: any, client: any, p: any, o: Options)
 			if o.each then
 				o.each()
 			end
-			local part = math.min(seconds, 0.1)
+			local part = math.min(seconds, 1 / rate)
 			if o.glide then
 				glide(part)
 			end

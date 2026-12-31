@@ -1,7 +1,26 @@
+import { Host, HOST_DURATION } from "./host/Host";
+import { Cat, CAT_DURATION } from "./cat/Cat";
+import { CakeThumb } from "./cake/Thumb";
+import { DOG_DURATION, Dog } from "./dog/Dog";
+import { CAKE_DURATION, Cake } from "./cake/Cake";
+import { Keys, KEYS_DURATION } from "./keys/Keys";
 import { Composition, type CalculateMetadataFunction } from "remotion";
 import { Guide, GUIDE_DURATION, GUIDE_FPS } from "./guide/Guide";
 import { GuideShort, SHORT_DURATION as GUIDE_SHORT_DURATION } from "./guide/GuideShort";
 import { loadFonts } from "./fonts";
+import { TWO_DURATION, TwoThings } from "./two/TwoThings";
+import { ONE_DURATION, OneSentence } from "./one/OneSentence";
+import { LAVA_DURATION, LavaObby } from "./lava/LavaObby";
+import { HORROR_DURATION, HorrorGame } from "./horror/HorrorGame";
+import { STEAL_DURATION, StealDragon } from "./steal/StealDragon";
+import { FIRST_DURATION, FirstGame } from "./first/FirstGame";
+import { VOLCANO_SECONDS, Volcano } from "./volcano/Volcano";
+import { VolcanoThumb } from "./volcano/Thumb";
+import { TRAIN_DURATION, TrainGame } from "./train/TrainGame";
+import { AI_DURATION, CreateWithAi } from "./ai/CreateWithAi";
+import { STOP_DURATION, StopScripting } from "./stop/StopScripting";
+import { KILL_DURATION, KillGame } from "./kill/KillGame";
+import { UGLY_DURATION, UglyGame } from "./ugly/UglyGame";
 import { AD_DURATION, WaitlistAd } from "./ad/WaitlistAd";
 import { AD_FPS } from "./ad/kit";
 import { THREE_DURATION, THREE_FPS, ThreeThings } from "./three/ThreeThings";
@@ -98,6 +117,25 @@ export function RemotionRoot() {
         height={1080}
         defaultProps={{ at: T_DIDNT + 0.6, cam: { pos: [0.6, 6.0, -10] as [number, number, number], look: [0, 5.7, -5] as [number, number, number], fov: 40 } }}
       />
+      <Composition id="TwoThings" component={TwoThings} durationInFrames={TWO_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="OneSentence" component={OneSentence} durationInFrames={ONE_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="LavaObby" component={LavaObby} durationInFrames={LAVA_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="HorrorGame" component={HorrorGame} durationInFrames={HORROR_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="StealDragon" component={StealDragon} durationInFrames={STEAL_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="FirstGame" component={FirstGame} durationInFrames={FIRST_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="Volcano" component={Volcano} durationInFrames={Math.round(VOLCANO_SECONDS * 60)} fps={60} width={1920} height={1080} />
+      <Composition id="KeyboardEmpire" component={Keys} durationInFrames={KEYS_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
+      <Composition id="CakeThumb" component={CakeThumb} durationInFrames={3} fps={30} width={1920} height={1080} />
+      <Composition id="CakeStreet" component={Cake} durationInFrames={CAKE_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
+      <Composition id="Cat" component={Cat} durationInFrames={CAT_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true, blur: 5 }} />
+      <Composition id="Host" component={Host} durationInFrames={HOST_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true, blur: 5 }} />
+      <Composition id="Dog" component={Dog} durationInFrames={DOG_DURATION} fps={60} width={1920} height={1080} defaultProps={{ sound: true }} />
+      <Composition id="VolcanoThumb" component={VolcanoThumb} durationInFrames={4} fps={60} width={1920} height={1080} />
+      <Composition id="TrainGame" component={TrainGame} durationInFrames={TRAIN_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="CreateWithAi" component={CreateWithAi} durationInFrames={AI_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="StopScripting" component={StopScripting} durationInFrames={STOP_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="KillGame" component={KillGame} durationInFrames={KILL_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="UglyGame" component={UglyGame} durationInFrames={UGLY_DURATION} fps={60} width={1080} height={1920} />
     </>
   );
 }

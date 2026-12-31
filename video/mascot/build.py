@@ -283,7 +283,7 @@ FING = {}
 
 ROLES = ("index", "middle", "ring", "pinky")
 # segment lengths and radius per finger (index longest after middle, pinky shortest)
-FDIM = {"index": ((0.2, 0.15, 0.12), 0.07), "middle": ((0.22, 0.16, 0.13), 0.072), "ring": ((0.2, 0.15, 0.12), 0.068), "pinky": ((0.16, 0.12, 0.1), 0.06)}
+FDIM = {"index": ((0.18, 0.125, 0.09), 0.08), "middle": ((0.19, 0.13, 0.09), 0.08), "ring": ((0.175, 0.12, 0.085), 0.077), "pinky": ((0.135, 0.095, 0.07), 0.07)}
 
 
 def hand(side, wrist):
@@ -302,14 +302,19 @@ def hand(side, wrist):
         loc = (x, 0, z0)
         for j, L in enumerate(lens):
             piv = empty(f"f_{side}_{role}_{j}", loc, par)
-            capsule(f"fp_{side}_{role}_{j}", r * (1 - 0.08 * j), L + 0.04, M["skin"], piv).rotation_euler = (math.pi, 0, 0)
+            # the capsule's round end sits on the joint, so neighbouring parts blend into one smooth finger
+            rj = r * (1 - 0.05 * j)
+            cp = capsule(f"fp_{side}_{role}_{j}", rj, L + 2 * rj, M["skin"], piv)
+            cp.rotation_euler, cp.location = (math.pi, 0, 0), (0, 0, rj)
             par, loc = piv, (0, 0, -L)
         if role == "index":
             empty(f"tip_{side}", (0, 0, -lens[-1] - 0.02), par)
     t0 = empty(f"thumb_{side}_0", (lat * 0.27, -0.07, -0.18), palm)
-    capsule(f"tp_{side}_0", 0.08, 0.2, M["skin"], t0).rotation_euler = (math.pi, 0, 0)
+    c0 = capsule(f"tp_{side}_0", 0.092, 0.17 + 0.184, M["skin"], t0)
+    c0.rotation_euler, c0.location = (math.pi, 0, 0), (0, 0, 0.092)
     t1 = empty(f"thumb_{side}_1", (0, 0, -0.17), t0)
-    capsule(f"tp_{side}_1", 0.074, 0.17, M["skin"], t1).rotation_euler = (math.pi, 0, 0)
+    c1 = capsule(f"tp_{side}_1", 0.088, 0.11 + 0.176, M["skin"], t1)
+    c1.rotation_euler, c1.location = (math.pi, 0, 0), (0, 0, 0.088)
     return palm
 
 

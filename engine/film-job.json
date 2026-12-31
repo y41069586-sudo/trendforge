@@ -1,14 +1,1 @@
-{
- "films": [
-  {
-   "name": "couch",
-   "spec": "engine/concepts/beweis/umzug/spiel/spec.json",
-   "minutes": 2,
-   "mode": "follow",
-   "seed": 1,
-   "friends": 2,
-   "spans": "0-54,84-104",
-   "width": 1280
-  }
- ]
-}
+{"films": [{"name": "couch60", "place": "engine/concepts/beweis/umzug/spiel/catch-my-couch.rbxlx", "minutes": 2, "mode": "follow", "seed": 2, "friends": 2, "spans": "11.1-12.7,17.8-20,27.1-31.1,38.6-43", "rate": 60, "view": "720x1280", "aim": 0.65, "samples": 10, "width": 1080}]}

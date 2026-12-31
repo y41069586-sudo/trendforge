@@ -20,7 +20,7 @@ for o in ob:
     for m in getattr(o, "modifiers", []):
         m.show_viewport = False  # bones and empties only: skip mesh evaluation
 
-FINGERS = {"fi": 0, "fm": 1, "fr": 1, "fp": 1, "th": 1, "sp": 0, "pr": 0}
+FINGERS = {"fi": 0, "fm": 1, "fr": 1, "fp": 1, "th": -0.75, "sp": 0, "pr": 0}
 
 
 def px(o):
@@ -58,6 +58,7 @@ for q in pts:
             c = ang(Tip - K, T - Tip) * 1.0 + ang(Tip - S, T - S) * 0.8
             c += max(0.0, 0.85 - (Tip - S).length / 560) * 3.0  # stretched in the picture plane
             c += ((el - 14) / 40) ** 2 * 0.25 + (max(0, flex - 40) / 50) ** 2 * 0.3
+            c += max(0.0, abd - 146) / 12  # a clear diagonal, never straight up
             if (Tip - (Hd + Vector((0, -150)))).length < 230:
                 c += 2.0  # keep the hand off the face
             cache[k] = c

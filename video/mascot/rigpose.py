@@ -6,7 +6,8 @@ Arm channels per side S (L = screen left):
   S.el    elbow bend            S.eabd forearm swing   S.wr  wrist bend
   S.pr    forearm twist (+ = palm turns toward the body)
   S.fi S.fm S.fr S.fp  curl 0..1 of index, middle, ring, pinky
-  S.sp    finger spread 0..1    S.th   thumb curl 0..1 (1 = folded over the fingers)
+  S.sp    finger spread 0..1, up to 2.6 for a V sign
+  S.th    thumb curl 0..1 (1 = folded over the fingers), down to -0.8 for thumbs up
 """
 import math
 import bpy
@@ -31,15 +32,15 @@ def pose(get, keyf=None):
         P[f"lo_{s}"].rotation_euler = (R(-get(f"{s}.el")), 0, R(sg * get(f"{s}.eabd")))
         P[f"hand_{s}"].rotation_euler = (R(-get(f"{s}.wr") - 6), R(lat * get(f"{s}.pr")), 0)
         touched += [P[f"up_{s}"], P[f"lo_{s}"], P[f"hand_{s}"]]
-        sp = clamp01(get(f"{s}.sp"))
+        sp = min(2.6, max(0.0, get(f"{s}.sp")))  # > 1 opens a V
         for ch, role, fan in ROLES:
             c = clamp01(get(f"{s}.{ch}"))
             for j, deg in enumerate(JOINT):
                 o = ob[f"f_{s}_{role}_{j}"]
                 # curl toward the palm (-Y); the knuckle also fans out a little on an open hand
-                o.rotation_euler = (R(-c * deg), R(-lat * fan * sp * 9) if j == 0 else 0, 0)
+                o.rotation_euler = (R(-c * deg), R(lat * fan * sp * 9) if j == 0 else 0, 0)
                 touched.append(o)
-        th = clamp01(get(f"{s}.th"))
+        th = min(1.0, max(-0.8, get(f"{s}.th")))  # < 0 sticks the thumb out
         t0, t1 = ob[f"thumb_{s}_0"], ob[f"thumb_{s}_1"]
         # rest: thumb points down and a bit out; curled: swings across the palm and bends in
         t0.rotation_euler = (R(-12 - th * 23), R(-lat * 22 + lat * th * 95), 0)

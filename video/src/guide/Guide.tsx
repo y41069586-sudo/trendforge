@@ -41,7 +41,7 @@ const CUTS = [0, STEPS[0], STEPS[1], STEPS[2], STEPS[3], T_TOOL, STEPS[4], STEPS
 
 /* ---------------------------------------------------------- helpers */
 
-function Stage({ t, a, b, children }: { t: number; a: number; b: number; children: React.ReactNode }) {
+export function Stage({ t, a, b, children }: { t: number; a: number; b: number; children: React.ReactNode }) {
   if (t < a - 0.05 || t > b + 0.3) return null;
   const pin = a <= 0 ? 1 : sp(t, a - 0.05, { damping: 17, stiffness: 210 });
   const out = ez(t, b - 0.08, b + 0.2, IN);
@@ -52,9 +52,9 @@ function Stage({ t, a, b, children }: { t: number; a: number; b: number; childre
   );
 }
 
-const pop = (t: number, a: number, s = 260) => sp(t, a - 0.03, { damping: 13, stiffness: s });
+export const pop = (t: number, a: number, s = 260) => sp(t, a - 0.03, { damping: 13, stiffness: s });
 
-function Win({ title, x, y, w, h, children, style }: { title: string; x: number; y: number; w: number; h: number; children?: React.ReactNode; style?: React.CSSProperties }) {
+export function Win({ title, x, y, w, h, children, style }: { title: string; x: number; y: number; w: number; h: number; children?: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 30, background: DARK, overflow: "hidden", boxShadow: "0 50px 110px rgba(15,20,40,0.32), 0 12px 30px rgba(15,20,40,0.2), inset 0 0 0 2px rgba(255,255,255,0.06)", ...style }}>
       <div style={{ height: 70, background: "#1b1d21", display: "flex", alignItems: "center", gap: 14, padding: "0 28px" }}>
@@ -66,7 +66,7 @@ function Win({ title, x, y, w, h, children, style }: { title: string; x: number;
   );
 }
 
-function Toggle({ on, scale = 1 }: { on: number; scale?: number }) {
+export function Toggle({ on, scale = 1 }: { on: number; scale?: number }) {
   return (
     <div style={{ width: 86 * scale, height: 48 * scale, borderRadius: 24 * scale, background: on > 0.5 ? "#2fd16b" : "#555a63", position: "relative", flexShrink: 0 }}>
       <div style={{ position: "absolute", top: 5 * scale, left: lerp(5, 43, on) * scale, width: 38 * scale, height: 38 * scale, borderRadius: 19 * scale, background: "#fff", boxShadow: "0 3px 8px rgba(0,0,0,0.3)" }} />
@@ -79,7 +79,7 @@ function Illustration({ x = 806, y = 1112 }: { x?: number; y?: number }) {
 }
 
 /** glide a pointer along stops [time, x, y, click?] on soft arcs */
-function Cursor({ t, path }: { t: number; path: [number, number, number, boolean?][] }) {
+export function Cursor({ t, path }: { t: number; path: [number, number, number, boolean?][] }) {
   if (t < path[0][0] - 0.3) return null;
   let x = path[0][1];
   let y = path[0][2];
@@ -246,7 +246,7 @@ function Hook({ t }: { t: number }) {
 }
 
 /** a big number badge that slams in at the start of a step */
-function StepSlam({ t, n, a }: { t: number; n: number; a: number }) {
+export function StepSlam({ t, n, a }: { t: number; n: number; a: number }) {
   if (t < a - 0.05 || t > a + 0.9) return null;
   const p = sp(t, a - 0.05, { damping: 11, stiffness: 260 });
   const out = ez(t, a + 0.55, a + 0.85, IN);
@@ -423,7 +423,7 @@ const CODE = [
 ];
 
 /** one isometric box: top, left and right faces, optional studs */
-function IsoBox({ x, y, w, d, h, c, studs = 0, glow = 0 }: { x: number; y: number; w: number; d: number; h: number; c: string; studs?: number; glow?: number }) {
+export function IsoBox({ x, y, w, d, h, c, studs = 0, glow = 0 }: { x: number; y: number; w: number; d: number; h: number; c: string; studs?: number; glow?: number }) {
   // (x, y) = screen position of the top face's front corner
   const hw = w / 2;
   const hd = d / 2;
@@ -639,7 +639,7 @@ function Step6({ t }: { t: number }) {
 }
 
 /** The Risebrick mark (owner's logo, 1080 grid): rising arrow of green blocks beside an R of studded bricks, built block by block from `from`. */
-function RLogo({ t, from, size }: { t: number; from: number; size: number }) {
+export function RLogo({ t, from, size }: { t: number; from: number; size: number }) {
   const bg = sp(t, from, { damping: 13, stiffness: 220 });
   if (bg <= 0.001) return null;
   const shaft = [790, 707, 624, 541, 458];

@@ -59,6 +59,12 @@ local film = if shown
 		folder = process.args[shown + 1],
 		parts = process.args[shown + 2],
 		glide = true,
+		-- FILM_RATE pictures a second, FILM_VIEW is the screen, "720x1280" for a phone held upright.
+		rate = tonumber(process.env.FILM_RATE),
+		every = tonumber(process.env.FILM_EVERY),
+		aim = tonumber(process.env.FILM_AIM),
+		wide = tonumber((process.env.FILM_VIEW or ""):match("^(%d+)x")),
+		tall = tonumber((process.env.FILM_VIEW or ""):match("x(%d+)$")),
 	})
 	else nil
 local function clock(): number

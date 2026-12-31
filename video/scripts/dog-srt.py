@@ -1,0 +1,16 @@
+"""Subtitles of the film Dog from the spoken word times: python3 scripts/dog-srt.py <out.srt>"""
+import json, sys
+W = json.load(open("src/dog/words.json")); out, cur = [], []
+def ts(t): m = round(t * 1000); return f"{m // 3600000:02}:{m // 60000 % 60:02}:{m // 1000 % 60:02},{m % 1000:03}"
+def flush():
+    if cur: out.append((cur[0]["s"], cur[-1]["e"], " ".join(w["w"] for w in cur))); cur.clear()
+for i, w in enumerate(W):
+    if cur and (w["s"] - cur[-1]["e"] > 0.7 or len(" ".join(x["w"] for x in cur)) + len(w["w"]) > 60): flush()
+    cur.append(w)
+    if w["w"][-1:] in ".?!" or w["w"][-2:-1] in ".?!" and len(" ".join(x["w"] for x in cur)) > 18: flush()
+flush()
+with open(sys.argv[1], "w") as f:
+    for i, (a, b, s) in enumerate(out):
+        nxt = out[i + 1][0] if i + 1 < len(out) else b + 2
+        f.write(f"{i + 1}\n{ts(a)} --> {ts(min(max(b + 0.15, a + 0.8), nxt - 0.02))}\n{s}\n\n")
+print(len(out), "lines")
