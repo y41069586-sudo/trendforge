@@ -7,6 +7,7 @@ import { buildSentence } from "./sentence.ts";
 import { deliver, type Cost } from "./deliver.ts";
 import { anthropic, type Model } from "./llm.ts";
 import { heard, roundOf, type Talk } from "./talk.ts";
+import type { Show } from "./vision.ts";
 /** Says that a game is a draft and why. */
 function draftNote(
   language: "de" | "en",
@@ -32,23 +33,27 @@ function draftNote(
 /** Nobody has to answer. After this time the engine decides itself. */
 const minutes = 15;
 let round = 0;
-/** Shows one round of questions on the website and waits for what comes back. */
-const reply = (talk: Talk) =>
-  new Promise<Talk>((done) => {
+/** Shows something on the website and waits for what comes back, if anybody is there. */
+const show: Show = (view) =>
+  new Promise((done) => {
     const mine = ++round;
     const end = (input?: unknown) => {
       clearTimeout(late);
       process.off("message", listen);
-      done(input === undefined ? talk : heard(talk, input));
+      done(input);
     };
     const listen = (m: unknown) => {
       const { answer, to } = m as { answer?: unknown; to?: number };
       if (to === mine) end(answer ?? undefined);
     };
-    const late = setTimeout(end, minutes * 60_000);
+    const late = setTimeout(() => end(), minutes * 60_000);
     process.on("message", listen);
-    process.send?.({ talk: roundOf(talk, mine, minutes) });
+    process.send?.({ talk: { ...view, round: mine, minutes } });
   });
+const reply = async (talk: Talk): Promise<Talk> => {
+  const input = await show(roundOf(talk, 0, minutes));
+  return input === undefined ? talk : heard(talk, input);
+};
 /** A script instead of a model, for trying the whole way without a bill. */
 const modelFor = async (): Promise<Model> => {
   const script = process.env.RISEBRICK_SCRIPTED_MODEL;
@@ -87,6 +92,7 @@ process.once("message", async (message) => {
       model && base && process.env.RISEBRICK_BUILDER !== "blueprint"
         ? await deliver(request, {
             ...options,
+            show: process.send ? show : undefined,
             model,
             base,
             packed: packed && readFileSync(packed, "utf8"),
@@ -105,6 +111,9 @@ process.once("message", async (message) => {
       studio: report.studio,
       checks: report.gates.map((g) => ({ gate: g.gate, ok: g.ok })),
       ready: report.ready,
+      ...("acceptance" in report
+        ? { acceptance: report.acceptance, evidence: report.evidence }
+        : {}),
       // Whoever gets a game with a flaw learns it from us, not from players.
       notes: [
         ...notes,

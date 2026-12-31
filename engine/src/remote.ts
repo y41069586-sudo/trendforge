@@ -53,6 +53,9 @@ type Message = {
   file?: string;
   checks?: unknown;
   notes?: string[];
+  /** Whether it is theirs, good and working, and what kind of proof there is. */
+  acceptance?: unknown;
+  evidence?: unknown;
   reason?: string;
   cost?: Cost;
 };
@@ -250,6 +253,9 @@ export function remote(options: RemoteOptions) {
           ok,
           report: {
             checks: last.checks,
+            ...(last.acceptance
+              ? { acceptance: last.acceptance, evidence: last.evidence }
+              : {}),
             notes: [
               ...(last.notes ?? []),
               ...(job.change && !existsSync(packed)

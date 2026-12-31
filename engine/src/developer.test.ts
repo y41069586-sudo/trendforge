@@ -12,7 +12,7 @@ import type { Block, Message, Model, Turn } from "./llm.ts";
 import { meter } from "./meter.ts";
 import { filesOf, Project, specOf } from "./project.ts";
 import { compileWith } from "./invent.ts";
-import { chosen, mind } from "../fixtures/developer/minds.ts";
+import { chosen, meant, mind, way } from "../fixtures/developer/minds.ts";
 
 const code = (name: string) =>
   readFileSync(
@@ -165,6 +165,7 @@ const at = "Workspace/Works/Listener";
 const parts = [
   "heart",
   "first-seconds",
+  "whole-look",
   "moment-1",
   "moment-2",
   "being-1",
@@ -227,36 +228,52 @@ test(
             },
           ],
           ["direction", { set: chosen }],
+          // A way with a hole in it is not kept.
+          [
+            "journey",
+            {
+              set: {
+                ...way,
+                beats: way.beats.map((b) =>
+                  b.id === "caught" ? { ...b, id: "taken" } : b,
+                ),
+              },
+            },
+          ],
+          ["journey", { set: way }],
           ["knowledge", { question: "a hunter that is fair" }],
           ["search_library", { query: "npc/stalker" }],
         ],
         // The first version has a mistake in it, the checks have to find it.
-        [
-          ...files,
-          [
-            "write_file",
-            {
-              path: "modules/server/Listener.luau",
-              content: code("Listener").replace(
-                "S.rules.reach(S.plates, plate)",
-                "S.rules.reaches(S.plates, plate)",
-              ),
-            },
-          ],
-          scenario("steps-on-metal-wake-it", [
-            { do: "go", who: "Ann", at: "Workspace/Works/P2" },
-            { do: "wait", seconds: 0.4 },
-            { do: "expect", at, attribute: "Heard", value: "P2" },
-          ]),
-          scenario("rubber-and-gaps-carry-nothing", [
-            { do: "go", who: "Ann", at: "Workspace/Works/Island" },
-            { do: "wait", seconds: 1 },
-            { do: "go", who: "Ann", at: "Workspace/Works/Mat" },
-            { do: "wait", seconds: 1 },
-            { do: "expect", at, attribute: "Mood", value: "asleep" },
-          ]),
-          ["check", { stage: "full", why: "first try" }],
-        ],
+        (heard) => {
+          assert.match(heard, /holes:[\s\S]*cross leads to caught, which is/);
+          return [
+            ...files,
+            [
+              "write_file",
+              {
+                path: "modules/server/Listener.luau",
+                content: code("Listener").replace(
+                  "S.rules.reach(S.plates, plate)",
+                  "S.rules.reaches(S.plates, plate)",
+                ),
+              },
+            ],
+            scenario("steps-on-metal-wake-it", [
+              { do: "go", who: "Ann", at: "Workspace/Works/P2" },
+              { do: "wait", seconds: 0.4 },
+              { do: "expect", at, attribute: "Heard", value: "P2" },
+            ]),
+            scenario("rubber-and-gaps-carry-nothing", [
+              { do: "go", who: "Ann", at: "Workspace/Works/Island" },
+              { do: "wait", seconds: 1 },
+              { do: "go", who: "Ann", at: "Workspace/Works/Mat" },
+              { do: "wait", seconds: 1 },
+              { do: "expect", at, attribute: "Mood", value: "asleep" },
+            ]),
+            ["check", { stage: "full", why: "first try" }],
+          ];
+        },
         (heard) => {
           said.push(heard);
           return [
@@ -313,6 +330,17 @@ test(
           said.push(heard);
           return [
             ["test_players", { minutes: 1 }],
+            ["trouble", {}],
+            [
+              "journey",
+              {
+                walked: way.beats.map(({ id }) => ({
+                  id,
+                  by: "play",
+                  what: "One walks over the plates and it comes",
+                })),
+              },
+            ],
             // Thinking about it gives back what it must fit and what it must not be.
             [
               "part",
@@ -364,9 +392,16 @@ test(
             heard,
             /no name yet[\s\S]*being-1 is there and weak: Let it tremble before it goes[\s\S]*Open problem reaches/,
           );
+          // What happens to players without a plan is asked before it goes out.
+          assert.match(
+            heard,
+            /Look at this, or say why[^\n]*When somebody dies/,
+          );
+          assert.match(heard, /What does it notice, how, and how far/);
           assert.match(heard, /mustNotResemble/);
           assert.match(heard, /Nothing it is made in changed since/);
           return [
+            meant(heard),
             [
               "edit_file",
               { path: "game.json", old: "Untitled", new: "It Feels Steps" },
@@ -399,6 +434,7 @@ test(
         // And the reviewer does not either. Saying it is solved is not enough.
         (heard) => {
           assert.match(heard, /One cannot see that it hears/);
+          assert.match(heard, /For the customer feels is different/);
           return [
             [
               "problem",
@@ -430,12 +466,12 @@ test(
               "problem",
               {
                 problems: [
-                  {
-                    id: "review-1-1",
+                  ...[1, 2, 3].map((n) => ({
+                    id: `review-1-${n}`,
                     what: "One cannot see that it hears anything",
                     state: "solved",
                     tried: ["The body turns red"],
-                  },
+                  })),
                 ],
               },
             ],
@@ -462,6 +498,26 @@ test(
           id: (data.part as { id: string } | undefined)?.id,
           lastTime: data.lastTimeYouAskedFor,
         };
+        // It is good and not theirs: only one of three says so, and that is enough.
+        if (agent === "advocate" && !reviews)
+          throw Error("Asked before anybody reviewed");
+        if (agent === "advocate" && reviews === 1)
+          return {
+            sees: "A hall in which something red walks towards me",
+            items: [
+              {
+                id: "feels",
+                state: "different",
+                because: "It looks as if it sees me",
+              },
+            ],
+            against: [],
+            theirs: false,
+            because: "They wrote that it feels, and I see it look",
+            next: [
+              { do: "Show what it feels", because: "That is their whole idea" },
+            ],
+          };
         if (agent === "part-critic" && id === "being-1" && !lastTime)
           return {
             sees: "A red block jumps from one plate to the next",
@@ -486,6 +542,17 @@ test(
       [ending.state, ending.reason, reviews],
       ["finished", undefined, 2],
     );
+    // Theirs, good and working were asked apart.
+    const { customer, quality, technical } = project.book.acceptance!;
+    assert.deepEqual(
+      [customer.ok, quality.ok, technical.ok],
+      [true, true, true],
+    );
+    assert.match(technical.why.join(" "), /nothing broke[\s\S]*4 moments/);
+    const speaks = asked.filter((a) => a.agent === "advocate");
+    assert.equal(speaks.length, 2);
+    for (const { turn } of speaks)
+      assert.doesNotMatch(JSON.stringify(turn), /never explains a joke/);
     // Every part of the idea was seen in the game by somebody who did not make it.
     assert.deepEqual(
       project.book.parts.map((p) => [p.id, p.state, p.looks]),

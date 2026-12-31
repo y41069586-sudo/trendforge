@@ -206,12 +206,16 @@ test("answers to the questions become part of the order", async () => {
 
 test("a build runs from click to file and only its owner gets it", async () => {
   await order("Throw a pie across the sea and collect crabs");
-  const w = engine(`say({stage:"static"});await wait(3500);const f=base+"/game.rbxlx";writeFileSync(f,"<roblox>"+request.prompt+request.budgetUsd);say({status:"local-pass",file:f,checks:[{gate:"boot",ok:true}],notes:["Set by the sea."],cost:{usd:0,inputTokens:0}})`);
+  const w = engine(`say({stage:"static"});await wait(3500);const f=base+"/game.rbxlx";writeFileSync(f,"<roblox>"+request.prompt+request.budgetUsd);say({status:"local-pass",file:f,checks:[{gate:"boot",ok:true}],notes:["Set by the sea."],acceptance:{customer:{ok:true},quality:{ok:false},technical:{ok:true}},evidence:{looks:"nobody saw it"},cost:{usd:0,inputTokens:0}})`);
   assert.equal(await w.step(), true);
   const link = page.getByRole("link", { name: "Download file" });
   await link.waitFor();
   await page.getByText("Set by the sea.").waitFor();
   await page.getByText("not played by a person yet").waitFor();
+  // Theirs, good and working stand next to each other, and nobody calls it played.
+  const judged = await text();
+  assert.match(judged, /Is it your idea\?\s*Yes\s*Is it good\?\s*Not yet\s*Does all of it work\?\s*Yes/);
+  assert.match(judged, /Nobody has played it in Roblox Studio yet[\s\S]*Nobody saw what it looks like/);
   await shot("build-done");
   const href = await link.getAttribute("href");
   const file = await page.request.get(site + href);
@@ -451,12 +455,18 @@ test("with a model the engine asks during the build and builds on the answers", 
   const talk = loadTalk(join(root, "engine/concepts/fragen/restaurant"));
   const [one, two, three] = talk.asking.questions;
   const rounds = [roundOf({ ...talk, answers: {}, outline: undefined }, 1, 15), roundOf(talk, 2, 15), roundOf(talk, 3, 15)];
+  // How the developer shows an idea: nothing left to ask, and what we decided is marked as ours.
+  const points = [
+    { id: "cat", what: "Die Katze klaut Fisch, wenn niemand hinsieht", because: "So hat man immer einen Grund, zurückzulaufen" },
+    { id: "night", what: "Nachts kommen Gäste, die es am Tag nicht gibt", because: "Die Küche ist dieselbe, das Spiel ein anderes" },
+  ];
+  rounds.push({ round: 4, minutes: 15, questions: [], answers: {}, sentences: ["Du kochst mit Freunden in einer Küche, die nie stillsteht."], dials: [], points });
   const heardFile = join(work, "heard.json");
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto(`${site}/de/dashboard/idea`);
   await page.locator("#idea").fill(talk.idea);
   await page.locator("form button[type=submit]").click();
-  await page.getByRole("heading", { name: "Risebrick sieht sich echte Spiele an" }).waitFor();
+  await page.getByRole("heading", { name: "Risebrick liest deine Idee" }).waitFor();
   const done = engine(`const back=[];for(const talk of ${JSON.stringify(rounds)}){const got=new Promise(r=>process.once("message",r));say({talk});back.push(await got)}writeFileSync(${JSON.stringify(heardFile)},JSON.stringify(back));say({stage:"concept-designer"});await wait(1500);say({status:"failed"})`, "w-asks").step();
 
   // Round one: the questions this sentence raised, one at a time.
@@ -492,17 +502,32 @@ test("with a model the engine asks during the build and builds on the answers", 
   await shot("talk-outline", 390);
   await shot("talk-outline-wide");
   await page.getByRole("button", { name: "Passt, so bauen" }).click();
+
+  // Round four: one decision is fine, one is not, and something else is said in own words.
+  await page.getByText(points[0].what).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Antworten ändern" }).count(), 0);
+  assert.equal(await page.getByRole("heading", { name: "Mehr oder weniger davon?" }).count(), 0);
+  const point = (p, name) => page.getByRole("group", { name: p.what }).getByRole("button", { name, exact: true });
+  await point(points[0], "Passt").click();
+  await page.getByRole("button", { name: "Passt, so bauen" }).waitFor();
+  await point(points[1], "Anders").click();
+  await page.getByLabel("Stimmt noch etwas nicht?").fill("Es soll immer Abend sein");
+  await shot("talk-points", 390);
+  await shot("talk-points-wide");
+  await page.getByRole("button", { name: "Neu denken" }).click();
   await page.getByRole("heading", { name: "Das wird dein Spiel" }).waitFor({ state: "detached" });
   await done;
 
   const back = JSON.parse(readFileSync(heardFile, "utf8"));
-  assert.deepEqual(back.map((b) => b.to), [1, 2, 3]);
+  assert.deepEqual(back.map((b) => b.to), [1, 2, 3, 4]);
   // The rounds are recorded, so each answer is read against the round it belongs to.
   const first = said(heard({ ...talk, answers: {}, turned: {} }, back[0].answer));
   assert.ok(first.includes("Eine Katze schläft am Herd"));
   assert.ok(first.includes(one.options[1].say));
   assert.ok(said(heard(talk, back[2].answer)).some((s) => s.includes(dial.more.say)));
   assert.deepEqual(back[2].answer.turned, { [dial.id]: "more" });
+  assert.deepEqual(back[3].answer.points, { cat: "yes", night: "no" });
+  assert.equal(back[3].answer.say, "Es soll immer Abend sein");
 });
 
 test("the cost page is for admins, sessions renew and end", async () => {

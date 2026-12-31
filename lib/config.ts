@@ -38,3 +38,6 @@ export const art = {
   /** Wide closing scene behind the waitlist, 21:9. */
   finale: "/art/finale.jpg" as string | null,
 };
+
+/** Longest description of a game, in characters. The database allows a little more. */
+export const longestIdea = 10_000;

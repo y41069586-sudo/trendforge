@@ -47,6 +47,15 @@ test("the same request is one build, the month has a limit", () => {
   assert.ok(build(anna, "key-00004"));
 });
 
+test("a whole page of wishes is an order, a book is not", () => {
+  const dora = user("dora@example.com");
+  subscribe(dora, "solo");
+  assert.throws(() => build(dora, "key-long2", "x".repeat(12001)), /generations_prompt_check/);
+  const id = build(dora, "key-long1", "x".repeat(12000));
+  assert.equal(db.sql(`select char_length(prompt) from generations where id = '${id}';`), "12000");
+  db.sql(`delete from generations where id = '${id}';`);
+});
+
 test("a change goes on with an own finished game only", () => {
   const cara = user("cara@example.com");
   subscribe(cara, "solo");

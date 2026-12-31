@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import type { Answers } from "@/engine/src/interview";
 import { mechanics, trendingRisers, trendRisers } from "@/lib/data/trends";
 import { getAccount } from "@/lib/backend/account";
 import { lookAround, lookAtGame, type Looked } from "@/lib/backend/look";
@@ -10,6 +9,8 @@ import { tooClose } from "@/lib/backend/similar";
 import { mechanicPrompt } from "@/lib/backend/worker";
 import { accessToken, disconnect, robloxOpen, settleUpload, uploadPlace } from "@/lib/roblox/cloud";
 import { fetchGameDetails } from "@/lib/roblox/endpoints";
+import { longestIdea } from "@/lib/config";
+import type { TalkAnswer } from "@/lib/types";
 
 /** Codes raised by the database, in words. */
 const reasons: Record<string, [en: string, de: string]> = {
@@ -40,7 +41,7 @@ export async function requestBuild(input: { key: string; text: string; title: st
   const { de } = input;
   const fail = (code: string) => ({ error: say(code, de) });
   if (!connected || typeof input.text !== "string" || typeof input.key !== "string") return fail("");
-  let prompt = input.text.trim().slice(0, 3000);
+  let prompt = input.text.trim().slice(0, longestIdea);
   let mechanic: string | null = null;
   if (input.mechanic && UUID.test(input.mechanic)) mechanic = input.mechanic;
   else if (input.mechanic) {
@@ -71,7 +72,7 @@ export async function requestBuild(input: { key: string; text: string; title: st
 }
 
 /** What the customer answered while the build waits. False when that round is over. */
-export async function answerBuild(id: string, round: number, answer: { answers?: Answers; turned?: Record<string, "more" | "less"> }): Promise<boolean> {
+export async function answerBuild(id: string, round: number, answer: TalkAnswer): Promise<boolean> {
   if (!connected || !UUID.test(id) || !Number.isSafeInteger(round)) return false;
   return rpc<boolean>(await userClient(), "answer_build", { p_id: id, p_round: round, p_answer: answer });
 }

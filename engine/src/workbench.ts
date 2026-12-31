@@ -33,7 +33,9 @@ import {
   typeGate,
   type GateResult,
 } from "./gates.ts";
+import { technically, type Advocate, type Dimension } from "./acceptance.ts";
 import {
+  considerations,
   Direction,
   partKinds,
   type Look,
@@ -41,9 +43,11 @@ import {
   type PartView,
 } from "./imagine.ts";
 import { compileWith } from "./invent.ts";
+import { Beat, holesIn, Journey, tellJourney, type Walked } from "./journey.ts";
 import { knowhow, shelves } from "./knowhow.ts";
 import { loadLibrary } from "./library.ts";
 import type { Seen } from "./llm.ts";
+import type { Overlooked } from "./overlooked.ts";
 import { paint } from "./paint.ts";
 import {
   Criterion,
@@ -60,6 +64,8 @@ import { lookupApi, searchDocs, searchLibrary } from "./reference.ts";
 import { CustomModule, GameSpec, modelsOf, Scenario } from "./spec.ts";
 import { reviewVisits } from "./stranger.ts";
 import { runtimeApi } from "./tools.ts";
+import { cases, troubled, type Case } from "./trouble.ts";
+import { tellVision } from "./vision.ts";
 import { wiring } from "./wiring.ts";
 
 const run = promisify(execFile);
@@ -172,6 +178,60 @@ const definitions = {
       drop: z.literal(true).optional(),
       accept: z.literal(true).optional(),
       because: z.string().min(15).max(400).optional(),
+    }),
+  ],
+  journey: [
+    "The whole way of a player, moment by moment: what one sees, understands, wants and does, what answers, where it leads, also when it goes wrong, and what happens when somebody dies, falls, leaves or comes late. Without anything: the whole of it. id: one moment. set: beats with a known id are changed, new ids are added, remove takes some out, other fields are replaced, because says why (the first time everything is needed and no reason). It is only kept if no moment is a dead end, unreachable or leads to nothing. walked: you went through this moment in the running game and it follows from the one before, by scenario, picture or play as in criteria.",
+    only({
+      id: z.string().max(40).optional(),
+      set: Journey.partial()
+        .extend({ beats: z.array(Beat).optional() })
+        .optional(),
+      remove: z.array(z.string().max(40)).max(20).optional(),
+      because: z.string().min(15).max(600).optional(),
+      walked: z
+        .array(
+          only({
+            id: z.string().max(40),
+            by: z.enum(["scenario", "picture", "play"]),
+            what: z.string().min(3).max(400),
+          }),
+        )
+        .max(40)
+        .optional(),
+    }),
+  ],
+  overlooked: [
+    "What nobody thought of. Without anything: what was found and is still open. about: people who each look after one thing look at this one question of the game now (a moment, a place, the whole) and say what is missing there. answer: for each one found, done with where one sees it now, or left with why the game is better without it.",
+    only({
+      about: z.string().min(10).max(600).optional(),
+      answer: z
+        .array(
+          only({
+            id: z.string().max(40),
+            state: z.enum(["done", "left"]),
+            because: z.string().min(12).max(400),
+          }),
+        )
+        .max(20)
+        .optional(),
+    }),
+  ],
+  trouble: [
+    "Lets the things happen that no plan foresees, each in a fresh server: somebody dies or resets, falls out of the world, everybody dies at once, somebody leaves in the middle, joins late, lets go of everything too early. Tells what broke, stayed silent or was forgotten. meant: what is on purpose, by its id, and what the player understands from it. What is broken cannot be meant.",
+    only({
+      which: z
+        .array(z.enum(Object.keys(cases) as [Case, ...Case[]]))
+        .optional(),
+      meant: z
+        .array(
+          only({
+            id: z.string().max(60),
+            because: z.string().min(15).max(400),
+          }),
+        )
+        .max(20)
+        .optional(),
     }),
   ],
   criteria: [
@@ -425,6 +485,17 @@ export function workbench(
     }) => Promise<Pick<Look, "stranger" | "match">>;
     /** Fresh minds that find ideas for one question, and one that doubts them. */
     ideas?: (about: string) => Promise<unknown>;
+    /** People who look after one thing each say what is missing. */
+    gaps?: (o: {
+      about?: string;
+      built?: { visit: string; stranger?: unknown; pictures: Shot[] };
+    }) => Promise<Omit<Overlooked, "id" | "state" | "digest">[]>;
+    /** Somebody who knows only the customer says whether it is theirs. */
+    advocate?: (o: {
+      visit: string;
+      stranger?: unknown;
+      pictures: Shot[];
+    }) => Promise<Advocate>;
     /** What real games of a kind do. */
     games?: (about: string) => Promise<unknown>;
     /** How many pictures are drawn at the same time. */
@@ -675,6 +746,64 @@ export function workbench(
       note: "Bots in a rebuilt server. They find what cannot be fun, never that something is",
     };
   }
+  /** What happens to players without anybody planning it. */
+  async function disturb(which?: Case[]) {
+    const { digest } = project;
+    if (book.trouble?.digest === digest && !which) return book.trouble;
+    const { place } = made();
+    const { found } = await troubled(place, which);
+    const seen = new Set<string>();
+    const named = found.map((f) => {
+      // The same finding keeps its name over versions, whatever numbers are in it.
+      const id = `${f.case}-${digestOf(new Map([["", f.what.replace(/[-\d.]+/g, "#")]])).slice(0, 6)}`;
+      return { id, weight: f.weight, what: plain(f.what) };
+    });
+    const unique = named.filter((f) => !seen.has(f.id) && seen.add(f.id));
+    // A part of the cases says nothing about the rest.
+    if (!which) book.trouble = { digest, found: unique };
+    project.note(
+      "trouble",
+      unique.map((f) => `${f.id} ${f.weight}`).join(", ") || "nothing broke",
+    );
+    return { digest, found: unique };
+  }
+  const troubles = () =>
+    (book.trouble?.found ?? []).filter(
+      (f) =>
+        f.weight === "broken" ||
+        // A small wish later does not open what was decided long ago.
+        (!book.meant?.[f.id] && !book.wishes.length),
+    );
+  const shows = (p: { by: Walked[string]["by"]; what: string }) => {
+    if (p.by === "scenario" && !project.files.has(`scenarios/${p.what}.json`))
+      throw Error(`There is no scenarios/${p.what}.json`);
+    if (p.by === "picture" && !pictureOf(p.what))
+      throw Error(`There is no picture ${p.what}. Take it with play`);
+    if (p.by === "play" && !book.seen.played && !book.seen.pictures)
+      throw Error("Nobody played this game yet");
+  };
+  const unwalked = () =>
+    (book.journey?.beats ?? []).filter((b) => {
+      const w = book.walked?.[b.id];
+      return (
+        !w ||
+        (w.by === "scenario" && !project.files.has(`scenarios/${w.what}.json`))
+      );
+    });
+  const lost = (o: Overlooked) => `${o.id} (${o.why}): ${o.do} ${o.moment}`;
+  /** Whatever is found gets a number and waits for an answer. */
+  function finds(all: Omit<Overlooked, "id" | "state" | "digest">[]) {
+    const list = (book.overlooked ??= []);
+    const next = all.map((f, i): Overlooked => ({
+      ...f,
+      id: `gap-${list.length + i + 1}`,
+      state: "open",
+      ...(f.when === "game" ? { digest: project.digest } : {}),
+    }));
+    list.push(...next);
+    for (const n of next) project.note("overlooked", lost(n));
+    return next;
+  }
   const proven = (id: string) => {
     const { proof } = book.criteria.find((c) => c.id === id)!;
     if (!proof) return false;
@@ -740,6 +869,22 @@ export function workbench(
             ? `Nobody saw ${p.id} arrive in the game (judge_part): ${cut(p.what, 200)}`
             : `${p.id} is there and weak: ${p.next?.join(" | ")}`,
         ),
+      ...(book.journey || book.wishes.length
+        ? []
+        : ["Nobody thought the way of a player through to its end (journey)"]),
+      ...(book.wishes.length
+        ? []
+        : unwalked().map(
+            (b) =>
+              `Nobody walked ${b.id} in the running game (journey, walked): ${cut(b.name, 120)}`,
+          )),
+      ...(book.overlooked ?? [])
+        .filter((g) => g.state === "open")
+        .map((g) => `Overlooked and not answered: ${lost(g)}`),
+      ...troubles().map(
+        (f) =>
+          `${f.weight === "broken" ? "Breaks" : "Look at this, or say why it is meant so"} (trouble, ${f.id}): ${f.what}`,
+      ),
       ...(aimless().length && !book.wishes.length
         ? [
             `Made without saying what it does for the idea (part, files): ${aimless().join(", ")}`,
@@ -863,6 +1008,16 @@ export function workbench(
             mustNotResemble: book.parts
               .filter((p) => p.kind === kind && p.id !== id)
               .map(say_),
+            thinkOf: considerations[kind],
+            ...(book.journey
+              ? {
+                  onTheWay: book.journey.beats
+                    .filter((b) => b.parts.includes(id))
+                    .map(
+                      (b) => `${b.id}: ${cut(b.sees, 200)} ${cut(b.does, 160)}`,
+                    ),
+                }
+              : {}),
             known: knowhow(`${kind} ${what} ${part.ours ?? ""}`, 5).map(
               ({ from, text }) => `${cut(text, 700)} (${from})`,
             ),
@@ -875,6 +1030,106 @@ export function workbench(
           },
           16_000,
         ),
+      );
+    },
+    journey: ({ id, set, remove = [], because, walked = [] }) => {
+      if (set || remove.length) {
+        const old = book.journey;
+        if (old && !because) throw Error("Say why the way changes (because)");
+        const beats = [
+          ...(old?.beats ?? [])
+            .filter((b) => !remove.includes(b.id))
+            .map((b) => set?.beats?.find((n) => n.id === b.id) ?? b),
+          ...(set?.beats ?? []).filter(
+            (n) => !old?.beats.some((b) => b.id === n.id),
+          ),
+        ];
+        const next = Journey.safeParse({ ...old, ...set, beats });
+        if (!next.success) throw Error(z.prettifyError(next.error));
+        const holes = holesIn(next.data, book.parts);
+        if (holes.length)
+          throw Error("This way has holes:\n- " + holes.join("\n- "));
+        // What became another moment has to be walked again.
+        for (const b of next.data.beats)
+          if (
+            JSON.stringify(b) !==
+            JSON.stringify(old?.beats.find((x) => x.id === b.id))
+          )
+            delete book.walked?.[b.id];
+        book.journey = next.data;
+        if (old) project.note("decision", "The way changed: " + because);
+      }
+      const { journey } = book;
+      if (!journey) return "Nobody wrote the way yet";
+      for (const w of walked) {
+        if (!journey.beats.some((b) => b.id === w.id))
+          throw Error("There is no moment " + w.id);
+        shows(w);
+        (book.walked ??= {})[w.id] = {
+          by: w.by,
+          what: w.what,
+          digest: project.digest,
+        };
+      }
+      if (id) {
+        const one = journey.beats.find((b) => b.id === id);
+        if (!one) throw Error("There is no moment " + id);
+        return keep(told(one));
+      }
+      if (set || remove.length || walked.length)
+        return keep(told({ notWalkedYet: unwalked().map((b) => b.id) }));
+      return told(journey, 60_000);
+    },
+    overlooked: async ({ about, answer = [] }) => {
+      const list = (book.overlooked ??= []);
+      for (const a of answer) {
+        const one = list.find((g) => g.id === a.id);
+        if (!one) throw Error("Nothing was found under " + a.id);
+        if (a.state === "done" && one.digest === project.digest)
+          throw Error(
+            `${a.id}: the files are exactly those in which it was missing`,
+          );
+        one.state = a.state;
+        one.answer = a.because;
+        project.note("decision", `${a.id} ${a.state}: ${a.because}`);
+      }
+      if (about) {
+        if (!o.gaps) throw Error("There is nobody here who could look");
+        finds(await o.gaps({ about }));
+      }
+      return keep(
+        told(
+          list
+            .filter((g) => g.state === "open")
+            .map(({ id, what, moment, without, do: d, why }) => ({
+              id,
+              what,
+              moment,
+              without,
+              do: d,
+              why,
+            })),
+        ),
+      );
+    },
+    trouble: async ({ which, meant = [] }) => {
+      const { found } = await disturb(which?.length ? which : undefined);
+      for (const m of meant) {
+        const one = found.find((f) => f.id === m.id);
+        if (!one) throw Error("Nothing was found under " + m.id);
+        if (one.weight === "broken")
+          throw Error(`${m.id} is broken, nobody could want it`);
+        (book.meant ??= {})[m.id] = m.because;
+        project.note("decision", `${m.id} is meant so: ${m.because}`);
+      }
+      return keep(
+        told({
+          found: found.map((f) => ({
+            ...f,
+            ...(book.meant?.[f.id] ? { meantSo: book.meant[f.id] } : {}),
+          })),
+          note: "A rebuilt server. It finds what breaks or stays silent, not how it feels",
+        }),
       );
     },
     criteria: ({ add = [], prove = [], drop = [] }) => {
@@ -898,15 +1153,7 @@ export function workbench(
       for (const p of prove) {
         const c = book.criteria.find((x) => x.id === p.id);
         if (!c) throw Error("There is no criterion " + p.id);
-        if (
-          p.by === "scenario" &&
-          !project.files.has(`scenarios/${p.what}.json`)
-        )
-          throw Error(`There is no scenarios/${p.what}.json`);
-        if (p.by === "picture" && !pictureOf(p.what))
-          throw Error(`There is no picture ${p.what}. Take it with play`);
-        if (p.by === "play" && !book.seen.played && !book.seen.pictures)
-          throw Error("Nobody played this game yet");
+        shows(p);
         c.proof = {
           by: p.by,
           what: p.what,
@@ -1407,6 +1654,9 @@ return S
       return told(await o.games(about), 30_000);
     },
     finish: async ({ summary }) => {
+      // What breaks when somebody dies or leaves is found before anybody judges.
+      if (book.versions.findLast((v) => v.digest === project.digest)?.green)
+        await disturb();
       const first = missing();
       if (first.length)
         return keep("Not finished:\n" + first.map((m) => "- " + m).join("\n"));
@@ -1432,10 +1682,43 @@ return S
           o.look && book.direction && !book.wishes.length
             ? (await look(3, true)).match
             : undefined;
-        const seen = await o.review([
+        const pictures = [
           ...shots,
           ...own.filter((s) => !shots.some((x) => x.name === s.name)),
-        ]);
+        ];
+        const view = {
+          visit: cut(visited, 9000),
+          stranger: book.look?.stranger,
+          pictures,
+        };
+        // Once, when all of it stands: what did everybody overlook?
+        if (
+          o.gaps &&
+          book.direction &&
+          !book.wishes.length &&
+          !book.overlooked?.some((g) => g.when === "game")
+        ) {
+          const gaps = finds(await o.gaps({ built: view }));
+          if (gaps.length)
+            return keep(
+              "Not finished. People who each look after one thing went through the game and nobody had thought of this:\n" +
+                gaps.map((g) => "- " + lost(g)).join("\n") +
+                "\nAnswer each one with overlooked: done, or left with a reason.",
+            );
+          (book.overlooked ??= []).push({
+            id: "gap-none",
+            when: "game",
+            what: "Nothing was missing",
+            moment: "",
+            without: "",
+            do: "",
+            why: "expected",
+            state: "left",
+          });
+        }
+        const seen = await o.review(pictures);
+        // Good and theirs are two questions, so two answer them.
+        const theirs = await o.advocate?.(view);
         book.reviews++;
         book.seen.reviewed = project.digest;
         // What the last review found is judged again with the new eyes.
@@ -1446,16 +1729,74 @@ return S
         );
         for (const c of unmet)
           delete book.criteria.find((x) => x.id === c.id)!.proof;
-        const found = [
-          ...unmet.map((c) => ({
-            what: `${c.id} is not met: ${c.because}`,
+        const firm = (id: string) =>
+          book.customer?.items.some(
+            (i) => `c-${i.id}`.slice(0, 40) === id && i.force !== "wish",
+          ) ?? true;
+        const foreign = [
+          ...(theirs?.items ?? [])
+            .filter((i) => /different|missing/.test(i.state))
+            .map((i) => ({
+              what: `For the customer ${i.id} is ${i.state}: ${i.because}`,
+              weight: firm(i.id) ? ("blocking" as const) : ("minor" as const),
+            })),
+          ...(theirs?.against ?? []).map((a) => ({
+            what: `The customer did not want this: ${a}`,
             weight: "blocking" as const,
           })),
+          ...(theirs?.next ?? []).map((n) => ({
+            what: `${n.do} Because: ${n.because}`,
+            weight: theirs!.theirs ? ("minor" as const) : ("blocking" as const),
+          })),
+        ];
+        const dull = [
           ...seen.problems,
           ...(lift?.next ?? []).map((n) => ({
             what: `${n.do} Because: ${n.because}`,
             weight: lift!.say === "go on" ? ("minor" as const) : n.weight,
           })),
+        ];
+        const stops = (all: { what: string; weight: string }[]) =>
+          all.filter((x) => x.weight === "blocking").map((x) => x.what);
+        const part = (bad: string[], good: string[]): Dimension => ({
+          ok: !bad.length,
+          why: (bad.length ? bad : good).map((w) => cut(w, 500)),
+        });
+        book.acceptance = {
+          digest: project.digest,
+          customer: theirs
+            ? {
+                ...part(
+                  [
+                    ...stops(foreign),
+                    ...(theirs.theirs || stops(foreign).length
+                      ? []
+                      : [theirs.because]),
+                  ],
+                  [theirs.because],
+                ),
+                unseen: theirs.items
+                  .filter((i) => i.state === "unseen")
+                  .map((i) => i.because),
+              }
+            : { ok: false, why: ["Nobody asked for the customer"] },
+          quality: part(
+            [
+              ...unmet.map((c) => c.because),
+              ...stops(dull),
+              ...(seen.ship ? [] : ["The reviewer would not give it out"]),
+            ],
+            [...seen.good, "A reviewer who did not build it would give it out"],
+          ),
+          technical: technically(book, project.digest),
+        };
+        const found = [
+          ...foreign,
+          ...unmet.map((c) => ({
+            what: `${c.id} is not met: ${c.because}`,
+            weight: "blocking" as const,
+          })),
+          ...dull,
         ];
         found.forEach((f, i) =>
           book.problems.push({
@@ -1536,12 +1877,24 @@ export function brief(project: Project) {
       .filter((t) => t.state === state)
       .map((t) => `${t.id}: ${t.what}`);
   return {
-    request: book.request,
+    ...(book.customer
+      ? { customer: tellVision(book.customer) }
+      : { request: book.request }),
     ...(book.wishes.length ? { laterWishes: book.wishes } : {}),
     ...(book.direction ? { direction: book.direction } : {}),
     ...(book.worries?.length ? { saidAgainstIt: book.worries } : {}),
     ...(book.turnsTaken?.length ? { directionChanged: book.turnsTaken } : {}),
     ...(book.vision ? { vision: book.vision } : {}),
+    ...(book.journey
+      ? { journey: tellJourney(book.journey, book.walked) }
+      : {}),
+    ...(book.overlooked?.some((g) => g.state === "open")
+      ? {
+          overlooked: book.overlooked
+            .filter((g) => g.state === "open")
+            .map(({ id, do: d, moment, why }) => ({ id, do: d, moment, why })),
+        }
+      : {}),
     parts: book.parts.map((p) => ({
       id: p.id,
       kind: p.kind,

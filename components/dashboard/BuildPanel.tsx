@@ -11,6 +11,7 @@ import { IconCheck } from "@/components/ui/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { cn, formatTimer } from "@/lib/utils";
 import { cancelBuild } from "@/app/[lang]/dashboard/actions";
+import type { Build } from "@/lib/types";
 import { buildError } from "./buildError";
 import type { Following } from "./useBuild";
 
@@ -306,6 +307,7 @@ export function BuildPanel({
           )}
         </AnimatePresence>
 
+        {live && state === "done" && build?.report?.acceptance && <Judged report={build.report} />}
         {live && state === "done" && Boolean(build?.report?.notes?.length) && (
           <ul className="mt-4 grid gap-1.5 text-[13.5px] leading-relaxed text-muted">
             {build!.report!.notes!.map((n) => (
@@ -323,6 +325,34 @@ export function BuildPanel({
 
         <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">{live && state !== "running" ? (de ? "Alle Spiele findest du unter Meine Spiele." : "You’ll find all of them under My games.") : live ? (de ? "Du kannst die Seite schließen, der Bau läuft weiter. Du findest ihn unter Meine Spiele." : "You can close this page. The build keeps running and shows up under My games.") : de ? "Demo: beschleunigt, es wird noch nichts gebaut oder veröffentlicht. Die Bauzeit ist ein Beispielwert." : "Accelerated demo. Nothing is built or published yet. Build time is illustrative."}</p>
       </div>
+    </div>
+  );
+}
+
+/** Theirs, good, working: three answers next to each other, none stands for another. */
+function Judged({ report }: { report: NonNullable<Build["report"]> }) {
+  const de = useLanguage() === "de";
+  const rows = [
+    { id: "customer", ask: de ? "Ist es deine Idee?" : "Is it your idea?" },
+    { id: "quality", ask: de ? "Ist es gut?" : "Is it good?" },
+    { id: "technical", ask: de ? "Läuft alles?" : "Does all of it work?" },
+  ] as const;
+  const blind = report.evidence?.looks?.startsWith("nobody");
+  return (
+    <div className="mt-5 border-t border-white/[0.07] pt-4">
+      <h3 className="text-display text-[1.05rem] font-black text-fg">{de ? "So sieht Risebrick dein Spiel" : "How Risebrick sees your game"}</h3>
+      <ul className="mt-2 divide-y divide-white/[0.07]">
+        {rows.map(({ id, ask }) => (
+          <li key={id} className="flex items-baseline justify-between gap-4 py-2.5 text-[14.5px]">
+            <span className="text-fg-2">{ask}</span>
+            <span className={cn("font-semibold", report.acceptance![id].ok ? "text-accent" : "text-fg")}>{report.acceptance![id].ok ? (de ? "Ja" : "Yes") : de ? "Noch nicht" : "Not yet"}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
+        {de ? "Das sagen Prüfer von Risebrick auf einem nachgebauten Server. In Roblox Studio hat es noch niemand gespielt, also spiel es selbst, bevor du es veröffentlichst." : "This is what Risebrick’s reviewers say after playing on a rebuilt server. Nobody has played it in Roblox Studio yet, so play it yourself before you publish."}
+        {blind && (de ? " Wie es aussieht, hat dabei niemand gesehen." : " Nobody saw what it looks like.")}
+      </p>
     </div>
   );
 }

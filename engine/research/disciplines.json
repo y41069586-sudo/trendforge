@@ -1,0 +1,238 @@
+{
+  "checked": "2026-12-31",
+  "note": "What the people of a studio look after, as questions and not as features. Own words. opinion is craft that nobody has proven here, press is somebody writing about it, excerpt means only the summary of a search was read. The list is a beginning: whoever uses it has to name somebody who is missing on it.",
+  "rows": [
+    {
+      "id": "first-minute",
+      "who": "whoever watches people play for the first time",
+      "asks": "What does somebody do who reads nothing, turns the camera the wrong way and has ten seconds of patience? Which first success do they have, and do they know that it was theirs?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.pocketgamer.biz/interview/76630/celia-hodent-on-the-importance-of-cognitive-science-and-a-ux-framework-to-improve-your-game/",
+        "https://www.gamedeveloper.com/design/understanding-pain-points-in-game-design"
+      ]
+    },
+    {
+      "id": "moment-to-moment",
+      "who": "whoever makes a game feel good in the hand",
+      "asks": "What answers the most frequent action of all, in the first tenth of a second and the thousandth time? What does a missed, a late and a perfect try each look like?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "camera",
+      "who": "the camera person",
+      "asks": "What is in the picture at the moment that matters, and what stands in front of it? What happens to the camera in a narrow room, on a ladder, next to something huge, on a phone?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "space",
+      "who": "the architect of the places",
+      "asks": "How large is a door, a corridor, a jump, compared with a character? Where does one stop to look? Where does one see where one was and where one will be? What happens where two paths meet?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.gamedeveloper.com/business/understanding-the-roles-of-game-dev-professionals"
+      ]
+    },
+    {
+      "id": "light",
+      "who": "whoever sets the light",
+      "asks": "What does the light tell one to do? What is the darkest and the brightest second of a visit, and what changes it?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "ears",
+      "who": "the sound designer",
+      "asks": "What does this place sound like when nothing happens? What can be understood with closed eyes? Where is it silent on purpose? What must never sound at the same time as something important, and does it work with the sound off as well?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.gamedeveloper.com/business/understanding-the-roles-of-game-dev-professionals"
+      ]
+    },
+    {
+      "id": "bodies",
+      "who": "the animator",
+      "asks": "What moves although nobody touches it? What takes a moment to start and to stop because it is heavy? Which movement is cut off when something else happens, and what does that look like for the others?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "minds",
+      "who": "whoever gives beings their behaviour",
+      "asks": "What does it do when nobody is there, when two players do opposite things, when it cannot reach anybody, when it has won? How does a player find out what it knows?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "threat",
+      "who": "whoever builds encounters",
+      "asks": "How does one learn a danger before it costs something? What can somebody do who is not good at it, and what can somebody do who is? What makes the third time different from the first?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "others",
+      "who": "whoever thinks about groups",
+      "asks": "What does the fourth player do while three are busy? What do strangers do for each other without talking? What may one player do to spoil it for all, and what then?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "alone",
+      "who": "whoever thinks about empty and full servers",
+      "asks": "Is it a game for one person at three in the morning, and still one with a full server? What waits for others, and for how long?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "waiting",
+      "who": "whoever looks at the seconds in between",
+      "asks": "Every wait, every loading, every change of place, every time after losing: what does one see, know and do there?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://bugnet.io/blog/how-to-scope-a-vertical-slice",
+        "https://www.gamedeveloper.com/design/understanding-pain-points-in-game-design"
+      ]
+    },
+    {
+      "id": "story",
+      "who": "the writer",
+      "asks": "Who speaks here, and why now? What is told by a thing that lies there instead of a text? Which words does the game use for its things, always the same ones? Does anybody need to read?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.gamedeveloper.com/business/understanding-the-roles-of-game-dev-professionals"
+      ]
+    },
+    {
+      "id": "rhythm",
+      "who": "whoever keeps the pace",
+      "asks": "Where is the first breath? What follows two exciting things? After how long does somebody know everything, and what is new then?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "numbers",
+      "who": "whoever balances",
+      "asks": "How long does everything take, for the slowest and for the quickest? What is the best way to play, and is it also the most fun one? What piles up without use?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.gamedeveloper.com/business/understanding-the-roles-of-game-dev-professionals"
+      ]
+    },
+    {
+      "id": "screen",
+      "who": "whoever makes the screen",
+      "asks": "What has to be known at this second, and what is only in the way? Can it be read at arm's length on a phone, with the thumb over it, in front of a bright place?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.pocketgamer.biz/interview/76630/celia-hodent-on-the-importance-of-cognitive-science-and-a-ux-framework-to-improve-your-game/"
+      ]
+    },
+    {
+      "id": "hands",
+      "who": "whoever plays on every device",
+      "asks": "Does each action exist for a finger, a controller and a keyboard? What does a thumb hide? How many things does one have to hold at once?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "everybody",
+      "who": "whoever thinks of those who play differently",
+      "asks": "What if somebody does not see red and green, does not hear, reads slowly, gets sick from a shaking camera, must not see flashing light, or cannot press quickly?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.pocketgamer.biz/interview/76630/celia-hodent-on-the-importance-of-cognitive-science-and-a-ux-framework-to-improve-your-game/"
+      ]
+    },
+    {
+      "id": "breaker",
+      "who": "whoever tries to break it",
+      "asks": "What does somebody do who does everything twice, in the wrong order, during the change, while leaving, while two do it at once? Where can one get in but not out?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://bugnet.io/blog/how-to-build-qa-checklist-for-game-release"
+      ]
+    },
+    {
+      "id": "cheater",
+      "who": "whoever thinks like a cheater",
+      "asks": "What does the game believe that a player's own machine says? What is worth cheating for, and who suffers from it?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "machine",
+      "who": "whoever keeps it running on a weak phone",
+      "asks": "What is the worst second for the machine? What arrives late, because places are only loaded when one comes near, and what does the game do until then?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://create.roblox.com/docs/workspace/streaming"
+      ]
+    },
+    {
+      "id": "return",
+      "who": "whoever thinks of tomorrow",
+      "asks": "What does somebody find who comes back after a day, after a month? What was kept, how does one notice, and what does one want next?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "watching",
+      "who": "whoever watches somebody else play",
+      "asks": "What does somebody see over the shoulder or in a short film of it, and do they understand it without sound? Which second would one show a friend?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "conscience",
+      "who": "whoever asks whether this is all right",
+      "asks": "Does anything here push somebody to pay, to stay against their will or to be mean? Would one explain this to the parents of a player without blushing?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "promise",
+      "who": "whoever names it and makes its picture",
+      "asks": "What do the name and the picture promise, and in which second of the game is that kept?",
+      "from": "opinion",
+      "read": "none",
+      "sources": []
+    },
+    {
+      "id": "taste",
+      "who": "whoever has the last look at everything together",
+      "asks": "Do the things in this game look and sound as if one person had wanted them? What stands out because it comes from another game?",
+      "from": "press",
+      "read": "excerpt",
+      "sources": [
+        "https://www.gamedeveloper.com/business/understanding-the-roles-of-game-dev-professionals"
+      ]
+    }
+  ]
+}

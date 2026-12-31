@@ -182,7 +182,15 @@ test("what the direction promises becomes parts, and a changed promise is open a
   const parts = partsOf(chosen).map((p) => ({ ...p, state: "there" as const }));
   assert.deepEqual(
     parts.map((p) => p.id),
-    ["heart", "first-seconds", "moment-1", "moment-2", "being-1", "place-1"],
+    [
+      "heart",
+      "first-seconds",
+      "whole-look",
+      "moment-1",
+      "moment-2",
+      "being-1",
+      "place-1",
+    ],
   );
   const own = { ...parts[0], id: "door", promised: undefined };
   const next = partsOf(
@@ -197,6 +205,7 @@ test("what the direction promises becomes parts, and a changed promise is open a
   assert.deepEqual(state, {
     heart: "there",
     "first-seconds": "there",
+    "whole-look": "there",
     // It moved up and is still the one that was seen.
     "moment-1": "there",
     "being-1": "open",

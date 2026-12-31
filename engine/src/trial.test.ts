@@ -40,7 +40,8 @@ test(
     const r = await go();
     assert.equal(r.state, "finished");
     assert.equal(r.scripted, true);
-    assert.deepEqual(r.wishes, { proven: 1, all: 1 });
+    // What the customer wrote is a wish by itself, next to the one the model noted.
+    assert.deepEqual(r.wishes, { proven: 2, all: 2 });
     assert.equal(r.built.modules, 3);
     assert.ok(r.built.library > 0);
     assert.ok(r.built.lines > 80);

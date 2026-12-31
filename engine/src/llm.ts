@@ -84,6 +84,10 @@ export function sizeOf(turn: Turn) {
   if (agent === "skeptic" || agent === "one-head")
     return { context: 120000, output: 10000 };
   if (agent === "muse") return { context: 80000, output: 8000 };
+  // Whoever listens to the customer, walks the plan or looks for what is missing.
+  if (/^(?:listener|producer|specialist|walker|advocate)$/.test(agent!))
+    return { context: 200000, output: 10000 };
+  if (agent === "journey-designer") return { context: 240000, output: 24000 };
   if (agent === "part-critic") return { context: 120000, output: 5000 };
   if (agent === "stranger" || agent === "judge")
     return { context: 80000, output: 4000 };
@@ -114,7 +118,7 @@ const agentOf = (turn: Turn) => {
 const levels = ["low", "medium", "high", "xhigh", "max"] as const;
 /** Who decides what a game becomes thinks longer than who fills in a form. */
 const deep =
-  /^(?:developer|reviewer|muse|skeptic|creative-director|one-head|thinker|concept-designer|lead|inventor|director|level-builder|sculptor)$/;
+  /^(?:developer|reviewer|muse|skeptic|creative-director|listener|journey-designer|specialist|advocate|one-head|thinker|concept-designer|lead|inventor|director|level-builder|sculptor)$/;
 /**
  * How hard a role thinks. RISEBRICK_EFFORT sets one level for all of them, "off"
  * leaves it out for models that do not know it.
@@ -149,7 +153,7 @@ export function picturesOf(turn: Turn): Shown[] {
   const first = turn.messages[0]?.content;
   if (typeof first !== "string") return [];
   const critic =
-    /^\{"agent":"(critic|reviewer|stranger|creative-director|part-critic|artist|sculptor|director|researcher)"/.test(
+    /^\{"agent":"(critic|reviewer|stranger|creative-director|part-critic|specialist|advocate|artist|sculptor|director|researcher)"/.test(
       first,
     );
   if (!critic && !first.startsWith('{"agent":"level-builder"')) return [];

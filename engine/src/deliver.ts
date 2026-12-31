@@ -12,15 +12,27 @@ import { writeProject } from "./build.ts";
 import { develop } from "./developer.ts";
 import { canSee, openEyes } from "./eyes.ts";
 import { runGates } from "./gates.ts";
-import { imagine, others } from "./imagine.ts";
+import { evidenceOf, technically } from "./acceptance.ts";
+import { adjust, aPlayer, imagine, others, type Direction } from "./imagine.ts";
+import { plan } from "./journey.ts";
+import { knowhow } from "./knowhow.ts";
 import type { Model } from "./llm.ts";
 import { meter, type Bill } from "./meter.ts";
 import { Request } from "./pipeline.ts";
 import { Project, specOf } from "./project.ts";
 import { readingOf, research } from "./research.ts";
-import { understand, type Reply } from "./sentence.ts";
+import { overlooked } from "./overlooked.ts";
 import type { Fetch } from "./study.ts";
-import { said, type Talk } from "./talk.ts";
+import {
+  agree,
+  beginVision,
+  criteriaOf,
+  linesOf,
+  tellVision,
+  understandCustomer,
+  type Show,
+  type Vision,
+} from "./vision.ts";
 
 export type Cost = {
   usd: number;
@@ -66,7 +78,8 @@ export async function deliver(
     packed?: string;
     /** Without it nothing is read outside. */
     look?: { get?: Fetch };
-    reply?: Reply;
+    /** The page of the customer. Without it nobody is asked and we decide. */
+    show?: Show;
     onStage?: (stage: string, progress?: number) => void;
     onCost?: (cost: Cost) => void;
     note?: (text: string) => void;
@@ -92,63 +105,170 @@ export async function deliver(
   });
   const ask = (agent: string, data: unknown) => purse.ask(agent, data);
   let project: Project;
-  let talk: Talk | undefined;
   if (goes) project = Project.open(dir);
   else if (o.packed) project = Project.unpack(dir, o.packed, asked.prompt);
-  else {
-    o.onStage?.("reference", 2);
-    // Reads games of this kind and asks the customer what only they can say.
-    talk = o.look
-      ? await understand(asked.prompt, ask, dir, {
-          get: o.look.get,
-          reply: o.reply,
-          note: o.note,
-        })
-      : undefined;
-    project = Project.create(
-      dir,
-      (talk ? said(talk).join("\n") : asked.prompt).slice(0, 8000),
-    );
-    if (talk?.findings) project.book.research = readingOf(talk.findings);
-    project.store();
-  }
-  const { book: started } = project;
+  else project = Project.create(dir, asked.prompt);
+  const { book } = project;
+  // Everything before the first file. A small wish later needs none of it.
+  const first = !book.wishes.length && !book.versions.length && !book.turns;
+  if (first) await prepare();
   const wish = {
-    said: started.request.split("\n").filter(Boolean),
-    known: started.research,
+    said: book.customer
+      ? linesOf(book.customer)
+      : book.request.split("\n").filter(Boolean),
+    known: book.research,
   };
-  // The idea comes before the first file. A small wish later does not need one.
-  if (!started.direction && !started.wishes.length && !started.versions.length)
-    try {
-      const {
-        direction,
-        worries,
-        others: lost,
-      } = await imagine({
-        wish,
-        ask,
-        dir,
-        note: (stage) => o.onStage?.(stage, 4),
-        // Most of what there is belongs to the building.
-        enough: () => purse.left() > 0.8,
-      });
-      started.worries = worries;
-      started.passedOver = lost;
-      project.direct(direction);
-      project.note("decision", "The idea: " + direction.idea);
+
+  /**
+   * Understands the customer, finds the idea, lets them read it, and thinks the
+   * way through it to its end. Every step is kept, so whoever opens the project
+   * after a restart goes on with the next one.
+   */
+  async function prepare() {
+    book.customer ??= beginVision(asked.prompt);
+    const keep = (v: Vision) => {
+      book.customer = v;
+      book.request = v.words.join("\n\n");
       project.store();
-    } catch (error) {
-      if (
-        !purse.left() ||
-        /budget|exhausted|usage/i.test((error as Error).message)
-      )
-        throw error;
-      // Whoever builds decides it alone then, and finish asks for it.
-      project.note(
-        "problem",
-        "Nobody found an idea: " + (error as Error).message,
-      );
+    };
+    const talk = {
+      ask,
+      show: o.show,
+      keep,
+      found: () => book.research,
+      note: (text: string) => project.note("problem", text),
+    };
+    const over = (error: unknown) =>
+      !purse.left() || /budget|exhausted|usage/i.test((error as Error).message);
+    // Real games are read while the customer is asked, nobody waits for it.
+    const reading =
+      o.look && !book.research
+        ? research([asked.prompt], ask, join(dir, "recherche"), {
+            get: o.look.get,
+          }).then(
+            (f) => void (book.research = readingOf(f)),
+            (error: Error) => {
+              o.note?.("Recherche nicht vollständig: " + error.message);
+              return over(error) ? error : undefined;
+            },
+          )
+        : undefined;
+    if (!book.direction && !book.customer.approved) {
+      o.onStage?.("talk", 1);
+      keep(await understandCustomer(book.customer, talk));
     }
+    o.onStage?.("reference", 2);
+    const failed = await reading;
+    if (failed) throw failed;
+    project.store();
+    const wish = () => ({
+      said: linesOf(book.customer!),
+      known: book.research,
+    });
+    if (!book.direction)
+      try {
+        const {
+          direction,
+          worries,
+          others: lost,
+        } = await imagine({
+          wish: wish(),
+          ask,
+          dir,
+          note: (stage) => o.onStage?.(stage, 4),
+          // Most of what there is belongs to the building.
+          enough: () => purse.left() > 0.8,
+        });
+        book.worries = worries;
+        book.passedOver = lost;
+        o.onStage?.("talk", 5);
+        const words = book.customer.words.length;
+        const agreed = await agree(book.customer, book.draft ?? direction, {
+          ...talk,
+          revise: async (d: Direction, v) =>
+            (book.draft = await adjust(d, {
+              wish: wish(),
+              objections: [
+                ...v.words.slice(words),
+                ...v.refused.map((r) => `Not this: ${r}`),
+                ...Object.values(v.answers).flatMap((a) => a.own ?? []),
+              ],
+              ask,
+            })),
+        });
+        delete book.draft;
+        keep(agreed.vision);
+        project.direct(agreed.direction);
+        project.note("decision", "The idea: " + agreed.direction.idea);
+        project.store();
+      } catch (error) {
+        if (over(error)) throw error;
+        // Whoever builds decides it alone then, and finish asks for it.
+        project.note(
+          "problem",
+          "Nobody found an idea: " + (error as Error).message,
+        );
+      }
+    // What they said is held against the game at the end, nobody can drop it.
+    for (const c of criteriaOf(book.customer))
+      if (!book.criteria.some((x) => x.id === c.id)) book.criteria.push(c);
+    const { direction, customer } = book;
+    if (direction && !book.journey && purse.left() > 0.5)
+      try {
+        o.onStage?.("journey", 6);
+        const { journey, walk } = await plan({
+          said: linesOf(customer),
+          customer: tellVision(customer),
+          direction,
+          parts: book.parts,
+          walker: aPlayer(),
+          known: [
+            "first minute beginning of a game lobby or straight into it",
+            "ending round over again reason to come back",
+            "losing dying what happens next fair",
+            "pace tension rest between moments",
+          ]
+            .flatMap((q) => knowhow(q, 3))
+            .filter((b, i, all) => all.findIndex((x) => x.id === b.id) === i)
+            .map(({ from, text }) => `${text} (${from})`),
+          ask,
+        });
+        book.journey = journey;
+        if (walk)
+          project.note("observation", "Somebody walked the plan: " + walk.told);
+        project.store();
+      } catch (error) {
+        if (over(error)) throw error;
+        project.note(
+          "problem",
+          "Nobody wrote the way: " + (error as Error).message,
+        );
+      }
+    if (direction && !book.overlooked && purse.left() > 0.5)
+      try {
+        o.onStage?.("overlooked", 7);
+        const found = await overlooked(
+          {
+            customer: tellVision(customer),
+            direction,
+            journey: book.journey,
+          },
+          ask,
+        );
+        book.overlooked = found.map((f, i) => ({
+          ...f,
+          id: `gap-${i + 1}`,
+          state: "open",
+        }));
+        project.store();
+      } catch (error) {
+        if (over(error)) throw error;
+        project.note(
+          "problem",
+          "Nobody looked for what is missing: " + (error as Error).message,
+        );
+      }
+  }
   const ending = await develop({
     model,
     project,
@@ -179,7 +299,6 @@ export async function deliver(
 
   // The customer gets the newest version in which everything passes, checked once more.
   o.onStage?.("delivery", 97);
-  const { book } = project;
   const best = project.best;
   const id = `${new Date().toISOString().slice(0, 10)}-${project.digest.slice(0, 12)}`;
   const issues: { text: string }[] = [];
@@ -252,6 +371,15 @@ export async function deliver(
     versions: book.versions.length,
     turns: book.turns,
     reviews: book.reviews,
+    /** Theirs, good, working: three answers, none stands for another. */
+    acceptance: book.acceptance
+      ? { ...book.acceptance, technical: technically(book, best?.digest ?? "") }
+      : undefined,
+    /** What the customer got to decide, and what only we assumed. */
+    assumed: (book.customer?.items ?? [])
+      .filter((i) => i.from === "assumed")
+      .map((i) => i.what),
+    evidence: evidenceOf(Boolean(model.fixture), seen),
     studio: "ungesehen" as const,
     publishable: false,
     cost: costOf(purse.cost),

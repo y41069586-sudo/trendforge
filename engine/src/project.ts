@@ -18,6 +18,10 @@ import {
 import { join } from "node:path";
 import { z } from "zod";
 import { partsOf, type Direction, type Look, type Part } from "./imagine.ts";
+import type { Acceptance } from "./acceptance.ts";
+import type { Journey, Walked } from "./journey.ts";
+import type { Overlooked } from "./overlooked.ts";
+import { wished, type Vision } from "./vision.ts";
 import { parseSpec, SpecError, type GameSpec } from "./spec.ts";
 
 export type Files = Map<string, string>;
@@ -271,10 +275,28 @@ export type Book = {
   wishes: string[];
   concept?: unknown;
   research?: unknown;
+  /** What the customer imagines: their words, what they agreed to, what we assumed. */
+  customer?: Vision;
+  /** The way of a player through the whole game, and which moments were walked. */
+  journey?: Journey;
+  walked?: Walked;
+  /** What people who look after one thing each found missing. */
+  overlooked?: Overlooked[];
+  /** What happened when players died, fell, left and came late, on which files. */
+  trouble?: {
+    digest: string;
+    found: { id: string; weight: "broken" | "look"; what: string }[];
+  };
+  /** Why something the disturbances found is meant to be so. */
+  meant?: Record<string, string>;
+  /** Three answers that do not replace each other. */
+  acceptance?: Acceptance;
   /** What this game is, in the words of who builds it. */
   vision?: string;
   /** What makes it extraordinary, see src/imagine.ts. Everything built is held against it. */
   direction?: Direction;
+  /** The direction while the customer still reads it. */
+  draft?: Direction;
   /** Ideas that lost, and what was said against the one that won. */
   passedOver?: { idea: string; lost: string[] }[];
   worries?: string[];
@@ -386,6 +408,8 @@ export class Project {
       ...fresh(kept.request),
       ...kept,
       wishes: [...kept.wishes, wish].slice(-20),
+      ...(kept.customer ? { customer: wished(kept.customer, wish) } : {}),
+      acceptance: undefined,
       seen: {},
       reviews: 0,
       state: "paused",

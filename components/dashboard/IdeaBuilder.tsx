@@ -12,6 +12,7 @@ import { Interview } from "@/components/dashboard/Interview";
 import { useInterview } from "@/components/dashboard/useInterview";
 import { TypingField } from "@/components/dashboard/TypingField";
 import { Button } from "@/components/ui/Button";
+import { longestIdea } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 const STEPSByLanguage = localized((de) => ([(de ? "Idee verstanden" : "Idea understood"), (de ? "Bausteine gewählt" : "Building blocks selected"), (de ? "Skripte geschrieben und getestet" : "Scripts written and tested"), (de ? "Icon und Thumbnails aus Screenshots" : "Icon and thumbnails from screenshots"), (de ? "Spiel angeschaut und geprüft" : "Game reviewed and tested")]));
@@ -91,7 +92,7 @@ export function IdeaBuilder({ live = false, asks = false, initial = "", update }
           </label>
           <p className="mt-1.5 mb-3.5 text-[14.5px] leading-relaxed text-muted">{de ? "Was macht man, wo spielt es, was ist besonders. Je genauer, desto näher kommt das Spiel an deine Idee." : "Describe what players do, the setting and what makes it special. The more detail you give, the closer the game will be to your idea."}</p>
           <TypingField
-              maxLength={live ? 2000 : undefined}
+            maxLength={live ? longestIdea : undefined}
             paused={run !== null}
             id="idea"
             value={idea}
@@ -105,7 +106,7 @@ export function IdeaBuilder({ live = false, asks = false, initial = "", update }
               </Button>
             }
           />
-          <p role={refused ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", refused ? "font-semibold text-danger" : "text-subtle")}>{refused ?? (update ? (de ? "Sag, was an deinem Spiel anders werden soll." : "Say what should change about your game.") : ok ? (de ? "Risebrick stellt dir noch ein paar Fragen, mit Vorschlägen zum Antippen." : "Risebrick asks a few questions next, with answers to pick from.") : (de ? "Ein Satz mit ein paar Wörtern reicht." : "One short sentence is enough."))}</p>
+          <p role={refused ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", refused ? "font-semibold text-danger" : "text-subtle")}>{refused ?? (update ? (de ? "Sag, was an deinem Spiel anders werden soll." : "Say what should change about your game.") : ok ? asks ? (de ? "Was noch offen ist, fragt Risebrick dich gleich. Hast du alles beschrieben, fragt es nichts." : "Risebrick asks about what is still open. If you described everything, it asks nothing.") : (de ? "Risebrick stellt dir noch ein paar Fragen, mit Vorschlägen zum Antippen." : "Risebrick asks a few questions next, with answers to pick from.") : (de ? "Ein Satz mit ein paar Wörtern reicht." : "One short sentence is enough."))}</p>
         </section>
 
         <section>

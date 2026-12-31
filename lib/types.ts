@@ -6,7 +6,7 @@
  * can fill them 1:1. View models at the bottom are what the UI consumes;
  * they are composed from the table rows and are produced server-side later.
  */
-import type { Round } from "@/engine/src/interview";
+import type { Answers, Round } from "@/engine/src/interview";
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -140,13 +140,30 @@ export interface Build {
   stage: string;
   progress: number;
   error: string | null;
-  report: { checks?: { gate: string; ok: boolean }[]; notes?: string[] } | null;
+  report: {
+    checks?: { gate: string; ok: boolean }[];
+    notes?: string[];
+    /** Three separate answers. None of them comes from Roblox Studio. */
+    acceptance?: Record<"customer" | "quality" | "technical", { ok: boolean }>;
+    /** What kind of proof there is. */
+    evidence?: { looks?: string };
+  } | null;
   created_at: Timestamp;
   finished_at: Timestamp | null;
   has_file: boolean;
   published: boolean;
   /** One round of questions, only while the engine waits for the answers. */
   talk?: Round | null;
+}
+
+/** What the customer sends back while the build waits. Nothing at all means: you decide. */
+export interface TalkAnswer {
+  answers?: Answers;
+  turned?: Record<string, "more" | "less">;
+  /** Yes or no to a single thing we decided. */
+  points?: Record<string, "yes" | "no">;
+  /** Whatever else is not right, in their own words. */
+  say?: string;
 }
 
 /** `user_games` */

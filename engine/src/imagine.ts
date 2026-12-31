@@ -127,6 +127,26 @@ export const Direction = z.strictObject({
     "Its character: how it looks and sounds, how it jokes, what it is serious about, what it would never do",
   ),
   people: line(20, 400).describe("What players do with, for and to each other"),
+  look: z
+    .strictObject({
+      form: line(12, 300).describe(
+        "What everything is shaped like, so that a silhouette is enough to know this game. Never blocks because it is Roblox",
+      ),
+      surface: line(8, 300).describe(
+        "Materials, how old and how used they are",
+      ),
+      light: line(8, 300).describe(
+        "Where light comes from, what it leads to and what changes it",
+      ),
+      colours: line(8, 300).describe(
+        "What rules, what is rare, and what the rare colour means",
+      ),
+      scale: line(8, 300).describe(
+        "How large things are next to a character, and what one always sees from afar to find the way",
+      ),
+      never: line(8, 300).describe("What would look like another game"),
+    })
+    .describe("One look for the whole game, decided for this idea alone"),
   tell: line(12, 300).describe(
     "What one says to a friend so that they come along",
   ),
@@ -628,6 +648,90 @@ export async function imagine(o: {
   keep();
   return kept.done;
 }
+/** The customer said what they do not mean. Only that is thought about again. */
+export async function adjust(
+  direction: Direction,
+  o: { wish: Wish; objections: string[]; ask: Ask },
+): Promise<Direction> {
+  return until<Direction>(
+    (before) =>
+      o.ask("creative-director", {
+        task: "The customer read what this game becomes and said what they mean otherwise. Change the direction so that it is theirs, and as strong as before. What they did not object to stays word for word. If the heart of it was meant otherwise, find a new one that carries what they said.",
+        customer: o.wish.said,
+        theySaidNow: o.objections,
+        direction,
+        ...before,
+        schema: schemaOf(Direction),
+      }),
+    checked(Direction),
+  );
+}
+/** Somebody to walk through a plan, never the same one. */
+export const aPlayer = () => pool.players[randomInt(pool.players.length)];
+/**
+ * What somebody who makes such things for a living has decided before they begin.
+ * Handed out for the one part that is being thought about, never all at once.
+ */
+export const considerations: Partial<Record<Part["kind"], string[]>> = {
+  being: [
+    "What does it want, and what does it do about it when nobody is there?",
+    "What does it notice, how, and how far? What does it not know, so that one can use it?",
+    "How does one learn that it has noticed, how long before it acts, and what can one do then: alone, with others, as a beginner?",
+    "What does it do when it cannot get there, when two do different things at once, when it lost somebody, when it has won?",
+    "How does its body show all that: resting, turning, starting, hitting, being hit, giving up? What does one hear before one sees it?",
+    "How does it get harder without only getting faster, and what does it do with one player and with a full server?",
+  ],
+  encounter: [
+    "What announces it, what is the first safe chance to understand it, what does one decide in it?",
+    "What do those do who are not in the middle of it? What happens if somebody runs away or joins halfway?",
+    "What is it like the third time? How does it end, and what is different then?",
+  ],
+  animation: [
+    "What gathers before it, where is the weight, what follows late, how does it come to rest?",
+    "At which exact moment does it count for the game, and do sound, effect and hit happen in that moment?",
+    "What does it look like when it is cut off, for others, from afar, and at the hundredth time?",
+  ],
+  sequence: [
+    "What sets it off, and what does one feel coming before?",
+    "What happens in which order, who moves how, and what do light and sound do at each step?",
+    "Does the camera stay with the player? If it is taken away: why, how long, and how does it come back?",
+    "What can one still do meanwhile? What do those see who are elsewhere, dead, or joined just now?",
+    "What is the breath after it, and what is different from then on?",
+  ],
+  interaction: [
+    "How does one see from afar that it can be used, and by whom?",
+    "What moves, sounds and changes: when one begins, while it lasts, when one lets go too early, when it is done, when it is refused?",
+    "What if two do it at once, or somebody does it a hundred times?",
+  ],
+  mechanic: [
+    "Which states are there and what leads from one to the next? How does a player see in which one it is?",
+    "How does one get better at it? What does it become together with what one already knows?",
+    "What happens when somebody leaves, dies, joins late or does it twice in the middle of it?",
+  ],
+  place: [
+    "Why was it built, by whom, and what happened to it since? What stands there because of that?",
+    "Where does one come in, what does one see first, what leads on, where does one rest?",
+    "What sounds here, what moves here, what does the light do? What is only possible here?",
+    "What is behind, above and at the edge? Is there a corner nobody thought about?",
+  ],
+  environment: [
+    "Would one know the game from one picture without a player in it?",
+    "What is far, middle and near? Where is it calm, so that something can stand out?",
+    "Do the parts of the world touch each other in a way that makes sense, and what connects them?",
+  ],
+  screen: [
+    "What must be known right now, and could the world show it instead?",
+    "Is it readable on a phone, under a thumb, in front of something bright? What closes it, on every device?",
+  ],
+  sound: [
+    "What does one learn from it with closed eyes, and what still works with the sound off?",
+    "What is quiet so that this is loud? How does it change with distance, place and tension?",
+  ],
+  moment: [
+    "What has to be true before so that it means something? What lets it happen without a script?",
+    "What does somebody see who only watches? What does one tell about it, and what is left of it in the game?",
+  ],
+};
 /** What is known about making, for exactly what a director has to decide. */
 const craftFor = (wish: string) => {
   const found = [
@@ -851,6 +955,16 @@ export function partsOf(d: Direction, old: Part[] = []): Part[] {
   const made: Pick<Part, "id" | "kind" | "what">[] = [
     { id: "heart", kind: "heart", what: `${d.joy} ${d.rule}` },
     { id: "first-seconds", kind: "sequence", what: d.time.first },
+    // Older projects have none yet.
+    ...(d.look
+      ? [
+          {
+            id: "whole-look",
+            kind: "environment" as const,
+            what: `The whole game looks like one thing. Form: ${d.look.form} Surface: ${d.look.surface} Light: ${d.look.light} Colours: ${d.look.colours} Scale: ${d.look.scale} Never: ${d.look.never}`,
+          },
+        ]
+      : []),
     ...d.moments.map((m, i) => ({
       id: `moment-${i + 1}`,
       kind: "moment" as const,

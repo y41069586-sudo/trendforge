@@ -120,7 +120,7 @@ import { searchLibrary, searchDocs } from "./reference.ts";
 const root = fileURLToPath(new URL("../", import.meta.url));
 export const Request = z
   .object({
-    prompt: z.string().trim().min(1).max(4000),
+    prompt: z.string().trim().min(1).max(20_000),
     trend: z.int().positive().optional(),
     twist: z.string().trim().min(5).max(500).optional(),
     budgetUsd: z.number().min(0).max(1000).default(0),

@@ -1278,6 +1278,8 @@ export type Round = {
     more: string;
     less: string;
   }[];
+  /** What we decided and the customer did not say. Each one can be refused. */
+  points?: { id: string; what: string; because: string }[];
   /** After that nobody waits any longer and the engine decides. */
   minutes: number;
 };

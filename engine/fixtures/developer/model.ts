@@ -6,7 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import type { Block, Model, Turn } from "../../src/llm.ts";
-import { minds } from "./minds.ts";
+import { meant, minds, way } from "./minds.ts";
 
 const code = (name: string) =>
   readFileSync(new URL(name + ".luau", import.meta.url), "utf8");
@@ -20,7 +20,8 @@ const write = (path: string, content: unknown): Call => [
 ];
 const creature = "Workspace/Works/Listener";
 const wish = "It hunts whoever walks on connected metal, and nobody else";
-const build: Call[][] = [
+type Step = Call[] | ((heard: string) => Call[]);
+const build: Step[] = [
   [
     [
       "criteria",
@@ -72,7 +73,15 @@ const build: Call[][] = [
     ],
     ["check", { stage: "full", why: "the creature" }],
   ],
-  ["heart", "first-seconds", "moment-1", "moment-2", "being-1", "place-1"].map(
+  [
+    "heart",
+    "first-seconds",
+    "whole-look",
+    "moment-1",
+    "moment-2",
+    "being-1",
+    "place-1",
+  ].map(
     (id): Call => [
       "judge_part",
       {
@@ -88,12 +97,37 @@ const build: Call[][] = [
   ),
   [
     ["test_players", { minutes: 1 }],
+    ["trouble", {}],
+    [
+      "journey",
+      {
+        walked: way.beats.map(({ id }) => ({
+          id,
+          by: "play",
+          what: "One walks over the plates and it comes",
+        })),
+      },
+    ],
+    [
+      "overlooked",
+      {
+        answer: [
+          {
+            id: "gap-1",
+            state: "left",
+            because: "The plates ring on after it",
+          },
+        ],
+      },
+    ],
     [
       "criteria",
       {
-        prove: [
-          { id: "feels", by: "scenario", what: "steps-on-metal-wake-it" },
-        ],
+        prove: ["feels", "c-wish-1", "c-bell"].map((id) => ({
+          id,
+          by: "scenario",
+          what: "steps-on-metal-wake-it",
+        })),
       },
     ],
     [
@@ -108,10 +142,13 @@ const build: Call[][] = [
         ],
       },
     ],
+  ],
+  (heard) => [
+    meant(heard),
     ["finish", { summary: "It feels steps through connected metal." }],
   ],
 ];
-const change: Call[][] = [
+const change: Step[] = [
   [
     [
       "criteria",
@@ -181,7 +218,11 @@ export default (): Model => ({
       messages.filter((m) => m.role === "assistant").length -
       messages.filter(lost).length;
     const script = first.includes('"laterWishes"') ? change : build;
-    const say = script[at];
+    const step = script[at];
+    const say =
+      typeof step === "function"
+        ? step(JSON.stringify(messages.at(-1)!.content))
+        : step;
     if (!say) throw Error("The script is over");
     // Slow enough to be interrupted.
     await new Promise((r) => setTimeout(r, 400));

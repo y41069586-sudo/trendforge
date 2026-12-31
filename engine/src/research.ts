@@ -199,7 +199,7 @@ const Choice = z.strictObject({
     .min(6)
     .max(8),
 });
-type Last = { answer: unknown; findings: string[] };
+export type Last = { answer: unknown; findings: string[] };
 const issues = (e: z.ZodError) =>
   e.issues.slice(0, 16).map((i) => i.path.join(".") + ": " + i.message);
 export type AskResearch = (

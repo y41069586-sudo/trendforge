@@ -8,6 +8,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Acceptance } from "./acceptance.ts";
+import type { Round } from "./interview.ts";
 import { remote } from "./remote.ts";
 
 type Order = { id: string; prompt: string; change?: boolean; project?: string };
@@ -15,12 +17,18 @@ type Finish = {
   ok: boolean;
   usd: number;
   error?: string;
-  report: { checks: { gate: string; ok: boolean }[]; notes: string[] };
+  report: {
+    checks: { gate: string; ok: boolean }[];
+    notes: string[];
+    acceptance?: Acceptance;
+    evidence?: Record<string, string>;
+  };
 };
 async function website(orders: Order[]) {
   const stored = new Map<string, string>();
   const done: Finish[] = [];
   const stages: [string, number][] = [];
+  const asked: Round[] = [];
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
@@ -36,6 +44,17 @@ async function website(orders: Order[]) {
     if (url.endsWith("/claim")) return say({ job: orders.shift() ?? null });
     if (url.endsWith("/report")) {
       stages.push([body.stage, body.progress]);
+      const round = asked.at(-1);
+      // The customer reads what it becomes and agrees to the one open point.
+      return say({
+        go: true,
+        ...(body.waiting && round
+          ? { answer: { answers: {}, points: { bell: "yes" } } }
+          : {}),
+      });
+    }
+    if (url.endsWith("/ask")) {
+      asked.push(body.talk);
       return say({ go: true });
     }
     if (url.endsWith("/upload")) {
@@ -55,6 +74,7 @@ async function website(orders: Order[]) {
     stored,
     done,
     stages,
+    asked,
     close: () => server.close(),
   };
 }
@@ -67,6 +87,7 @@ const engine = (site: string, directory: string, heartbeat = 100) =>
     directory,
     usd: 1,
     heartbeat,
+    listen: 50,
   });
 
 test(
@@ -130,9 +151,33 @@ test(
     assert.match(packed.book.direction.idea, /blind thing feels every step/);
     assert.deepEqual(
       packed.book.parts.map((p: { state: string }) => p.state),
-      Array(6).fill("there"),
+      Array(7).fill("there"),
     );
     assert.ok(web.stages.some(([s]) => s === "ideas"));
+    // They said enough, so nobody asked them anything, but they read what it
+    // becomes, with what we decided marked as ours.
+    assert.equal(web.asked.length, 1);
+    assert.deepEqual(web.asked[0].questions, []);
+    assert.equal(web.asked[0].points![0].id, "bell");
+    const { items, approved } = packed.book.customer;
+    assert.equal(approved, "seen");
+    assert.deepEqual(
+      items.map((i: { id: string; from: string }) => [i.id, i.from]),
+      [
+        ["wish-1", "said"],
+        ["bell", "confirmed"],
+      ],
+    );
+    // The way was thought through and walked, what was overlooked has an answer.
+    assert.deepEqual(Object.keys(packed.book.walked).length, 4);
+    assert.equal(packed.book.overlooked[0].state, "left");
+    const { customer, quality, technical } = game.report.acceptance!;
+    assert.deepEqual(
+      [customer.ok, quality.ok, technical.ok],
+      [true, true, true],
+    );
+    assert.match(game.report.evidence!.decisions, /script written by hand/);
+    assert.equal(game.report.evidence!.studio, "never");
     assert.match(web.stored.get("/files/one/game.rbxlx")!, /It Feels Steps/);
     assert.doesNotMatch(JSON.stringify(packed), new RegExp(directory));
 
@@ -156,7 +201,11 @@ test(
     assert.equal(web.done[1].ok, true, JSON.stringify(web.done[1]));
     const next = JSON.parse(web.stored.get("/files/two/project.json")!);
     assert.deepEqual(next.book.wishes, ["Make the creature faster"]);
-    assert.equal(next.book.criteria.length, 2);
+    assert.deepEqual(
+      next.book.criteria.map((c: { id: string }) => c.id),
+      ["c-wish-1", "c-bell", "feels", "faster"],
+    );
+    assert.equal(next.book.customer.words.at(-1), "Make the creature faster");
     assert.ok(next.book.versions[0].n > packed.book.versions[0].n);
     assert.match(web.stored.get("/files/two/game.rbxlx")!, /speed[^\n]{0,8}18/);
     await second.step();

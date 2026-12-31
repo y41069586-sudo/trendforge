@@ -3,6 +3,8 @@
  * way from a sentence to the last look can be tried without a bill. Nothing in
  * here says how good a real model invents.
  */
+import { mishaps } from "../../src/journey.ts";
+
 type Data = Record<string, unknown>;
 const direction = (idea: string, joy: string, rule: string, place: string) => ({
   idea,
@@ -12,6 +14,15 @@ const direction = (idea: string, joy: string, rule: string, place: string) => ({
   voice: "Dark, dry and patient. It never screams and never explains a joke",
   people:
     "Friends carry each other over plates and betray one another by a dropped tool",
+  look: {
+    form: "Heavy plates on thin legs, everything hangs or rests on something",
+    surface: "Rolled steel, worn bright where people walked, rust at the seams",
+    light: "Lamps on long cables, they tremble with the plates under them",
+    colours:
+      "Cold greys, one warm yellow that always means metal carries sound",
+    scale: "A plate is four steps wide, the listener is as long as six of them",
+    never: "Neon strips and clean white walls",
+  },
   tell: "I stood on one leg for a minute because my friend sneezed on the grating",
   moments: [
     {
@@ -90,6 +101,89 @@ const words =
   "anchor bell cellar drum engine ferry gate hinge iron jetty kettle ladder mast nail oven pipe quarry rail spring tram".split(
     " ",
   );
+const beat = (
+  id: string,
+  name: string,
+  to: [string, string][],
+  parts: string[] = [],
+) => ({
+  id,
+  name,
+  sees: `The hall with its plates while this happens: ${name}`,
+  understands: "Metal rings when one steps on it, rubber does not",
+  wants: "To get further without being felt",
+  does: "Sets one foot after the other and stops to listen",
+  answer: "The plate sings and the lamp above it trembles",
+  goes: to.map(([when, to]) => ({ when, to })),
+  how: "One walks there, nothing is cut",
+  new: "One more thing the plates can do",
+  parts,
+});
+export const way = {
+  start: "arrive",
+  opening: {
+    what: "One stands on a rubber mat in the hall at once",
+    because: "The first step has to ring for the first time",
+    not: "No menu and no lobby, there is nothing to choose yet",
+  },
+  story: {
+    what: "Bent plates and dropped tools show who worked here",
+    because: "Whoever walks slowly has time to look",
+    not: "No texts and no voices, reading would stop the feet",
+  },
+  end: {
+    what: "Whoever is out rings the bell, the plates are laid anew",
+    because: "The way back uses everything one has learned",
+    not: "No last picture, the next round is the reward",
+  },
+  beats: [
+    beat(
+      "arrive",
+      "The first step rings",
+      [["one walks on", "cross"]],
+      ["first-seconds"],
+    ),
+    beat(
+      "cross",
+      "It feels a step",
+      [
+        ["one is still", "return"],
+        ["one runs", "caught"],
+      ],
+      ["being-1", "moment-1", "place-1"],
+    ),
+    beat("caught", "It has got somebody", [["one is back", "arrive"]]),
+    beat(
+      "return",
+      "The way back out",
+      [["the bell rings", "arrive"]],
+      ["moment-2"],
+    ),
+  ],
+  mishaps: Object.keys(mishaps).map((what) => ({
+    what,
+    happens: "One stands on the mat again, sees the hall and hears why",
+    to: "arrive",
+  })),
+};
+/** Says of everything the disturbances only want looked at that it is on purpose. */
+export const meant = (heard: string): [string, unknown] => [
+  "trouble",
+  {
+    meant: [
+      ...new Set(
+        [
+          ...heard.matchAll(
+            /(?:trouble, |"id":\s*"|\\"id\\":\s*\\")((?:dies|falls|together|late|leaves|uses)-[0-9a-f]{6})/g,
+          ),
+        ].map((m) => m[1]),
+      ),
+    ].map((id) => ({
+      id,
+      because: "One wakes on the mat and knows it from the first time",
+    })),
+  },
+];
 /** What one of them says, nothing for everybody else. */
 export function mind(agent: string, data: Data): unknown {
   if (agent === "muse") {
@@ -124,6 +218,103 @@ export function mind(agent: string, data: Data): unknown {
         keep: "That a mistake is heard by everybody",
       })),
       nobody: "Nobody thought of players who have to be still together",
+    };
+  if (agent === "listener") {
+    const said = data.customer as string[];
+    const schema = data.schema as { properties: Record<string, unknown> };
+    if (schema.properties.sentences)
+      return {
+        sentences: [
+          "You walk through a hall of metal in which every step rings.",
+          "Something blind lies in there and feels where you step.",
+          "With your friends you learn to be silent with your feet.",
+        ],
+        decided: [
+          {
+            id: "bell",
+            what: "Whoever gets out rings a bell and the plates are laid anew",
+            because: "So the same hall is different every time",
+          },
+        ],
+        dials: [],
+      };
+    return {
+      heard: said.map((words, i) => ({
+        id: `wish-${i + 1}`,
+        what: words.slice(0, 280),
+        force: "must",
+        words: words.slice(0, 600),
+      })),
+      imagines: "They see something that finds players by what they do",
+      clear: true,
+      because: "They said what the creature is and what it feels",
+    };
+  }
+  if (agent === "journey-designer") return way;
+  if (agent === "walker")
+    return {
+      told: "I stand on a mat and hear my own step. I stop, because something turned its head over there.",
+      holes: [],
+      best: "That I understood it without reading a word",
+    };
+  if (agent === "producer")
+    return {
+      missing: "Everything hangs on whether one hears what one's own feet do",
+      ask: [
+        {
+          id: "ears",
+          who: "the sound designer",
+          about: "How does a plate sound?",
+        },
+        {
+          id: "waiting",
+          who: "whoever looks at the waits",
+          about: "What does one do after being caught?",
+        },
+        {
+          who: "somebody who worked in a steel mill",
+          about: "How did they walk there at night?",
+        },
+      ],
+    };
+  if (agent === "specialist")
+    return {
+      found: data.visit
+        ? []
+        : [
+            {
+              what: "Nobody says what one hears between two steps",
+              moment: "When one stands still for the first time",
+              without: "One thinks the game has stopped",
+              do: "The hall hums, and lower while it sleeps",
+              why: "unfinished",
+            },
+          ],
+    };
+  if (agent === "creative-director" && data.found) {
+    const [first, ...rest] = data.found as { n: number }[];
+    const { n, ...one } = first;
+    return {
+      keep: [{ ...one, of: [n], because: "Silence is half of this game" }],
+      leave: rest.map(({ n }) => ({
+        n,
+        because: "It is the same thing again",
+      })),
+    };
+  }
+  if (agent === "creative-director" && data.theySaidNow) return data.direction;
+  if (agent === "advocate")
+    return {
+      sees: "A hall in which something finds me by my steps",
+      items: (data.points as { id: string }[]).map(({ id }) => ({
+        id,
+        state: "there",
+        because: "The scenario shows it",
+      })),
+      against: [],
+      theirs: true,
+      because: "It feels the metal and not the player, as they said",
+      next: [],
     };
   if (agent === "creative-director" && data.ideas)
     return { directions: three.map((d, i) => ({ ...d, made: [i + 1] })) };
