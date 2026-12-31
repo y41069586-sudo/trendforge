@@ -119,7 +119,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - Scroll-Reveals bleiben. Bestehendes Design nicht ungefragt umwerfen.
 - **Aufbau:** Hero → Trend-Ticker → „So funktioniert's“ (`#so-gehts`, 3 Bildkarten, `#themes`) → „Trend oder eigene Idee“ (`#modi`, ein Panel, zwei Hälften, „oder“) → Montags-Ansage (`#dashboard`) → Preise → FAQ → Warteliste → Footer.
 - **Hero:** Owner-Bild `public/hero-world.jpg` (Roblox-Logo wegretuschiert), Headline baut sich aus Blöcken von unten nach oben, darunter das kurze Wartelisten-Formular. Kein Eyebrow, kein Trend-Panel, kein Prompt-Fenster.
-- **Themes:** Die erste Welt baut sich beim Reinscrollen aus fallenden Blöcken, danach automatischer Wechsel. Jedes Render nur einmal pro Seite, immer als „Illustration“ markiert.
+- **Themes:** echte Roblox-Map live in 3D (`landing/world/`), „Bauen“ wechselt das Theme. Keine KI-Bilder, kein Minecraft-Look. Immer als „Illustration“ markiert.
 - **Montags-Ansage:** links Überschrift und 3 Schritte, rechts ein stehendes, realistisches Handy ohne Hersteller-Logo, mit „Beispiel“.
 - **Warteliste überall:** Hero, Leiste `WaitlistDock`, Abschnitt unten, Nav-Knopf „Warteliste beitreten“. „Anmelden“ ist aus Nav und Footer raus, bis es echte Konten gibt (`/login` existiert).
 - **Dashboard:** gleicher Spiel-Look. Menü Start / Bauen (Aus Trend bauen, Eigene Idee) / Verwalten (Meine Spiele, Abo), mobil Tab-Leiste unten. Zwei Wege-Karten in Schleife (Wechsel langsam, Pause kurz). Beispiele tippen sich selbst ins leere Feld, keine Vorschlags-Chips. Gebaut wird auf einer 3D-Bühne ohne Kästen (`stage/`), Welt wächst mit. Die Zeit 8:42 ist Demo, nie echte Dauer.

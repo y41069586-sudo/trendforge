@@ -21,6 +21,8 @@ export function WaitlistDock() {
   const de = locale === "de";
   const [heroInView, setHeroInView] = useState(true);
   const [endInView, setEndInView] = useState(false);
+  /** The controls of a section lie where the bar would be. */
+  const [inTheWay, setInTheWay] = useState(false);
   const joined = useJoined();
   // Stay up for a moment after joining so the success message is readable.
   const [linger, setLinger] = useState(false);
@@ -52,11 +54,15 @@ export function WaitlistDock() {
       for (const e of entries) seen.set(e.target, e.isIntersecting);
       setEndInView([...seen.values()].some(Boolean));
     });
+    const clear = document.querySelector("[data-dock-clear]");
+    const clearIo = new IntersectionObserver(([e]) => setInTheWay(e.isIntersecting), { rootMargin: "-40% 0px 0px 0px" });
+    if (clear) clearIo.observe(clear);
     if (hero) heroIo.observe(hero);
     ends.forEach((el) => endIo.observe(el));
     return () => {
       heroIo.disconnect();
       endIo.disconnect();
+      clearIo.disconnect();
     };
   }, []);
 
@@ -91,7 +97,7 @@ export function WaitlistDock() {
   }, [expanded]);
 
   const show =
-    (!joined || linger) && (expanded || (!heroInView && !endInView && !dismissed));
+    (!joined || linger) && (expanded || (!heroInView && !endInView && !inTheWay && !dismissed));
 
   return (
     <AnimatePresence>

@@ -184,6 +184,7 @@ export async function HowItWorks() {
       <section id="themes" className="relative scroll-mt-20 py-20 sm:py-28">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <SectionHeading
+            className="mb-8 sm:mb-10"
             title={
               <>
                 {de ? "Ein Satz." : "One sentence."} <span className="text-accent">{de ? "Dein Theme." : "Your theme."}</span>
@@ -191,10 +192,9 @@ export async function HowItWorks() {
             }
             sub={de ? "Du sagst, wie dein Spiel aussehen soll. Die Mechanik aus dem Trend bleibt, die Welt wird deine." : "Describe how you want your game to look. Keep the trending mechanic and make the world your own."}
           />
-          {/* No Reveal fade here: the world builds itself from blocks on
-              entry, and a fade on top would hide the start of the build. */}
-          <ThemeShowcase />
         </div>
+        {/* Wider than the text. No Reveal fade: the map builds itself. */}
+        <ThemeShowcase />
       </section>
     </>
   );

@@ -119,7 +119,7 @@ export async function DashboardPreview() {
         <figure className="relative mx-auto">
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-x-36 -inset-y-20 bg-[radial-gradient(closest-side,rgb(166_255_77/0.18),rgb(166_255_77/0.05)_55%,transparent)]"
+            className="pointer-events-none absolute -inset-x-10 -inset-y-20 lg:-inset-x-16 bg-[radial-gradient(closest-side,rgb(166_255_77/0.18),rgb(166_255_77/0.05)_55%,transparent)]"
           />
           <InView
             amount={0.5}
