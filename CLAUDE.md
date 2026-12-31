@@ -13,7 +13,7 @@ Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners
 - **Beispiele sind nie die ganze Liste (Owner, 31.12.):** Immer fragen, was ein Profi-Studio noch bedenkt (`src/overlooked.ts`). Annahmen nie als Kundenwunsch ausgeben.
 - **Engine vor Spielen (Owner, 30.12.):** Verbessert wird, wie Engine und KI zusammen herausfinden, was Spaß macht. Spiele sind nur Beweis und Messung. „Don't Wake The House“ liegt deshalb geparkt.
 - **Erster Blick in Studio (Owner, 30.12.): 1 von 10**, „wie ein Spiel auf Steam“, „sieht so tot aus“. **Erst Roblox verstehen, dann bauen:** `engine/research/essence.json` steht über allen anderen Spielregeln (Runden, jedes Mal anders, eigene Figur, auf einen Blick lesbar, andere Spieler). Etwas wie „Doors“ erst nach seinem Ja.
-- **Größte Lücke:** kein bezahlter KI-Lauf, keine echten Dienste.
+- **Größte Lücke:** kein bezahlter Lauf, keine echten Dienste.
 - **Nachschlagen:** Engine `engine/README.md`, Oberfläche `DESIGN.md` (vor jeder UI-Arbeit Pflicht), Produkt `PRODUCT.md`, Einrichtung `README.md`.
 - **Prüfen:** `npm run check:all` (oder `-- engine` / `-- site`). Fehlen Werkzeuge: `bash scripts/setup-tools.sh`.
 
