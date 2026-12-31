@@ -94,3 +94,89 @@ test("staying dead is no fault when the screen says why", () => {
     "broken",
   );
 });
+
+test("a scene gives back what it took, also when somebody dies in it", async () => {
+  // Five seconds after joining the feet are held for sixteen seconds.
+  const scene = (gives: string) =>
+    game(
+      `local function play(p: Player)
+		task.wait(5)
+		local human = (p.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
+		human.WalkSpeed = 0
+		p:SetAttribute("InScene", true)
+		task.wait(16)
+		human.WalkSpeed = 16
+		p:SetAttribute("InScene", nil)
+	end
+	Players.PlayerAdded:Connect(function(p)
+		p.CharacterAdded:Connect(function(body)
+			${gives}
+		end)
+		play(p)
+	end)`,
+      "lever.Color = Color3.new(1, 0, 0)",
+    );
+  const holds = `if p:GetAttribute("InScene") then
+				(body:FindFirstChildOfClass("Humanoid") :: Humanoid).WalkSpeed = 0
+			end`;
+  const [fine, bad] = await Promise.all([
+    troubled(scene(""), ["cut"]),
+    troubled(scene(holds), ["cut"]),
+  ]);
+  assert.equal(fine.raw[0].held, "they cannot walk");
+  assert.doesNotMatch(words(fine), /still held/);
+  assert.match(words(bad), /still held after half a minute: they cannot walk/);
+});
+
+test("the server believes nobody, and a game that does is found", async () => {
+  const remote = (handler: string) =>
+    game(
+      `local ask = Instance.new("RemoteEvent")
+	ask.Name = "Earn"
+	ask.Parent = game:GetService("ReplicatedStorage")
+	ask.OnServerEvent:Connect(function(p: Player, much: any)
+		${handler}
+	end)`,
+      "lever.Color = Color3.new(1, 0, 0)",
+    );
+  const add = `p:SetAttribute("Coins", ((p:GetAttribute("Coins") :: any) or 0) + much)`;
+  const [believes, checks] = await Promise.all([
+    troubled(remote(add), ["cheats"]),
+    troubled(
+      remote(`if typeof(much) == "number" and much == much and much >= 0 and much <= 5 then
+			${add}
+		end`),
+      ["cheats"],
+    ),
+  ]);
+  assert.match(words(believes), /Earn with .*Coins goes from \d+ to/);
+  assert.match(words(believes), /Earn with .*the server has an error/);
+  assert.equal(checks.raw[0].remotes, 1);
+  assert.ok(checks.raw[0].said! >= 15);
+  assert.deepEqual(checks.found, [], words(checks));
+});
+
+test("what is made and never taken away is found, as is an empty and a full server", async () => {
+  const leaks = game(
+    `task.spawn(function()
+		while true do
+			task.wait(1)
+			local crumb = Instance.new("Part")
+			crumb.Anchored = true
+			crumb.Parent = workspace
+		end
+	end)
+	Players.PlayerAdded:Connect(function(p)
+		if #Players:GetPlayers() > 3 then
+			p:LoadCharacter()
+			error("no room for " .. p.Name)
+		end
+	end)`,
+    "lever.Color = Color3.new(1, 0, 0)",
+  );
+  const r = await troubled(leaks, ["alone", "full", "long"]);
+  assert.match(words(r), /number of objects only ever grows/);
+  assert.match(words(r), /When the server is full.*no room for/s);
+  assert.ok(!r.found.some((f) => f.case === "alone" && f.weight === "broken"));
+  assert.equal(r.raw.find((x) => x.case === "full")!.players, 8);
+});

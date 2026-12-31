@@ -88,7 +88,7 @@ local optional =
 -- waits for them when they come back. Without it a game runs like a file that was never published.
 local function open(path: string, keeps: boolean?)
 	local place = roblox.deserializePlace(fs.readFile(path))
-	local world: any = { errors = {}, warnings = {}, sent = {}, prompts = {}, now = 0 }
+	local world: any = { errors = {}, warnings = {}, sent = {}, heard = {}, prompts = {}, now = 0 }
 
 	-- Scheduler with virtual time.
 	-- Whoever waits, as a heap: the next one is always on top. A big game has
@@ -212,6 +212,13 @@ local function open(path: string, keeps: boolean?)
 				push(0, thread, ...)
 			end)
 			return coroutine.yield()
+		end
+		function s.count(): number
+			local n = 0
+			for _, link in listeners do
+				n += if link.Connected then 1 else 0
+			end
+			return n
 		end
 		function s.fire(...)
 			for _, link in table.clone(listeners) do
@@ -724,7 +731,17 @@ local function open(path: string, keeps: boolean?)
 	end
 	function methods.FireServer(self: any, ...)
 		assert(world.local_player, "FireServer needs a client")
-		self.OnServerEvent.fire(world.local_player, table.unpack(packed({ ... })))
+		local args = packed({ ... })
+		table.insert(world.heard, { remote = self, args = args })
+		self.OnServerEvent.fire(world.local_player, table.unpack(args))
+	end
+	function methods.InvokeServer(self: any, ...)
+		assert(world.local_player, "InvokeServer needs a client")
+		local args = packed({ ... })
+		table.insert(world.heard, { remote = self, args = args })
+		local answer = data[self].props.OnServerInvoke
+		assert(answer, `Nobody answers {self.Name}`)
+		return packed(answer(world.local_player, table.unpack(args)))
 	end
 	function methods.Fire(self: any, ...)
 		self.Event.fire(...)
@@ -836,7 +853,75 @@ local function open(path: string, keeps: boolean?)
 			return net.jsonDecode(value)
 		end,
 	})
+	-- The curves of Roblox. Whoever films a movement sees whether it gathers speed,
+	-- so a tween may not run evenly here when it does not do so there.
+	local curves: { [string]: (number) -> number } = {
+		Linear = function(t)
+			return t
+		end,
+		Sine = function(t)
+			return 1 - math.cos(t * math.pi / 2)
+		end,
+		Quad = function(t)
+			return t ^ 2
+		end,
+		Cubic = function(t)
+			return t ^ 3
+		end,
+		Quart = function(t)
+			return t ^ 4
+		end,
+		Quint = function(t)
+			return t ^ 5
+		end,
+		Exponential = function(t)
+			return if t <= 0 then 0 else 2 ^ (10 * (t - 1))
+		end,
+		Circular = function(t)
+			return 1 - math.sqrt(math.max(0, 1 - t ^ 2))
+		end,
+		Back = function(t)
+			return t * t * (2.70158 * t - 1.70158)
+		end,
+		Elastic = function(t)
+			return if t <= 0 or t >= 1 then t else -(2 ^ (10 * (t - 1))) * math.sin((t - 1.075) * 2 * math.pi / 0.3)
+		end,
+		Bounce = function(t)
+			local x = 1 - t
+			local n, d = 7.5625, 2.75
+			local y = if x < 1 / d
+				then n * x * x
+				elseif x < 2 / d then n * (x - 1.5 / d) ^ 2 + 0.75
+				elseif x < 2.5 / d then n * (x - 2.25 / d) ^ 2 + 0.9375
+				else n * (x - 2.625 / d) ^ 2 + 0.984375
+			return 1 - y
+		end,
+	}
+	local function eased(t: number, style: any, direction: any): number
+		local curve = curves[if style then style.Name else "Quad"] or curves.Quad
+		local way = if direction then direction.Name else "Out"
+		t = math.clamp(t, 0, 1)
+		if way == "In" then
+			return curve(t)
+		elseif way == "InOut" then
+			return if t < 0.5 then curve(t * 2) / 2 else 1 - curve(2 - t * 2) / 2
+		end
+		return 1 - curve(1 - t)
+	end
+	local function between(a: any, b: any, share: number): any
+		if type(a) == "number" and type(b) == "number" then
+			return a + (b - a) * share
+		end
+		local kind = typeof(b)
+		if typeof(a) == kind and (kind == "Vector3" or kind == "CFrame" or kind == "Color3" or kind == "UDim2" or kind == "Vector2") then
+			return a:Lerp(b, share)
+		end
+		return nil
+	end
 	service("TweenService", {
+		GetValue = function(_, alpha, style, direction)
+			return eased(alpha, style, direction)
+		end,
 		Create = function(_, item, info, goal)
 			local tween = { Completed = signal() }
 			local turn = 0
@@ -844,31 +929,49 @@ local function open(path: string, keeps: boolean?)
 				-- An unknown property fails when the tween is made, as in Roblox.
 				local _ = item[k]
 			end
+			local long = math.max(info.Time or 1, 1e-3)
+			local once = long * (if info.Reverses then 2 else 1)
+			local times = (info.RepeatCount or 0) + 1
 			function tween.Play()
 				turn += 1
 				local mine = turn
+				local home = {}
+				for k in goal do
+					home[k] = item[k]
+				end
+				local from = world.now + (info.Delay or 0)
+				local function set(share: number)
+					for k, v in goal do
+						local now = between(home[k], v, share)
+						if now ~= nil then
+							item[k] = now
+						end
+					end
+				end
 				-- Whatever travels is on its way in between, pictures and people see it there.
-				local home = goal.CFrame and data[item].cframe and (info.Time or 1) > 0.3 and item.CFrame
-				if home then
+				if long > 0.3 or world.fine or times <= 0 then
 					task.spawn(function()
-						local from, long = world.now + (info.Delay or 0), info.Time or 1
 						while true do
-							task.wait(0.1)
-							local share = (world.now - from) / long
-							if mine ~= turn or data[item].gone or share >= 1 then
+							task.wait(if world.fine then 1 / 60 else 0.1)
+							local passed = world.now - from
+							if mine ~= turn or data[item].gone or (times > 0 and passed >= once * times) then
 								return
-							elseif share > 0 then
-								item.CFrame = home:Lerp(goal.CFrame, share)
+							elseif passed > 0 then
+								local at = passed % once
+								set(eased((if at > long then once - at else at) / long, info.EasingStyle, info.EasingDirection))
 							end
 						end
 					end)
 				end
-				task.delay((info.Time or 1) + (info.Delay or 0), function()
+				if times <= 0 then
+					return -- Goes on until somebody stops it.
+				end
+				task.delay(once * times + (info.Delay or 0), function()
 					if mine ~= turn or data[item].gone then
 						return
 					end
 					for k, v in goal do
-						item[k] = v
+						item[k] = if info.Reverses then home[k] else v
 					end
 					tween.Completed.fire(roblox.Enum.PlaybackState.Completed)
 				end)
@@ -1075,8 +1178,8 @@ local function open(path: string, keeps: boolean?)
 	end
 	-- Not part of Lune. Plain tables hold what the code sets.
 	env.TweenInfo = {
-		new = function(time: number?, _style: any, _direction: any, _count: number?, _back: boolean?, wait: number?)
-			return { Time = time or 1, Delay = wait or 0 }
+		new = function(time: number?, style: any, direction: any, count: number?, back: boolean?, wait: number?)
+			return { Time = time or 1, EasingStyle = style, EasingDirection = direction, RepeatCount = count or 0, Reverses = back or false, Delay = wait or 0 }
 		end,
 	}
 	env.Random = {

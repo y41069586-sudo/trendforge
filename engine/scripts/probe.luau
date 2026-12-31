@@ -4,8 +4,8 @@
 
 	  lune run scripts/probe.luau <game.rbxlx> <probe.json> <folder>
 
-	probe.json holds steps like those of a scenario, plus walk, press, click and
-	look. Nothing is expected here: every step tells what it changed, what appeared,
+	probe.json holds steps like those of a scenario, plus walk, press, click,
+	look and film. Nothing is expected here: every step tells what it changed, what appeared,
 	what moved, what was heard, printed and warned about. A look writes the scene as
 	geometry, src/paint.ts makes a picture of it. The world is the rebuilt server and
 	not Roblox: no physics, no collision, no graphics.
@@ -44,7 +44,7 @@ local part = require("./where")(world, plan.rooms or {}, people)
 local client: any, reader: any = nil, nil
 local screen = false
 for _, step in plan.steps do
-	screen = screen or table.find({ "look", "press", "click" }, step["do"]) ~= nil
+	screen = screen or table.find({ "look", "film", "press", "click" }, step["do"]) ~= nil
 end
 
 local function round(n: number): number
@@ -250,6 +250,25 @@ local function run(seconds: number)
 		left -= slice
 	end
 end
+-- Whoever films wants every moment, also those in the middle of a step.
+local filming: { every: number, due: number, shoot: () -> () }? = nil
+local flow = world.run
+function world.run(seconds: number)
+	local left = seconds
+	while filming and left > 1e-6 do
+		local f: any = filming
+		local slice = math.min(left, math.max(f.due - world.now, 1 / 60))
+		flow(slice)
+		left -= slice
+		if world.now + 1e-4 >= f.due then
+			f.due += f.every
+			f.shoot()
+		end
+	end
+	if left > 1e-6 then
+		flow(left)
+	end
+end
 local function attach(p: any)
 	client = require("./client").attach(world, p, process.env.RISEBRICK_BARE == "1")
 	local skin = client.system("world/skin")
@@ -273,17 +292,27 @@ local function words(wide: number, tall: number): { string }
 	end
 	return out
 end
-local function look(step: any, n: number): any
+-- Where the camera is: that of the first player, or one that was put somewhere.
+local function view(step: any): (any, number, boolean, any)
 	local me = people[first :: string]
 	local camera = world.workspace.CurrentCamera
-	local wide, tall = 1280, 720
-	if step.phone then
-		wide, tall = 667, 375
-		client.touch = "Touch"
-		client.rects(wide, tall)
-		world.run(0.6)
+	local frame, fov, inside = camera.CFrame, camera.FieldOfView, false
+	local ahead = eyes.facing(me, r)
+	if step.from ~= nil then
+		frame, fov = r.CFrame.lookAt(place(step.from), place(step.at or first)), 70
+	elseif camera.CameraType ~= r.Enum.CameraType.Scriptable then
+		if me.CameraMode == r.Enum.CameraMode.LockFirstPerson then
+			local eye = me.Character.PrimaryPart.Position + V.new(0, 1.5, 0)
+			frame, fov, inside = r.CFrame.lookAt(eye, eye + me.Character.PrimaryPart.CFrame.LookVector * 10), 70, true
+		else
+			local seen = eyes.follow(world, me, r, me:GetAttribute("StartZoom") or 0, ahead)
+			frame, fov, inside = seen.frame, 70, seen.inside == true
+		end
 	end
-	-- Houses and meshes get their surface only while somebody is there.
+	return frame, fov, inside, ahead
+end
+-- Houses and meshes get their surface only while somebody is there.
+local function dressed()
 	local skin = client.system("world/skin")
 	for _ = 1, 240 do
 		if not skin or skin.failed or skin:Waiting() == 0 then
@@ -291,8 +320,17 @@ local function look(step: any, n: number): any
 		end
 		world.run(0.5)
 	end
-	local frame, fov, inside = camera.CFrame, camera.FieldOfView, false
-	local ahead = eyes.facing(me, r)
+end
+local function look(step: any, n: number): any
+	local me = people[first :: string]
+	local wide, tall = 1280, 720
+	if step.phone then
+		wide, tall = 667, 375
+		client.touch = "Touch"
+		client.rects(wide, tall)
+		world.run(0.6)
+	end
+	dressed()
 	local free = step.from ~= nil
 	if free then
 		local from, to = place(step.from), place(step.at or first)
@@ -301,19 +339,10 @@ local function look(step: any, n: number): any
 		if (from - before.Position).Magnitude > 60 then
 			world.move(me, from - r.CFrame.lookAt(from, to).LookVector * 5)
 			world.run(1.2)
-			frame = r.CFrame.lookAt(from, to)
 			world.move(me, before)
 		end
-		frame, fov = r.CFrame.lookAt(from, to), 70
-	elseif camera.CameraType ~= r.Enum.CameraType.Scriptable then
-		if me.CameraMode == r.Enum.CameraMode.LockFirstPerson then
-			local eye = me.Character.PrimaryPart.Position + V.new(0, 1.5, 0)
-			frame, fov, inside = r.CFrame.lookAt(eye, eye + me.Character.PrimaryPart.CFrame.LookVector * 10), 70, true
-		else
-			local view = eyes.follow(world, me, r, me:GetAttribute("StartZoom") or 0, ahead)
-			frame, fov, inside = view.frame, 70, view.inside == true
-		end
 	end
+	local frame, fov, inside, ahead = view(step)
 	local file = `{folder}/look-{n}.json`
 	reader.write(file, { client = client, wide = wide, tall = tall, frame = frame, fov = fov, ahead = ahead, bare = free, first = inside })
 	local seen = words(wide, tall)
@@ -323,6 +352,125 @@ local function look(step: any, n: number): any
 		world.run(0.6)
 	end
 	return { file = file, from = told(frame.Position), screen = seen }
+end
+local function whole(node: any): any
+	while node.Parent and node.Parent ~= world.workspace and node.Parent:IsA("Model") and node.Parent.Name ~= "Map" do
+		node = node.Parent
+	end
+	return node
+end
+-- Many pictures of one moment, and in numbers how everything in it moved: from
+-- those one reads whether a thing gathers speed, carries weight and settles.
+local function film(step: any, n: number, act: (any) -> ()): any
+	dressed()
+	local count = step.frames or 6
+	local seconds = step.seconds or 1.5
+	local began = world.now
+	local shots, ways = {}, {}
+	local begun: { [any]: any }, last = {}, nil :: any
+	local bodies = {}
+	for _, p in people do
+		bodies[p.Character] = p.Character.PrimaryPart
+	end
+	local function shoot()
+		if #shots >= count then
+			return
+		end
+		client.rects(1280, 720)
+		local frame, fov, inside, ahead = view(step)
+		local file = `{folder}/film-{n}-{#shots + 1}.json`
+		reader.write(file, { client = client, wide = 1280, tall = 720, frame = frame, fov = fov, ahead = ahead, bare = step.from ~= nil, first = inside })
+		table.insert(shots, { file = file, at = math.round((world.now - began) * 100) / 100, from = told(frame.Position) })
+		for _, node in world.workspace:GetDescendants() do
+			if node:IsA("BasePart") and not node:IsA("Terrain") and (not bodies[node.Parent] or bodies[node.Parent] == node) then
+				local old = begun[node]
+				if not old then
+					-- What appears while it is filmed was nowhere before.
+					begun[node] = { at = node.CFrame, row = table.create(#shots - 1, 0), turn = table.create(#shots - 1, 0) }
+					old = begun[node]
+				end
+				table.insert(old.row, (node.Position - old.at.Position).Magnitude)
+				local _, angle = (old.at:Inverse() * node.CFrame):ToAxisAngle()
+				table.insert(old.turn, math.deg(angle))
+			end
+		end
+		last = frame
+	end
+	shoot()
+	local first_, was = begun, last
+	filming = { every = seconds / math.max(1, count - 1), due = began + seconds / math.max(1, count - 1), shoot = shoot }
+	world.fine = true
+	local ok, err = pcall(function()
+		if step.during then
+			act(step.during)
+		end
+		while filming and #shots < count do
+			world.run(filming.every)
+		end
+	end)
+	filming, world.fine = nil, false
+	if not ok then
+		error(err, 0)
+	end
+	-- Of everything that moves as one, the piece that went or turned furthest.
+	local far: { [any]: any } = {}
+	for node, way in first_ do
+		local most, turned = 0, 0
+		for i, v in way.row do
+			most, turned = math.max(most, v), math.max(turned, way.turn[i])
+		end
+		if most > 0.2 or turned > 4 then
+			local name = whole(node)
+			local size = most + turned / 20
+			if not far[name] or far[name].size < size then
+				far[name] = { size = size, node = node, way = way, most = most, turned = turned }
+			end
+		end
+	end
+	local list = {}
+	for _, one in far do
+		table.insert(list, one)
+	end
+	table.sort(list, function(a, b)
+		return a.size > b.size
+	end)
+	for i, one in list do
+		if i > 8 then
+			table.insert(ways, `and {#list - 8} more things`)
+			break
+		end
+		local numbers = {}
+		local by, unit = one.way.row, "studs"
+		if one.most < 0.5 and one.turned > 4 then
+			by, unit = one.way.turn, "degrees"
+		end
+		for _, v in by do
+			table.insert(numbers, tostring(math.round(v * 10) / 10))
+		end
+		table.insert(ways, `{called(one.node)}: {table.concat(numbers, ", ")} {unit}`)
+	end
+	return { shots = shots, moved = ways, camera = `{told(was.Position)} to {told(last.Position)}` }
+end
+
+-- Where one stands to use a thing: before it, on the side one came from, and not
+-- inside of it. Only when that is out of reach right at its middle.
+local function beside(p: any, goal: any): any
+	local here = p.Character.PrimaryPart.Position
+	local way = goal.CFrame:VectorToObjectSpace(here - goal.Position)
+	local half = goal.Size / 2
+	-- The side of the thing that is nearest to where one comes from.
+	local x, z = math.abs(way.X) / half.X, math.abs(way.Z) / half.Z
+	local out = if x > z
+		then V.new(math.sign(way.X) * (half.X + 2), 0, 0)
+		else V.new(0, 0, (if way.Z < 0 then -1 else 1) * (half.Z + 2))
+	local at = goal.CFrame:PointToWorldSpace(out)
+	local ground = world.workspace:Raycast(V.new(at.X, math.max(at.Y, here.Y) + 2, at.Z), V.new(0, -40, 0))
+	at = V.new(at.X, if ground then ground.Position.Y + 3 else here.Y, at.Z)
+	local prompt = goal:FindFirstChildOfClass("ProximityPrompt")
+	if prompt and (at - goal.Position).Magnitude > prompt.MaxActivationDistance - 0.5 then
+		at = goal.Position + V.new(2, 1, 0)
+	end
+	return r.CFrame.lookAt(at, V.new(goal.Position.X, at.Y, goal.Position.Z) + V.new(0, 0, 1e-3))
 end
 
 local rows = {}
@@ -334,7 +482,8 @@ for n, step in plan.steps do
 	local row: any = { n = n, step = act .. (if step.who then " " .. step.who else "") .. (if type(step.at) == "string" then " " .. step.at else "") }
 	local warned, failed, heard = #world.warnings, #world.errors, if client then #client.sounds else 0
 	table.clear(printed)
-	local ok, err = pcall(function()
+	local function perform(step: any)
+		local act = step["do"]
 		local p = step.who and people[step.who]
 		if act == "join" then
 			assert(not p, step.who .. " is already here")
@@ -349,6 +498,9 @@ for n, step in plan.steps do
 		elseif act == "look" then
 			assert(client, "Somebody has to join before a look")
 			row.look = look(step, n)
+		elseif act == "film" then
+			assert(client, "Somebody has to join before a film")
+			row.film = film(step, n, perform)
 		elseif act == "press" then
 			client.press(step.at)
 			run(step.seconds or 0.1)
@@ -399,7 +551,7 @@ for n, step in plan.steps do
 					world.move(p, goal.Position + V.new(0, goal.Size.Y / 2 + 3, 0))
 					run(0.4)
 				elseif act == "use" then
-					world.move(p, goal.Position + V.new(2, 1, 0))
+					world.move(p, beside(p, goal))
 					run(0.2)
 					local prompt = goal:FindFirstChildOfClass("ProximityPrompt")
 					assert(prompt, step.at .. " has no ProximityPrompt")
@@ -416,6 +568,9 @@ for n, step in plan.steps do
 				end
 			end
 		end
+	end
+	local ok, err = pcall(function()
+		perform(step)
 		sample()
 	end)
 	row.at = round(world.now)

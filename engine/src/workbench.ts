@@ -16,7 +16,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { diff, promisify } from "node:util";
 import { z } from "zod";
 import { install, loadAbilities } from "./abilities.ts";
@@ -48,7 +48,8 @@ import { knowhow, shelves } from "./knowhow.ts";
 import { loadLibrary } from "./library.ts";
 import type { Seen } from "./llm.ts";
 import type { Overlooked } from "./overlooked.ts";
-import { paint } from "./paint.ts";
+import { paint, strip } from "./paint.ts";
+import { countsIn, heavy, weigh, type Shot as Shot3D } from "./phone.ts";
 import {
   Criterion,
   digestOf,
@@ -95,6 +96,8 @@ export const Review = z.strictObject({
 export type Review = z.infer<typeof Review>;
 export const limits = {
   shots: 8,
+  /** A film is one picture and takes as long to draw as all of its moments. */
+  films: 3,
   steps: 80,
   reviews: 4,
   /** After so many looks a part may be let go of, with a reason and in the open. */
@@ -111,22 +114,22 @@ const path = z
   );
 const point = z.tuple([z.number(), z.number(), z.number()]);
 const spot = z.union([z.string().max(160), point]);
-const Try = z.strictObject({
-  do: z.enum([
-    "join",
-    "leave",
-    "wait",
-    "walk",
-    "go",
-    "use",
-    "touch",
-    "hurt",
-    "give",
-    "send",
-    "press",
-    "click",
-    "look",
-  ]),
+const acts = [
+  "join",
+  "leave",
+  "wait",
+  "walk",
+  "go",
+  "use",
+  "touch",
+  "hurt",
+  "give",
+  "send",
+  "press",
+  "click",
+] as const;
+const Act = z.strictObject({
+  do: z.enum(acts),
   who: name.optional(),
   at: spot
     .optional()
@@ -136,7 +139,7 @@ const Try = z.strictObject({
   from: spot
     .optional()
     .describe(
-      "look: where the camera stands. Without it one sees what the first player sees",
+      "look and film: where the camera stands. Without it one sees what the first player sees",
     ),
   phone: z.boolean().optional().describe("look: on the screen of a phone"),
   seconds: z.number().min(0).max(600).optional(),
@@ -145,6 +148,19 @@ const Try = z.strictObject({
   value: z.union([z.number(), z.string().max(200), z.boolean()]).optional(),
   data: z.record(z.string(), z.unknown()).optional(),
 });
+const Try = Act.extend({
+  do: z.enum([...acts, "look", "film"]),
+  frames: z
+    .int()
+    .min(3)
+    .max(9)
+    .optional()
+    .describe("film: how many pictures, 6 without it"),
+  during: Act.optional().describe(
+    "film: what happens while it is filmed, one step like the others (use a door, walk past the creature). The film begins right before it",
+  ),
+});
+type Try = z.infer<typeof Try>;
 const only = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape);
 const definitions = {
   status: [
@@ -219,7 +235,7 @@ const definitions = {
     }),
   ],
   trouble: [
-    "Lets the things happen that no plan foresees, each in a fresh server: somebody dies or resets, falls out of the world, everybody dies at once, somebody leaves in the middle, joins late, lets go of everything too early. Tells what broke, stayed silent or was forgotten. meant: what is on purpose, by its id, and what the player understands from it. What is broken cannot be meant.",
+    "Lets the things happen that no plan foresees, each in a fresh server: somebody dies or resets, falls out of the world, everybody dies at once, somebody leaves in the middle, joins late, lets go of everything too early, dies in the middle of a scene, is alone, the server is full, somebody cheats with a changed client, the server runs for long. Tells what broke, stayed silent or was forgotten. meant: what is on purpose, by its id, and what the player understands from it. What is broken cannot be meant.",
     only({
       which: z
         .array(z.enum(Object.keys(cases) as [Case, ...Case[]]))
@@ -321,7 +337,7 @@ const definitions = {
     }),
   ],
   play: [
-    "Tries something in the running game and tells what every step changed, what appeared, moved, sounded and went wrong. Nothing is expected, nothing is kept. Also takes pictures: do look. watch follows values over time, such as Ann.Health, Ann.Position, Server.Phase, Workspace/Door.Transparency.",
+    "Tries something in the running game and tells what every step changed, what appeared, moved, sounded and went wrong. Nothing is expected, nothing is kept. Also takes pictures: do look. What moves, blends, strikes, falls or is cut into a sequence is not to be judged from one picture: do film takes several within seconds (1.5 without it) into one picture, and tells in numbers how far each thing had moved or turned at every one of them, so that one sees whether it gathers speed, carries weight and settles. watch follows values over time, such as Ann.Health, Ann.Position, Server.Phase, Workspace/Door.Transparency.",
     only({
       steps: z.array(Try).min(1).max(limits.steps),
       watch: z.array(name).max(12).optional(),
@@ -345,7 +361,7 @@ const definitions = {
     only({ minutes: z.int().min(1).max(10) }),
   ],
   judge_part: [
-    "Shows one part, as it really plays, to somebody who did not make it: steps like in play, with look at what matters (a movement needs several pictures shortly after one another). They say what they see, whether it does for the game what it was made for or is only present, and what would change most. Only they can say that a part is there.",
+    "Shows one part, as it really plays, to somebody who did not make it: steps like in play, with look at what matters, and film for whatever moves, acts or answers. They say what they see, whether it does for the game what it was made for or is only present, and what would change most. Only they can say that a part is there.",
     only({
       id: z.string().max(40),
       steps: z.array(Try).min(1).max(limits.steps),
@@ -471,7 +487,22 @@ type Row = {
   n: number;
   step: string;
   look?: { file: string; from: string; screen: string[] };
+  film?: {
+    shots: { file: string; at: number; from: string }[];
+    moved: string[];
+    camera: string;
+  };
 };
+/** What lives by how it moves is judged by how it moves. */
+const moving = new Set<Part["kind"]>(["animation", "sequence", "being"]);
+const few = (steps: Try[]) => {
+  if (steps.filter((s) => s.do === "look").length > limits.shots)
+    throw Error(`At most ${limits.shots} pictures at once`);
+  if (steps.filter((s) => s.do === "film").length > limits.films)
+    throw Error(`At most ${limits.films} films at once`);
+};
+/** An empty list of Luau arrives as an object. */
+const list = <T>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
 const nameless = ({ files }: Project) =>
   (JSON.parse(files.get("game.json")!) as { meta?: { title?: string } }).meta
     ?.title === "Untitled";
@@ -633,39 +664,80 @@ export function workbench(
       readFileSync(join(folder, "probe-result.json"), "utf8"),
     ) as Record<string, unknown> & { steps: Row[] };
     const shots: Shot[] = [];
-    const jobs = out.steps
-      .filter((s) => s.look)
-      .map((s) => {
-        const one = {
-          name: `${label}-${++shot}`,
-          shows: `step ${s.n}, camera at ${s.look!.from}`,
-          file: join(album, `${shot}.jpg`),
-          scene: s.look!.file,
-        };
-        delete (s.look as Partial<Row["look"]>)!.file;
-        return { ...one, row: s };
-      });
+    const jobs = out.steps.flatMap((s) => {
+      const of = s.look ?? s.film;
+      if (!of) return [];
+      const moments = s.film
+        ? list(s.film.shots)
+        : [{ file: s.look!.file, at: 0, from: s.look!.from }];
+      const one = {
+        name: `${label}-${++shot}`,
+        shows: s.film
+          ? `step ${s.n}, a film from left to right and down, at ${moments.map((m) => m.at).join(", ")} seconds`
+          : `step ${s.n}, camera at ${s.look!.from}`,
+        file: join(album, `${shot}.jpg`),
+      };
+      if (s.film) {
+        s.film.moved = list(s.film.moved);
+        Object.assign(s.film, { shots: moments.map((m) => m.at) });
+      } else delete (s.look as Partial<Row["look"]>)!.file;
+      const much = burden(moments[0].file);
+      if (much.length) Object.assign(s.look ?? s.film!, { tooMuch: much });
+      return [
+        { ...one, row: s, film: Boolean(s.film), scenes: moments, drawn: 0 },
+      ];
+    });
     if (canSee()) {
-      const queue = [...jobs];
+      const small = (j: (typeof jobs)[number], i: number) =>
+        j.film ? join(folder, `${j.name}-${i}.jpg`) : j.file;
+      const queue = jobs.flatMap((j) => j.scenes.map((m, i) => ({ j, m, i })));
       const work = async () => {
-        for (let j = queue.shift(); j; j = queue.shift()) {
-          const { scene, row, ...one } = j;
+        for (let q = queue.shift(); q; q = queue.shift()) {
+          const { j, m, i } = q;
           try {
-            await twice(() => paint(scene, one.file, 900, 8));
-            shots.push(one);
-            taken.set(one.name, one);
+            // Small ones are for the movement, not for the material.
+            await twice(() =>
+              paint(m.file, small(j, i), j.film ? 400 : 900, j.film ? 4 : 8),
+            );
+            j.drawn++;
           } catch (error) {
-            Object.assign(row, {
+            Object.assign(j.row, {
               picture: "failed: " + cut((error as Error).message, 200),
             });
           }
         }
       };
       await Promise.all(Array.from({ length: o.painters ?? 3 }, work));
-      const order = jobs.map((j) => j.name);
-      shots.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+      for (const j of jobs) {
+        // A film with a hole would be read as a jump of the game.
+        if (j.drawn < j.scenes.length) continue;
+        if (j.film)
+          await strip(
+            j.scenes.map((m, i) => ({ file: small(j, i), at: m.at })),
+            j.file,
+          );
+        const one = { name: j.name, shows: j.shows, file: j.file };
+        shots.push(one);
+        taken.set(one.name, one);
+      }
     }
     return { out, shots };
+  }
+  /** What of one look is more than a phone gets, by our own estimate. */
+  function burden(file: string): string[] {
+    try {
+      const scene = JSON.parse(readFileSync(file, "utf8")) as Shot3D & {
+        drawings?: Record<string, string | { faces: number[] }>;
+      };
+      for (const [id, d] of Object.entries(scene.drawings ?? {}))
+        if (typeof d === "string")
+          scene.drawings![id] = JSON.parse(
+            readFileSync(join(dirname(file), d), "utf8"),
+          );
+      return heavy(weigh(scene as Shot3D, countsIn(build)));
+    } catch {
+      return [];
+    }
   }
 
   function check(full: boolean, why = ""): GateResult[] {
@@ -1374,8 +1446,7 @@ export function workbench(
       );
     },
     play: async ({ steps, watch, seed }) => {
-      if (steps.filter((s) => s.do === "look").length > limits.shots)
-        throw Error(`At most ${limits.shots} pictures at once`);
+      few(steps);
       const { place } = made();
       const { out, shots } = await probe(place, { steps, watch, seed }, "play");
       for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
@@ -1383,7 +1454,7 @@ export function workbench(
       return keep({
         text:
           told(out, 24_000) +
-          (steps.some((s) => s.do === "look") && !canSee()
+          (steps.some((s) => /look|film/.test(s.do)) && !canSee()
             ? "\nNo pictures: this machine cannot draw."
             : ""),
         pictures: shots,
@@ -1536,10 +1607,13 @@ return S
       if (!o.part) throw Error("There is nobody here who could judge it");
       if (!book.direction)
         throw Error("Without a direction nobody knows what it is for");
-      if (steps.filter((s) => s.do === "look").length > limits.shots)
-        throw Error(`At most ${limits.shots} pictures at once`);
-      if (!steps.some((s) => s.do === "look"))
+      few(steps);
+      if (!steps.some((s) => /look|film/.test(s.do)))
         throw Error("Without a look nobody sees it");
+      if (moving.has(part.kind) && !steps.some((s) => s.do === "film"))
+        throw Error(
+          `Nobody can judge ${part.kind === "sequence" ? "a sequence" : "movement"} from single pictures. Film it (do film, during: what sets it off)`,
+        );
       const seen = `${madeOf(part)} ${question ?? ""}`;
       if (part.seen === seen && part.state === "weak")
         throw Error(

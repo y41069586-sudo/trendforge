@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import sharp from "sharp";
 
 const engineRoot = fileURLToPath(new URL("..", import.meta.url));
 const start = promisify(execFile);
@@ -34,4 +35,43 @@ export async function paint(
       env: { ...process.env, SAMPLES: String(samples) },
     });
   await once().catch(once);
+}
+/** Moments of a film side by side, each with its time, as one picture. */
+export async function strip(
+  moments: { file: string; at: number }[],
+  file: string,
+) {
+  const wide = 400;
+  const tall = 225;
+  const row = Math.min(3, moments.length);
+  const rows = Math.ceil(moments.length / row);
+  const tiles = await Promise.all(
+    moments.map(async (m, i) => ({
+      input: await sharp(m.file)
+        .resize(wide - 4, tall - 4, { fit: "cover" })
+        .composite([
+          {
+            input: Buffer.from(
+              `<svg width="70" height="24"><rect width="70" height="24" fill="#000" opacity=".7"/><text x="6" y="17" font-family="sans-serif" font-size="14" fill="#fff">${m.at.toFixed(2)} s</text></svg>`,
+            ),
+            left: 0,
+            top: 0,
+          },
+        ])
+        .toBuffer(),
+      left: (i % row) * wide + 2,
+      top: Math.floor(i / row) * tall + 2,
+    })),
+  );
+  await sharp({
+    create: {
+      width: row * wide,
+      height: rows * tall,
+      channels: 3,
+      background: "#ffffff",
+    },
+  })
+    .composite(tiles)
+    .jpeg({ quality: 86 })
+    .toFile(file);
 }

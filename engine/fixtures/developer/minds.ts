@@ -174,7 +174,7 @@ export const meant = (heard: string): [string, unknown] => [
       ...new Set(
         [
           ...heard.matchAll(
-            /(?:trouble, |"id":\s*"|\\"id\\":\s*\\")((?:dies|falls|together|late|leaves|uses)-[0-9a-f]{6})/g,
+            /(?:trouble, |"id":\s*"|\\"id\\":\s*\\")((?:dies|falls|together|late|leaves|uses|cut|alone|full|cheats|long)-[0-9a-f]{6})/g,
           ),
         ].map((m) => m[1]),
       ),

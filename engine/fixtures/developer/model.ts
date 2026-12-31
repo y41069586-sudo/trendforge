@@ -90,7 +90,10 @@ const build: Step[] = [
           { do: "join", who: "Ann" },
           { do: "go", who: "Ann", at: "Workspace/Works/P2" },
           { do: "wait", seconds: 1 },
-          { do: "look" },
+          // What lives by how it moves is judged by how it moves.
+          /^(being|first)/.test(id)
+            ? { do: "film", seconds: 1, frames: 3 }
+            : { do: "look" },
         ],
       },
     ],
