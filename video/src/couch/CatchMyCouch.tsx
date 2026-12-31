@@ -1,5 +1,7 @@
 /**
- * "How to create Roblox games with AI" (9:16, 60 fps, about 45 s): the way through Risebrick in three
+ * "How to create Roblox games with AI" (9:16, 60 fps, about 47 s). Opens like the owner's best clip
+ * (big title, two rows of pictures, "Bro, you can't even code"): every picture in the rows is a game
+ * our engine built, none is from somebody else. Then the way through Risebrick in three
  * steps and the game "Catch My Couch!" our engine built from that sentence. Look of src/guide.
  * Game pictures: engine/film-job.json, 60 a second, drawn in Blender from the running game (a preview
  * render, never Studio). Furniture, truck, map, code and sounds come from the same game. Website:
@@ -15,7 +17,7 @@ import { episode } from "../two/kit";
 import LAYOUT from "./layout.json";
 import RAW from "./words.json";
 
-export const COUCH_DURATION = 2664;
+export const COUCH_DURATION = 2844;
 const END = COUCH_DURATION / 60;
 type T = { t: number };
 const { VO, WORDS, at: raw, Mascot } = episode({ raw: RAW, layout: LAYOUT, tips: {}, dir: "couch", frames: COUCH_DURATION, keywords: "" });
@@ -40,13 +42,12 @@ const OUTRO = at("Its") - 0.1;
 
 /* ------------------------------------------------------------ the game */
 
-/** which second of the game is shown: the piano lands on "AI" in the hook, then the run with one soft cut */
+/** which second of the game is shown: the run with one soft cut */
 const LANDS = 40.35;
-const HOOK_W = LANDS - (at("AI") + 0.2);
 const RUN_W = 30.4 - (at("couch") + 0.25 - GAME);
-const CUT = at("Dont") - 0.15;
+const CUT = at("Dont", 2) - 0.15;
 const LAST_W = LANDS - (at("piano") + 0.45 - CUT);
-const world = (t: number) => (t < STEPS[0] + 0.5 ? HOOK_W + t : t < CUT ? RUN_W + (t - GAME) : LAST_W + (t - CUT));
+const world = (t: number) => (t < CUT ? RUN_W + (t - GAME) : LAST_W + (t - CUT));
 /** when a second of the run is seen in the video */
 const seen = (w: number) => (w < LAST_W ? GAME + w - RUN_W : CUT + w - LAST_W);
 function Play({ t, w, h, style, from = world(t) }: T & { from?: number; w: number; h: number; style?: React.CSSProperties }) {
@@ -136,33 +137,78 @@ function Soft({ t, a, b, children }: T & { a: number; b: number; children: React
 
 /* ------------------------------------------------------------ 0 hook */
 
+type Shot = [file: string, title?: string];
+const ROW_A: Shot[] = [["castle", "Keyboard Castle"], ["piano", "Catch My Couch!"], ["egg"], ["storm", "Eye of the Storm"], ["runway"], ["kitchen", "Eleven Stools"]];
+const ROW_B: Shot[] = [["prism"], ["ant2"], ["park", "One Last Round"], ["flying", "Keep It Flying"], ["throne", "Keyboard Castle"], ["cockpit"]];
+/** an endless, slow row of games our engine built */
+function Row({ t, y, shots, dir, from }: T & { y: number; shots: Shot[]; dir: 1 | -1; from: number }) {
+  const w = 440, gap = 28;
+  const L = shots.length * (w + gap);
+  const x = ((t + 2) * 90) % L;
+  const k = ez(t, from, from + 0.8, SMOOTH);
+  return (
+    <div style={{ position: "absolute", left: -120, top: y + (1 - k) * 140, width: 1320, height: 310, overflow: "hidden", opacity: Math.min(1, k * 1.4), transform: "rotate(-4deg)" }}>
+      <div style={{ position: "absolute", left: 0, top: 16, display: "flex", gap, transform: `translate3d(${(dir > 0 ? -x : x - L).toFixed(1)}px, 0, 0)` }}>
+        {[...shots, ...shots, ...shots].map(([n, title], i) => (
+          <div key={i} style={{ position: "relative", width: w, height: 248, boxSizing: "border-box", flex: "none", borderRadius: 14, overflow: "hidden", boxShadow: "0 18px 34px rgba(15,20,40,0.2)", border: "4px solid #fff" }}>
+            <Img src={file(`own/${n}.jpg`)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            {title && <div style={{ position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", ...type(46, "#fff"), letterSpacing: "-0.03em", WebkitTextStroke: `11px ${INK}`, paintOrder: "stroke fill", whiteSpace: "nowrap" }}>{title}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const BRO = at("Bro") - 0.1;
+const NOPE = at("Dont") - 0.05;
 function Hook({ t }: T) {
-  const say = at("from");
-  const big = at("sentence");
   const save = at("Save");
-  const card = pop(t, save);
+  const gone = ez(t, BRO - 0.1, BRO + 0.25, INOUT);
+  const card = pop(t, save) * (1 - gone);
   const fill = ez(t, at("this", 1), at("this", 1) + 0.45, INOUT);
+  const bro = pop(t, BRO);
+  const swap = ez(t, NOPE - 0.15, NOPE + 0.15, INOUT);
+  const said = (["Bro,", "you", "can\u2019t", "even", "code."] as const).map((w) => [w, at(norm(w))] as const);
   return (
     <>
-      <div style={{ position: "absolute", left: 60, top: 690, width: 580, height: 1010, borderRadius: 52, border: "10px solid #fff", boxSizing: "border-box", overflow: "hidden", background: DARK, boxShadow: "0 50px 110px rgba(15,20,40,0.3)" }}>
-        <Play t={t} w={560} h={990} />
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 160, textAlign: "center", whiteSpace: "nowrap" }}>
+      <Row t={t} y={870} shots={ROW_A} dir={1} from={0.15} />
+      <Row t={t} y={1150} shots={ROW_B} dir={-1} from={0.3} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 196, textAlign: "center", whiteSpace: "nowrap", opacity: 1 - swap, transform: `translateY(${(-50 * swap).toFixed(1)}px)` }}>
         <div><Rise t={t} text="How to create" a={-0.12} size={112} /></div>
-        <div style={{ marginTop: 2 }}><Rise t={t} text="Roblox games" a={at("Roblox") - 0.2} size={152} /></div>
-        <Slab k={ez(t, at("with") - 0.1, at("with") + 0.4, SMOOTH)} style={{ marginTop: 10 }}><Rise t={t} text="with AI" a={at("with") + 0.02} size={164} color={LIME_INK} /></Slab>
+        <div style={{ marginTop: 4 }}><Rise t={t} text="Roblox" a={at("Roblox") - 0.15} size={168} /></div>
+        <div style={{ marginTop: -8 }}><Rise t={t} text="games" a={at("games") - 0.15} size={168} /></div>
+        <Slab k={ez(t, at("with") - 0.1, at("with") + 0.4, SMOOTH)} style={{ marginTop: 14 }}><Rise t={t} text="with AI" a={at("with") + 0.02} size={156} color={LIME_INK} /></Slab>
       </div>
-      <div style={{ position: "absolute", left: 668, top: 800 }}>
-        {t > say - 0.05 && <div><Word t={t} w="from one" a={say} size={92} /></div>}
-        {t > big - 0.12 && <Slab k={ez(t, big - 0.12, big + 0.35, SMOOTH)} style={{ padding: "0 14px 10px", marginTop: 6 }}><Word t={t} w="sentence" a={big} size={86} color={LIME_INK} /></Slab>}
-      </div>
-      {t > save && (
-        <div style={{ position: "absolute", left: 672, top: 1096, background: "#fff", boxShadow: "0 30px 70px rgba(15,20,40,0.2), inset 0 0 0 3px #e7e9ee", borderRadius: 32, padding: "18px 28px 22px 24px", display: "flex", alignItems: "center", gap: 16, transform: `translateY(${((1 - card) * 60).toFixed(1)}px) scale(${lerp(0.92, 1, card).toFixed(4)})`, opacity: Math.min(1, card) }}>
-          <svg width={48} height={58} viewBox="0 0 92 112">
-            <defs><clipPath id="cbm"><rect x={0} y={112 - 112 * fill} width={92} height={112} /></clipPath></defs>
-            {["#dfe2e7", "#ffc91f"].map((c, i) => <path key={c} d="M14 4h64a10 10 0 0 1 10 10v92L46 78 4 106V14A10 10 0 0 1 14 4z" fill={c} clipPath={i ? "url(#cbm)" : undefined} />)}
+      {t > NOPE - 0.1 && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 262, textAlign: "center", whiteSpace: "nowrap" }}>
+          <div><Rise t={t} text={"Don\u2019t need to."} a={at("Dont")} size={138} /></div>
+          <div style={{ marginTop: 34 }}><Rise t={t} text="I just" a={at("I")} size={120} /></div>
+          <Slab k={ez(t, at("describe") - 0.1, at("describe") + 0.4, SMOOTH)} style={{ marginTop: 10 }}><Rise t={t} text="describe it" a={at("describe")} size={146} color={LIME_INK} /></Slab>
+        </div>
+      )}
+      {t > save && gone < 1 && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 960, display: "flex", justifyContent: "center", zIndex: 30, opacity: Math.min(1, card * 1.5), transform: `translateY(${((1 - card) * 60).toFixed(1)}px)` }}>
+          <div style={{ background: "#fff", boxShadow: "0 40px 90px rgba(15,20,40,0.28), inset 0 0 0 3px #e7e9ee", borderRadius: 40, padding: "24px 52px 30px 40px", display: "flex", alignItems: "center", gap: 28, transform: "rotate(-3deg)" }}>
+            <svg width={82} height={100} viewBox="0 0 92 112">
+              <defs><clipPath id="cbm"><rect x={0} y={112 - 112 * fill} width={92} height={112} /></clipPath></defs>
+              {["#dfe2e7", "#ffc91f"].map((c, i) => <path key={c} d="M14 4h64a10 10 0 0 1 10 10v92L46 78 4 106V14A10 10 0 0 1 14 4z" fill={c} clipPath={i ? "url(#cbm)" : undefined} />)}
+            </svg>
+            <div style={{ ...type(108), whiteSpace: "nowrap" }}>Save this</div>
+          </div>
+        </div>
+      )}
+      {t > BRO && (
+        <div style={{ position: "absolute", right: 56, top: 900, display: "flex", gap: 22, alignItems: "flex-end", flexDirection: "row-reverse", zIndex: 40, opacity: Math.min(1, bro * 1.5), transform: `translate3d(${((1 - bro) * 260).toFixed(1)}px, 0, 0)` }}>
+          <svg width={132} height={132} viewBox="0 0 40 40" style={{ flexShrink: 0, filter: "drop-shadow(0 16px 24px rgba(15,20,40,0.25))" }}>
+            <rect x="2" y="2" width="36" height="36" rx="10" fill="#ffcf3f" />
+            <rect x="10" y="13" width="6" height="7" rx="1.5" fill={INK} /><rect x="24" y="13" width="6" height="7" rx="1.5" fill={INK} />
+            <path d="M12 29 Q20 25 28 29" stroke={INK} strokeWidth="2.6" fill="none" strokeLinecap="round" />
+            <rect x="8" y="9" width="10" height="2.4" rx="1.2" fill={INK} transform="rotate(12 13 10)" /><rect x="22" y="9" width="10" height="2.4" rx="1.2" fill={INK} transform="rotate(-12 27 10)" />
           </svg>
-          <div style={{ ...type(58), whiteSpace: "nowrap" }}>Save this</div>
+          <div style={{ background: "#fff", borderRadius: "40px 40px 10px 40px", padding: "28px 42px 34px", boxShadow: "0 40px 90px rgba(15,20,40,0.28), inset 0 0 0 3px #e7e9ee", ...type(84), lineHeight: 1.1, letterSpacing: "-0.045em", whiteSpace: "nowrap" }}>
+            {[said.slice(0, 3), said.slice(3)].map((l, j) => <div key={j}>{l.map(([w, a]) => <span key={w} style={{ opacity: lerp(0.16, 1, ez(t, a - 0.03, a + 0.12)) }}>{w} </span>)}</div>)}
+          </div>
         </div>
       )}
     </>
@@ -385,9 +431,9 @@ function Build({ t }: T) {
           {CODE.map((l, i) => <div key={i} style={{ color: /--/.test(l) ? "#7d8591" : /function|local|return|if|end/.test(l) ? "#c5a8ff" : "#dfe4ec", opacity: ez(t, s - 0.1 + i * 0.07, s + 0.1 + i * 0.07) }}>{l}</div>)}
         </div>
         <Done t={t} a={s + 0.3} text="Scripts" /></>)}
-      {box(at("even"), { left: 554, top: 836, width: 456, height: 300, background: LIME }, <>
+      {box(at("even", 2), { left: 554, top: 836, width: 456, height: 300, background: LIME }, <>
         <div style={{ position: "absolute", left: 26, right: 26, top: 22, height: 170, display: "flex", alignItems: "center", gap: 7 }}>
-          {Array.from({ length: 27 }, (_, i) => <div key={i} style={{ flex: 1, height: `${(12 + 88 * Math.abs(Math.sin(i * 0.9 + t * 4) * Math.sin(i * 0.37 + t * 2.3)) * ez(t, at("even"), at("even") + 0.5)).toFixed(1)}%`, borderRadius: 6, background: LIME_INK }} />)}
+          {Array.from({ length: 27 }, (_, i) => <div key={i} style={{ flex: 1, height: `${(12 + 88 * Math.abs(Math.sin(i * 0.9 + t * 4) * Math.sin(i * 0.37 + t * 2.3)) * ez(t, at("even", 2), at("even", 2) + 0.5)).toFixed(1)}%`, borderRadius: 6, background: LIME_INK }} />)}
         </div>
         <Done t={t} a={n + 0.2} text="Sounds" /></>)}
     </>
@@ -441,7 +487,7 @@ function Outro({ t }: T) {
       <div style={{ position: "absolute", left: 90, right: 90, top: 930, height: 148, borderRadius: 42, background: INK, boxShadow: "inset 0 -12px 0 #000, 0 30px 60px rgba(15,20,40,0.32)", display: "flex", alignItems: "center", justifyContent: "center", paddingBottom: 12, boxSizing: "border-box", transform: `scale(${(lerp(0.94, 1, bar) * beat * (1 - 0.03 * kick(t, go, 0.06))).toFixed(4)})`, opacity: Math.min(1, bar), ...type(112, "#fff"), letterSpacing: "-0.055em", zIndex: 5 }}>
         {SITE.slice(0, Math.min(9, n))}<span style={{ color: LIME }}>{SITE.slice(9, n)}</span>{t < go && caret(t * 1.4) ? <span style={{ color: LIME }}>|</span> : null}
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1122, textAlign: "center", whiteSpace: "nowrap" }}>{["to", "use", "it", "first"].map((w, i) => <Word key={w} t={t} w={w} a={at(w, w === "to" ? 3 : 1 + Number(w === "it"))} size={i === 3 ? 104 : 96} />)}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1122, textAlign: "center", whiteSpace: "nowrap" }}>{["to", "use", "it", "first"].map((w, i) => <Word key={w} t={t} w={w} a={at(w, w === "to" ? 4 : w === "it" ? 3 : 1)} size={i === 3 ? 104 : 96} />)}</div>
       <div style={{ opacity: Math.min(1, c) }}><Thing n="couch" size={400} x={214} y={lerp(1680, 1610, c)} tilt={-4} /></div>
       <div style={{ opacity: Math.min(1, p) }}><Thing n="piano" size={360} x={890} y={lerp(1680, 1610, p)} tilt={5} /></div>
       <Cursor t={t} path={[[url + 0.5, 960, 1260], [go, 800, 1010, true], [go + 1, 870, 1150]]} />
@@ -459,7 +505,7 @@ function Sound() {
   const own = (n: string, a: number, volume: number) => ({ at: a, file: `${DIR}${n}`, volume });
   const url = at("risebrickcom", 2);
   const fx = [
-    own("LandsOnPile-2", at("AI") + 0.2, 0.3), coin(at("this", 1) + 0.1, 0.16), ...[...STEPS, BUILD, GAME, OUTRO].map((x) => who(x - 0.05, 0.14)),
+    coin(at("this", 1) + 0.1, 0.16), who(BRO, 0.12), ...[...STEPS, BUILD, GAME, OUTRO].map((x) => who(x - 0.05, 0.14)),
     click(U0 - 0.15, 0.4), ...keys(U0, U0 + TYPED), click(MAIL, 0.4), ...keys(MAIL + 0.1, PASS - 0.15), click(PASS, 0.4), ...keys(PASS + 0.1, TICK - 0.2), click(TICK, 0.4), click(MAKE, 0.5), click(TAB, 0.5), click(LENS - 0.1, 0.4),
     ...keys(at("Stack"), at("truck") + 0.3), ...keys(at("and", 2), at("hill") + 0.2), ...keys(at("without"), at("anything") + 0.45), own("LandsOnPile-1", at("truck") + 0.65, 0.25), own("LandsOnPile-2", at("anything") + 0.6, 0.3), coin(at("anything") + 0.85, 0.2),
     ...TAPS.map((x) => click(x, 0.5)), ...[at("map"), at("scripts"), at("sounds")].map((x) => coin(x + 0.25, 0.16)),

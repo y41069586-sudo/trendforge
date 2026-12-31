@@ -6,7 +6,10 @@ cues = {
     "gestures": [
         [0.0, "hold", {"hold": 2.2}],
         ["Save", "you", {"hold": 0.6}],
-        [["one", 2], "oneR", {"hold": 0.6}],
+        ["Bro", "hold", {"hold": 1.2}],
+        ["Dont", "shrug", {"hold": 1.0}],
+        ["describe", "thumbs2", {"hold": 0.7}],
+        ["one", "oneR", {"hold": 0.6}],
         ["Go", "aimR", {"hold": 2.0}],
         ["account", "thumbs2", {"hold": 1.1}],
         ["two", "twoR", {"hold": 0.5}],
@@ -19,7 +22,7 @@ cues = {
         ["first", "thumbs2", {"hold": 2.0}],
     ],
     "faces": [
-        [0.0, "happy"], [["Step", 1], "talk"], ["account", "happy"], [["Step", 2], "talk"], ["Stack", "happy"],
+        [0.0, "happy"], ["Bro", "oops"], ["Dont", "sly"], ["describe", "happy"], [["Step", 1], "talk"], ["account", "happy"], [["Step", 2], "talk"], ["Stack", "happy"],
         [["Step", 3], "talk"], ["Risebrick", "happy"], ["Its", "talk"], ["join", "happy"],
     ],
     "hops": [],

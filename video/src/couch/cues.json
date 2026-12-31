@@ -16,10 +16,28 @@
    }
   ],
   [
-   [
-    "one",
-    2
-   ],
+   "Bro",
+   "hold",
+   {
+    "hold": 1.2
+   }
+  ],
+  [
+   "Dont",
+   "shrug",
+   {
+    "hold": 1.0
+   }
+  ],
+  [
+   "describe",
+   "thumbs2",
+   {
+    "hold": 0.7
+   }
+  ],
+  [
+   "one",
    "oneR",
    {
     "hold": 0.6
@@ -99,6 +117,18 @@
  "faces": [
   [
    0.0,
+   "happy"
+  ],
+  [
+   "Bro",
+   "oops"
+  ],
+  [
+   "Dont",
+   "sly"
+  ],
+  [
+   "describe",
    "happy"
   ],
   [
