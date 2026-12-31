@@ -18,3 +18,5 @@ __pycache__/
 public/props
 # screenshots of the website (scripts/keys-capture.cjs)
 public/keysui
+# drawn pictures of our own game, its models and sounds, and shots of the website (see README)
+public/film

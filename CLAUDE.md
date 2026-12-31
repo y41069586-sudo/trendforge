@@ -157,7 +157,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 
 ## Stand (31.12.2026)
 - **Live:** risebrick.com mit Warteliste. **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
-- **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft, 0 USD.
+- **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Nur lokal geprüft.
 - **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. **Es fehlt das Urteil des Owners** (4 von 5 „würde ich spielen“).
 - **Etappe 2 gebaut (24.12.):** Konzept → Bauplan von Claude mit Begründung und Zahlen → Karte → fehlende Fähigkeit → Prüfungen → Abgleich mit dem Konzept (`src/blueprint.ts`, `src/pace.ts`). Fehlt Kern oder Besonderes, gilt der Bau als nicht fertig.
 - **„Throw An Egg“ als Kundenauftrag (24.12.):** `engine/concepts/wurf-ei/spiele/egg-up/`, **ungesehen**. Kritik: „blank und eklig“, Treffer „komplett krass“ je nach Stärke, es muss **beim ersten Mal** sitzen.
@@ -173,6 +173,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Ein Satz muss reichen (27.12.):** Fehler immer in der Engine beheben, nicht im Spiel. Neu: `src/sentence.ts`, `src/fitting.ts`, `src/mend.ts`, „Entwurf“ statt „fertig“. PLAN vor Etappe 7.
 - **Vier Spiele aus je einem Satz (28. bis 30.12.):** in `engine/concepts/beweis/`, alle Kritiker „noch nicht“, geparkt. Menschen sind Roblox-Charaktere (`scripts/blocky.py`), Hände greifen zu (`player/hands`).
 - **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`, nie aus Kundenspielen). Davor wettet die KI (`src/bets.ts`): geändert wird das Spiel, nie die Wette.
+- **Sofa-TikTok (31.12.):** `video/src/couch/`, nichts veröffentlicht, **sein Urteil fehlt**.
 
 ## Offen beim Owner
 Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (drückt Lighthouse mobil auf rund 80).

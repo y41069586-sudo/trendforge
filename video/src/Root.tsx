@@ -18,6 +18,7 @@ import { VOLCANO_SECONDS, Volcano } from "./volcano/Volcano";
 import { VolcanoThumb } from "./volcano/Thumb";
 import { TRAIN_DURATION, TrainGame } from "./train/TrainGame";
 import { AI_DURATION, CreateWithAi } from "./ai/CreateWithAi";
+import { COUCH_DURATION, CatchMyCouch } from "./couch/CatchMyCouch";
 import { STOP_DURATION, StopScripting } from "./stop/StopScripting";
 import { KILL_DURATION, KillGame } from "./kill/KillGame";
 import { UGLY_DURATION, UglyGame } from "./ugly/UglyGame";
@@ -133,6 +134,7 @@ export function RemotionRoot() {
       <Composition id="VolcanoThumb" component={VolcanoThumb} durationInFrames={4} fps={60} width={1920} height={1080} />
       <Composition id="TrainGame" component={TrainGame} durationInFrames={TRAIN_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="CreateWithAi" component={CreateWithAi} durationInFrames={AI_DURATION} fps={60} width={1080} height={1920} />
+      <Composition id="CatchMyCouch" component={CatchMyCouch} durationInFrames={COUCH_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="StopScripting" component={StopScripting} durationInFrames={STOP_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="KillGame" component={KillGame} durationInFrames={KILL_DURATION} fps={60} width={1080} height={1920} />
       <Composition id="UglyGame" component={UglyGame} durationInFrames={UGLY_DURATION} fps={60} width={1080} height={1920} />
