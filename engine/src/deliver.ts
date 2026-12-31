@@ -17,7 +17,7 @@ import { adjust, aPlayer, imagine, others, type Direction } from "./imagine.ts";
 import { plan } from "./journey.ts";
 import { knowhow } from "./knowhow.ts";
 import type { Model } from "./llm.ts";
-import { meter, type Bill } from "./meter.ts";
+import { meter, spent, type Bill } from "./meter.ts";
 import { Request } from "./pipeline.ts";
 import { Project, specOf } from "./project.ts";
 import { readingOf, research } from "./research.ts";
@@ -383,6 +383,8 @@ export async function deliver(
     studio: "ungesehen" as const,
     publishable: false,
     cost: costOf(purse.cost),
+    /** Which phase and which role the money went to. */
+    spent: spent(purse.cost),
   };
   writeFileSync(join(dir, "report.json"), JSON.stringify(report, null, 2));
   return { dir, report, project };

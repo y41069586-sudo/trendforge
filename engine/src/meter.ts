@@ -17,7 +17,41 @@ export type Bill = {
   unconfirmedUsd: number;
   /** Read again from the store of the service, part of input. */
   cached: number;
+  /** Who it went to. Only what is measured can be made cheaper without loss. */
+  by: Record<string, Share>;
 };
+export type Share = {
+  usd: number;
+  input: number;
+  output: number;
+  cached: number;
+  calls: number;
+  ms: number;
+};
+/** What part of the work a role belongs to, in the order things happen. */
+const phases = {
+  understand: /^(?:listener|producer|researcher)$/,
+  invent:
+    /^(?:muse|skeptic|creative-director|one-head|thinker|journey-designer|inventor)$/,
+  build: /^(?:developer|sculptor|artist|animator|sounder|stylist)$/,
+  judge:
+    /^(?:reviewer|stranger|part-critic|walker|advocate|specialist|judge|critic)$/,
+};
+/** The bill by phase and by role, the most expensive first. */
+export function spent(bill: Bill) {
+  const all = Object.entries(bill.by).sort(([, a], [, b]) => b.usd - a.usd);
+  const phase = (name: string) =>
+    Object.entries(phases).find(([, r]) => r.test(name))?.[0] ?? "other";
+  const sum: Record<string, { usd: number; calls: number; share: number }> = {};
+  for (const [name, s] of all) {
+    const p = (sum[phase(name)] ??= { usd: 0, calls: 0, share: 0 });
+    p.usd += s.usd;
+    p.calls += s.calls;
+  }
+  for (const p of Object.values(sum))
+    p.share = bill.usd > 0 ? Math.round((100 * p.usd) / bill.usd) : 0;
+  return { phases: sum, roles: Object.fromEntries(all) };
+}
 /** cached: how much of it the service still had, it is not new work. */
 type Known = { bytes: number; tokens: number; cached?: number };
 /**
@@ -48,6 +82,7 @@ export function meter(
     calls: 0,
     unconfirmedUsd: 0,
     cached: 0,
+    by: {},
     ...(o.resume && existsSync(book)
       ? JSON.parse(readFileSync(book, "utf8"))
       : {}),
@@ -111,8 +146,23 @@ export function meter(
     cost.output += output;
     cost.cached += answer.cacheRead ?? 0;
     cost.calls++;
+    const mine = (cost.by[agent] ??= {
+      usd: 0,
+      input: 0,
+      output: 0,
+      cached: 0,
+      calls: 0,
+      ms: 0,
+    });
+    mine.usd += usd;
+    mine.input += input;
+    mine.output += output;
+    mine.cached += answer.cacheRead ?? 0;
+    mine.calls++;
+    mine.ms += Date.now() - then;
     note({
       ...event,
+      ...(answer.model ? { model: answer.model } : {}),
       ms: Date.now() - then,
       input,
       output,

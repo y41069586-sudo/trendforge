@@ -6,6 +6,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { converse } from "./agents.ts";
+import { meter, spent } from "./meter.ts";
 import { anthropic, Rejected, type Completion, type Turn } from "./llm.ts";
 
 type Sent = {
@@ -269,4 +270,53 @@ test("pictures of a tool result travel as pictures, effort follows the role", as
   });
   assert.ok(grown.tokens < all.tokens);
   assert.equal(grown.tokens, 4096 + 1200 + 30 + 10 + 48000);
+});
+test("a role may have its own model, and the bill says who cost what", async (t) => {
+  const text = (value: string) =>
+    say([{ type: "text", text: value }], "end_turn");
+  const sent = service(t, [text("{}"), text("{}"), text("{}")]);
+  const dir = mkdtempSync(join(tmpdir(), "routes-"));
+  const purse = (budgetUsd: number) =>
+    meter(anthropic(), {
+      dir,
+      skills: dir,
+      budgetUsd,
+      maxTokens: 1e6,
+      minutes: 1,
+    });
+  const turn = (agent: string) => JSON.stringify(ask(agent));
+  // Without the switch everybody has the same model.
+  await purse(9).send("walker", turn("walker"));
+  assert.equal(sent[0].model, "offline");
+  process.env.RISEBRICK_MODELS = JSON.stringify({
+    "walker, listener": {
+      model: "small",
+      input: 1,
+      output: 2,
+      write: 1,
+      read: 0.1,
+    },
+  });
+  const both = purse(9);
+  await both.send("walker", turn("walker"));
+  await both.send("developer", turn("developer"));
+  assert.deepEqual(
+    sent.slice(1).map((s) => s.model),
+    ["small", "offline"],
+  );
+  const { phases, roles } = spent(both.cost);
+  assert.deepEqual(Object.keys(roles), ["developer", "walker"]);
+  assert.ok(Math.abs(roles.developer.usd - (10 * 4 + 5 * 20) / 1e6) < 1e-12);
+  assert.ok(Math.abs(roles.walker.usd - (10 * 1 + 5 * 2) / 1e6) < 1e-12);
+  assert.equal(phases.build.calls, 1);
+  assert.equal(phases.judge.calls, 1);
+  // A price nobody gave is no price of zero.
+  process.env.RISEBRICK_MODELS = '{"walker":{"model":"small"}}';
+  assert.throws(() => anthropic());
+  // The limit holds for whoever it is.
+  delete process.env.RISEBRICK_MODELS;
+  await assert.rejects(
+    purse(0.0001).send("developer", turn("developer")),
+    /exhausted/,
+  );
 });

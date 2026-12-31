@@ -11,6 +11,8 @@ export type Completion = {
   stop?: string;
   cacheRead?: number;
   cacheWrite?: number;
+  /** Which model it was, where roles have different ones. */
+  model?: string;
 };
 export interface Model {
   name: string;
@@ -318,7 +320,57 @@ export function anthropic(): Model {
   } = process.env;
   if (!key || !name || permission !== "approved")
     throw Error("Paid model disabled");
-  const prices = rates();
+  const base = rates();
+  const main = service(key, name, base);
+  const others = routes();
+  if (!others.size) return main;
+  const made = new Map(
+    [...new Set(others.values())].map((r) => [
+      r,
+      service(key, r.model, { ...r, cache: base.cache }),
+    ]),
+  );
+  // One conversation belongs to one role, so it never changes its model half way.
+  const who = (text: string) => {
+    const other = others.get(agentOf(JSON.parse(text) as Turn));
+    return other ? made.get(other)! : main;
+  };
+  return {
+    ...main,
+    reserve: (text, known) => who(text).reserve(text, known),
+    complete: (text, signal) => who(text).complete(text, signal),
+  };
+}
+const Route = z.strictObject({
+  model: z.string().min(3),
+  /** Dollars for a million tokens, each has to be given. */
+  input: z.number().positive(),
+  output: z.number().positive(),
+  write: z.number().positive(),
+  read: z.number().positive(),
+});
+/**
+ * RISEBRICK_MODELS gives single roles another model:
+ *   {"walker,listener": {"model": "…", "input": 2, "output": 10, "write": 2.5, "read": 0.1}}
+ * Without it everybody has the same one. Nothing here is chosen for being cheap:
+ * whoever sets it has compared the results first (src/trial.ts), and every bill
+ * says which model it was.
+ */
+export function routes(): Map<string, z.infer<typeof Route>> {
+  const set = process.env.RISEBRICK_MODELS;
+  if (!set) return new Map();
+  return new Map(
+    Object.entries(z.record(z.string(), Route).parse(JSON.parse(set))).flatMap(
+      ([roles, route]) =>
+        roles.split(",").map((r) => [r.trim(), route] as const),
+    ),
+  );
+}
+function service(
+  key: string,
+  name: string,
+  prices: ReturnType<typeof rates>,
+): Model {
   const { input: base, output: out, write, read, cache } = prices;
   const body = (text: string) => {
     const asked = JSON.parse(text) as Turn;
@@ -399,6 +451,7 @@ export function anthropic(): Model {
       const cacheRead = data.usage.cache_read_input_tokens ?? 0,
         cacheWrite = data.usage.cache_creation_input_tokens ?? 0;
       return {
+        model: name,
         text: data.content
           .map((b) => (b.type === "text" ? b.text : ""))
           .join(""),
