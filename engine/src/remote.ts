@@ -1,5 +1,14 @@
 import { fork } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { languageOf } from "./interview.ts";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +44,10 @@ type Message = {
   /** One round of questions for the customer. */
   talk?: { round: number };
   stage?: string;
+  /** Percent, when the build knows better than its stage says. */
+  progress?: number;
+  /** The project behind the game, for a later order. */
+  pack?: string;
   status?: string;
   build?: string;
   file?: string;
@@ -44,11 +57,24 @@ type Message = {
   cost?: Cost;
 };
 
+const fresh = (language: "de" | "en") =>
+  language === "de"
+    ? "Das alte Projekt war nicht mehr da. Dieses Spiel wurde neu gebaut, nicht geändert."
+    : "The old project was no longer there. This game was built anew, not changed.";
+/** Nothing of a build that never came back stays longer than this. */
+const forgotten = 3 * 24 * 3600_000;
+
 export function remote(options: RemoteOptions) {
   const { site, token, name, directory } = options;
   if (token.length < 32) throw Error("RISEBRICK_WORKER_TOKEN is too short");
   if (!/^https:\/\/|^http:\/\/(?:127\.0\.0\.1|localhost)[:/]/.test(site))
     throw Error("RISEBRICK_SITE must use https");
+  if (existsSync(directory))
+    for (const name of readdirSync(directory)) {
+      const old = join(directory, name);
+      if (Date.now() - statSync(old).mtimeMs > forgotten)
+        rmSync(old, { recursive: true, force: true });
+    }
   let child: ReturnType<typeof fork> | undefined;
   let stopping = false;
 
@@ -83,16 +109,30 @@ export function remote(options: RemoteOptions) {
   /** Builds one waiting game. False when there is none. */
   async function step(): Promise<boolean> {
     const { job } = await call<{
-      job: { id: string; prompt: string } | null;
+      job: {
+        id: string;
+        prompt: string;
+        /** A wish for an earlier game, whose project lies behind this link. */
+        change?: boolean;
+        project?: string;
+      } | null;
     }>("claim", {});
     if (!job) return false;
     const base = join(directory, job.id);
     mkdirSync(base, { recursive: true, mode: 0o700 });
+    const packed = join(base, "packed.json");
+    if (job.project && !existsSync(packed)) {
+      const res = await retry(() =>
+        fetch(job.project!, { signal: AbortSignal.timeout(60_000) }),
+      ).catch(() => undefined);
+      if (res?.ok) writeFileSync(packed, await res.text(), { mode: 0o600 });
+    }
     let last: Message = {},
       cost: Cost = {},
       gone = false,
       late = false,
       stage = "starting",
+      progress = 0,
       asked: number | undefined;
     try {
       const env = { ...process.env };
@@ -112,7 +152,7 @@ export function remote(options: RemoteOptions) {
             {
               id: job.id,
               stage,
-              progress: milestones[stage] ?? 0,
+              progress,
               ...(to ? { waiting: true } : {}),
             },
           );
@@ -139,7 +179,8 @@ export function remote(options: RemoteOptions) {
           late = true;
           running.kill();
         },
-        (options.hours ?? 4) * 3600000,
+        // The build ends itself in time and then still has to hand over.
+        (options.hours ?? 4) * 3600000 + 20 * 60000,
       );
       running.on("message", (m: Message) => {
         if (m.cost) cost = m.cost;
@@ -154,6 +195,7 @@ export function remote(options: RemoteOptions) {
         if (m.stage) {
           asked = undefined;
           stage = m.stage;
+          progress = m.progress ?? milestones[stage] ?? 0;
           void beat();
         }
         if (m.status) last = m;
@@ -164,10 +206,11 @@ export function remote(options: RemoteOptions) {
         request: {
           prompt: job.prompt,
           budgetUsd: options.usd ?? 0,
-          maxTokens: options.tokens ?? 200000,
+          maxTokens: options.tokens ?? 5_000_000,
           maxHours: options.hours ?? 4,
         },
         base,
+        ...(existsSync(packed) ? { packed } : {}),
       });
       await closed;
       clearInterval(pulse);
@@ -179,23 +222,41 @@ export function remote(options: RemoteOptions) {
       if (stopping) return true;
       const ok = !gone && last.status === "local-pass" && Boolean(last.file);
       if (ok) {
-        const { url } = await retry(() =>
-          call<{ url: string }>("upload", { id: job.id }),
+        const { url, project } = await retry(() =>
+          call<{ url: string; project?: string }>("upload", {
+            id: job.id,
+            ...(last.pack ? { project: true } : {}),
+          }),
         );
-        await retry(async () => {
-          const res = await fetch(url, {
-            method: "PUT",
-            headers: { "Content-Type": "application/xml" },
-            body: readFileSync(last.file!),
+        const put = (to: string, file: string, type: string) =>
+          retry(async () => {
+            const res = await fetch(to, {
+              method: "PUT",
+              headers: { "Content-Type": type },
+              body: readFileSync(file),
+            });
+            if (!res.ok) throw Error("Upload answered " + res.status);
           });
-          if (!res.ok) throw Error("Upload answered " + res.status);
-        });
+        await put(url, last.file!, "application/xml");
+        // The game counts. Without its project a later wish starts anew.
+        if (project && last.pack)
+          await put(project, last.pack, "application/json").catch((error) =>
+            console.error("[remote] project", (error as Error).message),
+          );
       }
       await retry(() =>
         call("finish", {
           id: job.id,
           ok,
-          report: { checks: last.checks, notes: last.notes },
+          report: {
+            checks: last.checks,
+            notes: [
+              ...(last.notes ?? []),
+              ...(job.change && !existsSync(packed)
+                ? [fresh(languageOf(job.prompt))]
+                : []),
+            ],
+          },
           error: ok
             ? undefined
             : late
@@ -207,7 +268,8 @@ export function remote(options: RemoteOptions) {
         }),
       );
     } finally {
-      rmSync(base, { recursive: true, force: true });
+      // Whoever goes down in the middle goes on from here after the restart.
+      if (!stopping) rmSync(base, { recursive: true, force: true });
     }
     return true;
   }
@@ -233,6 +295,13 @@ export function remote(options: RemoteOptions) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const env = process.env;
+  // A long conversation without the cache costs about eight times as much.
+  if (
+    Number(env.RISEBRICK_JOB_USD || 0) > 0 &&
+    env.RISEBRICK_BUILDER !== "blueprint" &&
+    env.RISEBRICK_CACHE !== "1"
+  )
+    throw Error("The developer needs RISEBRICK_CACHE=1, see engine/README.md");
   const w = remote({
     site: (env.RISEBRICK_SITE ?? "").replace(/\/$/, ""),
     token: env.RISEBRICK_WORKER_TOKEN ?? "",
@@ -240,7 +309,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       .replace(/[^\w-]/g, "")
       .slice(0, 30)}-${process.pid}-${Date.now().toString(36)}`,
     directory: "out/remote",
+    // Zero unless the owner sets it. The other two only end what money allows.
     usd: Number(env.RISEBRICK_JOB_USD || 0),
+    tokens: Number(env.RISEBRICK_JOB_TOKENS) || undefined,
+    hours: Number(env.RISEBRICK_JOB_HOURS) || undefined,
   });
   process.once("SIGTERM", w.stop);
   process.once("SIGINT", w.stop);

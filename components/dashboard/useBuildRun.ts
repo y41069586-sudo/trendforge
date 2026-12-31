@@ -16,7 +16,7 @@ export function useBuildRun(live: boolean) {
   // Sent again after a lost connection, so one click never becomes two builds.
   const pending = useRef<{ key: string; text: string } | null>(null);
 
-  async function start(input: { title: string; text: string; mechanic?: string }): Promise<boolean> {
+  async function start(input: { title: string; text: string; mechanic?: string; update?: string }): Promise<boolean> {
     setError(null);
     if (!live) {
       setRun({ id: Date.now(), title: input.title });

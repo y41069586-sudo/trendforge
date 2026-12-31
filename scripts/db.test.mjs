@@ -47,6 +47,25 @@ test("the same request is one build, the month has a limit", () => {
   assert.ok(build(anna, "key-00004"));
 });
 
+test("a change goes on with an own finished game only", () => {
+  const cara = user("cara@example.com");
+  subscribe(cara, "solo");
+  const change = (id, from, key = "change-01") => db.as(id, `select request_generation('${key}', 'Mach es schneller', 'x', null, '${from}');`);
+  const old = build(cara, "cara-00001");
+  assert.throws(() => change(cara, old), /not_ready/, "not finished yet");
+  db.sql(`update generations set status = 'done' where id = '${old}';`);
+  assert.throws(() => change(anna, old), /not_ready/, "somebody else's");
+  const next = change(cara, old);
+  assert.equal(change(cara, old), next);
+  assert.throws(() => db.as(cara, "select request_generation('change-01', 'Mach es schneller', 'x');"), /key_reused/);
+  assert.equal(db.server(`select project_path('${next}', 'w1') is null;`), "t", "only for the worker that holds it");
+  db.sql(`update generations set status = 'running' where id = '${next}'; update generation_runs set worker = 'w1', lease_until = now() + interval '1 minute' where generation_id = '${next}';`);
+  assert.equal(db.server(`select project_path('${next}', 'w1');`), `${cara}/${old}/project.json`);
+  assert.equal(db.server(`select project_path('${next}', 'w2') is null;`), "t");
+  assert.throws(() => db.as(cara, `select project_path('${next}', 'w1');`), /permission denied/);
+  db.sql(`delete from auth.users where id = '${cara}';`);
+});
+
 test("customers see their own rows only and write none", () => {
   subscribe(ben, "solo");
   assert.equal(db.as(ben, "select count(*) from generations;"), "0");

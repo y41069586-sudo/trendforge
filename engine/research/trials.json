@@ -1,0 +1,25 @@
+{
+  "about": "Orders for measuring the developer. Only the prompt goes in. Tasks with holdout are for the final measurement: nobody tunes the engine on them, their results are read, their games are not studied.",
+  "tasks": [
+    { "id": "corridor", "tests": ["horror", "multiplayer", "variation"], "prompt": "Four players cross a flooded hotel floor by floor. Every room is different each time, and what hunts them announces itself in a way they learn." },
+    { "id": "metal", "tests": ["own mechanic", "npc"], "prompt": "A creature detects players through vibrations transmitted through connected metal surfaces" },
+    { "id": "bakery", "tests": ["economy", "progress", "style"], "prompt": "A cozy night bakery on a tram that drives through a sleeping city" },
+    { "id": "kites", "tests": ["movement", "world"], "prompt": "Fly by hanging on a kite and steal wind from other players" },
+    { "id": "one-minute", "tests": ["rounds", "multiplayer"], "prompt": "Rounds of one minute: one player is the only one who can see, everybody else is told by them where to walk" },
+    { "id": "glacier", "tests": ["story", "cinematics"], "prompt": "A calm story about a radio operator on a glacier with an ending that depends on whom you answered" },
+    { "id": "magnets", "tests": ["physics", "puzzle"], "prompt": "Build a tower out of magnets that push each other away" },
+    { "id": "no-shop", "tests": ["exclusions"], "prompt": "A fishing game with friends, without a shop, without timers and without a tutorial" },
+    { "id": "german", "tests": ["language", "competition"], "prompt": "Ein Schneeballkampf, bei dem man aus dem Schnee des Gegners die eigene Festung baut" },
+    { "id": "vague", "tests": ["vague order"], "prompt": "something with bees" },
+    { "id": "long", "tests": ["many systems"], "prompt": "Run a ferry between six islands: load cars so the ship does not tip, repair the engine in a storm, hire crew, buy a bigger ship, race the rival company on Sundays and find out why the seventh island is not on the map" },
+    { "id": "known", "tests": ["reference"], "prompt": "Like the escape games where you push a rolling thing up a mountain, but the thing is alive and has moods" },
+    { "id": "h-shadow", "holdout": true, "tests": ["own mechanic", "light"], "prompt": "You can only stand on shadows, and the sun moves" },
+    { "id": "h-museum", "holdout": true, "tests": ["npc", "multiplayer"], "prompt": "Two teams guard and rob the same museum, and the paintings remember who touched them" },
+    { "id": "h-train", "holdout": true, "tests": ["variation", "progress"], "prompt": "An endless train where every wagon is another small world and going back costs something" },
+    { "id": "h-choir", "holdout": true, "tests": ["audio", "cooperation"], "prompt": "Players sing together to lift a sunken town" },
+    { "id": "h-ants", "holdout": true, "tests": ["scale", "economy"], "prompt": "Ein Ameisenstaat im Picknickkorb, in dem jeder Spieler eine andere Aufgabe hat" },
+    { "id": "h-courier", "holdout": true, "tests": ["movement", "economy"], "prompt": "Deliver parcels across rooftops where the city rebuilds itself every night" },
+    { "id": "h-lighthouse", "holdout": true, "tests": ["horror", "story"], "prompt": "Horror without blood: a lighthouse keeper receives answers to letters never sent" },
+    { "id": "h-toys", "holdout": true, "tests": ["physics", "competition"], "prompt": "Wind-up toys wrestle on a kitchen table and lose the parts they are hit on" }
+  ]
+}

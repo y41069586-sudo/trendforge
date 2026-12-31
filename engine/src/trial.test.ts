@@ -1,0 +1,66 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import make from "../fixtures/developer/model.ts";
+import { summary, trials, tryOut } from "./trial.ts";
+
+test("the tasks kept back are nowhere else in the engine", () => {
+  const all = trials();
+  assert.equal(all.length, 20);
+  assert.equal(new Set(all.map((t) => t.id)).size, 20);
+  const back = all.filter((t) => t.holdout);
+  assert.equal(back.length, 8);
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  for (const { prompt } of back) {
+    let found = "";
+    try {
+      found = execFileSync(
+        "git",
+        ["grep", "-lF", prompt, "--", "src", "library", "research", "fixtures"],
+        { cwd: root, encoding: "utf8" },
+      );
+    } catch {
+      // git grep ends with 1 when there is nothing.
+    }
+    assert.ok(["", "research/trials.json"].includes(found.trim()), found);
+  }
+});
+
+test(
+  "a task runs the way of a customer, a script is never counted as a measurement",
+  { skip: !process.env.RISEBRICK_TYPES && "types of Roblox missing" },
+  async () => {
+    const base = mkdtempSync(join(tmpdir(), "trial-"));
+    const metal = trials().find((t) => t.id === "metal")!;
+    const go = () => tryOut(metal, { model: make(), base, usd: 1 });
+    const r = await go();
+    assert.equal(r.state, "finished");
+    assert.equal(r.scripted, true);
+    assert.deepEqual(r.wishes, { proven: 1, all: 1 });
+    assert.equal(r.built.modules, 3);
+    assert.ok(r.built.library > 0);
+    assert.ok(r.built.lines > 80);
+    assert.equal(r.human, null);
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(base, "metal/trial.json"), "utf8")),
+      JSON.parse(JSON.stringify(r)),
+    );
+    // Going on with an old folder would look better than it is.
+    await assert.rejects(go(), /there already/);
+
+    const none = summary([r]);
+    assert.equal(none.measured, false);
+    assert.equal(none.open.finished, 0);
+    const real = { ...r, scripted: false, ready: true, usd: 3 };
+    const seen = summary([r, real, { ...real, ready: false, holdout: true }]);
+    assert.deepEqual(
+      [seen.open.finished, seen.holdout.finished, seen.holdout.drafts],
+      [1, 0, 1],
+    );
+    assert.equal(seen.open.rating, null);
+  },
+);

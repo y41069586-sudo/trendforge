@@ -143,8 +143,8 @@ export async function develop(o: {
   model: Model;
   project: Project;
   meter: Meter;
-  /** What was found out before: research, the concept, how the game is meant. */
-  facts?: Record<string, unknown>;
+  /** Hands that reach outside of the project, when the caller has some. */
+  helpers?: Pick<Parameters<typeof workbench>[1] & object, "ideas" | "games">;
   /** Told what is happening, for the page of the customer. */
   note?: (what: string) => void;
   /** Stops after so many turns of this call. Without it only the budget counts. */
@@ -197,7 +197,14 @@ export async function develop(o: {
       if (i) throw Error("The reviewer gave no usable answer");
     }
   };
-  const bench = workbench(project, { review: reviewer });
+  const bench = workbench(project, { ...o.helpers, review: reviewer });
+
+  // A tool that cannot work here is not offered.
+  const tools = workTools.filter(
+    (t) =>
+      (t.name !== "ideas" || o.helpers?.ideas) &&
+      (t.name !== "study_games" || o.helpers?.games),
+  );
 
   // The conversation of this shift, as it stands on the disk.
   let messages: Message[] = [];
@@ -225,7 +232,7 @@ export async function develop(o: {
             : {}),
           project: brief(project),
           ...(last ? { lastWords: last } : {}),
-          ...(o.facts ?? {}),
+          ...(book.research ? { research: book.research } : {}),
           can: canSee()
             ? "This machine can draw pictures."
             : "This machine cannot draw pictures. The game stays unseen, say so.",
@@ -287,10 +294,10 @@ export async function develop(o: {
   let refused = 0;
   let told = 1;
   for (let turn = 0; turn < (o.turns ?? Infinity); turn++) {
-    const text = JSON.stringify({ system: rules, messages, tools: workTools });
+    const text = JSON.stringify({ system: rules, messages, tools });
     const full =
       Buffer.byteLength(text) /
-      sizeOf({ system: rules, messages, tools: workTools }).context;
+      sizeOf({ system: rules, messages, tools }).context;
     if (full > room.end || picturesIn(messages) > mostPictures) {
       begin(lastWords(messages));
       continue;

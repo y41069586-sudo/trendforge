@@ -293,6 +293,14 @@ const definitions = {
     "What is known about why games are fun, scary, understood and played again. Ask with a question, or with an id to get it whole. Without a question: all ids.",
     only({ question: z.string().max(300).optional() }),
   ],
+  ideas: [
+    "Three designers who never talked to each other invent a concept each, a critic takes them apart. about: the wish, or one question of this game that deserves a better idea. Costs more than most tools, returns ideas and no decision.",
+    only({ about: z.string().min(10).max(2000) }),
+  ],
+  study_games: [
+    "Reads what real games of a kind do, what their players praise and complain about, with sources. Only the words of about go outside. For what one can play, never to copy a name, a map, a figure or a text.",
+    only({ about: z.string().min(5).max(300) }),
+  ],
   finish: [
     "Says that the game is done. The engine then looks for itself: everything passes on exactly these files, every criterion has its proof, players were in, and somebody who did not build it judges it. What is missing comes back.",
     only({ summary: z.string().min(20).max(2000) }),
@@ -343,12 +351,19 @@ type Row = {
   step: string;
   look?: { file: string; from: string; screen: string[] };
 };
+const nameless = ({ files }: Project) =>
+  (JSON.parse(files.get("game.json")!) as { meta?: { title?: string } }).meta
+    ?.title === "Untitled";
 export type Bench = ReturnType<typeof workbench>;
 export function workbench(
   project: Project,
   o: {
     /** Somebody else judges the game. Without it nobody can call it finished. */
     review?: (shots: Shot[]) => Promise<Review>;
+    /** Fresh minds that invent and criticise concepts. */
+    ideas?: (about: string) => Promise<unknown>;
+    /** What real games of a kind do. */
+    games?: (about: string) => Promise<unknown>;
     /** How many pictures are drawn at the same time. */
     painters?: number;
   } = {},
@@ -519,6 +534,24 @@ export function workbench(
     );
     return shots;
   }
+  /** Three who know nothing play the game as it is right now. */
+  async function players(minutes: number) {
+    const { place, spec } = made();
+    const party = await playFun(place, spec, { minutes, seeds: [1] });
+    const life = await lifeOf(place).catch(() => undefined);
+    const found = reviewVisits(Object.values(party).flat());
+    book.seen.played = project.digest;
+    project.note(
+      "players",
+      `${minutes} minutes: ${found.slice(0, 4).join(" ") || "no findings"}`,
+    );
+    return {
+      ...reportOf(judged(party)),
+      findings: found,
+      ...(life ? { standingStill: tellLife(life) } : {}),
+      note: "Bots in a rebuilt server. They find what cannot be fun, never that something is",
+    };
+  }
   const proven = (id: string) => {
     const { proof } = book.criteria.find((c) => c.id === id)!;
     if (!proof) return false;
@@ -527,6 +560,19 @@ export function workbench(
       project.files.has(`scenarios/${proof.what}.json`)
     );
   };
+  /** A picture by its name, also one from before a restart. */
+  function pictureOf(name: string): Shot | undefined {
+    const known = taken.get(name);
+    if (known) return known;
+    const n = /^[a-z]+-(\d+)$/.exec(name)?.[1];
+    const file = join(album, `${n}.jpg`);
+    const said = book.log.findLast(
+      (l) => l.kind === "picture" && l.text.startsWith(name + ":"),
+    );
+    return n && said && existsSync(file)
+      ? { name, shows: said.text.slice(name.length + 2), file }
+      : undefined;
+  }
   /** What still stands between this game and the customer. */
   function missing(): string[] {
     const { digest } = project;
@@ -535,6 +581,9 @@ export function workbench(
       (p) => p.state === "open" && p.weight === "blocking",
     );
     return [
+      ...(nameless(project)
+        ? ["The game has no name yet, see title in game.json"]
+        : []),
       ...(now?.green
         ? []
         : [
@@ -626,13 +675,7 @@ export function workbench(
           !project.files.has(`scenarios/${p.what}.json`)
         )
           throw Error(`There is no scenarios/${p.what}.json`);
-        if (
-          p.by === "picture" &&
-          !taken.has(p.what) &&
-          !book.log.some(
-            (l) => l.kind === "picture" && l.text.startsWith(p.what + ":"),
-          )
-        )
+        if (p.by === "picture" && !pictureOf(p.what))
           throw Error(`There is no picture ${p.what}. Take it with play`);
         if (p.by === "play" && !book.seen.played && !book.seen.pictures)
           throw Error("Nobody played this game yet");
@@ -948,28 +991,9 @@ return S
       });
     },
     test_players: async ({ minutes }) => {
-      const { place, spec } = made();
-      const party = await playFun(place, spec, { minutes, seeds: [1] });
-      const life = await lifeOf(place).catch(() => undefined);
-      const visits = Object.values(party).flat();
-      const found = reviewVisits(visits);
-      book.seen.played = project.digest;
-      project.note(
-        "players",
-        `${minutes} minutes: ${found.slice(0, 4).join(" ") || "no findings"}`,
-      );
-      return keep(
-        told(
-          {
-            ...reportOf(judged(party)),
-            findings: found,
-            ...(life ? { standingStill: tellLife(life) } : {}),
-            note: "Bots in a rebuilt server. They find what cannot be fun, never that something is",
-          },
-          24_000,
-        ),
-      );
+      return keep(told(await players(minutes), 24_000));
     },
+
     versions: () =>
       told(
         book.versions.map(
@@ -1091,6 +1115,14 @@ return S
     },
     knowledge: ({ question }) =>
       told(question ? knowhow(question) : shelves(), 20_000),
+    ideas: async ({ about }) => {
+      if (!o.ideas) throw Error("There are no other designers here");
+      return told(await o.ideas(about), 40_000);
+    },
+    study_games: async ({ about }) => {
+      if (!o.games) throw Error("This machine may not look outside");
+      return told(await o.games(about), 30_000);
+    },
     finish: async ({ summary }) => {
       const first = missing();
       if (first.length)
@@ -1099,11 +1131,22 @@ return S
       if (!o.review)
         return keep("Not finished:\n- There is nobody here who could judge it");
       if (book.seen.reviewed !== project.digest) {
+        // They played another version than the one that goes out.
+        if (book.seen.played !== project.digest) await players(3);
         const shots = canSee() ? await firstLook() : [];
         for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
+        // What the first minute does not show: the pictures it counts as proof.
+        const own = [
+          ...book.criteria.flatMap(({ proof }) =>
+            proof?.by === "picture" ? (pictureOf(proof.what) ?? []) : [],
+          ),
+          ...[...taken.values()].slice(-6),
+        ]
+          .filter((s, i, all) => all.findIndex((x) => x.name === s.name) === i)
+          .slice(0, 12);
         const seen = await o.review([
           ...shots,
-          ...[...taken.values()].filter((s) => !shots.includes(s)).slice(-6),
+          ...own.filter((s) => !shots.some((x) => x.name === s.name)),
         ]);
         book.reviews++;
         book.seen.reviewed = project.digest;

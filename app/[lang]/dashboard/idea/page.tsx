@@ -22,7 +22,7 @@ async function Builder({ search }: { search: PageProps<"/[lang]/dashboard/idea">
   const item = games.find((g) => g.game.id === update);
   const old = builds.find((b) => b.id === item?.game.generation_id)?.prompt;
   const wishes = item?.recommendation?.suggested_changes ?? [];
-  return <IdeaBuilder live asks={engineAsks} initial={[old, ...wishes.map((w) => `${w}.`)].filter(Boolean).join("\n").slice(0, 2000)} />;
+  return <IdeaBuilder live asks={engineAsks} update={item && update} initial={[old, ...wishes.map((w) => `${w}.`)].filter(Boolean).join("\n").slice(0, 2000)} />;
 }
 
 export default async function IdeaPage({ searchParams }: PageProps<"/[lang]/dashboard/idea">) {

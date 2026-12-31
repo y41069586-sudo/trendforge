@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { languageOf } from "./interview.ts";
 import { Request } from "./pipeline.ts";
 import { buildSentence } from "./sentence.ts";
-import { anthropic } from "./llm.ts";
+import { deliver, type Cost } from "./deliver.ts";
+import { anthropic, type Model } from "./llm.ts";
 import { heard, roundOf, type Talk } from "./talk.ts";
 /** Says that a game is a draft and why. */
 function draftNote(
@@ -16,6 +18,10 @@ function draftNote(
     return de
       ? "Das ist ein Entwurf. Er läuft, aber niemand hat ihn auf Bildern angeschaut."
       : "This is a draft. It runs, but nobody has looked at pictures of it.";
+  if (!flaws.length)
+    return de
+      ? "Das ist ein Entwurf. Der Bau musste aufhören, bevor alles geprüft war."
+      : "This is a draft. The build had to stop before everything was checked.";
   return (
     (de
       ? "Das ist ein Entwurf. Beim Anschauen ist noch aufgefallen: "
@@ -43,21 +49,49 @@ const reply = (talk: Talk) =>
     process.on("message", listen);
     process.send?.({ talk: roundOf(talk, mine, minutes) });
   });
+/** A script instead of a model, for trying the whole way without a bill. */
+const modelFor = async (): Promise<Model> => {
+  const script = process.env.RISEBRICK_SCRIPTED_MODEL;
+  if (!script) return anthropic();
+  const { default: make } = (await import(pathToFileURL(script).href)) as {
+    default: () => Model;
+  };
+  const model = make();
+  if (!model.fixture) throw Error("A script has to say that it is one");
+  return model;
+};
 process.once("message", async (message) => {
   try {
-    const { request: input, base } = message as {
+    const {
+      request: input,
+      base,
+      packed,
+    } = message as {
       request: unknown;
       base?: string;
+      /** File with the project of an earlier order, the prompt is a wish for it. */
+      packed?: string;
     };
     const request = Request.parse(input);
-    const { report, dir } = await buildSentence(request, {
-      base,
+    const options = {
       look: process.env.RISEBRICK_LOOK === "off" ? undefined : {},
-      model: request.budgetUsd > 0 ? anthropic() : undefined,
       reply: process.send ? reply : undefined,
-      onStage: (stage) => process.send?.({ stage }),
-      onCost: (cost) => process.send?.({ cost }),
-    });
+      onStage: (stage: string, progress?: number) =>
+        process.send?.({ stage, progress }),
+      onCost: (cost: Cost) => process.send?.({ cost }),
+    };
+    const model = request.budgetUsd > 0 ? await modelFor() : undefined;
+    // With a model the developer makes the game. The planner of the engine
+    // builds without one, or when somebody asks for the way with a blueprint.
+    const { report, dir } =
+      model && base && process.env.RISEBRICK_BUILDER !== "blueprint"
+        ? await deliver(request, {
+            ...options,
+            model,
+            base,
+            packed: packed && readFileSync(packed, "utf8"),
+          })
+        : await buildSentence(request, { ...options, base, model });
     // What was chosen or left out, so the customer learns it with the game.
     const reference = join(dir, "reference.json");
     const notes = existsSync(reference)
@@ -67,6 +101,7 @@ process.once("message", async (message) => {
       status: report.status,
       build: report.id,
       file: report.place ?? undefined,
+      pack: "pack" in report ? report.pack : undefined,
       studio: report.studio,
       checks: report.gates.map((g) => ({ gate: g.gate, ok: g.ok })),
       ready: report.ready,

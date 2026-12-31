@@ -410,6 +410,25 @@ test("players are counted, Monday judges once and mails once", async () => {
   assert.match(await page.locator("textarea").inputValue(), /^Throw a pie[\s\S]*\nAdd /);
 });
 
+test("an update goes on with the project of the game, not with a new one", async () => {
+  sb.db.sql("update plan_limits set monthly_builds = 20 where plan = 'solo';");
+  // Still on the page that "Build update" opened.
+  await page.locator("form:has(#idea) button[type=submit]").click();
+  await page.getByText("Waiting for a free slot").first().waitFor();
+  const game = sb.db.sql("select generation_id from user_games;");
+  const { job } = await (await api("claim", {})).json();
+  assert.equal(sb.db.sql(`select based_on from generations where id = '${job.id}';`), game);
+  // The first game was made without a project. The engine learns that and says so.
+  assert.deepEqual([job.change, job.project], [true, undefined]);
+  const to = await (await api("upload", { id: job.id, project: true })).json();
+  for (const [url, body] of [[to.url, "<roblox"], [to.project, '{"format":1}']]) assert.equal((await fetch(url, { method: "PUT", body })).status, 200);
+  assert.equal((await (await api("finish", { id: job.id, ok: true })).json()).done, true);
+  sb.db.as(anna, `select request_generation('key-more-1', 'Make it rain', 'x', null, '${job.id}');`);
+  const { job: next } = await (await api("claim", {})).json();
+  assert.equal(await (await fetch(next.project)).text(), '{"format":1}');
+  await api("finish", { id: next.id, ok: false });
+});
+
 test("pausing frees the slot, disconnecting forgets Roblox", async () => {
   await page.goto(`${site}/en/dashboard/games`);
   await page.getByRole("button", { name: "Pause and free the slot" }).click();

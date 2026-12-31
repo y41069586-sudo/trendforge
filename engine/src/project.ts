@@ -307,6 +307,20 @@ const fresh = (request: string): Book => ({
   state: "working",
 });
 
+const Packed = z.object({
+  format: z.literal(1),
+  files: z.array(z.tuple([z.string().refine(isFile), z.string()])).min(1),
+  best: z.array(z.tuple([z.string().refine(isFile), z.string()])).optional(),
+  book: z.looseObject({
+    request: z.string(),
+    wishes: z.array(z.string()),
+    versions: z.array(z.looseObject({ n: z.int() })).max(1),
+    log: z.array(z.unknown()),
+    shift: z.int(),
+    turns: z.int(),
+  }),
+});
+
 export class Project {
   readonly dir: string;
   files: Files;
@@ -332,6 +346,41 @@ export class Project {
     const read = (name: string) =>
       JSON.parse(readFileSync(join(dir, name), "utf8"));
     return new Project(dir, new Map(read("files.json")), read("book.json"));
+  }
+  /**
+   * All that is needed to go on with this game on another machine, another day:
+   * the files, the notebook and the last version that passed. No conversation
+   * and no pictures.
+   */
+  pack(): string {
+    const { best, book } = this;
+    return JSON.stringify({
+      format: 1,
+      files: [...this.files],
+      book: { ...book, versions: best ? [best] : [] },
+      ...(best ? { best: [...this.filesAt(best.n)] } : {}),
+    });
+  }
+  /** Opens what `pack` made, with a new wish of the customer. */
+  static unpack(dir: string, packed: string, wish: string) {
+    if (Project.exists(dir)) throw Error("There is a project in " + dir);
+    const { files, book, best } = Packed.parse(JSON.parse(packed));
+    mkdirSync(join(dir, "versions"), { recursive: true, mode: 0o700 });
+    const kept = book as unknown as Book;
+    const p = new Project(dir, new Map(files), {
+      ...fresh(kept.request),
+      ...kept,
+      wishes: [...kept.wishes, wish].slice(-20),
+      seen: {},
+      reviews: 0,
+      state: "paused",
+    });
+    const [v] = kept.versions;
+    if (v && best) p.keep(`versions/${v.n}.json`, best);
+    else p.book.versions = [];
+    p.note("wish", wish);
+    p.store();
+    return p;
   }
   /** Whole or not at all: a machine may go down in the middle. */
   private keep(name: string, value: unknown) {

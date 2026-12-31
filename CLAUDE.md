@@ -8,6 +8,7 @@ Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners
 - **Zuerst `UEBERGABE.md`, dann `AUFTRAG.md` lesen** (28.12., läuft): Pakete A bis L und vier Spiele als Beweis, Haken oben in der Datei. Stand auf `claude/loving-volta-3ku7o9`.
 - **Plan danach:** `PLAN.md`. Pro Sitzung **eine** Etappe, vor der nächsten den Owner fragen (gilt nicht für den Auftrag). Reihenfolge 1 → 2 → 3 → 4 → 7, Studio (5) sofort, sobald ein PC da ist.
 - **Richtung (Owner, 23.12.):** KI-Entwicklerstudio. Claude entwirft, der Nutzer entscheidet, die Engine baut und prüft.
+- **Den Entwickler bauen, nicht Spiele (Owner, 31.12.):** „STOP WORKING ON INDIVIDUAL GAMES“. Mit Modell entwickelt eine KI das Spiel selbst (`src/deliver.ts`, `engine/README.md` „The developer“), bisher nur mit Skript statt Modell geprüft.
 - **Engine vor Spielen (Owner, 30.12.):** Verbessert wird, wie Engine und KI zusammen herausfinden, was Spaß macht. Spiele sind nur Beweis und Messung. „Don't Wake The House“ liegt deshalb geparkt.
 - **Erster Blick in Studio (Owner, 30.12.): 1 von 10**, „wie ein Spiel auf Steam“, „sieht so tot aus“. **Erst Roblox verstehen, dann bauen:** `engine/research/essence.json` steht über allen anderen Spielregeln (Runden, jedes Mal anders, eigene Figur, auf einen Blick lesbar, andere Spieler). Etwas wie „Doors“ erst nach seinem Ja.
 - **Größte Lücke:** kein bezahlter KI-Lauf, keine echten Dienste angeschlossen.
@@ -152,7 +153,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Adressen (Owner: international, kein Deutsch):** Absender `hello@`, Antworten und Impressum `contact@`, Kunden `support@risebrick.com`. Kein noreply@. Empfang über Resend (MX `@` → `receive-euw1.forge.rmta.net`, Priorität 0), Inboxen nur `contact@` und `support@`, die dritte gehört einem anderen Projekt.
 - **Impressum und Datenschutz:** Angaben zentral in `lib/legal.ts`, nicht deployen, solange `legalComplete` false ist. Der Text beschreibt den echten Stand (keine Cookies, keine Analyse). Abschnitte zu Konto, Roblox und Zahlung erscheinen nur auf der verbundenen Seite. Vor dem Start rechtlich prüfen lassen, AGB kommen mit Stripe.
 
-## Stand (30.12.2026)
+## Stand (31.12.2026)
 - **Live:** risebrick.com mit Warteliste. **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
 - **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft, 0 USD.
 - **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl.  **Es fehlt das Urteil des Owners** (4 von 5 „würde ich spielen“).
@@ -164,12 +165,12 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Etappe 3 gebaut (24.12.):** Erst der Kern (`desk --core`), dann Ausbau um den freigegebenen Kern (`--on`), Wünsche in eigenen Worten mit `npm run change`: kleine Änderungsliste am fertigen Spiel, jede Änderung eine Version, „zurück“ geht immer, Gelobtes ist geschützt, „langweilig“ bekommt gemessene Gründe mit Vorschlägen. Fehlt auf der Website.
 - **Etappe 4 gebaut (24.12.):** Claude sieht sich fertige Spiele an und bessert nach (`npm run change -- <Spiel> --look`), Icon und Thumbnail kommen aus einem echten Moment des Spiels (`--cover`). **Es fehlt das Blind-Urteil des Owners:** fünf Paare in `engine/bilder/etappe-4/blind/` (Lösung in `loesung.json`, erst danach verraten), fertig ab 4 von 5.
 - **Etappe 7 begonnen (25.12.):** Der Owner hat keinen PC. Ein Test-Spieler spielt jedes Spiel zehn Minuten (`--play`, `src/stranger.ts`). Echte Fremde mit `docs/testbogen.md` brauchen Freigabe.
-- **Etappe 8 begonnen (25.12.):** Neu in jedem Spiel, wo es passt: Level, Abzeichen, Bestenliste, versteckte Funde. Neue Spielarten: Erkunden, Kämpfen, Verfolgen. **Ungesehen**. Was fehlt: PLAN, Etappe 8.
+- **Etappe 8 begonnen (25.12.):** Level, Abzeichen, Bestenliste, Funde, Erkunden, Kämpfen, Verfolgen. **Ungesehen**, Rest in PLAN.
 - **Etappe 6, Figuren und Szenen (25.12.):** Die KI entwirft für jedes Spiel neu, wer darin lebt (`sculptor`) und wie die großen Momente laufen (`animator`), nur wo die Idee es braucht (`engine/src/cast.ts`). **Nie fertige Figuren, die in jedes Spiel kommen** (Owner). Braucht Blender (`bpy`).
 - **Ganzes Horrorspiel „Don't Get Measured“ (25.12.):** in `engine/concepts/schneider/spiele/dont-get-measured/`, Video `engine/bilder/dont-get-measured/spielen.mp4`. Videos zeigen immer das Spielen. **Es fehlt sein Urteil.**
 - **Ein Satz muss reichen (27.12.):** Fehler immer in der Engine beheben, nicht im Spiel. Neu: `src/sentence.ts`, `src/fitting.ts`, `src/mend.ts`, „Entwurf“ statt „fertig“. PLAN vor Etappe 7.
-- **Vier Spiele aus je einem Satz (28. bis 30.12.):** Freizeitpark, Restaurant, Pilot, Ameise in `engine/concepts/beweis/`. Alle vier Kritiker sagten „noch nicht“ (`kritiker.md`), **ungesehen**. Filme zeichnen 20 GitHub-Rechner (`engine/film-job.json`, gratis nur öffentlich). Menschen sind jetzt Roblox-Charaktere (`scripts/blocky.py`), eigene Hände greifen in jedem Spiel zu (`player/hands`).
-- **Spiel-Labor (30.12.):** Drei Temperamente (vorsichtig, normal, rücksichtslos) spielen jeden Bau, `src/fun.ts` misst: faire Gefahr, lohnt gutes Spielen, gibt es eine Wahl? Die Regie bekommt Zahlen und die Minuten als Geschichte, probiert mit `try` bis zu drei Fassungen gegeneinander und schreibt messbare Erkenntnisse auf (`npm run learn`, `research/lessons.json`, nie aus Kundenspielen). Davor **wettet** die KI (`src/bets.ts`), an welchen Zahlen man den Spaß sehen wird. Geändert wird das Spiel, nie die Wette. Misst nur, was **nicht** Spaß machen kann.
+- **Vier Spiele aus je einem Satz (28. bis 30.12.):** in `engine/concepts/beweis/`, alle Kritiker „noch nicht“, geparkt. Menschen sind Roblox-Charaktere (`scripts/blocky.py`), Hände greifen zu (`player/hands`).
+- **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`, nie aus Kundenspielen). Davor wettet die KI (`src/bets.ts`): geändert wird das Spiel, nie die Wette.
 
 ## Offen beim Owner
 Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (drückt Lighthouse mobil auf rund 80).

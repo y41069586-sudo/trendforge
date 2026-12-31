@@ -36,7 +36,7 @@ const GENRESByLanguage = localized((de): Array<{ name: string; color: string; cu
   { name: "Simulator", color: "#3df2c9", cubes: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1]] },
 ]));
 
-export function IdeaBuilder({ live = false, asks = false, initial = "" }: { live?: boolean; asks?: boolean; initial?: string }) {
+export function IdeaBuilder({ live = false, asks = false, initial = "", update }: { live?: boolean; asks?: boolean; initial?: string; update?: string }) {
   const locale = useLanguage();
   const de = locale === "de";
   const STEPS = STEPSByLanguage[locale];
@@ -62,7 +62,7 @@ export function IdeaBuilder({ live = false, asks = false, initial = "" }: { live
     }
     title = title.replace(/(?: (?:and|or|with|the|a|an|to|in|on|of|und|oder|mit|im|in|auf|zu|ein|eine))+$/i, "");
     title = ask.answers.name?.own?.trim() || (ask.answers.name?.picks?.[0] && ask.trail.find((q) => q.id === "name")?.options.find((o) => o.id === ask.answers.name.picks![0])?.label) || title;
-    if (!(await begin({ title: title || (de ? "Dein Spiel" : "Your game"), text: ask.active ? ask.text : own }))) return;
+    if (!(await begin({ title: title || (de ? "Dein Spiel" : "Your game"), text: ask.active ? ask.text : own, update }))) return;
     // Stacked layout: bring the build into view.
     if (!window.matchMedia("(min-width: 1280px)").matches)
       requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -79,7 +79,8 @@ export function IdeaBuilder({ live = false, asks = false, initial = "" }: { live
         onSubmit={(e) => {
           e.preventDefault();
           if (!ok) return;
-          if (asks) void start();
+          // The questions are about a new game, a change to one says it all itself.
+          if (asks || update) void start();
           else ask.start(own);
         }}
         className="flex min-w-0 flex-col gap-8"
@@ -104,7 +105,7 @@ export function IdeaBuilder({ live = false, asks = false, initial = "" }: { live
               </Button>
             }
           />
-          <p role={refused ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", refused ? "font-semibold text-danger" : "text-subtle")}>{refused ?? (ok ? (de ? "Risebrick stellt dir noch ein paar Fragen, mit Vorschlägen zum Antippen." : "Risebrick asks a few questions next, with answers to pick from.") : (de ? "Ein Satz mit ein paar Wörtern reicht." : "One short sentence is enough."))}</p>
+          <p role={refused ? "alert" : undefined} className={cn("mt-2.5 text-[13.5px]", refused ? "font-semibold text-danger" : "text-subtle")}>{refused ?? (update ? (de ? "Sag, was an deinem Spiel anders werden soll." : "Say what should change about your game.") : ok ? (de ? "Risebrick stellt dir noch ein paar Fragen, mit Vorschlägen zum Antippen." : "Risebrick asks a few questions next, with answers to pick from.") : (de ? "Ein Satz mit ein paar Wörtern reicht." : "One short sentence is enough."))}</p>
         </section>
 
         <section>

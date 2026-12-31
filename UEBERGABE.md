@@ -1,8 +1,16 @@
-# Übergabe an die nächste Sitzung (30.12.2026)
+# Übergabe an die nächste Sitzung (31.12.2026)
 
 `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
 
-## Zuerst lesen: 1 von 10 (30.12., spät)
+## Zuerst lesen: der Entwickler (31.12.)
+Neue Vorgabe des Owners: **„STOP WORKING ON INDIVIDUAL GAMES“**. Gebaut wird der Entwickler, der dann Spiele baut. Keine Schaufenster-Spiele mehr, kein Nachbessern einzelner Spiele von Hand. Braucht ein Spiel einen Eingriff von uns, fehlt der Engine eine Fähigkeit.
+
+- **Fertig und im Kundenweg:** Ein Modell entwickelt das Spiel selbst (`src/developer.ts`, `src/workbench.ts`, `src/project.ts`, `src/deliver.ts`), mit Projektordner, 31 Werkzeugen, Notizbuch, Versionen, eigenen Bildern und einem Prüfer, der nicht mitgebaut hat. Beschreibung: `engine/README.md`, Kapitel „The developer“.
+- **„Update bauen“** öffnet das alte Projekt und ändert es. Dafür Migration `20261231000000_continue.sql`, noch auf keiner echten Datenbank.
+- **Bewiesen:** der Weg, mit einem von Hand geschriebenen Skript als Modell. **Nicht bewiesen:** ob ein echtes Modell damit gute Spiele baut, was es kostet und wie lange es dauert. Das zeigt erst ein bezahlter Lauf, den der Owner freigeben muss.
+- **Als Nächstes:** (1) Test-Katalog für den Entwickler mit zurückgehaltenen Aufgaben, (2) mehrere Gespräche gleichzeitig für große Spiele, (3) nach seinem Ja ein erster bezahlter Lauf mit festem Betrag, danach nur die Engine verbessern.
+
+## 1 von 10 (30.12., spät)
 Der Owner hat „Auge des Sturms“ (`concepts/beweis/pilot`) als Erstes unserer Spiele in Studio geöffnet: Fenster ging nicht weg, ins Flugzeug kam man nicht, gleich zu Beginn eine Wolke im Bild, alles tot. „Das ist wie ein Spiel auf Steam“, „Research komplett deep, erneuere dein komplettes Brain“, „Doors machst du erst, wenn du alles verstanden hast“. **Alle Spiele sind geparkt.**
 
 - **Befund:** Der Fehler lag in unseren eigenen Regeln. 61 von 95 Einträgen in `verdicts.json` handelten von Modellen und Einzelheiten, 6 von anderen Spielern. Einzelkritik war zu breit gemacht worden.

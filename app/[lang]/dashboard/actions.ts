@@ -36,7 +36,7 @@ export async function look(input: { idea: string; universe?: number }): Promise<
   }
 }
 
-export async function requestBuild(input: { key: string; text: string; title: string; mechanic?: string; de: boolean }): Promise<{ id?: string; error?: string }> {
+export async function requestBuild(input: { key: string; text: string; title: string; mechanic?: string; update?: string; de: boolean }): Promise<{ id?: string; error?: string }> {
   const { de } = input;
   const fail = (code: string) => ({ error: say(code, de) });
   if (!connected || typeof input.text !== "string" || typeof input.key !== "string") return fail("");
@@ -49,11 +49,19 @@ export async function requestBuild(input: { key: string; text: string; title: st
     prompt = mechanicPrompt(known.core_loop, prompt);
   }
   try {
-    const id = await rpc<string>(await userClient(), "request_generation", {
+    const db = await userClient();
+    // A change to a game of this customer. The row policy shows nobody else's.
+    let from: string | null = null;
+    if (input.update && UUID.test(input.update)) {
+      const { data } = await db.from("user_games").select("generation_id").eq("id", input.update).maybeSingle();
+      from = (data?.generation_id as string | null) ?? null;
+    }
+    const id = await rpc<string>(db, "request_generation", {
       p_key: input.key,
       p_prompt: prompt,
       p_theme: String(input.title).slice(0, 80) || "Roblox",
       p_mechanic: mechanic,
+      p_based_on: from,
     });
     revalidatePath("/[lang]/dashboard", "layout");
     return { id };

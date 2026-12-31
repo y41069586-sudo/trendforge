@@ -306,8 +306,13 @@ test(
         },
         // The engine does not believe it: a problem is still open.
         (heard) => {
-          assert.match(heard, /Open problem reaches/);
+          assert.match(heard, /no name yet[\s\S]*Open problem reaches/);
           return [
+            [
+              "edit_file",
+              { path: "game.json", old: "Untitled", new: "It Feels Steps" },
+            ],
+            ["check", { stage: "full", why: "it has a name" }],
             [
               "problem",
               {
@@ -402,7 +407,7 @@ test(
     assert.match(said[2], /Works\/Listener\.Mood: asleep to hunting/);
     assert.match(said[2], /Ann\.Tremor/);
     const versions = project.book.versions.map((v) => v.green);
-    assert.deepEqual(versions, [false, true, true]);
+    assert.deepEqual(versions, [false, true, true, true]);
     assert.equal(project.best!.digest, project.digest);
     // Thoughts go back as they came, and the history only ever grows.
     const turns = asked

@@ -33,7 +33,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
   try {
     if (action === "claim") {
       const job = await rpc<Job | null>(db, "claim_generation", { p_worker: worker });
-      return json({ job: job && { id: job.id, theme: job.theme, prompt: job.mechanic ? mechanicPrompt(job.mechanic.core_loop, job.prompt) : job.prompt } });
+      if (!job) return json({ job });
+      // A change to an earlier game: the engine gets the project it was made from.
+      const from = await rpc<string | null>(db, "project_path", { p_id: job.id, p_worker: worker });
+      const store = db.storage.from("builds");
+      const project = from && (await store.exists(from)).data ? (await store.createSignedUrl(from, 600)).data?.signedUrl : undefined;
+      return json({
+        job: {
+          id: job.id,
+          theme: job.theme,
+          prompt: job.mechanic ? mechanicPrompt(job.mechanic.core_loop, job.prompt) : job.prompt,
+          ...(from ? { change: true, project } : {}),
+        },
+      });
     }
     if (action === "report") {
       const go = await rpc<boolean>(db, "report_generation", { p_id: id, p_worker: worker, p_stage: String(body.stage ?? ""), p_progress: Math.round(num(body.progress)) });
@@ -50,8 +62,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
     const path = wantsFile ? await rpc<string | null>(db, "build_path", { p_id: id, p_worker: worker }) : null;
     if (wantsFile && !path) return json({ error: "Not your build" }, 409);
     if (action === "upload") {
-      const { data, error } = await db.storage.from("builds").createSignedUploadUrl(path!, { upsert: true });
-      return error ? json({ error: "Storage failed" }, 502) : json({ url: data.signedUrl });
+      const store = db.storage.from("builds");
+      const { data, error } = await store.createSignedUploadUrl(path!, { upsert: true });
+      if (error) return json({ error: "Storage failed" }, 502);
+      // Next to the game, so a later order can go on with it. Never linked for anybody.
+      const project = body.project === true ? await store.createSignedUploadUrl(path!.replace(/[^/]+$/, "project.json"), { upsert: true }) : undefined;
+      return json({ url: data.signedUrl, project: project?.data?.signedUrl });
     }
     if (action === "finish") {
       const ok = body.ok === true;

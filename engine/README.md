@@ -79,6 +79,42 @@ Examples:
 - `examples/tycoon.json` (Prism Works) and `examples/flight.json` (Tangerine Runway) are unedited output of the local world compiler plus test limits, not hand-built scenes. Plots are production lines: each of seven upgrades adds another machine that visibly changes the goods. Flights carry cargo between two fields and pay for gentle landings. Persistence needs a separate published test experience with Studio API access.
 - `vehicle/flights` is checked in the emulator with ground contact but without flight physics. Handling, take-off distance and network ownership need Studio.
 
+## The developer: one model makes the whole game
+
+With a model, a customer's order is no longer filled into a fixed row of roles. `src/deliver.ts` opens a project and hands it to one model that decides every next step itself (`src/developer.ts`). The planner, the library and the gates are tools it may use, not the limit of what it can make.
+
+```
+order → reads real games, asks the customer → project
+      → look, plan, write, run, watch, judge, repair … (as long as the budget allows)
+      → finish: checks green, every wish proven, played, seen by a reviewer who did not build it
+      → game.rbxlx + project.json, kept for the next wish
+```
+
+- **Project** (`src/project.ts`): files, vision, tasks, decisions, problems with every attempt, criteria with proof, versions, conversation. Stored after every turn, so an interrupted build goes on where it stopped. `pack()` makes one file of it, stored privately next to the game.
+- **Tools** (`src/workbench.ts`): read, search and change files, `connections` (who writes and who reads which event or attribute), `check`, `play` with pictures, `test_players`, `versions`, `compare`, `restore`, Roblox API and docs, the library, `knowledge`, `ideas`, `study_games`, `engine_draft`, `add_ability`, `finish`. The model never gets a shell, a key or a free line to the internet, only search words go out through `study_games`. Its Luau runs in Lune without the keys of the engine.
+- **Finish is refused** while checks fail, a wish has no proof, a blocking problem is open or the game has no name. Then a second conversation judges files and pictures and knows nothing of the reasons of the first. After four rejections it is a draft with its flaws listed.
+- **New mechanics** are written as own modules (`modules/server|client|shared`) with own scenarios. No library block has to exist for them.
+- **Long work**: near the end of its context a new shift starts from the notebook, not from a summary somebody else wrote.
+- **Money**: one purse per order (`src/meter.ts`). Every request is reserved at its highest price before it is sent. An interrupted order goes on with what was already spent.
+
+| Variable | Meaning |
+|---|---|
+| `RISEBRICK_JOB_USD` | most a customer build may cost. Default 0: no model, the planner builds |
+| `RISEBRICK_JOB_TOKENS`, `RISEBRICK_JOB_HOURS` | further limits, default 5,000,000 and 4 |
+| `RISEBRICK_BUILDER=blueprint` | the old way with fixed roles |
+| `RISEBRICK_CACHE=1` | required for the developer. Without it every turn pays the whole conversation again |
+| `RISEBRICK_EYES=0` | no pictures. The game is then handed over as a draft |
+
+By hand: `node src/deliver.ts <folder> "<sentence>" --usd 20`, later `node src/deliver.ts <folder> --wish "make it faster" --usd 5`.
+
+**What is proven and what is not.** `src/deliver.test.ts` takes an order through the real worker, the real job and the real checks, takes the machine down in between and continues weeks later with a wish. The model in it is a script written by hand (`fixtures/developer/model.ts`). That proves the way, not how good the decisions of a real model are. No paid run has happened. Time, cost, completion rate and quality are unknown. Checks run in a simulated Roblox, not in Studio.
+
+**Expected cost, arithmetic and no measurement.** 150 turns with 150,000 tokens of conversation on average, 300,000 new tokens and 250,000 tokens of answers, at $4 in, $20 out, $5 cache write and $0.20 cache read per million: 4.50 + 1.50 + 5.00 = about $11. Without the cache the same work would read for $90.
+
+**Measuring it.** `node src/trial.ts` lists 12 open tasks, `--holdout` the 8 kept back (`research/trials.json`). With `--usd` and a paid model each goes the way of a customer with nothing but its prompt. `trial.json` notes what was finished, proven, written, spent, and the engine it ran on. Scripted runs never count, a rating only comes from a person. Nothing has been measured yet.
+
+**Left out on purpose.** Automatic change to another model when one refuses: its price is not in our reservation. A refusal is told to the model once, then the order ends as a draft.
+
 ## Commands
 
 Use Rojo 7.7.1, Selene 0.33, Lune 0.11.2, Node 22.18+ and luau-lsp. For the additional offline type gate, download [Roblox type definitions](https://github.com/JohnnyMorganz/luau-lsp/blob/main/scripts/globalTypes.d.luau) and set `RISEBRICK_TYPES` to the absolute file path. Without it, legacy commands skip the type gate. This checks runtime scripts and building blocks, excluding the Lune test harness. The signatures are supplementary to the Roblox API dump.

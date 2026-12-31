@@ -125,7 +125,7 @@ export const Request = z
     twist: z.string().trim().min(5).max(500).optional(),
     budgetUsd: z.number().min(0).max(1000).default(0),
     maxHours: z.number().positive().max(24).default(4),
-    maxTokens: z.int().min(0).max(2000000).default(200000),
+    maxTokens: z.int().min(0).max(100_000_000).default(200000),
     repairs: z.int().min(0).max(5).default(2),
   })
   .strict()

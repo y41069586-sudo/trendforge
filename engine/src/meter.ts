@@ -1,9 +1,23 @@
-import { appendFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { converse } from "./agents.ts";
 import { Rejected, type Completion, type Model } from "./llm.ts";
 import { workspace } from "./tools.ts";
 
+export type Bill = {
+  usd: number;
+  input: number;
+  output: number;
+  calls: number;
+  unconfirmedUsd: number;
+  /** Read again from the store of the service, part of input. */
+  cached: number;
+};
 /** cached: how much of it the service still had, it is not new work. */
 type Known = { bytes: number; tokens: number; cached?: number };
 /**
@@ -19,16 +33,24 @@ export function meter(
     maxTokens: number;
     minutes: number;
     onAsk?: (agent: string) => void;
+    /** Told after every bill what it all cost so far. */
+    onCost?: (cost: Bill) => void;
+    /** Goes on counting where an interrupted run of the same order stopped. */
+    resume?: boolean;
   },
 ) {
   const end = Date.now() + o.minutes * 60_000;
-  const cost = {
+  const book = join(o.dir, "cost.json");
+  const cost: Bill = {
     usd: 0,
     input: 0,
     output: 0,
     calls: 0,
     unconfirmedUsd: 0,
     cached: 0,
+    ...(o.resume && existsSync(book)
+      ? JSON.parse(readFileSync(book, "utf8"))
+      : {}),
   };
   /**
    * A long conversation is sent again with every turn. What the service still
@@ -41,7 +63,8 @@ export function meter(
   const signal = () => AbortSignal.timeout(Math.max(1, end - Date.now()));
   const note = (event: Record<string, unknown>) => {
     appendFileSync(join(o.dir, "calls.jsonl"), JSON.stringify(event) + "\n");
-    writeFileSync(join(o.dir, "cost.json"), JSON.stringify(cost, null, 2));
+    writeFileSync(book, JSON.stringify(cost, null, 2));
+    o.onCost?.(cost);
   };
   /** Sends one request. known: what this conversation was billed for the last time. */
   async function send(

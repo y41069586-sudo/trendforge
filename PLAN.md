@@ -47,8 +47,9 @@ Der Owner will die beste Web-App der Welt, mit der erwachsene Entwickler Roblox-
 | Kein Spiel wurde je in Roblox Studio gesehen | Physik, Aussehen, Ton, Handy-Leistung und Spielgefühl sind unbekannt |
 | Die KI entwirft nicht, sobald die Wortregeln greifen | Spiele wirken zusammengesetzt statt ausgedacht |
 | Alles besteht aus selbst gebauten Formen | Sieht schnell nach Blöcken aus |
+| Der eigenständige Entwickler lief nur mit einem Skript statt einem Modell | Ob seine Entscheidungen gut sind, weiß niemand |
 | Kein bezahlter KI-Lauf | Echte Kosten, Dauer und Qualität sind unbekannt |
-| Änderungen in eigenen Worten gehen in der Engine (Etappe 3), noch nicht auf der Website | Ein Kunde kann es noch nicht selbst benutzen |
+| Änderungen in eigenen Worten gehen auf der Website über „Update bauen“, brauchen aber ein Modell | Ohne bezahlten Lauf hat das noch kein Kunde benutzt |
 | Nur 42 % der 500 Hauptspiele sind ohne Modell planbar | Es fehlen vor allem Kämpfen, Verfolgen, Treffpunkte, Verstecken |
 | Supabase, Stripe, Google, Roblox-Login nicht angeschlossen | Kein Kunde kann etwas kaufen oder bauen |
 | Keine echten Spieler, keine Zahlen | Niemand weiß, ob ein Spiel gefällt |
@@ -72,6 +73,8 @@ Der Owner will die beste Web-App der Welt, mit der erwachsene Entwickler Roblox-
 ---
 
 ## 4 Reihenfolge
+
+**Vorrang seit 31.12.:** der eigenständige Entwickler (`engine/README.md`, „The developer“). Er ersetzt im bezahlten Weg die festen Rollen der Etappen 1, 2 und 4 und bringt Etappe 3 („Änderungen in eigenen Worten“) über „Update bauen“ auf die Website. Offen: ein bezahlter Lauf (Etappe 9).
 
 | Etappe | Was | Braucht Studio-PC | Braucht Geld oder Konten |
 |---|---|---|---|
