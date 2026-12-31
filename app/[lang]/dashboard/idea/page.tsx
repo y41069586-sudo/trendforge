@@ -1,11 +1,9 @@
 import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BuildSteps } from "@/components/dashboard/BuildSteps";
 import { IdeaBuilder } from "@/components/dashboard/IdeaBuilder";
 import { getBuilds, getCredits, getGames } from "@/lib/backend/account";
 import { connected, engineAsks } from "@/lib/backend/server";
-import { PageHeader } from "@/components/dashboard/PageHeader";
 import { longestIdea } from "@/lib/config";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,23 +28,10 @@ async function Builder({ search }: { search: PageProps<"/[lang]/dashboard/idea">
   return <IdeaBuilder live asks={engineAsks} credits={credits} update={item && update} initial={[old, ...wishes.map((w) => `${w}.`)].filter(Boolean).join("\n").slice(0, longestIdea)} />;
 }
 
-export default async function IdeaPage({ searchParams }: PageProps<"/[lang]/dashboard/idea">) {
-  const locale = await getLanguage();
-  const de = locale === "de";
+export default function IdeaPage({ searchParams }: PageProps<"/[lang]/dashboard/idea">) {
   return (
-    <>
-      <BuildSteps steps={[(de ? "Idee beschreiben" : "Describe your idea"), (de ? "Bauen" : "Build")]} current={0} className="mb-7" />
-      <PageHeader
-        title={
-          <>
-            {de ? "Ein Satz reicht für" : "One sentence is all it takes to build"} <span className="text-accent">{de ? "dein Spiel" : "your game"}</span>
-          </>
-        }
-        sub={de ? "Horror mit Story, Tycoon, Obby, Flugzeuge oder etwas ganz Neues. Risebrick baut es, testet es und zeigt es dir, bevor es live geht." : "Story-driven horror, a tycoon, an obby, planes or something entirely new. Risebrick builds it, tests it and shows it to you before it goes live."}
-      />
-      <Suspense fallback={<div className="card-game h-[560px] rounded-[20px]" />}>
-        <Builder search={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<div className="h-[560px]" />}>
+      <Builder search={searchParams} />
+    </Suspense>
   );
 }

@@ -4,16 +4,16 @@ import { useLanguage } from "@/lib/use-language";
 import type { Credits } from "@/lib/types";
 import { formatNumber } from "@/lib/utils";
 
-/** The most a build may cost. Stands above every way to start one, so nobody pays without having said a number. */
+/** The most a build may cost. Stands next to every way to start one, so nobody pays without having said a number. */
 export function BuildBudget({ credits: c, change, value, onChange }: { credits: Credits; change: boolean; value: string; onChange: (v: string) => void }) {
   const locale = useLanguage();
   const de = locale === "de";
   const count = formatNumber[locale];
   const usual = change ? c.usual.change : c.usual.build;
   return (
-    <section className="tile-dark mb-7 !rounded-[16px] p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
-        <label htmlFor="budget" className="text-display text-[1.05rem] font-black text-fg">
+    <section className="mt-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+        <label htmlFor="budget" className="text-[16px] font-semibold text-fg">
           {de ? "So viele Credits darf der Bau höchstens nutzen" : "The most credits this build may use"}
         </label>
         <input
@@ -26,10 +26,10 @@ export function BuildBudget({ credits: c, change, value, onChange }: { credits: 
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby="budget-more"
-          className="input-game w-[132px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none px-3.5 py-2 text-right text-[16px] font-semibold text-fg tabular-nums"
+          className="input-game w-[112px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none px-3.5 py-2 text-right text-[16px] font-semibold text-fg tabular-nums"
         />
       </div>
-      <p id="budget-more" className="mt-2.5 text-[13.5px] leading-relaxed text-muted">
+      <p id="budget-more" className="mt-2.5 max-w-[60ch] text-[14px] leading-relaxed text-muted">
         {de ? `Frei sind ${count(c.available)}. Mindestens ${count(c.least)}. ` : `${count(c.available)} available. At least ${count(c.least)}. `}
         {usual
           ? de

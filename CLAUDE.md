@@ -122,7 +122,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Themes:** Die erste Welt baut sich beim Reinscrollen aus fallenden Blöcken, danach automatischer Wechsel. Jedes Render nur einmal pro Seite, immer als „Illustration“ markiert.
 - **Montags-Ansage:** links Überschrift und 3 Schritte, rechts ein stehendes, realistisches Handy ohne Hersteller-Logo, mit „Beispiel“.
 - **Warteliste überall:** Hero, Leiste `WaitlistDock`, Abschnitt unten, Nav-Knopf „Warteliste beitreten“. „Anmelden“ ist aus Nav und Footer raus, bis es echte Konten gibt (`/login` existiert).
-- **Dashboard:** gleicher Spiel-Look. Menü Start / Bauen (Aus Trend bauen, Eigene Idee) / Verwalten (Meine Spiele, Abo), mobil Tab-Leiste unten. Zwei Wege-Karten in Schleife (Wechsel langsam, Pause kurz). Beispiele tippen sich selbst ins leere Feld, keine Vorschlags-Chips. Ein Eingabefeld im Composer-Stil, beim Bauen fällt die Welt Block für Block ins Bild. Die Zeit 8:42 ist Demo, nie echte Dauer.
+- **Dashboard:** gleicher Spiel-Look. Menü Start / Bauen (Aus Trend bauen, Eigene Idee) / Verwalten (Meine Spiele, Abo), mobil Tab-Leiste unten. Zwei Wege-Karten in Schleife (Wechsel langsam, Pause kurz). Beispiele tippen sich selbst ins leere Feld, keine Vorschlags-Chips. Gebaut wird auf einer 3D-Bühne ohne Kästen (`stage/`), Welt wächst mit. Die Zeit 8:42 ist Demo, nie echte Dauer.
 - Echte Spiele kommen später als eigene Sektion, zusammen mit echten Wachstumszahlen im Ticker.
 
 **Verworfen, nicht wiederbringen**

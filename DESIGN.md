@@ -48,7 +48,7 @@ Everything is a solid block with a **hard bottom edge** (box-shadow `0 Npx 0 <da
 - **Buttons** (`components/ui/Button`): `.btn-game` (lime face, 5px green edge, lifts on hover, sinks to 1px when pressed) and `.btn-game-dark` (slate face, black edge). Radius 14px, Montserrat extrabold. Toggles and tabs use the same two classes (selected = lime).
 - **Static minis inside visuals:** `.btn-mini` (small lime key, 3px edge: "Bauen", rank tags, badges, the open FAQ toggle) and `.tile-dark` (small slate tile, 3px edge: prompt bars, ticker items, HUD counter).
 - **Bricks:** `.brick` = lime 1×2 brick with two studs (step numbers). Isometric blocks from `components/blocks/iso.tsx` (`BlockPile` for the plan icons: one brick per active game). Brick colours (grey, blue, lime) are decoration only.
-- **Inputs and app surfaces:** `.input-game` = sunken field (12px radius, inset top shadow, lime focus ring) for every text input and textarea in the dashboard and auth. `.dash-plate` = faint stud baseplate behind dashboard and auth pages. Verdicts always come from `components/dashboard/verdict.ts` (Einstellen stays grey).
+- **Inputs and app surfaces:** `.input-game` = sunken field (12px radius, inset top shadow, lime focus ring) for every text input and textarea in the dashboard and auth. `.dash-plate` = faint stud baseplate behind the auth and waitlist pages. Verdicts always come from `components/dashboard/verdict.ts` (Einstellen stays grey). The builder field is its own solid slab, `.composer`.
 - **Inputs:** sunken (inset dark top shadow), 12px radius. Checkbox = chunky 20px square.
 - `.pill-glass` is now a 12px tile (small labels like "Illustration"). `rounded-full` only for glows, chart dots, the phone and spinners.
 - Glows only as `box-shadow` or static gradients, never `filter: blur()`/`drop-shadow`/`backdrop-filter` on anything animated, sticky or inside the ticker.
@@ -90,7 +90,7 @@ Moved here from the project log in `CLAUDE.md`. What the owner rejected is liste
 
 **Sections**
 - Step cards play small loops once in view (`InView` sets `data-inview`, CSS `.iv-*`). Step 3 shows the three verdicts with "Updaten" active.
-- Themes: the field is dark at first, then the first world is built from falling blocks. Later it switches every 8 s with a loading bar in the active tab, paused on hover, focus and off screen. Each switch types the prompt, presses "Bauen" and drops the world in, bottom row first (`components/blocks/tiles.ts`, shared with the dashboard). With reduced motion nothing switches by itself.
+- Themes: the field is dark at first, then the first world is built from falling blocks. Later it switches every 8 s with a loading bar in the active tab, paused on hover, focus and off screen. Each switch types the prompt, presses "Bauen" and drops the world in, bottom row first (`components/blocks/tiles.ts`). With reduced motion nothing switches by itself.
 - Monday section (`DashboardPreview`): daily measuring → Monday, 9 o'clock → one clear verdict with one short sentence each, next to one standing phone (`PhoneLockScreen`).
 - Pricing looks like a shop with block icons, one plan is highlighted. The FAQ animates its height, the only exception to transform/opacity.
 - Waitlist: the hero has the short form (`WaitlistQuick`). `WaitlistDock` appears at the bottom while scrolling, hides over the hero form, `#warteliste` and the footer, opens the form on click and can be closed. The nav button focuses the hero field at the top of the page, elsewhere it opens the dock. "Signed up" is shared per tab (`lib/waitlist-ui.ts`).
@@ -100,8 +100,11 @@ Moved here from the project log in `CLAUDE.md`. What the owner rejected is liste
 **Dashboard**
 - Start asks "Was baust du heute?" with two way cards and the rows of the user's games. The trend carousel moves up one row every 1.5 s and glides for 0.9 s (Owner: slow change, short pause). The idea card types an idea, presses "Bauen", fills the bar and clears the text. Both pause off screen.
 - Trends is a ranked list with "Nur bereit" on by default and the button "Daraus bauen", leading to `/dashboard/generate?mechanic=`.
-- `TrendBuilder`: small bar with the original ("Wechseln"), the required question "Was ist dein Dreh?", one panel "Bleibt: die Mechanik" and "Wird neu", a note about the similarity check. `IdeaBuilder`: one sentence and genre tiles. Both use one composer field (`TypingField` with counter, "Vorschlag" and "Bauen" inside).
-- `BuildPanel` is a stage: the world is dimmed when idle, changes while typing and is built block by block, with timer, current step and brick progress. "Fertig gebaut" at the end.
+- Building a game happens on one **stage** (`components/dashboard/stage`), not in boxes: the title, the player on an empty black plate, and the one thing to do right now. Owner rejected two columns of cards ("AI slop") and a still picture in a frame ("tot").
+- The stage is live 3D (`scene.ts`, three.js, loaded after the page; figure from `scripts/art/player.py`). It answers the person: he looks at the pointer, each key sends a lime wave through the studs, a click lands where it hits. While a build runs, bricks rise around him as far as the build really is; when it is done he jumps. It never stands for the customer's game.
+- Moods: `idle` (centred, field at the bottom), `ask` (questions left on plain black, player right, hidden on phones), `build` and `done` (slab at the bottom). Text never lies on the studs: it is on black or on the slab (`.composer`, `SLAB`).
+- One lime light from behind, one cold edge, one neutral lamp. No bloom, no blur. With reduced motion one still picture, without WebGL plain black, on slow machines a lower resolution.
+- `TrendBuilder`: the original small above the title ("Wechseln"), "Was ist dein Dreh?", what stays and what is new behind one line. `IdeaBuilder`: one sentence, genre as a quiet select in the field. `BuildPanel`: current step, time, thin bar, then the file.
 - My games: numbers and chart on the left, the Monday verdict on the right. Billing: plan panel with brick slots and shop cards.
 
 ## Checks

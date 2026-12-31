@@ -15,12 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardLayout({ children }: LayoutProps<"/[lang]/dashboard">) {
   const locale = await getLanguage();
   return (
-    <div className="relative flex min-h-dvh flex-col lg:flex-row">
-      {/* One static backdrop: a lime light pool and a faint studded baseplate. */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(52rem_30rem_at_78%_-6rem,rgb(166_255_77/0.075),transparent_70%),radial-gradient(40rem_26rem_at_10%_110%,rgb(61_242_201/0.04),transparent_70%)]" />
-        <div className="dash-plate absolute inset-0" />
-      </div>
+    <div className="relative isolate flex min-h-dvh flex-col lg:flex-row">
       {/* The account streams in. In demo mode there is nothing to wait for. */}
       <Suspense fallback={<Sidebar planName="–" activeGames={0} gameLimit={0} />}>
         <AccountSidebar locale={locale} />

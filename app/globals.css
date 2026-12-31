@@ -297,14 +297,25 @@ html.lenis body {
     border-color: rgb(166 255 77 / 0.6);
     box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35), 0 0 0 4px rgb(166 255 77 / 0.1);
   }
-  /* Composer: the field holds its own action bar; focus lights the whole box. */
+  /* Composer: the one field of a page, a solid slab that lights up at its edge. */
+  .composer {
+    border-radius: 22px;
+    background: #16191e;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.09),
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 30px 60px -24px rgb(0 0 0 / 0.9);
+    transition: box-shadow 200ms ease-out;
+  }
   .composer:focus-within {
-    border-color: rgb(166 255 77 / 0.6);
-    box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35), 0 0 0 4px rgb(166 255 77 / 0.1);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(166 255 77 / 0.75),
+      0 0 0 5px rgb(166 255 77 / 0.1),
+      0 30px 60px -24px rgb(0 0 0 / 0.9);
   }
   .composer-invalid,
   .composer-invalid:focus-within {
-    border-color: rgb(255 92 108 / 0.55);
+    box-shadow: inset 0 0 0 1.5px rgb(255 92 108 / 0.7);
   }
 
   /* Dashboard backdrop: the landing's baseplate, fainter and fading out

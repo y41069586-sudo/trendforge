@@ -33,7 +33,8 @@ export function BuildList({ builds, publish }: { builds: Build[]; publish: boole
       {/* Questions for whoever closed the page while the build was asking */}
       {rows.map((b) => b.talk && (
         <div key={b.id} className="mb-6 max-w-[720px]">
-          <TalkPanel build={b} idea={b.prompt.split("\n")[0]} />
+          <p className="mb-3 line-clamp-2 text-[15px] leading-relaxed text-muted">{b.prompt.split("\n")[0]}</p>
+          <TalkPanel build={b} />
         </div>
       ))}
       <ul className="card-game divide-y divide-white/[0.06] overflow-hidden rounded-[18px]">

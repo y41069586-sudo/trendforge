@@ -272,10 +272,11 @@ test("the engine works through the guard and stops where it says stop", async (t
     (async () => {
       for (; done < 100; done++) await purse.ask("muse", { n: done });
     })(),
-    /budget exhausted/,
+    /the account at the service has no money left/,
   );
   assert.ok(done > 0 && done < 100);
-  assert.equal(purse.dry(), "money");
+  // The guard is our limit, not the one of the customer.
+  assert.equal(purse.dry(), "stopped");
   assert.equal(purse.cost.unconfirmedUsd, 0);
   assert.ok(g.state().spent <= 0.7);
   // Both books say the same.

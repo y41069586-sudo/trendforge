@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function GeneratePage() {
   return (
-    <Suspense fallback={<div className="card-game h-[560px] rounded-[20px]" />}>
+    <Suspense fallback={<div className="h-[560px]" />}>
       <Generate />
     </Suspense>
   );
