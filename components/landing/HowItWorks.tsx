@@ -57,7 +57,7 @@ export async function HowItWorks() {
                     return (
                       <div
                         key={r.game.universe_id}
-                        className="iv-fan absolute top-8 left-1/2 aspect-video w-[62%] overflow-hidden rounded-[12px] border border-white/15 shadow-[0_20px_40px_-15px_rgb(0_0_0/0.9)]"
+                        className="iv-fan absolute top-8 left-1/2 aspect-video w-[62%] overflow-hidden rounded-[12px] border border-white/15 bg-bg shadow-[0_20px_40px_-15px_rgb(20_50_4/0.45)]"
                         style={
                           {
                             transform: to,

@@ -12,9 +12,6 @@ import { Honeypot } from "@/components/landing/Honeypot";
 import type { PlanId } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { IconCheck } from "@/components/ui/icons";
-import Image from "next/image";
-import { art } from "@/lib/config";
-import heroWorld from "@/public/hero-world.jpg";
 
 export function Waitlist() {
   const locale = useLanguage();
@@ -50,14 +47,7 @@ export function Waitlist() {
 
   return (
     <section id="warteliste" className="relative px-5 py-16 sm:px-8 sm:py-24">
-      <div className="card-game card-game-accent relative mx-auto max-w-6xl overflow-hidden !rounded-[28px]">
-        {/* Closing scene: the same blocky world as the hero, so the page ends where it began */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <Image src={art.finale ?? heroWorld} alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className={cn("object-cover", art.finale ? "object-[60%_40%]" : "object-[70%_60%]")} />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(8_10_12/0.9)_0%,rgb(8_10_12/0.6)_35%,rgb(8_10_12/0.15)_65%,rgb(8_10_12/0.05)_100%)] max-lg:bg-[linear-gradient(180deg,rgb(8_10_12/0.78)_0%,rgb(8_10_12/0.6)_50%,rgb(8_10_12/0.35)_100%)]" />
-          <div className="absolute -bottom-32 -left-32 h-[28rem] w-[40rem] bg-[radial-gradient(closest-side,rgb(166_255_77/0.16),transparent)]" />
-        </div>
-
+      <div className="lime-slab relative mx-auto max-w-6xl">
         <div className="relative grid gap-12 p-7 sm:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 lg:p-16">
           <div className="flex flex-col justify-center">
             <h2 className="text-display text-[2.5rem] leading-[1.04] font-bold text-fg text-balance sm:text-[3.6rem]">{de ? "Sei beim" : "Join us at"} <span className="text-accent">{de ? "Start" : "launch"}</span>{de && " dabei"}</h2>
@@ -67,14 +57,14 @@ export function Waitlist() {
             <ul className="mt-8 flex flex-col gap-3 text-[14.5px] text-fg-2">
               {[(de ? "Kostenlos und unverbindlich" : "Free to join. No commitment."), (de ? `Jährlich zahlen und ${YEARLY_DISCOUNT_PERCENT} % sparen` : `Pay yearly and save ${YEARLY_DISCOUNT_PERCENT}%`), (de ? "Nur für Entwickler ab 18 Jahren" : "For developers aged 18 and up")].map((t) => (
                 <li key={t} className="flex items-center gap-3">
-                  <IconCheck className="text-accent" />
+                  <IconCheck className="text-[#1d5407]" />
                   {t}
                 </li>
               ))}
             </ul>
           </div>
 
-        <div className="rounded-[22px] border border-white/12 bg-[#0d1013]/85 p-6 text-left shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)] backdrop-blur-xl sm:p-7">
+        <div className="on-light rounded-[22px] p-6 text-left shadow-[0_6px_0_#3f8a12,0_30px_50px_-26px_rgb(30_70_6/0.6)] sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             {joined ? (
               <m.div
@@ -112,7 +102,7 @@ export function Waitlist() {
                     placeholder={de ? "du@studio.dev" : "you@studio.dev"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-12 rounded-[12px] border-[1.5px] border-line-strong bg-black/40 px-5 shadow-[inset_0_3px_0_rgb(0_0_0/0.35)] text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
+                    className="h-12 rounded-[12px] border-[1.5px] border-line-strong bg-(--well) px-5 text-[15px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60"
                   />
                 </div>
                 <fieldset className="flex flex-col gap-2">
@@ -126,7 +116,7 @@ export function Waitlist() {
                         aria-pressed={plan === p.id}
                         className={cn(
                           "text-display whitespace-nowrap rounded-[12px] px-1.5 py-2.5 text-[13.5px] font-extrabold",
-                          plan === p.id ? "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404]" : "btn-game-dark border-[1.5px] border-white/12 bg-[linear-gradient(180deg,#20252c,#171a20)] text-muted hover:text-fg",
+                          plan === p.id ? "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404]" : "btn-game-dark border-[1.5px] border-white/12 bg-(image:--key) text-muted hover:text-fg",
                         )}
                       >
                         {p.id === "founding" ? <><span className="sm:hidden">Founding</span><span className="max-sm:hidden">{p.name}</span></> : p.name}

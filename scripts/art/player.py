@@ -102,10 +102,26 @@ block((1.2, 0.42, 0.8), (0, 0.62, 1.68), CLOTH, torso, 0.18)
 for x, drop in ((-0.2, 0.1), (0.2, 0)):
     tin(0.032, 0.62 + drop, (x, -0.535, 1.57 - drop / 2), LIME, torso, 0.008, sides=12)
     tin(0.052, 0.13, (x, -0.535, 1.22 - drop), WHITE, torso, 0.015, sides=14)
-# Own sign on the chest: the three steps of the logo.
-for i in range(3):
-    h = 0.09 + i * 0.075
-    block((0.1, 0.02, h), (0.52 + i * 0.125, -0.505, 1.28 + h / 2), LIME, torso, 0)
+# Own sign on the chest: the Risebrick mark, same measures as components/ui/mark.ts.
+SIGN = 0.0029
+
+
+def sign(x, y, w, h, m):
+    block((w * SIGN, 0.03, h * SIGN), (0.6 + (x + w / 2 - 52) * SIGN, -0.505, 1.42 - (y + h / 2 - 24) * SIGN), m, torso, 0)
+
+
+for y in range(-23, 93, 23):
+    sign(1.3, y + 1.3, 37.4, 20.4, LIME)
+for x, y, w, studs in ((40, 0, 60, (40, 60, 80)), (80, 23, 40, (100,)), (40, 46, 60, (40, 60)), (60, 69, 40, ()), (80, 92, 40, (100,))):
+    sign(x + 1.3, y + 1.3, w - 2.6, 20.4, WHITE)
+    for stud in studs:
+        sign(stud + 4.4, y - 4.8, 11.2, 6.1, WHITE)
+tip = [(0.6 + (x - 52) * SIGN, 1.42 - (y - 24) * SIGN) for x, y in ((20, -71), (-18, -22), (58, -22))]
+arrow = bpy.data.meshes.new("arrow")
+arrow.from_pydata([(x, y, z) for y in (-0.52, -0.49) for x, z in tip], [], [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)])
+arrow = bpy.data.objects.new("arrow", arrow)
+sc.collection.objects.link(arrow)
+dress(arrow, LIME, torso)
 for name, side in (("L", 1), ("R", -1)):
     leg = joint("leg" + name, (side * 0.5, 0, 2), root)
     block((0.97, 0.97, 1.5), (0, 0, -0.75), PANTS, leg, 0.07)

@@ -3,9 +3,9 @@
 import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
-import { BrickIcon } from "@/components/blocks/iso";
 import { Button } from "@/components/ui/Button";
 import { IconClose } from "@/components/ui/icons";
+import { LogoMark } from "@/components/ui/Logo";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { onJoined, onWaitlistOpen, useJoined } from "@/lib/waitlist-ui";
 import { WaitlistQuick } from "./WaitlistQuick";
@@ -106,7 +106,7 @@ export function WaitlistDock() {
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 sm:inset-x-5"
         >
-          <div className="card-game card-game-accent mx-auto max-w-[48rem] !rounded-[18px] !bg-[linear-gradient(180deg,#1a1f25,#12151a)] p-2.5 sm:p-3">
+          <div className="card-game card-game-accent mx-auto max-w-[48rem] !rounded-[18px] !bg-(image:--slab) p-2.5 sm:p-3">
             {expanded ? (
               <div className="relative p-2 sm:p-3">
                 <div className="mb-4 flex items-start justify-between gap-4 pr-1">
@@ -131,7 +131,7 @@ export function WaitlistDock() {
               </div>
             ) : (
               <div className="flex items-center gap-3 pl-1.5 sm:gap-4 sm:pl-2">
-                <BrickIcon className="hidden h-[18px] w-7 shrink-0 text-accent sm:block" />
+                <LogoMark className="hidden h-8 sm:block" />
                 <p className="min-w-0 flex-1 text-[14px] leading-snug text-fg-2">
                   <span className="text-display font-extrabold text-fg">
                     {de ? "Risebrick startet bald." : "Risebrick is launching soon."}

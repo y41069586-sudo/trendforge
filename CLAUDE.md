@@ -115,10 +115,10 @@ Jahrespreise sind feste runde Beträge, durch 12 teilbar, mindestens 16 % unter 
 Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN.md`.
 
 **Entscheidungen des Owners**
-- „Soll einfach, schön, minimalistisch sein“, clean, smooth, wenig Text, nichts, das „nach KI“ aussieht. Trotzdem Wow und „krassen Roblox-Vibe“: Spiel-UI mit harten Unterkanten, Noppen, Ziegeln, durchgehend dunkler Hintergrund, Lime. Kein Roblox-Logo, keine Builder Sans, nichts, das nach offizieller Partnerschaft aussieht.
+- „Soll einfach, schön, minimalistisch sein“, clean, smooth, wenig Text, nichts, das „nach KI“ aussieht. Trotzdem Wow und „krassen Roblox-Vibe“: Spiel-UI mit harten Unterkanten, Noppen, Ziegeln, Lime. **Landing weiß-grün mit lebendigem Raster, App schwarz, überall das echte R-Logo (Owner, 31.12.).** Kein Roblox-Logo, keine Builder Sans, nichts, das nach offizieller Partnerschaft aussieht.
 - Scroll-Reveals bleiben. Bestehendes Design nicht ungefragt umwerfen.
 - **Aufbau:** Hero → Trend-Ticker → „So funktioniert's“ (`#so-gehts`, 3 Bildkarten, `#themes`) → „Trend oder eigene Idee“ (`#modi`, ein Panel, zwei Hälften, „oder“) → Montags-Ansage (`#dashboard`) → Preise → FAQ → Warteliste → Footer.
-- **Hero:** Owner-Bild `public/hero-world.jpg` (Roblox-Logo wegretuschiert), Headline baut sich aus Blöcken von unten nach oben, darunter das kurze Wartelisten-Formular. Kein Eyebrow, kein Trend-Panel, kein Prompt-Fenster.
+- **Hero:** rechts das große Logo, Headline baut sich aus Blöcken von unten nach oben, darunter das kurze Wartelisten-Formular. Kein Eyebrow, kein Trend-Panel, kein Prompt-Fenster.
 - **Themes:** Die erste Welt baut sich beim Reinscrollen aus fallenden Blöcken, danach automatischer Wechsel. Jedes Render nur einmal pro Seite, immer als „Illustration“ markiert.
 - **Montags-Ansage:** links Überschrift und 3 Schritte, rechts ein stehendes, realistisches Handy ohne Hersteller-Logo, mit „Beispiel“.
 - **Warteliste überall:** Hero, Leiste `WaitlistDock`, Abschnitt unten, Nav-Knopf „Warteliste beitreten“. „Anmelden“ ist aus Nav und Footer raus, bis es echte Konten gibt (`/login` existiert).
@@ -126,7 +126,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - Echte Spiele kommen später als eigene Sektion, zusammen mit echten Wachstumszahlen im Ticker.
 
 **Verworfen, nicht wiederbringen**
-- Maskottchen oder Bauarbeiter, Funken, Squash, blauer Studio-Auswahlrahmen, weißer Hintergrund.
+- Maskottchen oder Bauarbeiter, Funken, Squash, blauer Studio-Auswahlrahmen.
 - Leere „Spiele-Slots“ oder erfundene Spiele, Mechanik-Labor (Sniper-Spiel → Weltraum-Tycoon ergab keinen Sinn: Theme muss zur Mechanik passen), Logs, Explorer-Bäume und Code auf der Landing.
 - `Manifesto` (gepinnter Satz), jedes Sticky, Pinning oder Scroll-Wechseln in der Montags-Ansage, drei gleiche Karten mit Chart, 8-Wochen-Chart, `VerdictSimulator`, mehrfach verwendete Fotos.
 - Interaktive Version von `#modi` mit Turm, Liste und Eingabefeld („zu viel, zu extrem“).
@@ -176,4 +176,4 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`). Davor wettet die KI (`src/bets.ts`), geändert wird nie die Wette.
 
 ## Offen beim Owner
-Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (drückt Lighthouse mobil auf rund 80).
+Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8.

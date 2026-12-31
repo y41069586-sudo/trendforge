@@ -91,7 +91,7 @@ export function Nav() {
         className={cn(
           "relative mx-auto flex h-14 max-w-6xl items-center justify-between rounded-[18px] pr-2 pl-4 transition-[background-color,border-color,box-shadow] duration-300 sm:pl-5",
           scrolled || open
-            ? "border-[1.5px] border-white/10 bg-[#111419]/95 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_4px_0_#050608,0_20px_50px_-20px_rgb(0_0_0/0.8)]"
+            ? "border-[1.5px] border-(--slab-line) bg-(--bar) shadow-[inset_0_1px_0_var(--slab-light),0_4px_0_var(--hard),0_20px_40px_-24px_rgb(38_70_18/0.35)]"
             : "border-[1.5px] border-transparent",
         )}
       >
@@ -102,7 +102,7 @@ export function Nav() {
         />
         <Logo />
 
-        <ul className="hidden items-center gap-1 rounded-[13px] border-[1.5px] border-white/10 bg-[#0c0e12]/90 p-1 shadow-[inset_0_2px_0_rgb(0_0_0/0.35)] lg:flex">
+        <ul className="hidden items-center gap-1 rounded-[13px] border-[1.5px] border-(--slab-line) bg-(--well) p-1 lg:flex">
           {LINKS.map(({ href, label, Icon }) => {
             const on = active === href;
             return (
@@ -113,7 +113,7 @@ export function Nav() {
                   className={cn(
                     "flex items-center gap-2 rounded-[9px] px-3.5 py-2 text-[13.5px] font-semibold transition-colors",
                     on
-                      ? "bg-[linear-gradient(180deg,#2a3038,#20252c)] text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_2px_0_#050608] [&>svg]:text-accent"
+                      ? "bg-(image:--key) text-fg shadow-[inset_0_1px_0_var(--slab-light),0_2px_0_var(--hard)] [&>svg]:text-accent"
                       : "text-fg-2 hover:text-fg",
                   )}
                 >
@@ -171,7 +171,7 @@ export function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25 }}
-            className="relative mx-auto mt-2 max-w-6xl rounded-[22px] border border-white/10 bg-[#0d1013]/97 p-3 lg:hidden"
+            className="relative mx-auto mt-2 max-w-6xl rounded-[22px] border-[1.5px] border-(--slab-line) bg-bg p-3 shadow-[0_5px_0_var(--hard),0_30px_50px_-24px_rgb(38_70_18/0.4)] lg:hidden"
           >
             <ul className="flex flex-col">
               {LINKS.map(({ href, label, Icon }) => (

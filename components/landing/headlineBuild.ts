@@ -29,8 +29,10 @@ export function buildHeadline(h: HTMLElement) {
   if (!h || h.dataset.build) return;
   h.dataset.build = "1";
 
-  const INK = "#eceef1"; // --color-fg
-  const ACCENT = "#a6ff4d"; // --color-accent
+  // The page is white or black, the bricks take its colours.
+  const paint = (name: string) => getComputedStyle(h).getPropertyValue(name).trim();
+  const INK = paint("--color-fg") || "#0e140b";
+  const ACCENT = paint("--title") || "#3f9f12";
   const words = Array.prototype.slice.call(
     h.querySelectorAll(".hw"),
   ) as HTMLElement[];

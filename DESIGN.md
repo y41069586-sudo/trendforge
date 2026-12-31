@@ -4,13 +4,15 @@ The visual system for risebrick.com. Owner decisions are binding and marked **(O
 
 ## World
 
-A premium gaming tool for the Roblox creator economy. **Gaming-Look across the whole page (Owner, Dec. 2026)**, based on the owner's hero mockup: large rendered block worlds, glass navigation with icons, strong lime with glow, a bold rounded display font, game cards with images and badges. Every section uses the same few building blocks so the page reads as one piece, not as separate widgets.
+A premium gaming tool for the Roblox creator economy. **Gaming-Look across the whole page (Owner, Dec. 2026)**, based on the owner's hero mockup: building blocks, a chunky navigation with icons, strong lime with glow, a bold rounded display font, game cards with images and badges. Every section uses the same few building blocks so the page reads as one piece, not as separate widgets.
 
-- **Black background stays (Owner).** `--color-bg #0a0b0d`. One continuous backdrop for the whole landing: `.page-world` (static lime/teal light pools + a studded baseplate), never a new background per section.
-- **Renders:** the hero world (`public/hero-world.jpg`) and the art slots in `lib/config.ts` (`art`). Prompts for new renders: `docs/bild-prompts.md`. Every render shown as "dein Spiel" is labelled "Illustration". No Roblox logo, no real game's assets.
-- **Rejected by the owner, never bring back:** mascots or builder figures, sparks/squash effects, the blue Roblox Studio selection frame, a white background, empty "coming soon" slot grids.
+- **Two grounds (Owner, 31.12.2026: "landingpage weiß grün, im Background Grid Animation lebendig").** Public pages (landing, legal, waitlist results) are pure white with green, the app (`/dashboard`, login) stays black with lime. `.on-light` in `globals.css` turns all tokens round, `.on-dark` turns them back for a dark thing inside (phone, renders). In components use the tokens (`--slab`, `--key`, `--well`, `--bar`, `--hard`), never a fixed dark colour. Text green on white is `#2c7d0a`, in headings `#3f9f12`; lime `#a6ff4d` is only a face with ink on it.
+- **Living grid** (`components/landing/LiveGrid.tsx`): one fixed canvas behind the page. Lines climb in steps, a brick clicks in where they end, every 6.5 s a wave runs up to the right, the pointer lifts cells, a click sends a ring. No bricks behind text or behind the big mark, there only pale cells. No light pools, no gradients on the page. Reduced motion: one still picture. About 1 ms per picture (measured here, not on a phone).
+- **Logo (Owner):** the R from bricks with the rising arrow, `components/ui/Logo.tsx` with the measures in `components/ui/mark.ts`. Side bricks white on dark, dark on light (`--mark-*`). Same mark as favicon (`app/icon.svg`), `app/apple-icon.png`, in mails and on the chest of the stage figure. The old three steps are gone, never bring them back.
+- **Renders:** the art slots in `lib/config.ts` (`art`). Prompts for new renders: `docs/bild-prompts.md`. Every render shown as "dein Spiel" is labelled "Illustration". No Roblox logo, no real game's assets.
+- **Rejected by the owner, never bring back:** mascots or builder figures, sparks/squash effects, the blue Roblox Studio selection frame, empty "coming soon" slot grids.
 - The Dec. 2026 Gaming-Look **replaces** the earlier rules "no pills", "no glows" and "no accented words in headlines".
-- **Roblox-Vibe (Owner, Dec. 2026: "krassen Roblox-Vibe"):** the UI talks like the UI of a Roblox game, not like a SaaS. Panels with a hard bottom edge, chunky buttons that sink when pressed, a studded baseplate behind the page, brick step numbers, shop-style pricing, toy-block lettering on the lime phrase. Built from the generic language of building games (studs, bricks, game UI): no Roblox logo, no Builder Sans, nothing that looks like an official Roblox product.
+- **Roblox-Vibe (Owner, Dec. 2026: "krassen Roblox-Vibe"):** the UI talks like the UI of a Roblox game, not like a SaaS. Panels with a hard bottom edge, chunky buttons that sink when pressed, a building grid behind the page, brick step numbers, shop-style pricing, toy-block lettering on the lime phrase. Built from the generic language of building games (studs, bricks, game UI): no Roblox logo, no Builder Sans, nothing that looks like an official Roblox product.
 
 ## Color
 
@@ -78,9 +80,10 @@ Moved here from the project log in `CLAUDE.md`. What the owner rejected is liste
 
 **Hero**
 - Left-aligned headline in three lines. `components/landing/headlineBuild.ts` runs as an inline script before hydration (`HeadlineBuildScript`, on client navigation as an effect), drops small studded blocks layer by layer from the bottom up, slightly offset from left to right, then fades in the real text. The blocks sit as cells in one atlas image and move through precomputed WAAPI keyframes.
-- The outline text is visible from the first paint (LCP). CSS fallback after 3 s, reduced motion shows the finished state at once. The build waits for `img[data-hero-bg]`, so the picture is painted first.
-- The picture zooms and the text slides away through CSS scroll timelines (`.hero-zoom`, `.hero-out`), static where `animation-timeline` is missing.
-- Content is anchored to the top (`pt-[max(7rem,calc(50svh-17rem))]`, not `items-center`), the background has a fixed `h-[100svh]`. Otherwise streamed content counts as layout shift.
+- The outline text is visible from the first paint (LCP). CSS fallback after 3 s, reduced motion shows the finished state at once. The bricks take their colours from the page (`--color-fg`, `--title`).
+- On the right stands the mark (`HeroMark`), built brick by brick from the ground, the arrow last; every 5 s a small climb runs up through it. Hidden under 1024px. The old dark hero photo is out.
+- The text slides away through a CSS scroll timeline (`.hero-out`), static where `animation-timeline` is missing.
+- Content is anchored to the top (`pt-[max(7rem,calc(50svh-17rem))]`, not `items-center`). Otherwise streamed content counts as layout shift.
 - Geist Mono is not preloaded (`lib/fonts.ts`).
 
 **Navigation and scrolling**
@@ -90,10 +93,11 @@ Moved here from the project log in `CLAUDE.md`. What the owner rejected is liste
 
 **Sections**
 - Step cards play small loops once in view (`InView` sets `data-inview`, CSS `.iv-*`). Step 3 shows the three verdicts with "Updaten" active.
-- Themes: the field is dark at first, then the first world is built from falling blocks. Later it switches every 8 s with a loading bar in the active tab, paused on hover, focus and off screen. Each switch types the prompt, presses "Bauen" and drops the world in, bottom row first (`components/blocks/tiles.ts`). With reduced motion nothing switches by itself.
+- Themes: the field is an empty green plate at first (`.build-plate`), then the first world is built from falling blocks. Later it switches every 8 s with a loading bar in the active tab, paused on hover, focus and off screen. Each switch types the prompt, presses "Bauen" and drops the world in, bottom row first (`components/blocks/tiles.ts`). With reduced motion nothing switches by itself.
 - Monday section (`DashboardPreview`): daily measuring → Monday, 9 o'clock → one clear verdict with one short sentence each, next to one standing phone (`PhoneLockScreen`).
 - Pricing looks like a shop with block icons, one plan is highlighted. The FAQ animates its height, the only exception to transform/opacity.
 - Waitlist: the hero has the short form (`WaitlistQuick`). `WaitlistDock` appears at the bottom while scrolling, hides over the hero form, `#warteliste` and the footer, opens the form on click and can be closed. The nav button focuses the hero field at the top of the page, elsewhere it opens the dock. "Signed up" is shared per tab (`lib/waitlist-ui.ts`).
+- The closing section is one lime slab (`.lime-slab`) with a white form.
 - The footer lettering comes from CSS `content`, so contrast checks skip the decoration.
 - `components/pipeline/BlockScene.tsx` is the stand-in where a render or clip is missing, always marked as an illustration.
 

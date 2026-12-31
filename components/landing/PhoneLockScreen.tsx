@@ -98,7 +98,7 @@ export async function PhoneLockScreen({
       <span className="phone-metal absolute top-[176px] -right-[2.5px] h-[76px] w-[4px] rounded-r-[2px]" />
 
       {/* Titanium frame */}
-      <div className="phone-metal absolute inset-0 rounded-[54px] p-[3px] shadow-[0_60px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-30px_rgb(0_0_0/0.9)]">
+      <div className="phone-metal absolute inset-0 rounded-[54px] p-[3px] shadow-[0_60px_90px_-36px_rgb(20_50_4/0.55),0_24px_40px_-26px_rgb(20_50_4/0.5)]">
         {/* Black bezel */}
         <div className="size-full rounded-[51px] bg-black p-[9px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)]">
           {/* Screen */}
@@ -159,7 +159,7 @@ export async function PhoneLockScreen({
                 <span className="absolute inset-x-[10px] top-full h-[7px] rounded-b-[16px] bg-[rgb(50_52_58/0.75)]" />
                 <div className="relative flex gap-[10px] rounded-[20px] bg-[rgb(46_48_54/0.86)] px-[12px] py-[11px] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.08)]">
                   <span className="grid size-[38px] shrink-0 place-items-center rounded-[9px] bg-[linear-gradient(160deg,#1a1f24,#0b0d10)] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.12)]">
-                    <LogoMark className="size-[26px]" />
+                    <LogoMark className="h-[29px]" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex items-baseline justify-between gap-2 text-[14px] leading-[1.25]">
