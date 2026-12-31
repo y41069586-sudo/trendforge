@@ -43,9 +43,23 @@ Ohne die Werte aus `.env.example` bleibt das Dashboard die gekennzeichnete Demo 
 3. Die Umgebungsvariablen setzen und neu bauen. Eine Demo und die verbundene Seite sind zwei verschiedene Builds.
 4. In der Tabelle `plan_limits` festlegen, wie viele Spiele ein Plan im Monat bauen darf. Solange dort nichts steht, lehnt die Datenbank Aufträge ab.
 5. Auf dem Rechner mit der Engine `npm run remote` starten (`RISEBRICK_SITE`, `RISEBRICK_WORKER_TOKEN`). Er holt Aufträge ab, braucht keinen offenen Port und keinen Datenbank-Schlüssel.
-6. In Stripe sechs Preise mit den Namen `risebrick_<solo|founding|studio>_<month|year>` (Lookup Key) anlegen und einen Webhook für `customer.subscription.*` auf `/api/stripe/webhook`.
+6. In Stripe Preise mit den Namen `risebrick_<plan>_<month|year>` (Lookup Key) anlegen, für Credit-Pakete `risebrick_pack_<id>`. Webhook auf `/api/stripe/webhook` mit `customer.subscription.*`, `invoice.paid`, `charge.refunded` und `charge.dispute.*`, API-Version ab `2025-03-31.basil`. Im Kundenportal Planwechsel sofort abrechnen (`always_invoice`).
 7. Im Roblox Creator Dashboard eine OAuth-App anlegen (Weiterleitung `<SITE_URL>/api/roblox/callback`, Scopes `openid`, `profile`, `universe:publish`). Der Besitzer muss bei Roblox verifiziert sein. Bis zur Freigabe durch Roblox können höchstens zehn Personen die App nutzen.
 8. `CRON_TOKEN` setzen. Danach fragt `netlify/functions/clock.mts` alle zehn Minuten, was fällig ist: Charts und Spielerzahlen alle drei Stunden, montags um 9 Uhr (Berlin) die Ansage samt Mail, dazu offene Uploads.
+
+### Credits
+
+100 Credits stehen für 1 € geplante KI-Kosten. Alles steht in Tabellen, am Code ändert sich dafür nichts:
+
+| Tabelle | Was sie regelt |
+|---|---|
+| `plan_credits` | Credits und Preis je Plan. Ein Plan gilt erst mit `active = true`. Eingetragen, aber aus: Starter 1.000 für 29 €, Creator 2.000 für 49 €, Studio 3.500 für 79 € |
+| `credit_packs` | Pakete zum Nachkaufen, leer |
+| `credit_policy` | Grenzen für alle: `day_max_micro`, `month_max_micro`, `job_max_micro` (Millionstel Dollar), Wechselkurs, Aufschlag, `stopped` hält sofort alles an |
+
+**Tag und Monat stehen auf 0. Bis dort eine Zahl steht, verlässt keine bezahlte Anfrage das Haus**, dazu braucht der Rechner der Engine `RISEBRICK_JOB_USD`. Die Preise auf der Website stammen vom 14.12. und sind andere: erst angleichen, dann einschalten.
+
+Vor jeder Anfrage an das Modell reserviert die Datenbank deren höchsten Preis, danach zählt die echte Rechnung und der Rest geht zurück. Eine Anfrage ohne Antwort bleibt als ungeklärt stehen und zählt voll, bis `/dashboard/costs` oder `GET /api/costs` sie nennt und jemand sie mit der Anthropic-Rechnung abgleicht. Fehler von uns zahlt der Kunde nicht. Prüfen: `node --test scripts/credits.test.mjs`.
 
 Veröffentlicht wird über die Assets API, weil die Place-Publishing-API kein OAuth annimmt. Vor dem Upload vergleicht der Server den Namen des Spiels mit den Charts (`lib/backend/similar.ts`). Bilder und Aufbau vergleicht er nicht. Die Montags-Ansage rechnet nur mit gemessenen Zahlen (`lib/backend/verdict.ts`), ein Modell ist nicht beteiligt.
 
