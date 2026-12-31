@@ -8,12 +8,12 @@ Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners
 - **Zuerst `UEBERGABE.md`, dann `AUFTRAG.md` lesen** (28.12., läuft): Pakete A bis L und vier Spiele als Beweis, Haken oben in der Datei. Stand auf `claude/loving-volta-3ku7o9`.
 - **Plan danach:** `PLAN.md`. Pro Sitzung **eine** Etappe, vor der nächsten den Owner fragen (gilt nicht für den Auftrag). Reihenfolge 1 → 2 → 3 → 4 → 7, Studio (5) sofort, sobald ein PC da ist.
 - **Richtung (Owner, 23.12.):** KI-Entwicklerstudio. Claude entwirft, der Nutzer entscheidet, die Engine baut und prüft.
-- **Den Entwickler bauen, nicht Spiele (Owner, 31.12.):** „STOP WORKING ON INDIVIDUAL GAMES“. Mit Modell entwickelt eine KI das Spiel selbst (`src/deliver.ts`, `engine/README.md` „The developer“), bisher nur mit Skript statt Modell geprüft.
+- **Den Entwickler bauen, nicht Spiele (Owner, 31.12.):** „STOP WORKING ON INDIVIDUAL GAMES“. Mit Modell entwickelt eine KI das Spiel selbst (`src/deliver.ts`), bisher nur mit Skript statt Modell geprüft. Belegstufe je Fähigkeit: `engine/README.md` „The developer“. Aus Kundenbauten wird nie gelernt.
 - **Kreativität über den ganzen Bau (Owner, 31.12.):** Erfinden ist so wichtig wie Technik. Alles wird durchdacht und am Spiel gemessen (`src/imagine.ts`). Nicht mit Vorlagen, Punkten oder längeren Prompts lösen.
 - **Beispiele sind nie die ganze Liste (Owner, 31.12.):** Immer fragen, was ein Profi-Studio noch bedenkt (`src/overlooked.ts`). Annahmen nie als Kundenwunsch ausgeben.
 - **Engine vor Spielen (Owner, 30.12.):** Verbessert wird, wie Engine und KI zusammen herausfinden, was Spaß macht. Spiele sind nur Beweis und Messung. „Don't Wake The House“ liegt deshalb geparkt.
 - **Erster Blick in Studio (Owner, 30.12.): 1 von 10**, „wie ein Spiel auf Steam“, „sieht so tot aus“. **Erst Roblox verstehen, dann bauen:** `engine/research/essence.json` steht über allen anderen Spielregeln (Runden, jedes Mal anders, eigene Figur, auf einen Blick lesbar, andere Spieler). Etwas wie „Doors“ erst nach seinem Ja.
-- **Größte Lücke:** kein bezahlter KI-Lauf, keine echten Dienste angeschlossen.
+- **Größte Lücke:** kein bezahlter KI-Lauf, keine echten Dienste.
 - **Nachschlagen:** Engine `engine/README.md`, Oberfläche `DESIGN.md` (vor jeder UI-Arbeit Pflicht), Produkt `PRODUCT.md`, Einrichtung `README.md`.
 - **Prüfen:** `npm run check:all` (oder `-- engine` / `-- site`). Fehlen Werkzeuge: `bash scripts/setup-tools.sh`.
 
@@ -172,7 +172,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Ganzes Horrorspiel „Don't Get Measured“ (25.12.):** in `engine/concepts/schneider/spiele/dont-get-measured/`, Video `engine/bilder/dont-get-measured/spielen.mp4`. Videos zeigen immer das Spielen. **Es fehlt sein Urteil.**
 - **Ein Satz muss reichen (27.12.):** Fehler immer in der Engine beheben, nicht im Spiel. Neu: `src/sentence.ts`, `src/fitting.ts`, `src/mend.ts`, „Entwurf“ statt „fertig“. PLAN vor Etappe 7.
 - **Vier Spiele aus je einem Satz (28. bis 30.12.):** in `engine/concepts/beweis/`, alle Kritiker „noch nicht“, geparkt. Menschen sind Roblox-Charaktere (`scripts/blocky.py`), Hände greifen zu (`player/hands`).
-- **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`, nie aus Kundenspielen). Davor wettet die KI (`src/bets.ts`): geändert wird das Spiel, nie die Wette.
+- **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`). Davor wettet die KI (`src/bets.ts`), geändert wird nie die Wette.
 
 ## Offen beim Owner
 Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (drückt Lighthouse mobil auf rund 80).
