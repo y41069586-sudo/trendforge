@@ -55,7 +55,7 @@ const checks = [
   ...examples.map((name) => ["engine", `Beispiel ${name}`, engine, "npm", "run", "build-game", "--", `examples/${name}.json`]),
   ["engine", "Engine-Typen", engine, "npm", "run", "check"],
   ["engine", "Luau-Lint", engine, "npm", "run", "lint:luau"],
-  ["site", "Datenbank und Montag", root, "node", "--test", "scripts/db.test.mjs", "scripts/monday.test.mjs"],
+  ["site", "Datenbank und Montag", root, "node", "--test", "scripts/db.test.mjs", "scripts/credits.test.mjs", "scripts/monday.test.mjs"],
   ["site", "Warteliste", root, "node", "--test", "scripts/waitlist.test.mjs"],
   ["site", "ESLint", root, "npm", "run", "lint"],
 ].filter(([part]) => !only || part === only);

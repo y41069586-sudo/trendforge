@@ -1,0 +1,408 @@
+// The books about credits and model money, against a real Postgres with the real migrations.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import test, { after, before } from "node:test";
+import { startDb } from "./local-db.mjs";
+
+let db, n = 0;
+const month = 30 * 86400;
+before(() => {
+  db = startDb();
+  // 1 euro = 1 dollar and no air, so 1 credit is exactly 1 cent of model cost.
+  db.sql(`update credit_policy set eur_per_usd_ppm = 1000000, margin_ppm = 0, day_max_micro = 1000000000, month_max_micro = 1000000000;
+    update plan_credits set active = true;`);
+});
+after(() => db?.stop());
+
+const json = (text) => JSON.parse(text || "null");
+/** A new customer who has paid one month. */
+function customer(plan = "starter", { days = 30, pay = true } = {}) {
+  const id = db.sql(`insert into auth.users (email, raw_user_meta_data) values ('c${++n}@example.com', '{"adult":"true"}') returning id;`);
+  db.server(`select apply_subscription('evt_' || gen_random_uuid(), now(), '${id}', 'cus_${id}', 'sub_${id}', '${plan}', 'active', now() + interval '${days} days', false);`);
+  if (pay) paid(id, { plan });
+  return id;
+}
+const paid = (user, { id = "in_" + ++n, plan = "starter", from = 0, to = month, months = 1, total = 2900, ...more } = {}) => {
+  const at = (s) => new Date(Date.now() + s * 1000).toISOString();
+  return db.server(`select credits_paid(:'p');`, { p: JSON.stringify({ id, invoice: id, user_id: user, plan, months, starts_at: at(from), ends_at: at(to), total_cents: total, net_cents: Math.round(total / 1.19), currency: "eur", ...more }) });
+};
+const credits = (user) => json(db.as(user, "select my_credits();"));
+const order = (user, most, key = "key-" + String(++n).padStart(6, "0"), prompt = "Ein Rennspiel in der Wüste") =>
+  db.as(user, `select request_generation(:'key', :'prompt', 'Wüste', null, null, ${most});`, { key, prompt });
+/** Only one build waits at a time in these tests, so the next one is the one. */
+const claim = (w = "w1") => json(db.server(`select claim_generation('${w}');`));
+const open = (id, micro, { w = "w1", call = "call-" + String(++n).padStart(6, "0"), more = "" } = {}) => ({ call, ...json(db.server(`select open_call('${id}', '${w}', '${call}', 'developer', 'build', 'test', ${micro}${more});`)) });
+const close = (id, call, micro, status = "settled") => db.server(`select close_call('${id}', '${call}', '${status}', '{"cost_micro":${micro},"input":10,"output":5}');`);
+const finish = (id, ok = true, w = "w1", more = "false") => db.server(`select finish_generation('${id}', '${w}', ${ok}, ${ok ? "'x/game.rbxlx'" : "null"}, '{}', null, 0, 0, 10, ${more});`);
+const usd = (x) => Math.round(x * 1e6);
+/** Runs SQL as the server in processes of their own, all at the same moment. */
+const together = (statements) =>
+  Promise.all(statements.map((sql) => new Promise((done) => {
+    const p = spawn("psql", ["-h", db.dir, "-U", "postgres", "-XqAt", "-c", sql]);
+    let out = "", err = "";
+    p.stdout.on("data", (d) => (out += d));
+    p.stderr.on("data", (d) => (err += d));
+    p.on("close", () => done({ out: out.trim(), err }));
+  })));
+/** Whatever happened: every balance is what the rows say, and none is below zero. */
+const sound = () => assert.equal(db.sql(`select count(*) from (select grant_id from credit_ledger group by grant_id having sum(available) < 0 or sum(held) < 0) x;`), "0");
+
+test("as it comes, no credits are sold and no paid request leaves the house", () => {
+  const fresh = startDb();
+  try {
+    assert.equal(fresh.sql("select count(*) from plan_credits where active;"), "0");
+    assert.equal(fresh.sql("select day_max_micro + month_max_micro + job_max_micro from credit_policy;"), "0");
+    assert.equal(fresh.sql("select string_agg(plan || ' ' || credits || ' ' || price_cents, ', ' order by credits) from plan_credits;"), "starter 1000 2900, creator 2000 4900, studio 3500 7900");
+    // 1000 credits stand for 10 euros. With the air for exchange rates that stays under the 10 euros of the plan.
+    const usdFor1000 = Number(fresh.sql("select floor(1000 * micro_per_credit()) / 1000000;"));
+    assert.ok(usdFor1000 * 0.95 <= 10 && usdFor1000 > 9.5, String(usdFor1000));
+  } finally {
+    fresh.stop();
+  }
+});
+
+test("a paid month gives its credits once, whoever asks and how often", async () => {
+  const a = customer();
+  assert.equal(credits(a).available, 1000);
+  const id = db.sql(`select id from credit_payments where user_id = '${a}';`);
+  assert.equal(paid(a, { id }), "f", "the same invoice again");
+  await together(Array.from({ length: 8 }, () => `select allocate('${a}')`));
+  const mine = credits(a);
+  assert.deepEqual([mine.available, mine.monthly, mine.monthly_left, mine.held], [1000, 1000, 1000, 0]);
+  assert.equal(mine.usual.build, null, "nobody has measured what a game costs");
+});
+
+test("an order holds what was agreed to, and asks for a number first", () => {
+  const a = customer();
+  assert.throws(() => order(a, "null"), /credits_unconfirmed/);
+  assert.throws(() => order(a, 5), /credits_too_few/);
+  assert.throws(() => order(a, 1001), /credits_short/);
+  const id = order(a, 600, "key-held1");
+  assert.equal(order(a, 600, "key-held1"), id, "a second click is the same order");
+  assert.throws(() => order(a, 700, "key-held1"), /key_reused/);
+  assert.deepEqual([credits(a).available, credits(a).held], [400, 600]);
+  assert.throws(() => order(a, 401), /credits_short/);
+  // Nobody has begun, so everything comes back at once.
+  assert.equal(db.as(a, `select cancel_generation('${id}');`), "t");
+  assert.equal(db.as(a, `select cancel_generation('${id}');`), "f");
+  assert.deepEqual([credits(a).available, credits(a).held], [1000, 0]);
+  sound();
+});
+
+test("ten orders at the same moment cannot spend the same credits", async () => {
+  const a = customer();
+  const all = await together(Array.from({ length: 10 }, (_, i) =>
+    `begin; set local role authenticated; set local request.jwt.claim.sub = '${a}'; select request_generation('race-0000${i}', 'Ein Spiel mit Autos', 'x', null, null, 300); commit;`));
+  assert.equal(all.filter((r) => /^[\da-f-]{36}$/.test(r.out)).length, 3);
+  assert.ok(all.filter((r) => /credits_short/.test(r.err)).length === 7);
+  assert.deepEqual([credits(a).available, credits(a).held], [100, 900]);
+  db.sql("update generations set status = 'cancelled' where status = 'queued'; select sweep_builds();");
+  assert.equal(credits(a).available, 1000);
+  sound();
+});
+
+test("every request is allowed before it leaves, and only real cost is charged", () => {
+  const a = customer();
+  const id = order(a, 500);
+  const job = claim();
+  assert.equal(job.id, id);
+  assert.equal(job.budget_micro, usd(5));
+  const one = open(id, usd(3));
+  assert.equal(one.ok, true);
+  assert.equal(open(id, usd(3)).reason, "job_limit", "three are on their way, five are allowed");
+  assert.equal(open(id, usd(3), { call: one.call }).ok, true, "the answer got lost, the same question is the same call");
+  assert.equal(open(id, usd(1), { call: one.call }).ok, false);
+  assert.equal(close(id, one.call, usd(1.234567)), "t");
+  assert.equal(close(id, one.call, usd(1.234567)), "f", "the same bill twice");
+  assert.equal(open(id, usd(3), { call: one.call }).ok, false, "a used permission is not given again");
+  assert.equal(open(id, usd(1), { w: "thief" }).reason, "not_yours");
+  // Refused by the service without a bill: the room comes back.
+  const two = open(id, usd(3.7));
+  close(id, two.call, 0, "rejected");
+  const three = open(id, usd(3.7));
+  assert.equal(three.ok, true);
+  close(id, three.call, usd(0.1));
+  assert.equal(finish(id), "t");
+  assert.equal(finish(id), "f");
+  // 1.334567 dollars are 133.4567 credits. Rounded once, at the end.
+  assert.deepEqual([credits(a).available, credits(a).held], [1000 - 134, 0]);
+  assert.equal(db.sql(`select usd from generation_runs where generation_id = '${id}';`), "1.334567");
+  const [last] = credits(a).history;
+  assert.deepEqual([last.kind, last.used, last.allowed, last.outcome], ["settled", 134, 500, "delivered"]);
+  assert.deepEqual(json(db.as(a, `select my_builds('${id}');`))[0].credits, { used: 134, allowed: 500 });
+  sound();
+});
+
+test("a build that fails costs the customer nothing and us what it did", () => {
+  const a = customer();
+  const id = order(a, 500);
+  claim();
+  close(id, open(id, usd(2)).call, usd(1.5));
+  finish(id, false);
+  assert.equal(credits(a).available, 1000);
+  assert.equal(db.sql(`select outcome || ' ' || charged from credit_jobs where generation_id = '${id}';`), "failed 0");
+  assert.equal(db.sql(`select sum(cost_micro) from provider_calls where generation_id = '${id}';`), String(usd(1.5)));
+});
+
+test("a build that ran out of credits is kept, and an order goes on with it", () => {
+  const a = customer();
+  const id = order(a, 500);
+  claim();
+  assert.throws(() => db.as(a, `select request_generation('more-0001', 'Mach weiter damit', 'x', null, '${id}', 200);`), /not_ready/);
+  finish(id, false, "w1", "true");
+  const next = db.as(a, `select request_generation('more-0001', 'Mach weiter damit', 'x', null, '${id}', 200);`);
+  assert.match(next, /^[\da-f-]{36}$/);
+  assert.equal(claim().id, next);
+  finish(next, false);
+});
+
+test("whoever cancels pays what was used, an unclear bill is ours", () => {
+  const a = customer();
+  const id = order(a, 500);
+  claim();
+  close(id, open(id, usd(2)).call, usd(0.5));
+  const lost = open(id, usd(2));
+  db.as(a, `select cancel_generation('${id}');`);
+  assert.equal(open(id, usd(0.1)).reason, "not_yours", "a cancelled build may not ask any more");
+  assert.equal(credits(a).held, 500, "until the engine has said what it still cost");
+  finish(id, false);
+  assert.equal(credits(a).available, 950);
+  assert.equal(db.sql(`select status from provider_calls where id = '${lost.call}';`), "unresolved");
+  // Weeks later the invoice of the provider says what it was. Nobody is charged again.
+  assert.equal(close(id, lost.call, usd(1.1)), "t");
+  assert.equal(credits(a).available, 950);
+  assert.equal(db.sql(`select sum(cost_micro) from provider_calls where generation_id = '${id}';`), String(usd(1.6)));
+  sound();
+});
+
+test("a machine that dies in the middle neither loses nor repeats a cent", () => {
+  const a = customer();
+  const id = order(a, 1000);
+  claim("dead");
+  const lost = open(id, usd(8), { w: "dead" });
+  const dies = () => db.sql(`update generation_runs set lease_until = now() - interval '1 second' where generation_id = '${id}';`);
+  dies();
+  assert.equal(claim("next").id, id);
+  assert.equal(db.sql(`select status from provider_calls where id = '${lost.call}';`), "unresolved");
+  assert.equal(open(id, usd(1), { w: "dead" }).ok, false, "the first one is not dead after all, and may not go on");
+  // The second attempt has the budget of the customer, but both together have an end.
+  assert.equal(open(id, usd(7.5), { w: "next" }).reason, "job_limit");
+  const go = open(id, usd(6), { w: "next" });
+  assert.equal(go.ok, true);
+  close(id, go.call, usd(4));
+  finish(id, true, "next");
+  assert.equal(credits(a).available, 600, "the crash is not on the bill");
+  // Twice dead: everything comes back without anybody doing anything.
+  const b = customer();
+  const other = order(b, 300);
+  for (const w of ["x", "y"]) {
+    assert.equal(claim(w + "-worker").id, other);
+    db.sql(`update generation_runs set lease_until = now() - interval '1 second' where generation_id = '${other}';`);
+  }
+  assert.equal(claim("z-worker"), null);
+  assert.deepEqual([credits(b).available, credits(b).held], [1000, 0]);
+  sound();
+});
+
+test("limits for everybody hold when many builds ask at the same moment", async () => {
+  const ids = Array.from({ length: 3 }, () => order(customer(), 1000));
+  const jobs = ids.map((_, i) => claim("many-" + i));
+  const before = Number(db.sql("select coalesce(sum(counted(c)), 0) from provider_calls c where at >= date_trunc('day', now() at time zone 'utc') at time zone 'utc';"));
+  db.sql(`update credit_policy set day_max_micro = ${before + usd(5)};`);
+  const asked = await together(jobs.flatMap((job, i) => Array.from({ length: 6 }, (_, k) => `select open_call('${job.id}', 'many-${i}', 'race-call-${i}-${k}', 'r', 'p', 'm', ${usd(1)})`)));
+  const granted = asked.filter((r) => json(r.out).ok).length;
+  assert.equal(granted, 5);
+  assert.ok(asked.filter((r) => json(r.out).reason === "global_limit").length === 13);
+  // The big red button.
+  db.sql("update credit_policy set day_max_micro = 1000000000, stopped = true;");
+  assert.equal(open(jobs[0].id, 1, { w: "many-0" }).reason, "stopped");
+  db.sql("update credit_policy set stopped = false;");
+  jobs.forEach((job, i) => finish(job.id, false, "many-" + i));
+});
+
+test("one customer cannot let us pay for failure after failure", () => {
+  const a = customer();
+  const burn = () => {
+    const id = order(a, 1000);
+    claim();
+    const go = open(id, usd(9));
+    if (go.ok) close(id, go.call, usd(9));
+    finish(id, false);
+    return go.ok ? "ok" : go.reason;
+  };
+  // 10 dollars of credits, half as much on top is ours to lose.
+  assert.deepEqual([burn(), burn()], ["ok", "user_limit"]);
+  assert.equal(credits(a).available, 1000);
+});
+
+test("a script uses the limits of its build but no real money", () => {
+  const a = customer();
+  const id = order(a, 200);
+  claim();
+  const go = open(id, usd(1), { more: ", true" });
+  close(id, go.call, usd(1));
+  db.sql("update credit_policy set stopped = false, day_max_micro = 0;");
+  assert.equal(open(id, usd(0.5), { more: ", true" }).ok, true);
+  assert.equal(open(id, usd(0.5)).reason, "global_limit");
+  db.sql("update credit_policy set day_max_micro = 1000000000;");
+  finish(id, false);
+});
+
+test("what expires first goes first, bought credits last, nothing is lost to a failure of ours", () => {
+  const a = customer();
+  db.sql("insert into credit_packs values ('small', 400, 1500, true) on conflict do nothing;");
+  const buy = { id: "cs_" + ++n, kind: "pack", pack: "small" };
+  assert.equal(paid(a, buy), "t");
+  assert.equal(paid(a, buy), "f");
+  assert.equal(db.server(`select give_promo('${a}', 50, 'welcome-${a}');`), "t");
+  assert.equal(db.server(`select give_promo('${a}', 50, 'welcome-${a}');`), "f");
+  assert.equal(credits(a).available, 1450);
+  const id = order(a, 1100);
+  const from = db.sql(`select string_agg(g.kind || ' ' || l.held, ', ' order by l.id) from credit_ledger l join credit_grants g on g.id = l.grant_id where l.kind = 'hold' and l.generation_id = '${id}';`);
+  assert.match(from, /, purchase 50$/);
+  claim();
+  // The month ends while it builds. The row cannot be changed, so the clock of the test is.
+  db.sql(`alter table credit_grants disable trigger all; update credit_grants set expires_at = now() - interval '1 minute' where user_id = '${a}' and kind = 'subscription';
+    update credit_payments set ends_at = now() - interval '1 minute', starts_at = now() - interval '31 days' where user_id = '${a}' and kind = 'plan'; alter table credit_grants enable trigger all;`);
+  assert.equal(credits(a).available, 350);
+  finish(id, false);
+  const after = credits(a);
+  assert.equal(after.available, 1450, "the held ones came back as new ones");
+  assert.ok(after.history.some((h) => h.kind === "grant" && h.source === "goodwill" && h.credits === 1000));
+  sound();
+});
+
+test("credits left at the end of the month are written off once", () => {
+  const a = customer();
+  db.sql(`alter table credit_grants disable trigger all; update credit_grants set expires_at = now() - interval '1 minute' where user_id = '${a}'; alter table credit_grants enable trigger all;
+    update credit_payments set starts_at = now() - interval '31 days', ends_at = now() - interval '1 minute' where user_id = '${a}';`);
+  assert.equal(credits(a).available, 0);
+  assert.equal(credits(a).available, 0);
+  assert.equal(db.sql(`select count(*) || ' ' || sum(available) from credit_ledger where user_id = '${a}' and kind = 'expire';`), "1 -1000");
+  // The next paid month begins with its own credits.
+  paid(a);
+  assert.equal(credits(a).available, 1000);
+});
+
+test("a year gives every month its share, and only the month that runs", () => {
+  const a = customer("creator", { pay: false });
+  paid(a, { plan: "creator", months: 12, from: -70 * 86400, to: 295 * 86400, total: 49200 });
+  assert.equal(credits(a).available, 2000);
+  assert.equal(db.sql(`select string_agg(split_part(source, ':', 3), ',') from credit_grants where user_id = '${a}';`), "2");
+});
+
+test("months of different length give credits once", () => {
+  // Anchored on the 31st: from the end of February to the end of March is more than one month.
+  const a = customer("starter", { pay: false });
+  paid(a, { from: -30.5 * 86400, to: 0.4 * 86400 });
+  assert.equal(credits(a).available, 1000);
+});
+
+test("a better plan in the middle of the month adds the difference for the rest", () => {
+  const a = customer("starter", { pay: false });
+  paid(a, { from: -15 * 86400, to: 15 * 86400 });
+  paid(a, { plan: "studio", instead_of: "starter", from: 0, to: 15 * 86400, total: 2500 });
+  const { available } = credits(a);
+  assert.ok(available >= 1000 + 2500 * (15 / 31) - 1 && available <= 1000 + 2500 * (15 / 28), String(available));
+  // The other way round nothing is taken and nothing given.
+  const b = customer("studio");
+  paid(b, { plan: "starter", instead_of: "studio", to: 15 * 86400, total: 0 });
+  assert.equal(credits(b).available, 3500);
+});
+
+test("a refund takes back what is left and never more", () => {
+  const a = customer("starter", { pay: false });
+  paid(a, { id: "in_refund", total: 3000 });
+  const back = (cents, disputed = "null") => Number(db.server(`select credits_returned('in_refund', ${cents}, ${disputed});`));
+  const id = order(a, 800);
+  claim();
+  close(id, open(id, usd(8)).call, usd(8));
+  finish(id);
+  assert.equal(credits(a).available, 200);
+  assert.equal(back(300), 100, "a tenth of the money is a tenth of the credits");
+  assert.equal(back(300), 0);
+  assert.equal(back(100), 0, "an older message");
+  assert.equal(back(3000), 100, "eight hundred are spent and stay spent");
+  assert.equal(credits(a).available, 0);
+  sound();
+});
+
+test("a refund that arrives before its payment still counts", () => {
+  const a = customer("starter", { pay: false });
+  db.server("select credits_returned('in_early', 2900, null);");
+  paid(a, { id: "in_early" });
+  assert.equal(credits(a).available, 0);
+  assert.equal(db.server(`select credits_returned('in_unknown', 100, null);`), "0");
+});
+
+test("a dispute stops new builds until it is over", () => {
+  const a = customer("starter", { pay: false });
+  paid(a, { id: "in_dispute" });
+  db.server("select credits_returned('in_dispute', null, true);");
+  assert.equal(credits(a).available, 0);
+  assert.throws(() => order(a, 100), /payment_disputed/);
+  db.server("select credits_returned('in_dispute', null, false);");
+  assert.equal(credits(a).available, 1000);
+  assert.match(order(a, 100), /^[\da-f-]{36}$/);
+  finish(claim().id, false);
+  sound();
+});
+
+test("a charge is given back once when it was our fault", () => {
+  const a = customer();
+  const id = order(a, 300);
+  claim();
+  close(id, open(id, usd(2)).call, usd(2));
+  finish(id);
+  assert.equal(credits(a).available, 800);
+  assert.equal(db.server(`select refund_generation('${id}');`), "200");
+  assert.equal(db.server(`select refund_generation('${id}');`), "0");
+  assert.equal(credits(a).available, 1000);
+});
+
+test("a plan that has ended builds nothing and loses no game", () => {
+  const a = customer();
+  const id = order(a, 200);
+  claim();
+  finish(id);
+  db.server(`select apply_subscription('evt_end_${a}', now() + interval '1 minute', '${a}', 'cus_${a}', 'sub_${a}', 'starter', 'canceled', now(), false);`);
+  assert.throws(() => order(a, 100), /plan_required/);
+  assert.equal(json(db.as(a, "select my_builds();"))[0].has_file, true);
+  assert.equal(credits(a).available, 1000, "what was paid is shown until it expires");
+});
+
+test("the books cannot be rewritten, not by a customer and not by the server", () => {
+  const a = customer(), b = customer();
+  for (const sql of ["update credit_ledger set available = 1000000;", "delete from credit_ledger;", "truncate credit_ledger;", "delete from credit_grants;"])
+    assert.throws(() => db.sql(sql), /append only/, sql);
+  for (const sql of ["insert into credit_ledger (user_id, grant_id, kind, available, held, key) select user_id, id, 'refund', 999, 0, 'x' from credit_grants limit 1;", "update credit_jobs set charged = 0;", "update provider_calls set cost_micro = 0;", "update credit_policy set stopped = true;"])
+    assert.throws(() => db.server(sql), /permission denied/, sql);
+  // Not even a function with a mistake in it gets a balance below zero.
+  assert.throws(() => db.sql(`insert into credit_ledger (user_id, grant_id, kind, available, held, key) select user_id, id, 'revoke', -999999, 0, 'below' from credit_grants where user_id = '${a}';`), /below zero/);
+  for (const sql of [`select give_promo('${a}', 1000, 'me');`, `select allocate('${a}');`, "select * from credit_ledger;", "select * from credit_policy;", "select * from provider_calls;", `select settle_job(gen_random_uuid(), 'failed');`, `select credits_paid('{}');`, `select open_call(gen_random_uuid(), 'w', 'c', 'r', 'p', 'm', 1);`, "select budget_micro from credit_jobs;"])
+    assert.throws(() => db.as(a, sql), /permission denied/, sql);
+  assert.equal(db.as(b, "select count(held) from credit_jobs;"), "0");
+  assert.throws(() => db.anon("select my_credits();"), /permission denied/);
+});
+
+test("nobody is told a usual price before enough was measured", () => {
+  const all = Number(db.sql("select count(*) from generations g where status = 'done' and exists (select 1 from provider_calls where generation_id = g.id);"));
+  db.sql(`update credit_policy set estimate_from = ${all + 1};`);
+  const a = customer();
+  assert.equal(credits(a).usual.build, null);
+  db.sql(`update credit_policy set estimate_from = ${all};`);
+  const { build } = credits(a).usual;
+  assert.ok(build.builds === all && build.typical > 0 && build.high >= build.typical);
+});
+
+test("an account that is deleted takes its credits along and leaves the cost", () => {
+  const a = customer();
+  const id = order(a, 200);
+  claim();
+  close(id, open(id, usd(1)).call, usd(0.7));
+  finish(id);
+  const cost = db.sql("select sum(cost_micro) from provider_calls;");
+  db.sql(`delete from auth.users where id = '${a}';`);
+  assert.equal(db.sql(`select (select count(*) from credit_ledger where user_id = '${a}') + (select count(*) from credit_grants where user_id = '${a}') + (select count(*) from credit_payments where user_id = '${a}');`), "0");
+  assert.equal(db.sql("select sum(cost_micro) from provider_calls;"), cost);
+});
