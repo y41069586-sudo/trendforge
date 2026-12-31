@@ -1,15 +1,12 @@
 // Runs the built website against a stand-in for Supabase and Stripe and clicks through it.
 // `node --test scripts/backend.test.mjs`. Needs a local Postgres and Playwright.
 import assert from "node:assert/strict";
-import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { createHmac, randomBytes } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { after, before } from "node:test";
-import { startServices } from "./fake-services.mjs";
-import { startSupabase } from "./fake-supabase.mjs";
+import { invoice as invoiceOf, localSite, signUp, subscription } from "./local-site.mjs";
 import { remote } from "../engine/src/remote.ts";
 import { heard, loadTalk, roundOf, said } from "../engine/src/talk.ts";
 
@@ -18,38 +15,16 @@ process.env.RISEBRICK_LOOK = "off";
 const root = new URL("..", import.meta.url).pathname;
 const { chromium } = createRequire(import.meta.url)("playwright");
 const token = "worker-token-for-tests-".padEnd(48, "x"), whsec = "whsec_test", cron = "cron-token-for-tests-".padEnd(48, "x");
-const work = mkdtempSync(join(tmpdir(), "risebrick-site-"));
 const port = 4300 + (process.pid % 500), site = `http://localhost:${port}`;
-let sb, web, app, browser, page;
+let local, sb, web, app, work, signed, browser, page;
 
 before(async () => {
-  sb = await startSupabase();
-  sb.db.sql("update plan_limits set monthly_builds = 5 where plan = 'solo';");
-  web = await startServices();
-  web.state.stripeReturn = `${site}/en/dashboard/billing?paid=1`;
-  // The connected site is a different build than the demo, so it gets its own folder.
-  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "app", "components", "lib", "public", "proxy.ts", "package.json", "tsconfig.json", "next.config.ts", "engine/src", "engine/research"], { cwd: root, encoding: "utf8" }).trim().split("\n");
-  for (const f of files) if (existsSync(join(root, f))) cpSync(join(root, f), join(work, f));
-  execFileSync("cp", ["-al", join(root, "node_modules"), join(work, "node_modules")]);
-  const env = {
-    ...process.env, ...sb.env, NODE_ENV: "production", SITE_URL: site, WORKER_TOKEN: token,
-    STRIPE_SECRET_KEY: "sk_test", STRIPE_WEBHOOK_SECRET: whsec, CRON_TOKEN: cron, RESEND_API_KEY: "re_test",
-    ROBLOX_CLIENT_ID: "client", ROBLOX_CLIENT_SECRET: "client-secret", ROBLOX_TOKEN_KEY: randomBytes(32).toString("base64"),
-  };
-  execFileSync("node_modules/.bin/next", ["build"], { cwd: work, env, stdio: ["ignore", "ignore", "inherit"] });
-  start(env);
-  await up();
+  local = await localSite({ port, secrets: { token, whsec }, env: { CRON_TOKEN: cron }, prepare: (db) => db.sql("update plan_limits set monthly_builds = 5 where plan = 'solo';") });
+  ({ sb, web, app, work, signed } = local);
   browser = await chromium.launch();
   page = await browser.newPage();
 }, { timeout: 300000 });
-function start(env) {
-  app = spawn("node_modules/.bin/next", ["start", "-p", String(port)], {
-    cwd: work, stdio: ["ignore", "pipe", "inherit"],
-    env: { ...env, STANDIN: web.url, NODE_OPTIONS: `--import ${join(root, "scripts/standin-fetch.mjs")}` },
-  });
-  app.env = env;
-  app.stdout.resume();
-}
+const start = (env) => (app = local.start(env)), up = () => local.up();
 // A signal arrives whenever the site gets to it, so wait until it says the clock moved.
 const moveClock = () => new Promise((done, fail) => {
   const late = setTimeout(() => fail(Error("The clock of the site did not move")), 10000);
@@ -62,19 +37,9 @@ const moveClock = () => new Promise((done, fail) => {
   app.stdout.on("data", read);
   app.kill("SIGUSR2");
 });
-async function up() {
-  for (let i = 0; i < 100; i++) {
-    if (await fetch(site + "/en/login").then((r) => r.ok, () => false)) return;
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  throw Error("The site did not start");
-}
 after(async () => {
   await browser?.close();
-  app?.kill();
-  web?.stop();
-  sb?.stop();
-  rmSync(work, { recursive: true, force: true });
+  local?.stop();
 });
 
 /** Pictures for a person to look at: SHOTS=folder. */
@@ -83,14 +48,7 @@ const shot = (name, width = 1280) =>
 const text = () => page.locator("main").innerText();
 const api = (action, body, auth = token) =>
   fetch(`${site}/api/worker/${action}`, { method: "POST", headers: { Authorization: `Bearer ${auth}` }, body: JSON.stringify({ worker: "w-1", ...body }) });
-const signed = (event, at = Date.now(), secret = whsec) => {
-  const body = JSON.stringify(event), t = Math.floor(at / 1000);
-  return fetch(`${site}/api/stripe/webhook`, { method: "POST", body, headers: { "stripe-signature": `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")}` } });
-};
-const event = (id, user, status, type = "updated", created = Date.now()) => ({
-  id, type: "customer.subscription." + type, created: Math.floor(created / 1000),
-  data: { object: { id: "sub_1", customer: "cus_1", status, cancel_at_period_end: false, metadata: { user_id: user }, items: { data: [{ current_period_end: Math.floor(Date.now() / 1000) + 2e6, price: { lookup_key: "risebrick_solo_month" } }] } } },
-});
+const event = (id, user, status, type, created) => subscription(id, user, status, { type, created });
 /** Stands in for the engine: one line of script decides how a build ends. */
 const engine = (script, name = "w-remote") => {
   const job = join(work, `job-${name}.mjs`);
@@ -101,18 +59,7 @@ const engine = (script, name = "w-remote") => {
 async function join_(email) {
   const context = await browser.newContext();
   page = await context.newPage();
-  await page.goto(`${site}/en/signup`);
-  await page.fill("#email", email);
-  await page.fill("#password", "correct horse battery");
-  await page.click("form:has(#email) button[type=submit]");
-  assert.equal(sb.mails.at(-1)?.to === email, false, "without the 18+ box nothing is sent");
-  await page.check("input[type=checkbox]");
-  await page.click("form:has(#email) button[type=submit]");
-  await page.getByText("We sent you a link").waitFor();
-  const { hash } = sb.mails.at(-1);
-  await page.goto(`${site}/api/auth/callback?token_hash=${hash}&type=email&next=/en/dashboard`);
-  await page.waitForURL("**/en/dashboard");
-  return sb.users.get(email).id;
+  return signUp(page, local, email);
 }
 let anna;
 
@@ -532,25 +479,9 @@ test("with a model the engine asks during the build and builds on the answers", 
 });
 
 const lime = Math.floor(Date.now() / 1000), monthLater = lime + 2592000;
-/** An invoice as Stripe has written them since 2025. */
-const invoice = (id, user, lines, more = {}) => ({
-  id: "evt_" + id, type: "invoice.paid", created: lime,
-  data: { object: {
-    id, customer: "cus_c", currency: "eur", metadata: {}, parent: { subscription_details: { metadata: { user_id: user } } },
-    lines: { has_more: false, data: lines.map((l, i) => ({
-      id: `${id}_l${i}`, amount: l.amount, period: { start: l.from ?? lime, end: l.to ?? monthLater }, discount_amounts: [],
-      taxes: [{ amount: Math.round(l.amount - l.amount / 1.19), tax_behavior: "inclusive" }], pricing: { price_details: { price: l.price } },
-      parent: { subscription_item_details: { proration: Boolean(l.proration) } } })) },
-    ...more,
-  } },
-});
+const invoice = (id, user, lines, more) => invoiceOf(id, user, lines, { from: lime, to: monthLater }, more);
 const plain = (id, type, object) => ({ id, type, created: lime, data: { object } });
-const subscribed = (id, user, plan, status = "active") => {
-  const e = event(id, user, status);
-  Object.assign(e.data.object, { id: "sub_c", customer: "cus_c" });
-  e.data.object.items.data[0].price.lookup_key = `risebrick_${plan}_month`;
-  return e;
-};
+const subscribed = (id, user, plan, status = "active") => subscription(id, user, status, { key: `risebrick_${plan}_month`, sub: "sub_c", customer: "cus_c" });
 const owned = (user) => JSON.parse(sb.db.as(user, "select my_credits();"));
 
 test("credits: bought, allowed by the customer, used up, gone on with, and paid back", async () => {
