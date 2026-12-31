@@ -145,7 +145,7 @@ function Hook({ t }: T) {
         <Play t={t} w={560} h={990} />
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 160, textAlign: "center", whiteSpace: "nowrap" }}>
-        <div><Rise t={t} text="How to create" a={0} size={112} /></div>
+        <div><Rise t={t} text="How to create" a={-0.12} size={112} /></div>
         <div style={{ marginTop: 2 }}><Rise t={t} text="Roblox games" a={at("Roblox") - 0.2} size={152} /></div>
         <Slab k={ez(t, at("with") - 0.1, at("with") + 0.4, SMOOTH)} style={{ marginTop: 10 }}><Rise t={t} text="with AI" a={at("with") + 0.02} size={164} color={LIME_INK} /></Slab>
       </div>
