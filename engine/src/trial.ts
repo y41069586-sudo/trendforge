@@ -136,6 +136,9 @@ export async function tryOut(
       found: book.problems.length,
       solved: book.problems.filter((p) => p.state === "solved").length,
     },
+    /** What was meant, and how much of it somebody else saw in the game. */
+    idea: report.idea,
+    parts: report.parts,
     versions: book.versions.length,
     turns: book.turns,
     built: builtOf(files),
@@ -162,6 +165,9 @@ export function summary(all: TrialResult[]) {
     drafts: rows.filter((r) => !r.ready && r.checks.all > 0).length,
     wishesProven: mean(
       rows.map((r) => (r.wishes.all ? r.wishes.proven / r.wishes.all : 0)),
+    ),
+    ideaArrived: mean(
+      rows.flatMap((r) => (r.parts?.all ? [r.parts.there / r.parts.all] : [])),
     ),
     ownLines: mean(rows.map((r) => r.built.lines)),
     minutes: mean(rows.map((r) => r.minutes)),

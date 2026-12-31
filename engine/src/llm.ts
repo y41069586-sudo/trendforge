@@ -79,15 +79,23 @@ export function sizeOf(turn: Turn) {
   // One conversation in which a whole game grows. Bytes, about a quarter of the window.
   if (agent === "developer") return { context: 900000, output: 32000 };
   if (agent === "reviewer") return { context: 200000, output: 12000 };
+  // Those who find ideas and hold the build against them.
+  if (agent === "creative-director") return { context: 240000, output: 20000 };
+  if (agent === "skeptic" || agent === "one-head")
+    return { context: 120000, output: 10000 };
+  if (agent === "muse") return { context: 80000, output: 8000 };
+  if (agent === "part-critic") return { context: 120000, output: 5000 };
+  if (agent === "stranger" || agent === "judge")
+    return { context: 80000, output: 4000 };
   if (agent === "inventor") return { context: 480000, output: 24000 };
   // Three whole concepts are a long answer.
   if (agent === "concept-designer") return { context: 200000, output: 16000 };
   // A thing worked out in every part is a long recipe, and it comes twice.
   if (agent === "sculptor") return { context: 240000, output: 24000 };
-  // Every picture and every rule gets an answer.
   // Six games with their sources, and as many reports.
   if (agent === "researcher") return { context: 400000, output: 24000 };
   if (agent === "director") return { context: 320000, output: 16000 };
+  // Every picture and every rule gets an answer.
   if (agent === "critic") return { context: 160000, output: 12000 };
   if (agent === "changer") return { context: 240000, output: 16000 };
   // A blueprint and a map with its own models are longer than one role's fields.
@@ -106,7 +114,7 @@ const agentOf = (turn: Turn) => {
 const levels = ["low", "medium", "high", "xhigh", "max"] as const;
 /** Who decides what a game becomes thinks longer than who fills in a form. */
 const deep =
-  /^(?:developer|reviewer|thinker|concept-designer|lead|inventor|director|level-builder|sculptor)$/;
+  /^(?:developer|reviewer|muse|skeptic|creative-director|one-head|thinker|concept-designer|lead|inventor|director|level-builder|sculptor)$/;
 /**
  * How hard a role thinks. RISEBRICK_EFFORT sets one level for all of them, "off"
  * leaves it out for models that do not know it.
@@ -141,7 +149,7 @@ export function picturesOf(turn: Turn): Shown[] {
   const first = turn.messages[0]?.content;
   if (typeof first !== "string") return [];
   const critic =
-    /^\{"agent":"(critic|reviewer|artist|sculptor|director|researcher)"/.test(
+    /^\{"agent":"(critic|reviewer|stranger|creative-director|part-critic|artist|sculptor|director|researcher)"/.test(
       first,
     );
   if (!critic && !first.startsWith('{"agent":"level-builder"')) return [];
@@ -312,8 +320,10 @@ export function anthropic(): Model {
     const asked = JSON.parse(text) as Turn;
     const effort = effortOf(asked);
     const kept = { cache_control: { type: "ephemeral" } };
+    const { tools, ...sent } = openSeen(showPictures(asked));
     return JSON.stringify({
-      ...openSeen(showPictures(asked)),
+      ...sent,
+      ...(tools.length ? { tools } : {}),
       // Tools and rules stay the same from one conversation to the next.
       ...(cache
         ? { system: [{ type: "text", text: asked.system, ...kept }] }

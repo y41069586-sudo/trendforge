@@ -12,12 +12,13 @@ import { writeProject } from "./build.ts";
 import { develop } from "./developer.ts";
 import { canSee, openEyes } from "./eyes.ts";
 import { runGates } from "./gates.ts";
+import { imagine, others } from "./imagine.ts";
 import type { Model } from "./llm.ts";
 import { meter, type Bill } from "./meter.ts";
 import { Request } from "./pipeline.ts";
 import { Project, specOf } from "./project.ts";
 import { readingOf, research } from "./research.ts";
-import { conceive, understand, type Reply } from "./sentence.ts";
+import { understand, type Reply } from "./sentence.ts";
 import type { Fetch } from "./study.ts";
 import { said, type Talk } from "./talk.ts";
 
@@ -46,8 +47,13 @@ export function progressOf({ book }: Project): number {
     tasks,
     tasks.filter((t) => t.state === "done"),
   );
+  // An idea that is built and has not arrived is not nearly done.
+  const arrived = share(
+    book.parts,
+    book.parts.filter((p) => p.state === "there" || p.state === "accepted"),
+  );
   const plays = book.versions.some((v) => v.green) ? 1 : 0;
-  return Math.round(8 + 45 * criteria + 25 * done + 17 * plays);
+  return Math.round(8 + 30 * criteria + 20 * done + 22 * arrived + 15 * plays);
 }
 
 export async function deliver(
@@ -106,7 +112,43 @@ export async function deliver(
     if (talk?.findings) project.book.research = readingOf(talk.findings);
     project.store();
   }
-  const away = () => Promise.reject(Error("switched off"));
+  const { book: started } = project;
+  const wish = {
+    said: started.request.split("\n").filter(Boolean),
+    known: started.research,
+  };
+  // The idea comes before the first file. A small wish later does not need one.
+  if (!started.direction && !started.wishes.length && !started.versions.length)
+    try {
+      const {
+        direction,
+        worries,
+        others: lost,
+      } = await imagine({
+        wish,
+        ask,
+        dir,
+        note: (stage) => o.onStage?.(stage, 4),
+        // Most of what there is belongs to the building.
+        enough: () => purse.left() > 0.8,
+      });
+      started.worries = worries;
+      started.passedOver = lost;
+      project.direct(direction);
+      project.note("decision", "The idea: " + direction.idea);
+      project.store();
+    } catch (error) {
+      if (
+        !purse.left() ||
+        /budget|exhausted|usage/i.test((error as Error).message)
+      )
+        throw error;
+      // Whoever builds decides it alone then, and finish asks for it.
+      project.note(
+        "problem",
+        "Nobody found an idea: " + (error as Error).message,
+      );
+    }
   const ending = await develop({
     model,
     project,
@@ -114,15 +156,13 @@ export async function deliver(
     turns: o.turns,
     note: (what) => o.onStage?.(what, progressOf(project)),
     helpers: {
-      ideas: async (about) => {
-        const s = await conceive(
-          about,
+      ideas: (about) => {
+        const d = project.book.direction;
+        return others(about, {
+          wish,
           ask,
-          { get: o.look ? o.look.get : away, dir: join(skills, "studies") },
-          undefined,
-          false,
-        );
-        return { concepts: s.concepts, critics: s.critiques.at(-1) };
+          ...(d ? { game: `${d.idea} ${d.rule} ${d.voice}` } : {}),
+        });
       },
       ...(o.look
         ? {
@@ -173,6 +213,14 @@ export async function deliver(
     ...book.problems
       .filter((p) => p.state === "open" && p.weight === "blocking")
       .map((p) => p.what),
+    // What was let through although nobody was convinced is said here too.
+    ...book.parts
+      .filter((p) => p.state !== "there")
+      .map((p) =>
+        p.state === "open"
+          ? `Nobody saw this in the game: ${p.what}`
+          : `Weaker than meant: ${p.what}`,
+      ),
   ];
   const pack = join(dir, "pack.json");
   writeFileSync(pack, project.pack(), { mode: 0o600 });
@@ -189,6 +237,12 @@ export async function deliver(
         ? ("good" as const)
         : ("flawed" as const),
     flaws,
+    idea: book.direction?.idea,
+    parts: {
+      all: book.parts.length,
+      there: book.parts.filter((p) => p.state === "there").length,
+      looks: book.parts.reduce((n, p) => n + p.looks, 0),
+    },
     state: ending.state,
     reason: ending.reason,
     place,
@@ -246,6 +300,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log({ ...short, passed: gates.filter((g) => g.ok).length });
   if (existsSync(join(base, "project/book.json")))
     console.log(
-      JSON.parse(readFileSync(join(base, "project/book.json"), "utf8")).vision,
+      JSON.parse(readFileSync(join(base, "project/book.json"), "utf8"))
+        .direction,
     );
 }

@@ -1,0 +1,112 @@
+{
+  "note": "Where the engine lets an idea begin. Drawn by chance, so that two customers with the same sentence do not get the same game. Ordinary lives that know something exact, not geniuses: a study found more different ideas that way. Invented, nobody real.",
+  "lives": [
+    "drives a night bus and knows who sits where at four in the morning",
+    "repairs lifts and has been stuck in more of them than anybody",
+    "keeps bees on the roof of a hospital",
+    "was a goalkeeper in a small club for twenty years",
+    "tunes church organs and crawls around inside them",
+    "counts birds on an island where nobody else lives in winter",
+    "runs the lost property office of a railway",
+    "cooks for two hundred in a school and never sees them eat",
+    "guards a museum at night and has favourite rooms",
+    "breeds snails for restaurants",
+    "moves pianos up narrow stairs with two friends",
+    "dives in harbours to look at ship hulls in black water",
+    "is a ringmaster of a circus with nine people and one goat",
+    "teaches people to drive who failed five times",
+    "grows giant pumpkins for a contest and distrusts the neighbour",
+    "restores carousels and knows every wooden horse by name",
+    "works in an avalanche service and waits most of the time",
+    "sells fish at a market and shouts for a living",
+    "plays the back half of a horse in a theatre",
+    "builds sets for shop windows that stand for three weeks",
+    "is a referee in a sport nobody watches",
+    "digs out mammoth bones in frozen ground",
+    "runs a hotel in which one guest never left",
+    "cleans the inside of an aquarium with a shark in it",
+    "delivers letters in a village on a steep mountain",
+    "mends fishing nets and talks all day while doing it",
+    "plans fireworks and has nine seconds to be good",
+    "was a lighthouse keeper until it became automatic",
+    "looks after a labyrinth of hedges and finds people in it at closing time",
+    "is an interpreter who whispers between two people that dislike each other",
+    "makes false teeth",
+    "runs a puppet theatre and hides below the stage",
+    "drives an ice machine between two halves of a game",
+    "raises guide dogs and has to give each one away",
+    "knows how to forge old maps and now finds forgeries",
+    "is the oldest player of a brass band that only plays outdoors",
+    "works at a sluice and lets ships up and down",
+    "keeps the clock of a town running by hand",
+    "trains pigeons to come home",
+    "repairs roofs and sees into everybody's garden",
+    "runs an allotment committee with very strict rules",
+    "is a nurse on nights in a ward for people who cannot sleep",
+    "makes the sounds of footsteps for films",
+    "leads tours through a cave and turns the lamp off once",
+    "sorts what the sea leaves on a beach",
+    "was a chess hustler in a park",
+    "digs wells and listens to the ground",
+    "runs a laundry that knows everybody's secrets"
+  ],
+  "starts": [
+    {
+      "id": "thing",
+      "ask": "What does the thing in the wish really do that no game uses? How does it fail, wear out, smell, get heavy, get stolen?"
+    },
+    {
+      "id": "people",
+      "ask": "Begin with two people who need each other and do not quite trust each other. What is the game between them?"
+    },
+    {
+      "id": "rule",
+      "ask": "Begin with a rule children would make up in a yard, and that leads to a quarrel within a minute."
+    },
+    {
+      "id": "being",
+      "ask": "Begin with somebody or something that lives there and wants a thing that has nothing to do with players."
+    },
+    {
+      "id": "place",
+      "ask": "Begin with one place one would never forget, and what is true only there."
+    },
+    {
+      "id": "ear",
+      "ask": "Begin with the ears: what does one hear, what may not be heard, who listens?"
+    },
+    {
+      "id": "after",
+      "ask": "Begin with what somebody tells the next day, a sentence with I in it. Then ask what game makes that happen."
+    },
+    {
+      "id": "loss",
+      "ask": "Begin with losing: what is the funniest, worst or most beautiful way to lose here, and why does one go again at once?"
+    },
+    {
+      "id": "backwards",
+      "ask": "Take what everybody does in games of this kind and swap who does it to whom."
+    },
+    {
+      "id": "body",
+      "ask": "Begin with the body: what is it like to be this size, this heavy, this blind, tied to somebody?"
+    },
+    {
+      "id": "time",
+      "ask": "Begin with what changes while one looks away, or what is different because somebody was here before."
+    },
+    {
+      "id": "mercy",
+      "ask": "Begin with something kind one can do that costs dearly, or something small and mean that is tempting."
+    }
+  ],
+  "players": [
+    "plays with two cousins on phones and talks over everything",
+    "has played on the platform for eight years and closes most games within a minute",
+    "plays alone, late, and looks into every corner",
+    "comes with four friends from school to laugh, and records what goes wrong",
+    "wants to be better than others and finds every hole in the rules",
+    "builds, collects and shows things, and hates being chased",
+    "watches somebody else play first and joins only when it looks like fun"
+  ]
+}

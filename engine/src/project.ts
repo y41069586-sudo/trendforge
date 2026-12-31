@@ -17,6 +17,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
+import { partsOf, type Direction, type Look, type Part } from "./imagine.ts";
 import { parseSpec, SpecError, type GameSpec } from "./spec.ts";
 
 export type Files = Map<string, string>;
@@ -272,6 +273,16 @@ export type Book = {
   research?: unknown;
   /** What this game is, in the words of who builds it. */
   vision?: string;
+  /** What makes it extraordinary, see src/imagine.ts. Everything built is held against it. */
+  direction?: Direction;
+  /** Ideas that lost, and what was said against the one that won. */
+  passedOver?: { idea: string; lost: string[] }[];
+  worries?: string[];
+  /** How the direction changed on the way, and why. */
+  turnsTaken?: string[];
+  parts: Part[];
+  /** The last time somebody looked who did not know what was meant. */
+  look?: Look;
   criteria: (z.infer<typeof Criterion> & { proof?: Proof })[];
   tasks: z.infer<typeof Task>[];
   problems: z.infer<typeof Problem>[];
@@ -295,6 +306,7 @@ export type Book = {
 const fresh = (request: string): Book => ({
   request,
   wishes: [],
+  parts: [],
   criteria: [],
   tasks: [],
   problems: [],
@@ -345,7 +357,10 @@ export class Project {
   static open(dir: string) {
     const read = (name: string) =>
       JSON.parse(readFileSync(join(dir, name), "utf8"));
-    return new Project(dir, new Map(read("files.json")), read("book.json"));
+    return new Project(dir, new Map(read("files.json")), {
+      ...fresh(""),
+      ...read("book.json"),
+    });
   }
   /**
    * All that is needed to go on with this game on another machine, another day:
@@ -374,6 +389,10 @@ export class Project {
       seen: {},
       reviews: 0,
       state: "paused",
+      // What was let through once is not the business of a small wish.
+      parts: (kept.parts ?? []).map((p) =>
+        p.state === "there" ? p : { ...p, state: "accepted" as const },
+      ),
     });
     const [v] = kept.versions;
     if (v && best) p.keep(`versions/${v.n}.json`, best);
@@ -436,6 +455,17 @@ export class Project {
     return new Map(
       JSON.parse(readFileSync(join(this.dir, `versions/${n}.json`), "utf8")),
     );
+  }
+  /** Decides what this game is, or changes it for a reason. */
+  direct(direction: Direction, because?: string) {
+    const { book } = this;
+    if (book.direction && because) {
+      (book.turnsTaken ??= []).push(because);
+      this.note("decision", "The direction changed: " + because);
+    }
+    book.direction = direction;
+    book.parts = partsOf(direction, book.parts);
+    this.store();
   }
   /** The newest version on which every check passed. */
   get best() {

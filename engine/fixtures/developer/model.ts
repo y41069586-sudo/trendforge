@@ -6,6 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import type { Block, Model, Turn } from "../../src/llm.ts";
+import { minds } from "./minds.ts";
 
 const code = (name: string) =>
   readFileSync(new URL(name + ".luau", import.meta.url), "utf8");
@@ -56,8 +57,35 @@ const build: Call[][] = [
         { do: "expect", at: creature, attribute: "Heard", value: "P2" },
       ],
     }),
+    [
+      "part",
+      {
+        id: "being-1",
+        serves: "Everybody becomes silent because of it",
+        usual: "It sees players and runs after them",
+        ours: "It goes to where metal trembled and knows nothing of players",
+        files: [
+          "modules/server/Listener.luau",
+          "modules/client/TremorView.luau",
+        ],
+      },
+    ],
     ["check", { stage: "full", why: "the creature" }],
   ],
+  ["heart", "first-seconds", "moment-1", "moment-2", "being-1", "place-1"].map(
+    (id): Call => [
+      "judge_part",
+      {
+        id,
+        steps: [
+          { do: "join", who: "Ann" },
+          { do: "go", who: "Ann", at: "Workspace/Works/P2" },
+          { do: "wait", seconds: 1 },
+          { do: "look" },
+        ],
+      },
+    ],
+  ),
   [
     ["test_players", { minutes: 1 }],
     [
@@ -116,6 +144,14 @@ export default (): Model => ({
     const { messages } = JSON.parse(text) as Turn;
     const first = String(messages[0].content);
     const bill = { input: 600, output: 100, usd: 0.005 };
+    const thought = minds.answer(first);
+    if (thought)
+      return {
+        text: thought,
+        content: [{ type: "text", text: thought }],
+        stop: "end_turn",
+        ...bill,
+      };
     if (first.startsWith('{"agent":"reviewer"')) {
       const { data } = JSON.parse(first) as {
         data: { criteria: { id: string }[] };

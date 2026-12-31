@@ -46,6 +46,14 @@ const told = (value: unknown): string =>
       : value && typeof value === "object"
         ? Object.values(value).map(told).filter(Boolean).join(". ")
         : "";
+/** How far one may believe it. */
+const weight: Record<string, string> = {
+  makers: "said by people who made one",
+  press: "written about one",
+  study: "measured in a study",
+  own: "from our own games",
+  opinion: "an opinion, unproven",
+};
 let bits: Bit[] | undefined;
 let rare: Map<string, number>;
 function shelf(): Bit[] {
@@ -94,6 +102,18 @@ function shelf(): Bit[] {
       from: "documentation of Roblox",
       text: `${p.claim} ${p.advice}`,
       words: String(p.topic),
+    })),
+    ...file("invention").rows.map((r) => ({
+      id: String(r.id),
+      from: `${r.about}, ${weight[String(r.from)]}`,
+      text: `${r.says} ${r.so}`,
+      words: String(r.about),
+    })),
+    ...file("tried").rows.map((r, i) => ({
+      id: "tried-" + (i + 1),
+      from: "a person about an idea of ours",
+      text: told({ idea: r.idea, said: r.said, so: r.so }),
+      words: "idea concept",
     })),
     ...file("lessons").lessons.map((l, i) => ({
       id: "lesson-" + (i + 1),

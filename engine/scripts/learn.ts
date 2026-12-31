@@ -5,13 +5,22 @@
  * npm run learn -- <folder> also shows how the chosen ideas went (record.json).
  * npm run learn -- --said "<what happened>" --so "<what to do next time>"
  *   --game "<kind of game>" --cards alive,goal [--good]   somebody saw it and said so
+ * npm run learn -- --idea "<the idea in one sentence>" --said "<their words>"
+ *   --so "<what it means for the next idea>" [--good]   about a whole idea
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { keepRows, Row } from "../src/record.ts";
 import { design } from "../src/mind.ts";
+import { Tried, tried } from "../src/imagine.ts";
 import { keepLessons, Lesson } from "../src/lessons.ts";
 
 const { values, positionals } = parseArgs({
@@ -22,9 +31,30 @@ const { values, positionals } = parseArgs({
     so: { type: "string" },
     game: { type: "string" },
     cards: { type: "string" },
+    idea: { type: "string" },
     good: { type: "boolean", default: false },
   },
 });
+if (values.idea) {
+  const row = Tried.parse({
+    at: new Date().toISOString().slice(0, 10),
+    from: "person",
+    idea: values.idea,
+    good: values.good,
+    said: values.said,
+    so: values.so,
+  });
+  const file = new URL("../research/tried.json", import.meta.url);
+  const all = JSON.parse(readFileSync(file, "utf8"));
+  const there = tried().some((t) => t.idea === row.idea && t.said === row.said);
+  if (!there)
+    writeFileSync(
+      file,
+      JSON.stringify({ ...all, rows: [...all.rows, row] }, null, 2) + "\n",
+    );
+  console.log(there ? "Das stand schon da." : "Gemerkt für jede spätere Idee.");
+  process.exit(0);
+}
 if (values.said) {
   const cards = (values.cards ?? "").split(",").filter(Boolean);
   const known = design.cards.map((c) => c.id);

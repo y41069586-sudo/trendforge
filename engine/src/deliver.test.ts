@@ -126,6 +126,13 @@ test(
     assert.deepEqual(readdirSync(directory), [], "nothing stays here");
     const packed = JSON.parse(web.stored.get("/files/one/project.json")!);
     assert.match(packed.book.vision, /hall of metal/);
+    // The idea came before the first file, and all of it was seen in the game.
+    assert.match(packed.book.direction.idea, /blind thing feels every step/);
+    assert.deepEqual(
+      packed.book.parts.map((p: { state: string }) => p.state),
+      Array(6).fill("there"),
+    );
+    assert.ok(web.stages.some(([s]) => s === "ideas"));
     assert.match(web.stored.get("/files/one/game.rbxlx")!, /It Feels Steps/);
     assert.doesNotMatch(JSON.stringify(packed), new RegExp(directory));
 

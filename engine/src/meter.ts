@@ -59,6 +59,8 @@ export function meter(
    */
   const worked = () => cost.input - cost.cached + cost.output + unsure;
   let unsure = 0;
+  /** Requests that are on their way. Several may be, and all of them cost. */
+  const flying = { usd: 0, tokens: 0 };
   const execute = workspace(o.dir, o.skills);
   const signal = () => AbortSignal.timeout(Math.max(1, end - Date.now()));
   const note = (event: Record<string, unknown>) => {
@@ -77,8 +79,9 @@ export function meter(
     if (
       !(most.usd >= 0) ||
       !(most.tokens >= 0) ||
-      cost.usd + cost.unconfirmedUsd + most.usd > o.budgetUsd ||
-      worked() + most.tokens - (known?.cached ?? 0) > o.maxTokens
+      cost.usd + cost.unconfirmedUsd + flying.usd + most.usd > o.budgetUsd ||
+      worked() + flying.tokens + most.tokens - (known?.cached ?? 0) >
+        o.maxTokens
     )
       throw Error("Cost or token budget exhausted");
     const then = Date.now();
@@ -91,10 +94,15 @@ export function meter(
     };
     let answer;
     try {
+      flying.usd += most.usd;
+      flying.tokens += most.tokens;
       answer = await model.complete(text, signal());
     } catch (error) {
       if (error instanceof Rejected) throw error;
       throw lose("usage unknown");
+    } finally {
+      flying.usd -= most.usd;
+      flying.tokens -= most.tokens;
     }
     const { input, output, usd } = answer;
     if (!(input >= 0 && output >= 0 && usd >= 0)) throw lose("bad usage");

@@ -22,6 +22,7 @@
     "engine": "node src/generate.ts",
     "brain": "node src/shelf.ts",
     "ideas": "node src/ideas.ts",
+    "inventing": "node src/inventing.ts",
     "plan": "node src/plan.ts",
     "landscape": "node src/landscape-cli.ts",
     "build-game": "node src/cli.ts build",

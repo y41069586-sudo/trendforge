@@ -9,6 +9,7 @@ Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners
 - **Plan danach:** `PLAN.md`. Pro Sitzung **eine** Etappe, vor der nächsten den Owner fragen (gilt nicht für den Auftrag). Reihenfolge 1 → 2 → 3 → 4 → 7, Studio (5) sofort, sobald ein PC da ist.
 - **Richtung (Owner, 23.12.):** KI-Entwicklerstudio. Claude entwirft, der Nutzer entscheidet, die Engine baut und prüft.
 - **Den Entwickler bauen, nicht Spiele (Owner, 31.12.):** „STOP WORKING ON INDIVIDUAL GAMES“. Mit Modell entwickelt eine KI das Spiel selbst (`src/deliver.ts`, `engine/README.md` „The developer“), bisher nur mit Skript statt Modell geprüft.
+- **Kreativität über den ganzen Bau (Owner, 31.12.):** Erfinden ist so wichtig wie Technik. Jeder Ort, jedes Wesen, jede Bewegung wird durchdacht und danach am Spiel gemessen (`src/imagine.ts`). Nicht mit Vorlagen, Punkten oder längeren Prompts lösen.
 - **Engine vor Spielen (Owner, 30.12.):** Verbessert wird, wie Engine und KI zusammen herausfinden, was Spaß macht. Spiele sind nur Beweis und Messung. „Don't Wake The House“ liegt deshalb geparkt.
 - **Erster Blick in Studio (Owner, 30.12.): 1 von 10**, „wie ein Spiel auf Steam“, „sieht so tot aus“. **Erst Roblox verstehen, dann bauen:** `engine/research/essence.json` steht über allen anderen Spielregeln (Runden, jedes Mal anders, eigene Figur, auf einen Blick lesbar, andere Spieler). Etwas wie „Doors“ erst nach seinem Ja.
 - **Größte Lücke:** kein bezahlter KI-Lauf, keine echten Dienste angeschlossen.

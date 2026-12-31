@@ -12,6 +12,7 @@ import type { Block, Message, Model, Turn } from "./llm.ts";
 import { meter } from "./meter.ts";
 import { filesOf, Project, specOf } from "./project.ts";
 import { compileWith } from "./invent.ts";
+import { chosen, mind } from "../fixtures/developer/minds.ts";
 
 const code = (name: string) =>
   readFileSync(
@@ -33,7 +34,14 @@ const heard = (messages: Message[]) => {
 type Say = Call[] | string | ((heard: string) => Call[] | string);
 type Asked = { agent: string; turn: Turn };
 /** A model that says what stands in the script, one entry a turn. */
-function scripted(script: Say[], review: () => unknown, dies?: number) {
+function scripted(
+  script: Say[],
+  review: () => unknown,
+  dies?: number,
+  /** Says something else than the usual answers, for one of the other minds. */
+  other: (agent: string, data: Record<string, unknown>) => unknown = () =>
+    undefined,
+) {
   const asked: Asked[] = [];
   let at = 0;
   let ids = 0;
@@ -49,8 +57,16 @@ function scripted(script: Say[], review: () => unknown, dies?: number) {
       )![1];
       asked.push({ agent, turn });
       const bill = { input: 600, output: 100, usd: 0.005, cacheRead: 500 };
-      if (agent === "reviewer") {
-        const text = JSON.stringify(review());
+      const others =
+        agent === "developer"
+          ? undefined
+          : (JSON.parse(String(turn.messages[0].content)) as {
+              data: Record<string, unknown>;
+            });
+      const answer =
+        others && (other(agent, others.data) ?? mind(agent, others.data));
+      if (others) {
+        const text = JSON.stringify(answer ?? review());
         return {
           text,
           content: [{ type: "text", text }],
@@ -146,6 +162,26 @@ const scenario = (name: string, steps: unknown[]) =>
     },
   ] satisfies Call;
 const at = "Workspace/Works/Listener";
+const parts = [
+  "heart",
+  "first-seconds",
+  "moment-1",
+  "moment-2",
+  "being-1",
+  "place-1",
+];
+const judged = (id: string): Call => [
+  "judge_part",
+  {
+    id,
+    steps: [
+      { do: "join", who: "Ann" },
+      { do: "go", who: "Ann", at: "Workspace/Works/P2" },
+      { do: "wait", seconds: 1 },
+      { do: "look" },
+    ],
+  },
+];
 const request =
   "A creature that detects players through vibrations transmitted through connected metal surfaces";
 const good = {
@@ -190,6 +226,7 @@ test(
               ],
             },
           ],
+          ["direction", { set: chosen }],
           ["knowledge", { question: "a hunter that is fair" }],
           ["search_library", { query: "npc/stalker" }],
         ],
@@ -276,6 +313,23 @@ test(
           said.push(heard);
           return [
             ["test_players", { minutes: 1 }],
+            // Thinking about it gives back what it must fit and what it must not be.
+            [
+              "part",
+              {
+                id: "being-1",
+                serves: "Everybody becomes silent because of it",
+                usual: "It sees players and runs after them",
+                ours: "It goes to where metal trembled and knows no players",
+                files: [
+                  "modules/server/Listener.luau",
+                  "modules/client/TremorView.luau",
+                ],
+              },
+            ],
+            ...parts.map(judged),
+            // Nothing was changed, so nobody looks again.
+            judged("being-1"),
             [
               "criteria",
               {
@@ -306,12 +360,26 @@ test(
         },
         // The engine does not believe it: a problem is still open.
         (heard) => {
-          assert.match(heard, /no name yet[\s\S]*Open problem reaches/);
+          assert.match(
+            heard,
+            /no name yet[\s\S]*being-1 is there and weak: Let it tremble before it goes[\s\S]*Open problem reaches/,
+          );
+          assert.match(heard, /mustNotResemble/);
+          assert.match(heard, /Nothing it is made in changed since/);
           return [
             [
               "edit_file",
               { path: "game.json", old: "Untitled", new: "It Feels Steps" },
             ],
+            [
+              "edit_file",
+              {
+                path: "modules/server/Listener.luau",
+                old: "--!strict",
+                new: "--!strict\n-- It trembles before it goes.",
+              },
+            ],
+            judged("being-1"),
             ["check", { stage: "full", why: "it has a name" }],
             [
               "problem",
@@ -388,6 +456,26 @@ test(
               ],
               ship: false,
             },
+      undefined,
+      (agent, data) => {
+        const { id, lastTime } = {
+          id: (data.part as { id: string } | undefined)?.id,
+          lastTime: data.lastTimeYouAskedFor,
+        };
+        if (agent === "part-critic" && id === "being-1" && !lastTime)
+          return {
+            sees: "A red block jumps from one plate to the next",
+            state: "weak",
+            because: "It works and moves like every other hunter",
+            ordinary: "It comes straight at one",
+            next: [
+              {
+                do: "Let it tremble before it goes",
+                because: "One has to see that it felt something",
+              },
+            ],
+          };
+      },
     );
     const ending = await develop({
       model,
@@ -398,6 +486,19 @@ test(
       [ending.state, ending.reason, reviews],
       ["finished", undefined, 2],
     );
+    // Every part of the idea was seen in the game by somebody who did not make it.
+    assert.deepEqual(
+      project.book.parts.map((p) => [p.id, p.state, p.looks]),
+      parts.map((id) => [id, "there", id === "being-1" ? 2 : 1]),
+    );
+    // The stranger was not told what was meant.
+    const stranger = asked.filter((a) => a.agent === "stranger");
+    assert.equal(stranger.length, 2);
+    for (const { turn } of stranger) {
+      assert.doesNotMatch(JSON.stringify(turn), /blind thing|never explains/);
+      assert.deepEqual(turn.tools, []);
+    }
+    assert.equal(project.book.look!.digest, project.digest);
     // What the checks said about the first version was enough to repair it.
     assert.match(
       said[0],

@@ -24,7 +24,7 @@ import { lifeOf, tellLife } from "./alive.ts";
 import { writeProject } from "./build.ts";
 import { canSee, twice } from "./eyes.ts";
 import { figureExample, figureHow } from "./figures.ts";
-import { judged, playFun, reportOf } from "./fun.ts";
+import { judged, playFun, reportOf, storyOf } from "./fun.ts";
 import {
   ENGINE_DIR,
   rojoGate,
@@ -33,6 +33,13 @@ import {
   typeGate,
   type GateResult,
 } from "./gates.ts";
+import {
+  Direction,
+  partKinds,
+  type Look,
+  type Part,
+  type PartView,
+} from "./imagine.ts";
 import { compileWith } from "./invent.ts";
 import { knowhow, shelves } from "./knowhow.ts";
 import { loadLibrary } from "./library.ts";
@@ -40,6 +47,7 @@ import type { Seen } from "./llm.ts";
 import { paint } from "./paint.ts";
 import {
   Criterion,
+  digestOf,
   filesOf,
   isFile,
   kinds,
@@ -78,7 +86,13 @@ export const Review = z.strictObject({
   ship: z.boolean(),
 });
 export type Review = z.infer<typeof Review>;
-export const limits = { shots: 8, steps: 80, reviews: 4 };
+export const limits = {
+  shots: 8,
+  steps: 80,
+  reviews: 4,
+  /** After so many looks a part may be let go of, with a reason and in the open. */
+  looks: 3,
+};
 
 const name = z.string().max(80);
 const path = z
@@ -135,6 +149,29 @@ const definitions = {
     only({
       vision: z.string().max(3000).optional(),
       tasks: z.array(Task).max(40).optional(),
+    }),
+  ],
+  direction: [
+    "What makes this game extraordinary and what it promises: idea, joy, rule, voice, moments, beings, places, ties, choices, what is left out, what would make it ordinary, what has to be proven first. Without set: reads it. With set: changes whole fields, because says why (the first time all fields are needed and no reason). What it promises becomes parts that have to arrive in the finished game.",
+    only({
+      set: Direction.partial().optional(),
+      because: z.string().min(15).max(600).optional(),
+    }),
+  ],
+  part: [
+    "Think about one part before it is made, and keep it: a place, being, encounter, mechanic, handling, movement, sequence, screen or sound. serves: what it does for the idea and for whoever plays, usual: how every other game does it, ours: what ours does instead and why that fits only here, touches: other parts it changes or is changed by, files: what it is made in. Gives back what matters for it: the direction, its neighbours, others of its kind it must not resemble, and what is known about making such a thing. drop takes one out that you added, accept lets a weak one through after several looks, both with because.",
+    only({
+      id: z.string().regex(/^[a-z][a-z0-9-]{1,39}$/),
+      kind: z.enum(partKinds).optional(),
+      what: z.string().min(10).max(600).optional(),
+      serves: z.string().min(15).max(500).optional(),
+      usual: z.string().min(8).max(300).optional(),
+      ours: z.string().min(15).max(600).optional(),
+      touches: z.array(z.string().max(40)).max(12).optional(),
+      files: z.array(path).max(30).optional(),
+      drop: z.literal(true).optional(),
+      accept: z.literal(true).optional(),
+      because: z.string().min(15).max(400).optional(),
     }),
   ],
   criteria: [
@@ -246,6 +283,18 @@ const definitions = {
     "Lets players in who know nothing: one careful, one hasty, one in between. Tells what they met and when, how often they got stuck, waited or were hit without a warning, and how alive the place is while one stands still. They follow the goal on the screen (attributes Objective, Focus, GoalAt), a game that shows none leaves them standing.",
     only({ minutes: z.int().min(1).max(10) }),
   ],
+  judge_part: [
+    "Shows one part, as it really plays, to somebody who did not make it: steps like in play, with look at what matters (a movement needs several pictures shortly after one another). They say what they see, whether it does for the game what it was made for or is only present, and what would change most. Only they can say that a part is there.",
+    only({
+      id: z.string().max(40),
+      steps: z.array(Try).min(1).max(limits.steps),
+      question: z.string().min(8).max(300).optional(),
+    }),
+  ],
+  fresh_eyes: [
+    "The whole game as it is now: players who know nothing go in, a stranger who does not know the direction says what they see and would tell a friend, then the creative director compares it with what was meant: what arrived, what became ordinary, what turned out better than planned, what to do next. Early it answers whether the heart is any good, later whether the idea survived.",
+    only({ minutes: z.int().min(1).max(10).default(3) }),
+  ],
   versions: [
     "All versions with what was new and whether they passed.",
     only({}),
@@ -294,7 +343,7 @@ const definitions = {
     only({ question: z.string().max(300).optional() }),
   ],
   ideas: [
-    "Three designers who never talked to each other invent a concept each, a critic takes them apart. about: the wish, or one question of this game that deserves a better idea. Costs more than most tools, returns ideas and no decision.",
+    "People with very different lives, who do not hear each other, look for answers to one question of this game (about), and a skeptic takes them apart. For whatever deserves better than the first thing that comes to mind: a being, a room, a twist, a way to lose, an ending. Returns ideas and no decision.",
     only({ about: z.string().min(10).max(2000) }),
   ],
   study_games: [
@@ -360,7 +409,21 @@ export function workbench(
   o: {
     /** Somebody else judges the game. Without it nobody can call it finished. */
     review?: (shots: Shot[]) => Promise<Review>;
-    /** Fresh minds that invent and criticise concepts. */
+    /** Somebody sees one part and says whether it arrived. */
+    part?: (o: {
+      part: Part;
+      around: Pick<Part, "id" | "what" | "state">[];
+      played: unknown;
+      pictures: Shot[];
+      question?: string;
+    }) => Promise<PartView>;
+    /** A stranger and the creative director look at the whole game. */
+    look?: (o: {
+      pictures: Shot[];
+      played: string;
+      last: boolean;
+    }) => Promise<Pick<Look, "stranger" | "match">>;
+    /** Fresh minds that find ideas for one question, and one that doubts them. */
     ideas?: (about: string) => Promise<unknown>;
     /** What real games of a kind do. */
     games?: (about: string) => Promise<unknown>;
@@ -534,6 +597,62 @@ export function workbench(
     );
     return shots;
   }
+  /** What the last visitor met, in words. */
+  let visited = "";
+  /** What the parts of this game are made in, to know whether something changed. */
+  const madeOf = (p: Part) =>
+    p.files?.some((f) => project.files.has(f))
+      ? digestOf(
+          new Map([...project.files].filter(([f]) => p.files!.includes(f))),
+        )
+      : project.digest;
+  /** Files that change what one sees or does, and that nobody gave a purpose. */
+  const aimless = () =>
+    [...project.files.keys()].filter(
+      (f) =>
+        /^(?:modules\/(?:server|client)\/.*\.luau|figures\/|models\/|world\.json)/.test(
+          f,
+        ) && !book.parts.some((p) => p.files?.includes(f)),
+    );
+  /** The whole game, seen by somebody who does not know what was meant. */
+  async function look(minutes: number, last: boolean): Promise<Look> {
+    if (!o.look) throw Error("There is nobody here who could look");
+    if (!book.direction) throw Error("There is no direction yet");
+    const { digest } = project;
+    if (book.look?.digest === digest && !last) return book.look;
+    if (book.seen.played !== digest || !visited) await players(minutes);
+    const shots = canSee() ? await firstLook() : [];
+    for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
+    const more = [...taken.values()]
+      .filter((s) => !shots.some((x) => x.name === s.name))
+      .slice(-6);
+    const seen = await o.look({
+      pictures: [...shots, ...more],
+      played: cut(visited, 9000),
+      last,
+    });
+    book.look = {
+      digest,
+      version: book.versions.at(-1)?.n ?? 0,
+      turn: book.turns,
+      ...seen,
+    };
+    // What was there once can get lost on the way.
+    if (seen.match.say !== "go on")
+      for (const { what, state, because } of seen.match.parts) {
+        const part = book.parts.find((p) => p.id === what);
+        if (part && part.state === "there" && /weak|missing/.test(state)) {
+          part.state = "weak";
+          part.next = [because];
+          delete part.seen;
+        }
+      }
+    project.note(
+      "look",
+      `${seen.match.say}. A stranger would tell: ${seen.stranger.tell} Ordinary: ${seen.match.ordinary.join(" | ") || "nothing"}. Next: ${seen.match.next.map((n) => n.do).join(" | ")}`,
+    );
+    return book.look;
+  }
   /** Three who know nothing play the game as it is right now. */
   async function players(minutes: number) {
     const { place, spec } = made();
@@ -541,6 +660,10 @@ export function workbench(
     const life = await lifeOf(place).catch(() => undefined);
     const found = reviewVisits(Object.values(party).flat());
     book.seen.played = project.digest;
+    visited = [
+      ...storyOf(party.follow[0]),
+      ...found.map((f) => "Noticed: " + f),
+    ].join("\n");
     project.note(
       "players",
       `${minutes} minutes: ${found.slice(0, 4).join(" ") || "no findings"}`,
@@ -607,6 +730,21 @@ export function workbench(
       ...(book.seen.refused === digest
         ? ["Nothing was changed since the reviewer said not yet"]
         : []),
+      ...(book.direction || book.wishes.length
+        ? []
+        : ["Nobody decided what is extraordinary about this game (direction)"]),
+      ...book.parts
+        .filter((p) => p.state === "open" || p.state === "weak")
+        .map((p) =>
+          p.state === "open"
+            ? `Nobody saw ${p.id} arrive in the game (judge_part): ${cut(p.what, 200)}`
+            : `${p.id} is there and weak: ${p.next?.join(" | ")}`,
+        ),
+      ...(aimless().length && !book.wishes.length
+        ? [
+            `Made without saying what it does for the idea (part, files): ${aimless().join(", ")}`,
+          ]
+        : []),
       ...book.criteria
         .filter((c) => !proven(c.id))
         .map((c) => `No proof for ${c.id}: ${c.what}`),
@@ -647,6 +785,96 @@ export function workbench(
           ...(lost.length ? { unknown: lost } : {}),
           ...(circle ? { warning: "The tasks wait for each other" } : {}),
         }),
+      );
+    },
+    direction: ({ set, because }) => {
+      const now = book.direction;
+      if (!set) return now ? told(now, 30_000) : "Nothing is decided yet";
+      if (now && !because)
+        throw Error("Say why the direction changes (because)");
+      const next = Direction.safeParse({ ...now, ...set });
+      if (!next.success) throw Error(z.prettifyError(next.error));
+      project.direct(next.data, because);
+      return keep(
+        told({
+          parts: book.parts.map((p) => `${p.id}: ${p.state}`),
+          first: next.data.prove,
+        }),
+      );
+    },
+    part: ({ id, drop, accept, because, ...say }) => {
+      const at = book.parts.findIndex((p) => p.id === id);
+      const old = book.parts[at] as Part | undefined;
+      if (drop || accept) {
+        if (!old) throw Error("There is no part " + id);
+        if (!because) throw Error("Say why (because)");
+        if (drop && old.promised)
+          throw Error(
+            `${id} is promised by the direction. Change the direction if it is wrong`,
+          );
+        if (accept && old.looks < limits.looks)
+          throw Error(
+            `${id} was looked at ${old.looks} times. Improve it, let others think about it (ideas), or change what it is`,
+          );
+        if (drop) book.parts.splice(at, 1);
+        else old.state = "accepted";
+        project.note(
+          "decision",
+          `${drop ? "dropped" : "let through although it is weak:"} ${id}. ${because}`,
+        );
+        return keep("kept");
+      }
+      const { kind = old?.kind, what = old?.what, ...rest } = say;
+      if (!kind || !what) throw Error("A new part needs kind and what");
+      if (old?.promised && (kind !== old.kind || what !== old.what))
+        throw Error(`${id} is what the direction says. Change it there`);
+      const part: Part = {
+        ...(old ?? { state: "open" as const, looks: 0 }),
+        ...rest,
+        id,
+        kind,
+        what,
+      };
+      if (!old && !(part.serves && part.ours))
+        throw Error(
+          "Say what it does for the game (serves) and what ours does instead of the usual (ours)",
+        );
+      if (old) book.parts[at] = part;
+      else book.parts.push(part);
+      const near = book.parts.filter(
+        (p) =>
+          p.id !== id &&
+          (part.touches?.includes(p.id) || p.touches?.includes(id)),
+      );
+      const d = book.direction;
+      const say_ = (p: Part) => `${p.id}: ${cut(p.ours ?? p.what, 260)}`;
+      return keep(
+        told(
+          {
+            part: { id, what, state: part.state },
+            ...(d
+              ? {
+                  game: { idea: d.idea, rule: d.rule, voice: d.voice },
+                  ties: d.ties,
+                  wouldBeOrdinary: d.ordinary,
+                }
+              : {}),
+            neighbours: near.map(say_),
+            mustNotResemble: book.parts
+              .filter((p) => p.kind === kind && p.id !== id)
+              .map(say_),
+            known: knowhow(`${kind} ${what} ${part.ours ?? ""}`, 5).map(
+              ({ from, text }) => `${cut(text, 700)} (${from})`,
+            ),
+            ...(near.length || kind === "sound" || kind === "heart"
+              ? {}
+              : {
+                  alone:
+                    "Nothing is said to touch it. What does it change elsewhere, and what changes it?",
+                }),
+          },
+          16_000,
+        ),
       );
     },
     criteria: ({ add = [], prove = [], drop = [] }) => {
@@ -779,7 +1007,10 @@ export function workbench(
       const old = project.files.get(path);
       project.files.set(path, content);
       return keep(
-        `${old === undefined ? "new" : "replaced"}: ${path}, ${content.split("\n").length} lines`,
+        `${old === undefined ? "new" : "replaced"}: ${path}, ${content.split("\n").length} lines` +
+          (old === undefined && aimless().includes(path)
+            ? "\nNo part says yet what this does for the idea of the game (part, files)."
+            : ""),
       );
     },
     edit_file: ({ path, old, new: next, all }) => {
@@ -994,6 +1225,58 @@ return S
       return keep(told(await players(minutes), 24_000));
     },
 
+    judge_part: async ({ id, steps, question }) => {
+      const part = book.parts.find((p) => p.id === id);
+      if (!part) throw Error(`There is no part ${id}. Write it down with part`);
+      if (!o.part) throw Error("There is nobody here who could judge it");
+      if (!book.direction)
+        throw Error("Without a direction nobody knows what it is for");
+      if (steps.filter((s) => s.do === "look").length > limits.shots)
+        throw Error(`At most ${limits.shots} pictures at once`);
+      if (!steps.some((s) => s.do === "look"))
+        throw Error("Without a look nobody sees it");
+      const seen = `${madeOf(part)} ${question ?? ""}`;
+      if (part.seen === seen && part.state === "weak")
+        throw Error(
+          `Nothing it is made in changed since the last look. It asked for: ${part.next?.join(" | ")}`,
+        );
+      const { place } = made();
+      const { out, shots } = await probe(place, { steps }, "part");
+      for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
+      if (shots.length) book.seen.pictures = project.digest;
+      const view = await o.part({
+        part,
+        around: book.parts
+          .filter(
+            (p) => part.touches?.includes(p.id) || p.touches?.includes(id),
+          )
+          .map(({ id, what, state }) => ({ id, what, state })),
+        played: cut(told(out, 14_000), 14_000),
+        pictures: shots,
+        question,
+      });
+      part.looks++;
+      part.seen = seen;
+      part.state = view.state === "there" ? "there" : "weak";
+      part.next = view.next.map((n) => n.do);
+      project.note(
+        "part",
+        `${id} ${view.state}: ${view.because}${part.next.length ? " Next: " + part.next.join(" | ") : ""}`,
+      );
+      return keep({
+        text:
+          told(view) +
+          (part.state === "weak" && part.looks >= limits.looks
+            ? `\nThis was look ${part.looks}. More of the same will not help: let others think about it (ideas), change what it is, or take it away.`
+            : ""),
+        pictures: shots,
+      });
+    },
+    fresh_eyes: async ({ minutes }) => {
+      const { stranger, match } = await look(minutes, false);
+      return keep(told({ stranger, direction: match }, 20_000));
+    },
+
     versions: () =>
       told(
         book.versions.map(
@@ -1144,6 +1427,11 @@ return S
         ]
           .filter((s, i, all) => all.findIndex((x) => x.name === s.name) === i)
           .slice(0, 12);
+        // Whether the idea survived is asked before whether the rest is in order.
+        const lift =
+          o.look && book.direction && !book.wishes.length
+            ? (await look(3, true)).match
+            : undefined;
         const seen = await o.review([
           ...shots,
           ...own.filter((s) => !shots.some((x) => x.name === s.name)),
@@ -1164,6 +1452,10 @@ return S
             weight: "blocking" as const,
           })),
           ...seen.problems,
+          ...(lift?.next ?? []).map((n) => ({
+            what: `${n.do} Because: ${n.because}`,
+            weight: lift!.say === "go on" ? ("minor" as const) : n.weight,
+          })),
         ];
         found.forEach((f, i) =>
           book.problems.push({
@@ -1246,7 +1538,31 @@ export function brief(project: Project) {
   return {
     request: book.request,
     ...(book.wishes.length ? { laterWishes: book.wishes } : {}),
-    vision: book.vision ?? "not written yet",
+    ...(book.direction ? { direction: book.direction } : {}),
+    ...(book.worries?.length ? { saidAgainstIt: book.worries } : {}),
+    ...(book.turnsTaken?.length ? { directionChanged: book.turnsTaken } : {}),
+    ...(book.vision ? { vision: book.vision } : {}),
+    parts: book.parts.map((p) => ({
+      id: p.id,
+      kind: p.kind,
+      // What the direction says already is not said twice.
+      ...(p.promised && book.direction ? {} : { what: p.what }),
+      ...(p.ours ? { ours: p.ours } : {}),
+      ...(p.files?.length ? { files: p.files } : {}),
+      state: p.state,
+      ...(p.state === "weak" ? { looks: p.looks, next: p.next } : {}),
+    })),
+    ...(book.look
+      ? {
+          lastLook: {
+            version: book.look.version,
+            stranger: book.look.stranger.tell,
+            say: book.look.match.say,
+            ordinary: book.look.match.ordinary,
+            next: book.look.match.next.map((n) => n.do),
+          },
+        }
+      : {}),
     criteria: book.criteria.map((c) => ({
       id: c.id,
       what: c.what,
