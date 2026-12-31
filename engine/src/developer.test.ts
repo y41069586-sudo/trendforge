@@ -2,6 +2,7 @@
 // does with the decisions of a model: that a mechanic no system of the library
 // knows is written, run, seen, repaired, judged and delivered. It proves nothing
 // about how good the decisions of a real model are.
+import { workbench } from "./workbench.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -739,6 +740,48 @@ test("whoever only talks or runs in circles is told so, and stopped in the end",
   assert.match(heard(asked[5].turn.messages), /only finish says that it is/);
 });
 
+test("a long answer is not paid for twice, and circles come to an end", async () => {
+  const dir = fresh();
+  const project = Project.create(join(dir, "game"), "a quiet game about rain");
+  const picture: Say = [["format", { of: "world" }]];
+  const { model, asked } = scripted(Array(12).fill(picture), () => good);
+  const ending = await develop({
+    model,
+    project,
+    meter: limitsFor(model, dir),
+  });
+  const said = (i: number) =>
+    (asked[i].turn.messages.at(-1)!.content as { content: string }[])[0]
+      .content;
+  assert.ok(said(1).length > 1500);
+  assert.match(said(2), /^\[Exactly the same answer as before/);
+  assert.ok(said(3).length < 200);
+  assert.match(said(4), /brought nothing new/);
+  // Eight turns without a new word, not the whole budget.
+  assert.equal(ending.reason, "The work went in circles and was stopped");
+  assert.equal(asked.length, 9);
+});
+test("an answer that was cut can be read to its end", async () => {
+  const project = Project.create(join(fresh(), "game"), "rain");
+  const bench = workbench(project);
+  const long = Array.from({ length: 9000 }, (_, i) => `-- line ${i}`);
+  await bench.use("write_file", {
+    path: "modules/server/Long.luau",
+    content: long.join("\n"),
+  });
+  const { text } = await bench.use("read_file", {
+    path: "modules/server/Long.luau",
+  });
+  const [, id, from] = /read_rest (\w{10}) from (\d+) goes on/.exec(text)!;
+  const next = await bench.use("read_rest", { id, from: Number(from) });
+  assert.ok(
+    long.join("\n").includes(next.text.split("\n")[1].split("\t")[1]),
+    next.text.slice(0, 200),
+  );
+  const found = await bench.use("read_rest", { id, find: "line 8999" });
+  assert.match(found.text, /line 8999/);
+  await assert.rejects(bench.use("read_rest", { id: "../../../etc" }));
+});
 test("the customer's wishes cannot be dropped, and no name becomes a path", async () => {
   const dir = fresh();
   const project = Project.create(join(dir, "game"), "a quiet game about rain");

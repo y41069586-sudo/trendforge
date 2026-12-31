@@ -144,6 +144,14 @@ const Try = Act.extend({
 type Try = z.infer<typeof Try>;
 const only = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape);
 const definitions = {
+  read_rest: [
+    "Goes on reading an answer that was cut because it was long. Its end says the id and where it goes on. find: only the places with this text.",
+    only({
+      id: z.string().regex(/^[\da-f]{10}$/),
+      from: z.int().nonnegative().optional(),
+      find: z.string().min(2).max(120).optional(),
+    }),
+  ],
   status: [
     "The notebook: request, vision, criteria with their proof, tasks that can be done now, open problems, last versions, last entries.",
     only({}),
@@ -433,6 +441,7 @@ export const workTools = Object.entries(definitions).map(
 );
 /** They change nothing, so several of them may run at the same time. */
 export const reading = new Set<string>([
+  "read_rest",
   "list_files",
   "read_file",
   "search_files",
@@ -450,11 +459,6 @@ export const reading = new Set<string>([
   "status",
 ]);
 
-const cut = (text: string, most: number) =>
-  text.length > most
-    ? text.slice(0, most) + `\n[cut, ${text.length - most} more letters]`
-    : text;
-const told = (v: unknown, most = 16_000) => cut(JSON.stringify(v), most);
 /** The checks never need to know a key. */
 export const quiet = (env: NodeJS.ProcessEnv = process.env) =>
   Object.fromEntries(
@@ -545,6 +549,16 @@ export function workbench(
   const taken = new Map<string, Shot>();
   let built: { digest: string; place: string; spec: GameSpec } | undefined;
   let shot = existsSync(album) ? readdirSync(album).length : 0;
+  /** Nothing is lost by being too long for one answer: read_rest has the rest. */
+  const rest = join(project.dir, "rest");
+  const cut = (text: string, most: number) => {
+    if (text.length <= most) return text;
+    const id = digestOf(new Map([["", text]])).slice(0, 10);
+    mkdirSync(rest, { recursive: true, mode: 0o700 });
+    writeFileSync(join(rest, id), text, { mode: 0o600 });
+    return `${text.slice(0, most)}\n[cut, ${text.length - most} more letters. read_rest ${id} from ${most} goes on]`;
+  };
+  const told = (v: unknown, most = 16_000) => cut(JSON.stringify(v), most);
 
   /** The game as it is right now, ready to run. */
   function made() {
@@ -721,7 +735,10 @@ export function workbench(
     }
   }
 
+  /** The same files give the same answer. Playing all of it again takes minutes. */
+  let checked: { digest: string; gates: GateResult[] } | undefined;
   function check(full: boolean, why = ""): GateResult[] {
+    if (full && checked?.digest === project.digest) return checked.gates;
     const spec = specOf(project.files);
     const result = writeProject(spec, build);
     let gates: GateResult[];
@@ -735,6 +752,7 @@ export function workbench(
     if (gates.find((g) => g.gate === "rojo")?.ok)
       built = { digest: project.digest, place: result.placeFile, spec };
     if (full) {
+      checked = { digest: project.digest, gates };
       const failed = gates.filter((g) => !g.ok).map((g) => g.gate);
       const scenarios = Number(
         gates.find((g) => g.gate === "scenario")?.evidence?.scenariosPassed ??
@@ -1329,6 +1347,24 @@ export function workbench(
         ),
         kinds: kinds.map(({ path, about }) => ({ path, about })),
       }),
+    read_rest: ({ id, from = 0, find }) => {
+      const file = join(rest, id);
+      if (!existsSync(file)) throw Error("There is no such answer any more");
+      const text = readFileSync(file, "utf8");
+      if (!find) {
+        const part = text.slice(from, from + 16_000);
+        const left = text.length - from - part.length;
+        return part + (left > 0 ? `\n[${left} more letters after this]` : "");
+      }
+      const places: string[] = [];
+      for (
+        let at = text.indexOf(find, from);
+        at >= 0 && places.length < 20;
+        at = text.indexOf(find, at + 400)
+      )
+        places.push(`${at}: …${text.slice(Math.max(0, at - 200), at + 400)}…`);
+      return places.join("\n") || "nothing";
+    },
     read_file: ({ path, from = 1, to }) => {
       const text = project.files.get(path);
       if (text === undefined) throw Error("There is no file " + path);

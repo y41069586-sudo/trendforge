@@ -16,6 +16,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
@@ -114,6 +115,43 @@ const room = { warn: 0.7, end: 0.85 };
 const mostPictures = 18_000_000;
 const stubborn = 4;
 const silent = 4;
+/** Turns in a row that brought nothing new: when it is told, and when it ends. */
+const circles = { told: 3, over: 8 };
+/** An answer this long is not sent a second time in the same conversation. */
+const longAnswer = 1500;
+const printOf = (data: string | Buffer) =>
+  createHash("sha1").update(data).digest("base64");
+/**
+ * Long texts and pictures that are in this conversation already are named
+ * instead of repeated. Nothing is left out: the first one is still there.
+ */
+function onlyNew(
+  content: ReturnType<typeof shown>,
+  given: Set<string>,
+): { content: ReturnType<typeof shown>; fresh: boolean } {
+  let fresh = false;
+  const once = (print: string) => {
+    if (given.has(print)) return false;
+    given.add(print);
+    return (fresh = true);
+  };
+  const said = (text: string) => {
+    if (text.length < longAnswer || once(printOf(text))) return text;
+    return "[Exactly the same answer as before in this conversation, look there.]";
+  };
+  if (typeof content === "string") {
+    const short = content.length < longAnswer;
+    return { content: said(content), fresh: short || fresh };
+  }
+  const now = content.map((b) =>
+    b.type === "text"
+      ? { ...b, text: said(b.text) }
+      : once(printOf(readFileSync((b as { file: string }).file)))
+        ? b
+        : { type: "text" as const, text: "[The same picture as before.]" },
+  );
+  return { content: now as typeof content, fresh };
+}
 
 const picturesIn = (messages: Message[]) =>
   messages.reduce(
@@ -299,9 +337,12 @@ export async function develop(o: {
     appendFileSync(file(), JSON.stringify(m) + "\n");
   };
   let known: Parameters<Meter["send"]>[3];
+  /** Long answers this conversation holds already. */
+  const given = new Set<string>();
   const begin = (last?: string) => {
     book.shift++;
     known = undefined;
+    given.clear();
     messages = [];
     writeFileSync(file(), "");
     add({
@@ -376,6 +417,7 @@ export async function develop(o: {
   const done = () => project.book.state === "finished";
   const repeats = new Map<string, number>();
   let quiet = 0;
+  let round = 0;
   let refused = 0;
   let told = 1;
   for (let turn = 0; turn < (o.turns ?? Infinity); turn++) {
@@ -426,6 +468,9 @@ export async function develop(o: {
       continue;
     }
     quiet = 0;
+    /** Whether anything in this turn was new: a change, or something not heard before. */
+    let moved = false;
+    const files = project.digest;
     // What only reads may run side by side, everything else one after the other.
     const results: Outcome[] = [];
     let batch: Promise<Outcome>[] = [];
@@ -453,11 +498,18 @@ export async function develop(o: {
         try {
           if (!meter.left()) throw Error("The time is over");
           const result = await bench.use(call.name, call.input);
-          if (often >= stubborn)
-            result.text += `\n[This is number ${often} of exactly this call on exactly these files. The answer will not change. Do something else.]`;
-          return back(shown(result));
+          const { content, fresh } = onlyNew(shown(result), given);
+          if (fresh && often < stubborn) moved = true;
+          if (often < stubborn) return back(content);
+          const enough = `[This is number ${often} of exactly this call on exactly these files. The answer will not change. Do something else.]`;
+          return back(
+            typeof content === "string"
+              ? `${content}\n${enough}`
+              : [...content, { type: "text" as const, text: enough }],
+          );
         } catch (error) {
           const said = (error as Error).message;
+          if (often === 1) moved = true;
           const { sign } = meet(book, "tool", `${call.name}: ${said}`);
           return back(said.slice(0, 6000) + helps(book, sign), true);
         }
@@ -479,6 +531,15 @@ export async function develop(o: {
         is_error: true,
       });
     const say: string[] = [];
+    round = moved || project.digest !== files ? 0 : round + 1;
+    if (round >= circles.over) {
+      add({ role: "user", content: results });
+      return ended("paused", "The work went in circles and was stopped");
+    }
+    if (round >= circles.told)
+      say.push(
+        `The last ${round} turns brought nothing new. This costs the customer money. Say in one sentence what blocks you, then take another way: restore a version that worked, leave this part and name it as open, or finish with what there is.`,
+      );
     const left = meter.left();
     const step = Math.ceil(left * 10) / 10;
     if (step < told) {

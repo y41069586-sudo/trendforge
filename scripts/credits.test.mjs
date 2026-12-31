@@ -406,3 +406,43 @@ test("an account that is deleted takes its credits along and leaves the cost", (
   assert.equal(db.sql(`select (select count(*) from credit_ledger where user_id = '${a}') + (select count(*) from credit_grants where user_id = '${a}') + (select count(*) from credit_payments where user_id = '${a}');`), "0");
   assert.equal(db.sql("select sum(cost_micro) from provider_calls;"), cost);
 });
+
+test("the report counts failures, keeps scripts apart and invents no margin", () => {
+  const fresh = startDb(), was = db;
+  db = fresh;
+  try {
+    db.sql("update credit_policy set eur_per_usd_ppm = 1000000, margin_ppm = 0, day_max_micro = 1000000000, month_max_micro = 1000000000; update plan_credits set active = true;");
+    const a = customer("creator");
+    const run = (micro, ok, more) => {
+      const id = order(a, 300);
+      claim();
+      const go = open(id, micro, { more });
+      db.server(`select close_call('${id}', '${go.call}', 'settled', '{"cost_micro":${micro},"uncached_micro":${2 * micro},"input":10,"cache_read":90,"output":5}');`);
+      finish(id, ok);
+    };
+    run(usd(1), true);
+    run(usd(2), true);
+    run(usd(3), false);
+    run(usd(3), true, ", true");
+    const r = json(db.server("select cost_report();"));
+    assert.equal(r.total.usd, 6);
+    assert.equal(r.total.uncached_usd, 12);
+    assert.equal(r.total.cache_hit, 90);
+    assert.deepEqual([r.builds["new done"].n, r.builds["new done"].median, r.builds["new failed"].max], [2, 1.5, 3]);
+    assert.equal(r.usd_per_game, 3, "six dollars for two games, the failure is in it");
+    assert.equal(r.completion, 67);
+    assert.equal(r.by.phase.build.usd, 6);
+    assert.equal(r.by.plan.creator.calls, 3);
+    assert.equal(r.free_usd, 0);
+    assert.equal(r.credits.charge, 600);
+    assert.equal(r.money.net_eur, 24.37);
+    assert.equal(r.money.margin_eur, null, "nobody has said yet what payments cost");
+    db.sql("update credit_policy set payment_fee_ppm = 15000, payment_fee_cents = 25, infra_month_cents = 0;");
+    assert.ok(Math.abs(json(db.server("select cost_report();")).money.margin_eur - (24.37 - 0.37 - 0.25 - 6)) < 0.02);
+    assert.equal(json(db.server("select cost_report(p_simulated := true);")).total.usd, 3);
+    assert.throws(() => db.as(a, "select cost_report();"), /permission denied/);
+  } finally {
+    db = was;
+    fresh.stop();
+  }
+});
