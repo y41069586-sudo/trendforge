@@ -115,13 +115,13 @@ function pet(put: Put, x: number, z: number, yaw: number, hop: number, kind: num
   if (kind === 1) r.joint(0, 1.5, -1.7, around(1, Math.sin(hop * 2) * 0.4)).add("block", 0, 0.1, -0.5, 0.24, 1.5, 1.2, dark, 0.1);
 }
 
-const PATHS: V[][] = [
-  // Runs a round over the field, along the stall and the buttons
-  [[-12, 0, 3], [-9, 0, -10.6], [10, 0, -10.6], [13, 0, 2], [7, 0, 0], [-6, 0, -3]],
-  [[44, 0, 13], [19, 0, 13], [17, 0, -7], [23, 0, -12.6], [48, 0, -17], [54, 0, 2]],
-  [[-48, 0, 13], [-20, 0, 12], [-16.5, 0, 4], [-17, 0, -11.6], [-42, 0, -14], [-52, 0, 0]],
+/** Rounds the others run. In all three themes nothing stands in their way. */
+export const PATHS: V[][] = [
+  [[-11.5, 0, 2.5], [-9, 0, -7.4], [9, 0, -7.4], [11, 0, 2], [6.5, 0, 0], [-6, 0, -3]],
+  [[21, 0, -9], [12.6, 0, -4.5], [9.4, 0, 6], [8, 0, 15], [7, 0, 5], [10, 0, -5.5]],
+  [[-20, 0, -8.6], [-14.5, 0, -2], [-9.5, 0, 8], [-8.5, 0, 15.5], [-6.8, 0, 6], [-10, 0, -6.5]],
 ];
-function along(path: V[], way: number) {
+export function along(path: V[], way: number) {
   const n = path.length;
   const long = path.map((p, i) => Math.hypot(path[(i + 1) % n][0] - p[0], path[(i + 1) % n][2] - p[2]));
   const at = (w: number): V => {
