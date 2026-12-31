@@ -1,18 +1,15 @@
 import { getLanguage } from "@/lib/server-language";
-import type { Viewport } from "next";
 import { Suspense } from "react";
 import { Footer } from "@/components/landing/Footer";
 import { ButtonLink } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
-
-export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
 /** Impressum and Datenschutz: plain reading pages with the landing's header mark and footer. */
 export default async function LegalLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLanguage();
   const de = locale === "de";
   return (
-    <div className="on-light relative min-h-dvh">
+    <div className="relative min-h-dvh bg-bg">
       <header className="absolute inset-x-0 top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
           <Logo />

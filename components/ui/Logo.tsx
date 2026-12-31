@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { ARROW, MARK, SIDE, STEM } from "./mark";
 
 /**
- * The Risebrick mark (Owner): the R from bricks with the rising arrow. The side
- * bricks are white on dark and dark on light, `--mark-*` in globals.css.
+ * The Risebrick mark (Owner): the R from bricks with the rising arrow, for
+ * dark ground.
  */
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -18,19 +18,19 @@ export function LogoMark({ className }: { className?: string }) {
           <stop offset="1" stopColor="#8FE438" />
         </linearGradient>
         <linearGradient id="rb-side" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--mark-1)" />
-          <stop offset="1" stopColor="var(--mark-2)" />
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#D3D8DF" />
         </linearGradient>
       </defs>
       {[...STEM, ...SIDE].map((b, i) => {
         const side = i >= STEM.length;
-        const edge = side ? "var(--mark-edge)" : "#3F8A12";
+        const edge = side ? "#7C8490" : "#3F8A12";
         return (
           <g key={i}>
             {b.studs.map((x) => (
               <g key={x}>
                 <rect x={x + 4.4} y={b.y - 3.4} width="11.2" height="5.4" rx="1.7" fill={edge} />
-                <rect x={x + 4.4} y={b.y - 4.8} width="11.2" height="4.6" rx="1.7" fill="var(--mark-1)" />
+                <rect x={x + 4.4} y={b.y - 4.8} width="11.2" height="4.6" rx="1.7" fill="#FFFFFF" />
               </g>
             ))}
             <rect x={b.x + 1.3} y={b.y + 3.9} width={b.w - 2.6} height="19.8" rx="3.4" fill={edge} />

@@ -11,7 +11,7 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404] hover:bg-[linear-gradient(180deg,#c4ff82,#a6ff4d)]",
-  secondary: "btn-game-dark border-[1.5px] border-white/12 bg-(image:--key) text-fg hover:border-white/25",
+  secondary: "btn-game-dark border-[1.5px] border-white/12 bg-[linear-gradient(180deg,#22272e,#191d23)] text-fg hover:border-white/25",
   ghost: "font-semibold text-muted transition-colors hover:text-fg",
   danger: "btn-game-dark border-[1.5px] border-danger/30 bg-danger/10 text-danger",
 };

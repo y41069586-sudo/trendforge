@@ -106,7 +106,7 @@ export function WaitlistDock() {
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 sm:inset-x-5"
         >
-          <div className="card-game card-game-accent mx-auto max-w-[48rem] !rounded-[18px] !bg-(image:--slab) p-2.5 sm:p-3">
+          <div className="card-game card-game-accent mx-auto max-w-[48rem] !rounded-[18px] !bg-[linear-gradient(180deg,#1a1f25,#12151a)] p-2.5 sm:p-3">
             {expanded ? (
               <div className="relative p-2 sm:p-3">
                 <div className="mb-4 flex items-start justify-between gap-4 pr-1">

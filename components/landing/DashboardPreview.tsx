@@ -117,12 +117,16 @@ export async function DashboardPreview() {
 
         {/* The message itself: one notification on a lock screen */}
         <figure className="relative mx-auto">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-x-36 -inset-y-20 bg-[radial-gradient(closest-side,rgb(166_255_77/0.18),rgb(166_255_77/0.05)_55%,transparent)]"
+          />
           <InView
             amount={0.5}
             className="relative h-[calc(616px*var(--s))] w-[calc(300px*var(--s))] [--s:0.72] sm:[--s:0.8] lg:[--s:0.9]"
           >
             <div
-              className="on-dark absolute top-0 left-0 origin-top-left"
+              className="absolute top-0 left-0 origin-top-left"
               style={{ transform: "scale(var(--s))" }}
             >
               <PhoneLockScreen

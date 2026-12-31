@@ -98,7 +98,7 @@ export async function PhoneLockScreen({
       <span className="phone-metal absolute top-[176px] -right-[2.5px] h-[76px] w-[4px] rounded-r-[2px]" />
 
       {/* Titanium frame */}
-      <div className="phone-metal absolute inset-0 rounded-[54px] p-[3px] shadow-[0_60px_90px_-36px_rgb(20_50_4/0.55),0_24px_40px_-26px_rgb(20_50_4/0.5)]">
+      <div className="phone-metal absolute inset-0 rounded-[54px] p-[3px] shadow-[0_60px_100px_-30px_rgb(0_0_0/0.85),0_30px_60px_-30px_rgb(0_0_0/0.9)]">
         {/* Black bezel */}
         <div className="size-full rounded-[51px] bg-black p-[9px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07)]">
           {/* Screen */}

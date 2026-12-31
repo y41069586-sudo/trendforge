@@ -1,7 +1,8 @@
 import { getLanguage } from "@/lib/server-language";
+import Image from "next/image";
 import { latest, trendingRisers as trendingRisersByLanguage } from "@/lib/data/trends";
+import heroWorld from "@/public/hero-world.jpg";
 import { HeroHeadline } from "./HeroHeadline";
-import { HeroMark } from "./HeroMark";
 import { WaitlistQuick } from "./WaitlistQuick";
 
 const compact = (n: number, de: boolean) =>
@@ -21,9 +22,27 @@ export async function Hero() {
       id="top"
       className="relative isolate flex min-h-[100svh] items-start overflow-hidden pt-[max(7rem,calc(50svh-17rem))] pb-20"
     >
+      {/* Backdrop: blocky world, faded into the page on the left and bottom */}
+      <div aria-hidden className="hero-zoom absolute inset-x-0 top-0 -z-10 h-[100svh]">
+        <Image
+          src={heroWorld}
+          alt=""
+          data-hero-bg
+          priority
+          fetchPriority="high"
+          placeholder="blur"
+          sizes="100vw"
+          className="size-full object-cover object-[68%_30%]"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(10_11_13/0.95)_0%,rgb(10_11_13/0.78)_28%,rgb(10_11_13/0.25)_55%,transparent_72%)] max-lg:bg-[linear-gradient(180deg,rgb(10_11_13/0.45)_0%,rgb(10_11_13/0.8)_50%,#0a0b0d_100%)]" />
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#0a0b0d]/80 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[18rem] bg-gradient-to-t from-[#0a0b0d] via-[#0a0b0d]/60 to-transparent" />
+        {/* Lime light pooling at the bottom left, like the mockup */}
+        <div className="absolute -bottom-40 -left-40 h-[36rem] w-[50rem] bg-[radial-gradient(closest-side,rgb(166_255_77/0.16),rgb(166_255_77/0.05)_55%,transparent)]" />
+      </div>
+
       <div className="hero-out relative mx-auto w-full max-w-6xl px-5 sm:px-8">
-        <HeroMark className="absolute top-0 right-8 w-[180px] max-lg:hidden xl:w-[300px]" />
-        <div className="relative max-w-[54rem]">
+        <div className="max-w-[54rem]">
           <p
             className="rise-in tile-dark mb-7 inline-flex items-center gap-3 py-1.5 pr-4 pl-1.5 text-[13.5px] text-fg-2"
             style={{ "--d": "0.05s" } as React.CSSProperties}
@@ -67,7 +86,7 @@ export async function Hero() {
               {de ? "Kostenlos und unverbindlich eintragen." : "Free to join. No commitment."}{" "}
               <a
                 href="#so-gehts"
-                className="font-semibold text-fg-2 underline decoration-accent/50 underline-offset-4 transition-colors hover:text-fg"
+                className="font-semibold text-fg-2 underline decoration-white/25 underline-offset-4 transition-colors hover:text-fg"
               >
                 {de ? "So funktioniert's" : "How it works"}
               </a>

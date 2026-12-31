@@ -159,7 +159,7 @@ export function ThemeShowcase() {
     >
       <div
         ref={box}
-        className="on-dark relative aspect-[4/3] overflow-hidden rounded-[18px] build-plate sm:aspect-video"
+        className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-[#070a0d] sm:aspect-video"
       >
         {THEMES.map((t, i) => (
           <div
@@ -224,7 +224,7 @@ export function ThemeShowcase() {
 
         <div
           aria-hidden
-          className={cn("absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent transition-opacity duration-500", shown < 0 && "opacity-0")}
+          className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent"
         />
         <span className="pill-glass absolute top-3 right-3 px-2.5 py-1 text-[12px] text-fg-2">
           Illustration
@@ -270,7 +270,7 @@ export function ThemeShowcase() {
                 "text-display relative h-12 overflow-hidden rounded-[12px] text-[15px] font-extrabold",
                 on
                   ? "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404]"
-                  : "btn-game-dark border-[1.5px] border-white/10 bg-(image:--key) text-muted hover:text-fg",
+                  : "btn-game-dark border-[1.5px] border-white/10 bg-[linear-gradient(180deg,#20252c,#171a20)] text-muted hover:text-fg",
               )}
             >
               {t.label}

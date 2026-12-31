@@ -61,7 +61,7 @@ export function BillingSwitch({
         if (e.key === "ArrowLeft") onChange("month");
         if (e.key === "ArrowRight") onChange("year");
       }}
-      className="relative mx-auto grid w-fit grid-cols-2 rounded-[16px] border-[1.5px] border-(--slab-line) bg-(--well) p-1.5 shadow-[0_4px_0_var(--hard)]"
+      className="relative mx-auto grid w-fit grid-cols-2 rounded-[16px] border-[1.5px] border-white/10 bg-[#0c0e12] p-1.5 shadow-[inset_0_3px_0_rgb(0_0_0/0.4),0_4px_0_#050608]"
     >
       {/* The sliding key */}
       <span
@@ -91,7 +91,7 @@ export function BillingSwitch({
               <span
                 className={cn(
                   "rounded-[6px] px-1.5 py-0.5 text-[12px] font-black transition-colors duration-300",
-                  on ? "bg-[#0a1404] text-[#a6ff4d]" : "bg-accent/15 text-accent",
+                  on ? "bg-[#0a1404] text-accent" : "bg-accent/15 text-accent",
                 )}
               >
                 −{percent}
