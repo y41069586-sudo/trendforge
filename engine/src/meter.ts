@@ -281,6 +281,10 @@ export function meter(
       landed();
       keep();
       await tell({ call: id, status: "rejected" });
+      if (error.status === 402) {
+        dry ??= "money";
+        throw Error("Cost or token budget exhausted");
+      }
       throw error;
     }
     record(id, agent, text, answer);

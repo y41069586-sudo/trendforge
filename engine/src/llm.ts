@@ -339,8 +339,10 @@ export function showPictures(turn: Turn): Turn {
 }
 export class Rejected extends Error {
   delay: number;
+  readonly status: number;
   constructor(status: number, delay: number) {
     super("HTTP " + status);
+    this.status = status;
     this.delay = delay;
   }
 }
@@ -661,8 +663,22 @@ export const heads = (key: string) => ({
   "anthropic-version": "2023-06-01",
   "content-type": "application/json",
 });
+/**
+ * RISEBRICK_API sends everything through a guard on this machine that holds the
+ * key and counts the money itself (ceiling.ts). It can be nowhere else, or a
+ * wrong setting would show the key to somebody.
+ */
+export const serviceUrl = () => {
+  const set = process.env.RISEBRICK_API;
+  if (!set) return "https://api.anthropic.com";
+  if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(set))
+    throw Error("RISEBRICK_API may only be on this machine");
+  return set;
+};
 /** Busy for a moment is worth another try, everything else is an end. */
 export function refusedBy(res: Response): Error {
+  // No money there. Nothing was billed, and trying again does not help.
+  if (res.status === 402) return new Rejected(402, 0);
   if (
     [429, 500, 502, 503, 529].includes(res.status) &&
     res.headers.get("x-should-retry") !== "false"
@@ -696,7 +712,7 @@ function service(key: string, name: string, prices: Prices): Model {
       }
       let res;
       try {
-        res = await fetch("https://api.anthropic.com/v1/messages", {
+        res = await fetch(serviceUrl() + "/v1/messages", {
           method: "POST",
           signal,
           redirect: "error",

@@ -21,11 +21,11 @@ import {
   refusedBy,
   Rejected,
   requestOf,
+  serviceUrl,
   type Completion,
   type Model,
 } from "./llm.ts";
 
-const service = "https://api.anthropic.com/v1/messages/batches";
 const Batch = z.object({
   id: z.string().regex(/^msgbatch_\w+$/),
   processing_status: z.enum(["in_progress", "canceling", "ended"]),
@@ -85,6 +85,7 @@ export function waiting(o: {
   /** Milliseconds between two looks at a batch. */
   every?: number;
 }): Model {
+  const service = serviceUrl() + "/v1/messages/batches";
   const prices = half(o.prices);
   const quiet = o.quiet ?? 1500;
   const every = o.every ?? 30_000;

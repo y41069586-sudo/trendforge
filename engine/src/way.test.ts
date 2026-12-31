@@ -33,6 +33,27 @@ test("every way out of the plan is followed", () => {
     without((j) => j.mishaps.shift()),
     /nothing says what happens when: One dies/,
   );
+  // A round has to be decided somewhere, and from there one plays on.
+  assert.match(
+    without((j) => delete j.round),
+    /in which moment one has won or lost/,
+  );
+  assert.match(
+    without((j) => (j.round!.won = "podium")),
+    /leads to podium, which is not there/,
+  );
+  assert.match(
+    without((j) => {
+      j.beats[2].goes[0].to = "watch";
+      j.beats.push({
+        ...j.beats[3],
+        id: "watch",
+        parts: [],
+        goes: [{ when: "one is bored", to: "caught" }],
+      });
+    }),
+    /from caught nobody gets to cross again/,
+  );
   // What the direction promises and nobody meets is not in the game.
   assert.match(
     without((j) => (j.beats[1].parts = [])),

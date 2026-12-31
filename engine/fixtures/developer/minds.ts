@@ -136,6 +136,12 @@ export const way = {
     because: "The way back uses everything one has learned",
     not: "No last picture, the next round is the reward",
   },
+  round: {
+    won: "return",
+    lost: "caught",
+    again: "cross",
+    because: "The plates lie differently every time",
+  },
   beats: [
     beat(
       "arrive",

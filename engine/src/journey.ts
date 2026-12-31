@@ -83,6 +83,17 @@ export const Journey = z.strictObject({
   end: choice.describe(
     "How it ends or goes on, what one earned by then and what stays afterwards",
   ),
+  round: z
+    .strictObject({
+      won: z.string().max(40).optional(),
+      lost: z.string().max(40).optional(),
+      again: z.string().max(40),
+      because: line(10, 300),
+    })
+    .optional()
+    .describe(
+      "How a round closes, by ids of moments. won, lost: where one sees that it is decided. again: where one is in the middle of it once more. because: what is different the next time, or why this game cannot be won or lost",
+    ),
   beats: z.array(Beat).min(4).max(40),
   mishaps: z
     .array(
@@ -107,6 +118,18 @@ export type Walked = Record<
   { by: "scenario" | "picture" | "play"; what: string; digest: string }
 >;
 
+/** Whether one gets from one moment to another. */
+function leads(j: Journey, from: string, to: string) {
+  const reach = new Set([from]);
+  // A set grows while one goes through it, and every moment comes once.
+  for (const id of reach)
+    for (const g of j.beats.find((b) => b.id === id)?.goes ?? []) {
+      if (g.to === to) return true;
+      reach.add(g.to);
+    }
+  return false;
+}
+
 /** Whatever leads nowhere, comes from nowhere or belongs to nothing. */
 export function holesIn(
   j: Journey,
@@ -116,6 +139,21 @@ export function holesIn(
   const beats = new Map(j.beats.map((b) => [b.id, b]));
   if (beats.size < j.beats.length) out.push("Two moments have the same id");
   if (!beats.has(j.start)) return [...out, `start: there is no ${j.start}`];
+  const round = j.round;
+  if (!round)
+    out.push(
+      "round: say in which moment one has won or lost and where one plays again",
+    );
+  else {
+    const { won, lost, again } = round;
+    for (const to of [won, lost, again])
+      if (to && !beats.has(to))
+        out.push(`round leads to ${to}, which is not there`);
+    // Whoever is done has to be able to play on without leaving the game.
+    for (const from of [won, lost])
+      if (from && beats.has(from) && !leads(j, from, again))
+        out.push(`round: from ${from} nobody gets to ${again} again`);
+  }
   for (const b of j.beats) {
     for (const g of b.goes)
       if (!beats.has(g.to))
@@ -271,6 +309,7 @@ export const tellJourney = (j: Journey, walked: Walked = {}) => ({
   opening: j.opening,
   story: j.story,
   end: j.end,
+  ...(j.round ? { round: j.round } : {}),
   way: j.beats.map(
     (b) =>
       `${b.id}${b.id === j.start ? " (start)" : ""}: ${b.name}. ${b.does} -> ${b.answer} | goes on: ${b.goes.map((g) => `${g.when}: ${g.to}`).join("; ")}${b.staged ? " | staged" : ""} | ${walked[b.id] ? "walked" : "not walked yet"}`,

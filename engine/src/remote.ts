@@ -38,6 +38,8 @@ export type RemoteOptions = {
   /** How often it looks for an answer while a customer is asked, in ms. */
   listen?: number;
   job?: string;
+  /** Leaves the folder of a build there for whoever wants to look into it. */
+  keep?: boolean;
 };
 type Cost = {
   usd?: number;
@@ -321,7 +323,8 @@ export function remote(options: RemoteOptions) {
       );
     } finally {
       // Whoever goes down in the middle goes on from here after the restart.
-      if (!stopping) rmSync(base, { recursive: true, force: true });
+      if (!stopping && !options.keep)
+        rmSync(base, { recursive: true, force: true });
     }
     return true;
   }
