@@ -107,6 +107,8 @@ export async function deliver(
     minutes: asked.maxHours * 60,
     resume: true,
     bank: o.bank,
+    // It learns after the game is done, and only from our own ones.
+    patient: o.learn ? /^learner$/ : undefined,
     onCost: (bill) => o.onCost?.(costOf(bill)),
   });
   const ask = (agent: string, data: unknown) => purse.ask(agent, data);

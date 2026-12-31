@@ -7,6 +7,7 @@
  *
  *   npm run inventing                       what would be asked, nothing starts
  *   npm run inventing -- --usd 10           all tasks kept back, needs a paid model
+ *   npm run inventing -- --usd 10 --wait    the same for half the price, over night
  *   npm run inventing -- --usd 3 --wish "Make a multiplayer horror game"
  */
 import { randomInt } from "node:crypto";
@@ -52,12 +53,18 @@ const page = (d: Direction) =>
     `One would say: "${d.tell}"`,
   ].join("\n");
 const words = (d: Direction) => `${d.idea} ${d.joy} ${d.rule}`;
-const apart = (a: Direction, b: Direction) =>
+const between = (a: Direction, b: Direction) =>
   Math.round((1 - overlap(words(a), words(b))) * 100) / 100;
 
 export async function compare(
   wishes: string[],
-  o: { ask: Ask; dir: string; dice?: (max: number) => number },
+  o: {
+    ask: Ask;
+    dir: string;
+    dice?: (max: number) => number;
+    /** All wishes side by side. For batches, in which every wave takes long. */
+    atOnce?: boolean;
+  },
 ) {
   const dice = o.dice ?? ((max: number) => randomInt(max));
   if (existsSync(o.dir)) throw Error(`${o.dir} is there already`);
@@ -74,20 +81,30 @@ export async function compare(
     /** What the person said. Filled in by hand. */
     chosen: null | "A" | "B" | "neither";
   }[] = [];
+  const both = (wish: string, i: number) =>
+    [1, 2].map((n) => async () => {
+      const dir = join(o.dir, `${i + 1}-${n}`);
+      mkdirSync(dir);
+      const imagined = async () =>
+        (await imagine({ wish: { said: [wish] }, ask: o.ask, dir, dice }))
+          .direction;
+      return o.atOnce
+        ? Promise.all([imagined(), oneHead(wish, o.ask)])
+        : ([await imagined(), await oneHead(wish, o.ask)] as const);
+    });
+  const running = o.atOnce
+    ? wishes.map((w, i) => Promise.all(both(w, i).map((go) => go())))
+    : [];
+  // Whoever fails is heard when their turn comes, not before.
+  for (const r of running) r.catch(() => {});
   for (const [i, wish] of wishes.entries()) {
     const long: Direction[] = [];
     const short: Direction[] = [];
-    for (const n of [1, 2]) {
-      const dir = join(o.dir, `${i + 1}-${n}`);
-      mkdirSync(dir);
-      const found = await imagine({
-        wish: { said: [wish] },
-        ask: o.ask,
-        dir,
-        dice,
-      });
-      long.push(found.direction);
-      short.push(await oneHead(wish, o.ask));
+    const [once, twice] = both(wish, i);
+    for (const [l, s] of await (running[i] ??
+      (async () => [await once(), await twice()])())) {
+      long.push(l);
+      short.push(s);
     }
     const first = dice(2) === 0;
     const [a, b] = first ? [long[0], short[0]] : [short[0], long[0]];
@@ -98,8 +115,8 @@ export async function compare(
       wish,
       imagined: first ? "A" : "B",
       apart: {
-        imagined: apart(long[0], long[1]),
-        oneHead: apart(short[0], short[1]),
+        imagined: between(long[0], long[1]),
+        oneHead: between(short[0], short[1]),
       },
       chosen: null,
     });
@@ -117,6 +134,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       usd: { type: "string", default: "0" },
       wish: { type: "string" },
       out: { type: "string" },
+      // Half the price, and it may take a day.
+      wait: { type: "boolean", default: false },
     },
   });
   const wishes = values.wish
@@ -141,11 +160,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       skills: books,
       budgetUsd: usd,
       maxTokens: 20_000_000,
-      minutes: 240,
+      minutes: values.wait ? 48 * 60 : 240,
+      patient: values.wait ? /./ : undefined,
     });
     const key = await compare(wishes, {
       ask: (agent, data) => purse.ask(agent, data),
       dir,
+      atOnce: values.wait,
     });
     console.log(
       `${join(dir, "blind.md")} is for reading. $${purse.cost.usd.toFixed(2)}. Two customers with the same wish are apart by`,

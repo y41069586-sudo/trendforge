@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { waiting } from "./batch.ts";
 import { rates, maxOutput, type Prices } from "./forecast.ts";
 import { z } from "zod";
 
@@ -65,12 +67,23 @@ export interface Model {
   strong?: (agent: string) => Model | undefined;
   protocol?: "messages";
   fixture?: boolean;
-  /** known: what the same conversation was billed for when it was last sent. */
+  /**
+   * known: what the same conversation was billed for when it was last sent.
+   * room: dollars that are left. An answer may then become shorter than usual,
+   * output says how long, because most answers are far from the longest one.
+   */
   reserve: (
     text: string,
     known?: { bytes: number; tokens: number },
-  ) => { tokens: number; usd: number };
-  complete: (text: string, signal: AbortSignal) => Promise<Completion>;
+    room?: number,
+  ) => { tokens: number; usd: number; output?: number };
+  complete: (
+    text: string,
+    signal: AbortSignal,
+    output?: number,
+  ) => Promise<Completion>;
+  /** The same model at half the price, for work nobody waits for (batch.ts). */
+  patient?: (dir: string) => Model;
 }
 const tokens = z.int().nonnegative();
 /**
@@ -113,11 +126,37 @@ export type Message = {
     | {
         type: "tool_result";
         tool_use_id: string;
-        content: string | ({ type: "text"; text: string } | Seen)[];
+        content:
+          | string
+          | (
+              | { type: "text"; text: string }
+              | Seen
+              /** The service puts the definition of a tool here (openTools). */
+              | { type: "tool_reference"; tool_name: string }
+            )[];
         is_error: boolean;
       }[];
 };
-export type Turn = { system: string; messages: Message[]; tools: unknown[] };
+export type Turn = {
+  system: string;
+  messages: Message[];
+  tools: unknown[];
+  /** So many fields of the first message are the same for several people. */
+  shared?: number;
+};
+const common = new WeakMap<object, number>();
+/**
+ * Material several people read, and what only one of them is asked. The service
+ * then reads the material once and finds it again for the others. For whoever
+ * looks at the data it is one object like any other.
+ */
+export function apart<T extends object, U extends object>(all: T, own: U) {
+  const data = { ...all, ...own };
+  common.set(data, Object.keys(all).length);
+  return data;
+}
+export const sharedIn = (data: unknown) =>
+  data && typeof data === "object" ? common.get(data) : undefined;
 
 /** Bytes a conversation may grow to and tokens of one answer. Writing code needs both. */
 export function sizeOf(turn: Turn) {
@@ -398,8 +437,22 @@ export function anthropic(): Model {
   return {
     ...main,
     strong: (agent) => (others.has(agent) ? main : undefined),
-    reserve: (text, known) => who(text).reserve(text, known),
-    complete: (text, signal) => who(text).complete(text, signal),
+    reserve: (text, known, room) => who(text).reserve(text, known, room),
+    complete: (text, signal, output) =>
+      who(text).complete(text, signal, output),
+    patient: (dir) => {
+      const slow = new Map<Model, Model>();
+      const of = (text: string) => {
+        const m = who(text);
+        return slow.get(m) ?? slow.set(m, m.patient!(dir)).get(m)!;
+      };
+      return {
+        ...main.patient!(dir),
+        reserve: (text, known, room) => of(text).reserve(text, known, room),
+        complete: (text, signal, output) =>
+          of(text).complete(text, signal, output),
+      };
+    },
   };
 }
 const Route = z.strictObject({
@@ -439,128 +492,226 @@ export function routes(): Map<string, z.infer<typeof Route>> {
     ),
   );
 }
-function service(key: string, name: string, prices: Prices): Model {
-  const { cache, hour } = prices;
-  const body = (text: string) => {
-    const asked = JSON.parse(text) as Turn;
-    const effort = effortOf(asked);
-    const kept = {
-      cache_control: { type: "ephemeral", ...(hour ? { ttl: "1h" } : {}) },
-    };
-    const { tools, ...sent } = openSeen(showPictures(asked));
-    return JSON.stringify({
-      ...sent,
-      ...(tools.length ? { tools } : {}),
-      // Tools and rules stay the same from one conversation to the next.
-      ...(cache
-        ? { system: [{ type: "text", text: asked.system, ...kept }] }
-        : {}),
-      model: name,
-      max_tokens: answerSize(asked),
-      stream: true,
-      ...(effort ? { output_config: { effort } } : {}),
-      ...(cache ? kept : {}),
-    });
+/** Less than this is not worth a place in the store, the service needs 512 tokens. */
+const worthKeeping = 2500;
+/**
+ * The request as it leaves. What stays the same stands in front: tools, rules,
+ * then the conversation, which only ever grows. Writing into the store costs a
+ * quarter more than plain input, so only what is read again is marked: a
+ * conversation with tools, and material several people get. Somebody who is
+ * asked once pays the plain price.
+ */
+export function requestOf(
+  text: string,
+  name: string,
+  { cache, hour }: Pick<Prices, "cache" | "hour">,
+  output?: number,
+) {
+  const { shared, ...asked } = JSON.parse(text) as Turn;
+  const effort = effortOf(asked);
+  const kept = {
+    cache_control: { type: "ephemeral", ...(hour ? { ttl: "1h" } : {}) },
   };
+  const { tools, ...sent } = openSeen(showPictures(asked));
+  const goesOn = cache && tools.length > 0;
+  const messages: unknown[] = sent.messages;
+  if (cache && shared) {
+    const { agent, data } = JSON.parse(String(asked.messages[0].content)) as {
+      agent: string;
+      data: Record<string, unknown>;
+    };
+    const fields = Object.entries(data);
+    const all = JSON.stringify({
+      material: Object.fromEntries(fields.slice(0, shared)),
+    });
+    if (all.length >= worthKeeping) {
+      const first = sent.messages[0].content;
+      const pictures = Array.isArray(first) ? first.slice(1) : [];
+      messages[0] = {
+        role: "user",
+        content: [
+          { type: "text", text: all, ...kept },
+          ...pictures.map((p, i) =>
+            i === pictures.length - 1 ? { ...p, ...kept } : p,
+          ),
+          {
+            type: "text",
+            text: JSON.stringify({
+              agent,
+              data: Object.fromEntries(fields.slice(shared)),
+            }),
+          },
+        ],
+      };
+    }
+  }
+  return {
+    ...sent,
+    messages,
+    ...(tools.length ? { tools } : {}),
+    // Tools and rules stay the same from one conversation to the next.
+    ...(goesOn
+      ? { system: [{ type: "text", text: asked.system, ...kept }] }
+      : {}),
+    model: name,
+    max_tokens: output ?? answerSize(asked),
+    stream: true,
+    ...(effort ? { output_config: { effort } } : {}),
+    ...(goesOn ? kept : {}),
+  };
+}
+/** What shared material a request begins with, by its first mark. */
+const materialOf = (body: ReturnType<typeof requestOf>) => {
+  const { content } = body.messages[0] as { content: unknown };
+  const first = Array.isArray(content)
+    ? (content[0] as { text?: string; cache_control?: unknown })
+    : undefined;
+  return first?.cache_control
+    ? createHash("sha256")
+        .update(JSON.stringify([body.model, body.output_config, first.text]))
+        .digest("hex")
+    : undefined;
+};
+const Answer = z.object({
+  stop_reason: z.string(),
+  content: z.array(block),
+  usage: z.object({
+    input_tokens: tokens,
+    output_tokens: tokens,
+    cache_creation_input_tokens: tokens.nullish(),
+    cache_read_input_tokens: tokens.nullish(),
+    cache_creation: z
+      .object({ ephemeral_1h_input_tokens: tokens.nullish() })
+      .nullish(),
+    server_tool_use: z
+      .object({ web_search_requests: tokens.nullish() })
+      .nullish(),
+    inference_geo: z.string().nullish(),
+  }),
+});
+/** What came back, with its bill. */
+export function answered(raw: unknown, name: string, prices: Prices) {
+  const data = Answer.parse(raw);
+  const { input_tokens: input, output_tokens: output } = data.usage;
+  const cacheRead = data.usage.cache_read_input_tokens ?? 0,
+    cacheWrite = data.usage.cache_creation_input_tokens ?? 0;
+  const writeHour = data.usage.cache_creation?.ephemeral_1h_input_tokens;
+  const { micro, uncachedMicro } = billOf(prices, {
+    input,
+    output,
+    read: cacheRead,
+    write: cacheWrite - (writeHour ?? 0),
+    writeHour: writeHour ?? 0,
+    searches: data.usage.server_tool_use?.web_search_requests ?? 0,
+    region: data.usage.inference_geo === "us",
+  });
+  return {
+    model: name,
+    text: data.content.map((b) => (b.type === "text" ? b.text : "")).join(""),
+    content: data.content as Block[],
+    stop: data.stop_reason,
+    input: input + cacheRead + cacheWrite,
+    output,
+    cacheRead,
+    cacheWrite,
+    usd: micro / 1e6,
+    uncachedUsd: uncachedMicro / 1e6,
+  } satisfies Completion;
+}
+/** The shortest answer that is still worth asking for, thinking included. */
+const leastAnswer = 12_000;
+/** The most a request can use and cost. Asked before every single one of them. */
+export function mostOf(
+  prices: Prices,
+  text: string,
+  known?: { bytes: number; tokens: number },
+  room = Infinity,
+) {
+  const turn = JSON.parse(text) as Turn;
+  const shown = picturesOf(turn).length + seenIn(turn).length;
+  const bytes = Buffer.byteLength(text);
+  if (bytes + 4096 > sizeOf(turn).context) throw Error("Context limit");
+  // A picture costs by its size on the screen, not by the length of its file.
+  // What was sent before is known to the token, only the rest is guessed.
+  const input =
+    4096 +
+    shown * pictureTokens +
+    (known ? known.tokens + Math.max(0, bytes - known.bytes) : bytes);
+  const full = answerSize(turn);
+  // The dearest way every token could be billed, also the long price.
+  const cost = (output: number) =>
+    Math.max(
+      ...[prices, ...(prices.long ? [prices.long] : [])].map(
+        (p) =>
+          input * Math.max(p.input, p.write, p.read, prices.writeHour ?? 0) +
+          output * p.output,
+      ),
+    ) / 1e6;
+  let output = full;
+  if (cost(full) > room) {
+    const dear = Math.max(prices.output, prices.long?.output ?? 0);
+    const fits = Math.floor(full - ((cost(full) - room) * 1e6) / dear);
+    // Too little left even for a short one: whoever holds the money says no.
+    if (fits >= Math.min(full, leastAnswer)) output = fits;
+  }
+  return { tokens: input + output, usd: cost(output), output };
+}
+export const heads = (key: string) => ({
+  "x-api-key": key,
+  "anthropic-version": "2023-06-01",
+  "content-type": "application/json",
+});
+/** Busy for a moment is worth another try, everything else is an end. */
+export function refusedBy(res: Response): Error {
+  if (
+    [429, 500, 502, 503, 529].includes(res.status) &&
+    res.headers.get("x-should-retry") !== "false"
+  ) {
+    const delay = Number(res.headers.get("retry-after") ?? 0) * 1000;
+    if (Number.isFinite(delay) && delay >= 0 && delay <= 60000)
+      return new Rejected(res.status, delay);
+  }
+  return Error("Model unavailable");
+}
+function service(key: string, name: string, prices: Prices): Model {
+  /**
+   * Shared material can only be found in the store once the first answer began.
+   * Until then the others would all write it again, so they wait for it.
+   */
+  const first = new Map<string, Promise<void>>();
   return {
     name,
     protocol: "messages",
     prices,
-    reserve(text, known) {
-      const turn = JSON.parse(text) as Turn;
-      const shown = picturesOf(turn).length + seenIn(turn).length;
-      const bytes = Buffer.byteLength(text);
-      if (bytes + 4096 > sizeOf(turn).context) throw Error("Context limit");
-      // A picture costs by its size on the screen, not by the length of its file.
-      // What was sent before is known to the token, only the rest is guessed.
-      const input =
-        4096 +
-        shown * pictureTokens +
-        (known ? known.tokens + Math.max(0, bytes - known.bytes) : bytes);
-      const output = answerSize(turn);
-      return {
-        tokens: input + output,
-        // The dearest way every token could be billed, also the long price.
-        usd:
-          Math.max(
-            ...[prices, ...(prices.long ? [prices.long] : [])].map(
-              (p) =>
-                input *
-                  Math.max(p.input, p.write, p.read, prices.writeHour ?? 0) +
-                output * p.output,
-            ),
-          ) / 1e6,
-      };
-    },
-    async complete(text, signal) {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        signal,
-        redirect: "error",
-        headers: {
-          "x-api-key": key,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: body(text),
-      });
-      if (!res.ok) {
-        if (
-          [429, 500, 502, 503, 529].includes(res.status) &&
-          res.headers.get("x-should-retry") !== "false"
-        ) {
-          const delay = Number(res.headers.get("retry-after") ?? 0) * 1000;
-          if (Number.isFinite(delay) && delay >= 0 && delay <= 60000)
-            throw new Rejected(res.status, delay);
-        }
-        throw Error("Model unavailable");
+    reserve: (text, known, room) => mostOf(prices, text, known, room),
+    patient: (dir) => waiting({ key, name, prices, dir }),
+    async complete(text, signal, output) {
+      const body = requestOf(text, name, prices, output);
+      const material = materialOf(body);
+      let began = () => {};
+      if (material) {
+        const before = first.get(material);
+        if (before) await before;
+        else first.set(material, new Promise<void>((done) => (began = done)));
       }
-      const data = z
-        .object({
-          stop_reason: z.string(),
-          content: z.array(block),
-          usage: z.object({
-            input_tokens: tokens,
-            output_tokens: tokens,
-            cache_creation_input_tokens: tokens.nullish(),
-            cache_read_input_tokens: tokens.nullish(),
-            cache_creation: z
-              .object({ ephemeral_1h_input_tokens: tokens.nullish() })
-              .nullish(),
-            server_tool_use: z
-              .object({ web_search_requests: tokens.nullish() })
-              .nullish(),
-            inference_geo: z.string().nullish(),
-          }),
-        })
-        .parse(await received(res));
-      const { input_tokens: input, output_tokens: output } = data.usage;
-      const cacheRead = data.usage.cache_read_input_tokens ?? 0,
-        cacheWrite = data.usage.cache_creation_input_tokens ?? 0;
-      const writeHour = data.usage.cache_creation?.ephemeral_1h_input_tokens;
-      const { micro, uncachedMicro } = billOf(prices, {
-        input,
-        output,
-        read: cacheRead,
-        write: cacheWrite - (writeHour ?? 0),
-        writeHour: writeHour ?? 0,
-        searches: data.usage.server_tool_use?.web_search_requests ?? 0,
-        region: data.usage.inference_geo === "us",
-      });
-      return {
-        model: name,
-        text: data.content
-          .map((b) => (b.type === "text" ? b.text : ""))
-          .join(""),
-        content: data.content as Block[],
-        stop: data.stop_reason,
-        input: input + cacheRead + cacheWrite,
-        output,
-        cacheRead,
-        cacheWrite,
-        usd: micro / 1e6,
-        uncachedUsd: uncachedMicro / 1e6,
-      };
+      let res;
+      try {
+        res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          signal,
+          redirect: "error",
+          headers: heads(key),
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) throw refusedBy(res);
+      } catch (error) {
+        // Nobody wrote it, so the next one does.
+        if (material) first.delete(material);
+        throw error;
+      } finally {
+        began();
+      }
+      return answered(await received(res), name, prices);
     },
   };
 }

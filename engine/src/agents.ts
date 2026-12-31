@@ -2,6 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import {
   Rejected,
+  sharedIn,
   sizeOf,
   type Completion,
   type Message,
@@ -95,6 +96,8 @@ export type Known = {
   tokens: number;
   cached?: number;
   at?: number;
+  /** What was sent then, to see whether this one only goes on from there. */
+  text?: string;
 };
 export async function converse(
   agent: string,
@@ -109,6 +112,7 @@ export async function converse(
   const messages: Message[] = [
     { role: "user", content: JSON.stringify({ agent, data }) },
   ];
+  const shared = sharedIn(data);
   const seen = new Set<string>();
   // Running out of room ends the reading, not the whole build.
   const { context } = sizeOf({ system, messages, tools });
@@ -120,7 +124,12 @@ export async function converse(
   let known: Known | undefined;
   for (let turn = 0; turn < 12; turn++) {
     const text = model.protocol
-      ? JSON.stringify({ system, messages, tools })
+      ? JSON.stringify({
+          system,
+          messages,
+          tools,
+          ...(shared ? { shared } : {}),
+        })
       : system + " " + JSON.stringify(data);
     let response: Completion;
     for (let attempt = 0; ; attempt++) {
@@ -133,6 +142,7 @@ export async function converse(
             tokens: response.input,
             cached: response.cacheRead,
             at,
+            text,
           };
         break;
       } catch (e) {

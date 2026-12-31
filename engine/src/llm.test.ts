@@ -336,3 +336,65 @@ test("nothing the engine starts inherits the key", (t) => {
   delete process.env.RISEBRICK_PAID;
   assert.throws(() => anthropic(), /Paid model disabled/);
 });
+
+test("close to the end an answer becomes shorter before nothing is asked at all", async (t) => {
+  const sent = service(t, [say([{ type: "text", text: "{}" }], "end_turn")]);
+  const model = anthropic();
+  const text = JSON.stringify({
+    system: "Rules",
+    messages: [
+      {
+        role: "user",
+        content: JSON.stringify({ agent: "developer", data: {} }),
+      },
+    ],
+    tools: [],
+  } satisfies Turn);
+  const full = model.reserve(text);
+  const tight = model.reserve(text, undefined, full.usd / 2);
+  assert.ok(tight.usd <= full.usd / 2 && tight.output! < full.output!);
+  await model.complete(text, soon(), tight.output);
+  assert.equal(sent[0].max_tokens, tight.output);
+  // Too little for a useful one: the whole price is named, and the meter says no.
+  assert.equal(model.reserve(text, undefined, 0.01).usd, full.usd);
+});
+
+test("shared material is written by the first and waited for by the others", async (t) => {
+  service(t, []);
+  const order: string[] = [];
+  const open: (() => void)[] = [];
+  t.mock.method(globalThis, "fetch", async (_: string, o: RequestInit) => {
+    const { messages } = JSON.parse(String(o.body)) as Sent;
+    const you = JSON.stringify(messages[0].content).match(/seat \d/)![0];
+    order.push(you);
+    await new Promise<void>((r) => open.push(r));
+    return say([{ type: "text", text: "{}" }], "end_turn");
+  });
+  const model = anthropic();
+  const ask = (n: number) =>
+    model.complete(
+      JSON.stringify({
+        system: "Rules",
+        messages: [
+          {
+            role: "user",
+            content: JSON.stringify({
+              agent: "specialist",
+              data: { game: "g".repeat(5000), you: `seat ${n}` },
+            }),
+          },
+        ],
+        tools: [],
+        shared: 1,
+      } satisfies Turn),
+      soon(),
+    );
+  const all = [1, 2, 3].map(ask);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(order, ["seat 1"]);
+  open[0]();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(order.length, 3);
+  for (const o of open.slice(1)) o();
+  await Promise.all(all);
+});

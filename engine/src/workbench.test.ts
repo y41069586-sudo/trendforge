@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { knowhow, shelves } from "./knowhow.ts";
@@ -9,7 +9,14 @@ import type { Model } from "./llm.ts";
 import { meter } from "./meter.ts";
 import { Project } from "./project.ts";
 import { loose, wiring } from "./wiring.ts";
-import { quiet, reading, workbench, workTools } from "./workbench.ts";
+import {
+  offeredTools,
+  quiet,
+  reading,
+  shown,
+  workbench,
+  workTools,
+} from "./workbench.ts";
 
 const fresh = () =>
   Project.create(
@@ -188,4 +195,112 @@ test("an interrupted order goes on paying where it was, old reading is no new wo
   // 0.6 spent, another 0.4 could be needed, that is exactly all there is.
   await again.send("developer", "{}").catch(() => {});
   await assert.rejects(again.send("developer", "{}"), /exhausted/);
+});
+
+test("rarely used tools are named and come when they are asked for", async () => {
+  const { use } = workbench(fresh());
+  const all = offeredTools();
+  const later = all.filter((t) => t.defer_loading).map((t) => t.name);
+  const open = all.find((t) => t.name === "open_tools")!;
+  for (const name of later) assert.ok(open.description.includes(name), name);
+  // Nothing is lost: every tool is offered or can be opened.
+  const names = all.map((t) => t.name);
+  for (const { name } of workTools) assert.ok(names.includes(name), name);
+  // What judges, invents and doubts is always in sight.
+  for (const name of [
+    "judge_part",
+    "fresh_eyes",
+    "ideas",
+    "overlooked",
+    "trouble",
+    "test_players",
+    "direction",
+    "journey",
+  ])
+    assert.ok(!later.includes(name), name);
+  assert.deepEqual(
+    shown(await use("open_tools", { names: ["restore", "change_journey"] })),
+    [
+      { type: "tool_reference", tool_name: "restore" },
+      { type: "tool_reference", tool_name: "change_journey" },
+    ],
+  );
+  await assert.rejects(use("open_tools", { names: ["play"] }), /There are/);
+  // The short forms take nothing away: what they leave out is checked in full.
+  await assert.rejects(
+    use("change_direction", { set: { idea: 1 } }),
+    /expected string/,
+  );
+  const weight = (t: unknown) => JSON.stringify(t).length;
+  const begins = all.filter((t) => !t.defer_loading);
+  assert.ok(weight(begins) < 0.7 * weight(workTools), "a third less");
+  process.env.RISEBRICK_TOOLS = "all";
+  try {
+    assert.equal(offeredTools().length, workTools.length);
+  } finally {
+    delete process.env.RISEBRICK_TOOLS;
+  }
+});
+
+test("several steps go in one call, and the next ones depend on how it went", async () => {
+  const project = fresh();
+  const { use } = workbench(project);
+  const lamp = (n: string) => `modules/server/${n}.luau`;
+  const go = async (steps: unknown[]) => use("together", { steps });
+  const { text, failed } = await go([
+    {
+      tool: "write_file",
+      each: ["Lamp", "Horn"],
+      input: { path: lamp("{}"), content: module('\tprint("{}")') },
+      show: "nothing",
+    },
+    { tool: "search_files", input: { text: "print" }, find: "Horn" },
+    { tool: "read_file", input: { path: lamp("Lamp") }, when: "failed" },
+    { tool: "read_file", input: { path: lamp("None") } },
+    { tool: "delete_file", input: { path: lamp("Lamp") } },
+    { tool: "note", input: { kind: "question", text: "Why?" }, when: "always" },
+  ]);
+  assert.equal(failed, true);
+  const said = text.split("\n\n");
+  assert.equal(said.length, 7);
+  assert.equal(said[0], "1 write_file Lamp: done");
+  assert.match(said[2], /Horn\.luau/);
+  assert.doesNotMatch(said[2], /Lamp/);
+  assert.match(said[3], /not done, nothing went wrong/);
+  assert.match(said[4], /FAILED/);
+  assert.match(said[5], /not done, something before/);
+  assert.ok(project.files.has(lamp("Lamp")) && project.files.has(lamp("Horn")));
+  // Nobody finishes, nests or gets further with it than with the tools alone.
+  for (const tool of ["finish", "together", "open_tools"])
+    await assert.rejects(
+      go([{ tool: "status" }, { tool, input: {} }]),
+      /cannot be a step/,
+    );
+  assert.match(
+    (await go([{ tool: "status" }, { tool: "constructor" }])).text,
+    /no tool/,
+  );
+});
+
+test("a picture that failed leaves a gap nobody draws over later", async () => {
+  const project = fresh();
+  const album = join(project.dir, "pictures");
+  mkdirSync(album, { recursive: true });
+  // 2 was never drawn, so counting the files would begin at 3 again.
+  for (const n of [1, 3]) writeFileSync(join(album, `${n}.jpg`), "old");
+  const { use } = workbench(project);
+  const eyes = process.env.RISEBRICK_EYES;
+  process.env.RISEBRICK_EYES = "0";
+  try {
+    const { text } = await use("play", {
+      steps: [{ do: "join", who: "Ann" }, { do: "look" }],
+    });
+    assert.ok(text.length > 0);
+  } finally {
+    if (eyes === undefined) delete process.env.RISEBRICK_EYES;
+    else process.env.RISEBRICK_EYES = eyes;
+  }
+  const last = project.book.log.filter((l) => l.kind === "picture").at(-1);
+  assert.ok(!last || !/-3:/.test(last.text));
+  assert.deepEqual(readdirSync(album).sort(), ["1.jpg", "3.jpg"]);
 });

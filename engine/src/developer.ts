@@ -44,7 +44,7 @@ import {
   reading,
   shown,
   workbench,
-  workTools,
+  offeredTools,
   type Shot,
 } from "./workbench.ts";
 
@@ -73,6 +73,7 @@ There is no fixed order. At any moment look at where the project stands and do w
 - builds a way and not a heap of mechanics. journey says how one gets from each moment to the next, also when one dies, fails, is alone, comes late or leaves. Walk it in the running game (play) as somebody who knows nothing, again and again: a moment in which one does not know what to do or why something happened is a hole. When building shows a better way, change the journey.
 - knows what it does not know. Roblox changes every week and memory is older than that. Before it builds with a part of Roblox it has not used in this project it asks the documentation (search_docs, read_docs), reads what the thing costs, who controls it, what is no longer used and how it breaks, and only then writes. A guess is written down as a guess and tried out.
 - begins with what could prove the idea wrong (prove), builds the smallest thing that can be played, plays it, lets fresh_eyes see it, and asks whether it is any good before building more around it. If the heart of the game is dull, it changes the heart, more content does not help.
+- plans its trips. What needs no thinking in between goes into one call (together), and it asks to see only what it needs from it. Where it has to look and judge, it stops and looks.
 - goes in small steps and checks after each one. Looks at pictures again and again, also on a phone, and says honestly what is ugly, empty, unreadable or lifeless, then improves it.
 - finds the cause of an error instead of trying around. When something failed three times it steps back, reads the code, looks at what was tried and takes another way, or restores a version that worked.
 - stays the creative director while programming. Before it makes a place, a being, a movement, an encounter, a handling or a sequence it thinks about this one (part): what does it do for the idea, how does everybody else do it, what does ours do instead, what does it change elsewhere. What only works is not done: it plays it, looks at it in motion and lets somebody judge it who did not make it (judge_part), then makes it better, simpler, or takes it away. Ideas get lost while they become code, one reasonable shortcut after the other. That is the thing to watch.
@@ -149,11 +150,13 @@ function onlyNew(
     return { content: said(content), fresh: short || fresh };
   }
   const now = content.map((b) =>
-    b.type === "text"
-      ? { ...b, text: said(b.text) }
-      : once(printOf(readFileSync((b as { file: string }).file)))
-        ? b
-        : { type: "text" as const, text: "[The same picture as before.]" },
+    b.type === "tool_reference"
+      ? b
+      : b.type === "text"
+        ? { ...b, text: said(b.text) }
+        : once(printOf(readFileSync((b as { file: string }).file)))
+          ? b
+          : { type: "text" as const, text: "[The same picture as before.]" },
   );
   return { content: now as typeof content, fresh };
 }
@@ -328,10 +331,10 @@ export async function develop(o: {
   let reminded = 0;
 
   // A tool that cannot work here is not offered.
-  const tools = workTools.filter(
-    (t) =>
-      (t.name !== "ideas" || o.helpers?.ideas) &&
-      (t.name !== "study_games" || o.helpers?.games),
+  const tools = offeredTools(
+    (name) =>
+      (name !== "ideas" || Boolean(o.helpers?.ideas)) &&
+      (name !== "study_games" || Boolean(o.helpers?.games)),
   );
 
   // The conversation of this shift, as it stands on the disk.
@@ -449,6 +452,7 @@ export async function develop(o: {
       tokens: answer.input,
       cached: answer.cacheRead,
       at,
+      text,
     };
     if (answer.stop === "refusal") {
       // Nothing of such an answer may be sent back. Once with a fresh start.
@@ -566,15 +570,24 @@ export async function develop(o: {
       say.push(
         "This conversation ends soon and a new one goes on from the notebook. Write down now what it does not say yet: decisions, what you were doing, what you saw and what does not work.",
       );
-    if (say.length) {
-      const last = results.at(-1)!;
-      const more = say.join("\n");
+    /** Said by the engine, behind the last answer. */
+    const more = say.length ? `[${say.join("\n")}]` : "";
+    // An answer that brings tools may hold nothing else, the service refuses it.
+    const last = results.findLast(
+      ({ content: c }) =>
+        typeof c === "string" || !c.some((b) => b.type === "tool_reference"),
+    );
+    if (more && last)
       last.content =
         typeof last.content === "string"
-          ? `${last.content}\n[${more}]`
-          : [...last.content, { type: "text" as const, text: `[${more}]` }];
-    }
-    add({ role: "user", content: results });
+          ? `${last.content}\n${more}`
+          : [...last.content, { type: "text" as const, text: more }];
+    add({
+      role: "user",
+      content: (more && !last
+        ? [...results, { type: "text", text: more }]
+        : results) as Message["content"],
+    });
     project.store();
     if (done()) return ended("finished");
     if (

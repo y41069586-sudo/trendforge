@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 import type { Direction } from "./imagine.ts";
 import type { Journey } from "./journey.ts";
+import { apart } from "./llm.ts";
 import { until } from "./research.ts";
 
 const line = (min: number, max: number) => z.string().trim().min(min).max(max);
@@ -182,33 +183,35 @@ export async function overlooked(
     table.ask.map((seat) =>
       until<z.infer<typeof Findings>>(
         (last) =>
-          ask("specialist", {
-            you: `You are ${seat.who} in a studio whose games people remember.`,
-            task: `${o.built ? "Go through this game as it is now." : "Go through this plan as if it were being played."} ${seat.about} What did everybody overlook?`,
-            ...(seat.id
-              ? {
-                  yourQuestions: disciplines.find((d) => d.id === seat.id)!
-                    .asks,
-                }
-              : {}),
-            ...game,
-            ...(pictures?.length ? { pictures } : {}),
-            ...(o.before?.length
-              ? { saidAlready: o.before.map((b) => b.what) }
-              : {}),
-            mind: [
-              "What stands there already is not missing. What the customer does not want is not missing either.",
-              "One real thing is worth more than four possible ones. Nothing is an answer too.",
-              "No features for their own sake. What would a player notice, in which second?",
-              ...(o.built
-                ? [
-                    "The pictures are drawn by an engine and not by Roblox, the visitors are programs. Say only what one can tell from them.",
-                  ]
-                : []),
-            ],
-            ...last,
-            schema: schemaOf(Findings),
-          }),
+          ask(
+            "specialist",
+            apart(game, {
+              you: `You are ${seat.who} in a studio whose games people remember.`,
+              task: `${o.built ? "Go through this game as it is now." : "Go through this plan as if it were being played."} ${seat.about} What did everybody overlook?`,
+              ...(seat.id
+                ? {
+                    yourQuestions: disciplines.find((d) => d.id === seat.id)!
+                      .asks,
+                  }
+                : {}),
+              ...(pictures?.length ? { pictures } : {}),
+              ...(o.before?.length
+                ? { saidAlready: o.before.map((b) => b.what) }
+                : {}),
+              mind: [
+                "What stands there already is not missing. What the customer does not want is not missing either.",
+                "One real thing is worth more than four possible ones. Nothing is an answer too.",
+                "No features for their own sake. What would a player notice, in which second?",
+                ...(o.built
+                  ? [
+                      "The pictures are drawn by an engine and not by Roblox, the visitors are programs. Say only what one can tell from them.",
+                    ]
+                  : []),
+              ],
+              ...last,
+              schema: schemaOf(Findings),
+            }),
+          ),
         checked(Findings),
         3,
       ),
@@ -225,18 +228,20 @@ export async function overlooked(
   }
   const sieve = await until<z.infer<typeof Sieve>>(
     (last) =>
-      ask("creative-director", {
-        task: "People who each look after one thing found what this game overlooks. Decide what of it makes it better and what only makes it more. Join what belongs together, make it fit the idea of this game, and leave the rest.",
-        ...game,
-        found: heard.map((f, i) => ({ n: i + 1, ...f })),
-        mind: [
-          "What would feel unfinished comes before what would be nice.",
-          "What the customer said stands above all of it, most of all what they do not want.",
-          "Everything kept is built, in the time there is. Fewer and done well.",
-        ],
-        ...last,
-        schema: schemaOf(Sieve),
-      }),
+      ask(
+        "creative-director",
+        apart(game, {
+          task: "People who each look after one thing found what this game overlooks. Decide what of it makes it better and what only makes it more. Join what belongs together, make it fit the idea of this game, and leave the rest.",
+          found: heard.map((f, i) => ({ n: i + 1, ...f })),
+          mind: [
+            "What would feel unfinished comes before what would be nice.",
+            "What the customer said stands above all of it, most of all what they do not want.",
+            "Everything kept is built, in the time there is. Fewer and done well.",
+          ],
+          ...last,
+          schema: schemaOf(Sieve),
+        }),
+      ),
     checked(Sieve, (s) => {
       const seen = new Set([
         ...s.keep.flatMap((k) => k.of),

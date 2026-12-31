@@ -601,43 +601,54 @@ export async function imagine(o: {
     [0, 2],
   ];
   const judges = drawn(pool.players, pairs.length, dice);
-  await Promise.all(
-    (compared ? pairs : []).map(async ([x, y], i) => {
-      const say = (a: number, b: number) =>
-        until<z.infer<typeof Verdict>>(
-          (before) =>
-            ask("judge", {
-              you: `You are a player who ${judges[i]}.`,
-              task: "Two games that do not exist yet. Imagine really playing each: not the first minute, minute ten. Which one do you take your friends to tonight? You cannot take both.",
-              wanted: wish.said,
-              a: pitch(three[a]),
-              b: pitch(three[b]),
-              mind: "Longer or finer words are no reason. Write in English.",
-              ...before,
-              schema: schemaOf(Verdict),
-            }),
-          checked(Verdict),
-        );
-      const seen = await Promise.all([
-        say(x, y).then((v) => ({ v, won: v.take === "a" ? x : y })),
-        say(y, x).then((v) => ({ v, won: v.take === "a" ? y : x })),
-      ]);
-      if (seen[0].won !== seen[1].won) agreed = false;
-      for (const { v, won } of seen) {
-        wins[won]++;
-        worries[won].push(v.worry);
-        lost[won === x ? y : x].push(v.because);
-      }
-    }),
-  );
+  /** Both orders of one pair, because what is read first is liked better. */
+  const meet = async (i: number) => {
+    const [x, y] = pairs[i];
+    const say = (a: number, b: number) =>
+      until<z.infer<typeof Verdict>>(
+        (before) =>
+          ask("judge", {
+            you: `You are a player who ${judges[i]}.`,
+            task: "Two games that do not exist yet. Imagine really playing each: not the first minute, minute ten. Which one do you take your friends to tonight? You cannot take both.",
+            wanted: wish.said,
+            a: pitch(three[a]),
+            b: pitch(three[b]),
+            mind: "Longer or finer words are no reason. Write in English.",
+            ...before,
+            schema: schemaOf(Verdict),
+          }),
+        checked(Verdict),
+      );
+    const seen = await Promise.all([
+      say(x, y).then((v) => ({ v, won: v.take === "a" ? x : y })),
+      say(y, x).then((v) => ({ v, won: v.take === "a" ? y : x })),
+    ]);
+    if (seen[0].won !== seen[1].won) agreed = false;
+    for (const { v, won } of seen) {
+      wins[won]++;
+      worries[won].push(v.worry);
+      lost[won === x ? y : x].push(v.because);
+    }
+  };
+  if (compared) {
+    await Promise.all([meet(0), meet(1)]);
+    // The last pair is only asked when it can still change who wins.
+    const [x, y] = pairs[2];
+    const ends = [0, 1, 2].map((n) =>
+      wins
+        .map((w, i) => w + (i === x ? n : i === y ? 2 - n : 0))
+        .reduce((top, w, i, all) => (w > all[top] ? i : top), 0),
+    );
+    if (new Set(ends).size > 1) await meet(2);
+  }
   // The director wrote the strongest first, among equals that counts.
-  const best = wins.indexOf(Math.max(...wins));
+  const winner = wins.indexOf(Math.max(...wins));
   const ideas = kept.rounds.flatMap((r) => r.ideas);
   kept.done = {
-    direction: Direction.parse(three[best]),
-    worries: worries[best],
+    direction: Direction.parse(three[winner]),
+    worries: worries[winner],
     others: three.flatMap((d, i) =>
-      i === best ? [] : [{ idea: d.idea, lost: lost[i] }],
+      i === winner ? [] : [{ idea: d.idea, lost: lost[i] }],
     ),
     rounds: kept.rounds.length,
     ideas,

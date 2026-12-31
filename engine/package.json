@@ -17,6 +17,7 @@
     "change": "node scripts/change.ts",
     "learn": "node scripts/learn.ts",
     "key": "node scripts/key.ts",
+    "audit": "node scripts/audit.ts",
     "concepts": "node scripts/concepts.ts",
     "server-check": "node src/cloud.ts",
     "benchmark": "node src/benchmark.ts",

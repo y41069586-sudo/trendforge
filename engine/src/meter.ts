@@ -1,12 +1,15 @@
 import {
   appendFileSync,
   existsSync,
+  mkdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { converse, type Known } from "./agents.ts";
+import { follow } from "./prefix.ts";
 import { Rejected, refusals, type Completion, type Model } from "./llm.ts";
 import { workspace } from "./tools.ts";
 
@@ -28,6 +31,8 @@ export type Bill = {
     /** Paid again because the store had forgotten it, or because it had changed. */
     expired: { times: number; usd: number };
     changed: { times: number; usd: number };
+    /** Neither: the request went on where the last one ended, in time. */
+    lost?: { times: number; usd: number };
     /** What keeping everything for an hour would have cost on top. */
     hourUsd: number;
   };
@@ -100,6 +105,7 @@ export function spent(bill: Bill) {
       savedUsd: money(cache.uncachedUsd - bill.usd),
       expired: cache.expired,
       changed: cache.changed,
+      lost: cache.lost ?? { times: 0, usd: 0 },
       /** Whether RISEBRICK_CACHE_TTL=1h would have been cheaper for this build. */
       hourPays: cache.expired.usd > cache.hourUsd,
     },
@@ -124,6 +130,8 @@ export function meter(
     /** Goes on counting where an interrupted run of the same order stopped. */
     resume?: boolean;
     bank?: Bank;
+    /** Roles nobody waits for. They cost half and may take hours (batch.ts). */
+    patient?: RegExp;
   },
 ) {
   const end = Date.now() + o.minutes * 60_000;
@@ -144,6 +152,7 @@ export function meter(
       uncachedUsd: 0,
       expired: { times: 0, usd: 0 },
       changed: { times: 0, usd: 0 },
+      lost: { times: 0, usd: 0 },
       hourUsd: 0,
     },
     escalated: 0,
@@ -187,6 +196,22 @@ export function meter(
   /** An end of a build must never hang on somebody who does not answer. */
   const tell = (call: Parameters<Bank["close"]>[0]) =>
     o.bank?.close(call).catch(() => undefined);
+  let slow: Model | undefined;
+  /**
+   * Every request word for word with its answer, for whoever wants to check a
+   * build later (scripts/audit.ts). Only on request: it is the whole project of
+   * a customer, many times over.
+   */
+  const record = (id: string, agent: string, text: string, got: Completion) => {
+    if (process.env.RISEBRICK_RECORD !== "1") return;
+    const to = join(o.dir, "requests");
+    mkdirSync(to, { recursive: true, mode: 0o700 });
+    writeFileSync(
+      join(to, `${id}.json.gz`),
+      gzipSync(JSON.stringify({ id, agent, at: Date.now(), text, got })),
+      { mode: 0o600 },
+    );
+  };
   /** Sends one request. known: what this conversation was billed for the last time. */
   async function send(
     agent: string,
@@ -197,7 +222,8 @@ export function meter(
     instead?: Model,
   ): Promise<Completion> {
     const by = instead ?? model;
-    const most = by.reserve(text, known);
+    const room = o.budgetUsd - cost.usd - cost.unconfirmedUsd - inTheAir("usd");
+    const most = by.reserve(text, known, room);
     if (
       cost.usd + cost.unconfirmedUsd + inTheAir("usd") + most.usd >
       o.budgetUsd
@@ -228,7 +254,7 @@ export function meter(
           model: by.name,
           max: micro(most.usd),
           simulated: Boolean(by.fixture),
-          escalated: Boolean(instead),
+          escalated: Boolean(instead) && instead !== slow,
         })
         .catch(() => ({ ok: false, reason: "nobody answered" }));
       if (!said.ok) {
@@ -249,7 +275,7 @@ export function meter(
     };
     let answer;
     try {
-      answer = await by.complete(text, signal());
+      answer = await by.complete(text, signal(), most.output);
     } catch (error) {
       if (!(error instanceof Rejected)) throw lose("usage unknown");
       landed();
@@ -257,6 +283,7 @@ export function meter(
       await tell({ call: id, status: "rejected" });
       throw error;
     }
+    record(id, agent, text, answer);
     const { input, output, usd } = answer;
     if (!(input >= 0 && output >= 0 && usd >= 0)) throw lose("bad usage");
     landed();
@@ -265,12 +292,14 @@ export function meter(
     const uncached = answer.uncachedUsd ?? usd;
     const prices = by.prices;
     // Only a conversation that goes on could have been read again.
-    let missed: "expired" | "changed" | undefined;
+    let missed: "expired" | "changed" | "lost" | undefined;
+    const went = known?.text ? follow(known.text, text) : undefined;
     const again = (known?.tokens ?? 0) - cached;
     if (prices?.cache && known?.at && again > 0.1 * known.tokens) {
       const kept = prices.hour ? 3600_000 : 300_000;
-      missed = then - known.at > kept ? "expired" : "changed";
-      const m = cost.cache[missed];
+      missed =
+        then - known.at > kept ? "expired" : went?.same ? "lost" : "changed";
+      const m = (cost.cache[missed] ??= { times: 0, usd: 0 });
       m.times++;
       m.usd = money(m.usd + (again * (prices.write - prices.read)) / 1e6);
     }
@@ -286,7 +315,7 @@ export function meter(
       cost.cache.hourUsd = money(
         cost.cache.hourUsd + (written * 0.75 * prices.input) / 1e6,
       );
-    if (instead) cost.escalated++;
+    if (instead && instead !== slow) cost.escalated++;
     const mine = (cost.by[agent] ??= {
       usd: 0,
       input: 0,
@@ -311,6 +340,9 @@ export function meter(
       ...(cached ? { cached } : {}),
       ...(written ? { written } : {}),
       ...(missed ? { missed } : {}),
+      // Something before the end is another one than last time: this must not be.
+      ...(went && !went.same ? { broke: went.where } : {}),
+      ...(most.output ? { room: most.output } : {}),
       usd,
       result: answer.stop ?? "received",
     });
@@ -345,6 +377,13 @@ export function meter(
         (text, attempt, known) => send(agent, text, attempt, known, instead),
         signal,
       );
+    // Most batches are done within an hour. Whoever has less time pays in full.
+    if (
+      o.patient?.test(agent) &&
+      end - Date.now() > 3600_000 &&
+      (slow ??= model.patient?.(o.dir))
+    )
+      return talk(slow);
     const strong = model.strong?.(agent);
     if (!strong) return talk();
     const mine = (tried[agent] ??= { asked: 0, failed: 0 });

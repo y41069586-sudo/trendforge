@@ -306,3 +306,19 @@ test("what is known about inventing has a source, a weight and no name of a game
   );
   assert.equal(read("lives").lives.length, 48);
 });
+
+test("the last pair is only compared while it can still change who wins", async () => {
+  // The director's first loses both times against the second, in both orders.
+  const { ask, of } = listening((agent, data) => {
+    if (agent !== "judge") return undefined;
+    const second = three[1].idea;
+    const at = (["a", "b"] as const).find(
+      (k) => (data[k] as { idea: string }).idea === second,
+    );
+    return at ? { ...(mind(agent, data) as object), take: at } : undefined;
+  });
+  const r = await imagine({ wish, ask });
+  assert.equal(of("judge").length, 4);
+  assert.equal(r.direction.idea, three[1].idea);
+  assert.ok(r.others.every((o) => o.lost.length));
+});

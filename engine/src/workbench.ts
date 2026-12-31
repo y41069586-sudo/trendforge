@@ -47,7 +47,7 @@ import { compileWith } from "./invent.ts";
 import { Beat, holesIn, Journey, tellJourney, type Walked } from "./journey.ts";
 import { knowhow, shelves } from "./knowhow.ts";
 import { loadLibrary, withoutLibrary } from "./library.ts";
-import type { Seen } from "./llm.ts";
+import type { Message, Seen } from "./llm.ts";
 import type { Overlooked } from "./overlooked.ts";
 import { paint, strip } from "./paint.ts";
 import { countsIn, heavy, weigh, type Shot as Shot3D } from "./phone.ts";
@@ -75,7 +75,14 @@ import { wiring } from "./wiring.ts";
 
 const run = promisify(execFile);
 export type Shot = { name: string; shows: string; file: string };
-export type Result = { text: string; pictures?: Shot[] };
+export type Result = {
+  text: string;
+  pictures?: Shot[];
+  /** It worked and the answer is no: the check does not pass. */
+  failed?: boolean;
+  /** Tools whose description the service puts here. */
+  opens?: string[];
+};
 export const limits = {
   shots: 8,
   /** A film is one picture and takes as long to draw as all of its moments. */
@@ -427,19 +434,136 @@ const definitions = {
     "Reads what real games of a kind do, what their players praise and complain about, with sources. Only the words of about go outside. For what one can play, never to copy a name, a map, a figure or a text.",
     only({ about: z.string().min(5).max(300) }),
   ],
+  together: [
+    "Does several things one after the other in one go and answers once. For everything where you know already what comes next and need not think in between: write three files, check quick, then check full, then play and look. when: ok (without it) runs only if everything before went well and a check passed, failed only if something did not, always in any case. each: does the step once for each of these texts, put in wherever input has {}. show: all, short (the beginning, read_rest has the rest) or nothing. find: only the lines with this text. What went wrong is always told in full. Works with every tool but finish and open_tools.",
+    only({
+      steps: z
+        .array(
+          only({
+            tool: name,
+            input: z.record(z.string(), z.unknown()).optional(),
+            each: z.array(z.string().min(1).max(300)).min(1).max(20).optional(),
+            when: z.enum(["ok", "failed", "always"]).optional(),
+            show: z.enum(["all", "short", "nothing"]).optional(),
+            find: z.string().min(1).max(120).optional(),
+          }),
+        )
+        .min(2)
+        .max(24),
+    }),
+  ],
+  open_tools: [
+    "Brings tools that are needed now and then, by name. They stay for this conversation.",
+    only({ names: z.array(name).min(1).max(12) }),
+  ],
   finish: [
     "Says that the game is done. The engine then looks for itself: everything passes on exactly these files, every criterion has its proof, players were in, and somebody who did not build it judges it. What is missing comes back.",
     only({ summary: z.string().min(20).max(2000) }),
   ],
 } as const;
 export type ToolName = keyof typeof definitions;
-export const workTools = Object.entries(definitions).map(
-  ([name, [description, schema]]) => ({
-    name,
-    description,
-    input_schema: z.toJSONSchema(schema, { target: "draft-7", io: "input" }),
-  }),
-);
+type Offer = {
+  name: string;
+  description: string;
+  input_schema: { type?: unknown; properties?: Record<string, unknown> };
+  /** Sent along and only read by the model once it was opened. */
+  defer_loading?: true;
+};
+const offer = (
+  name: string,
+  description: string,
+  schema: z.ZodType,
+  later = false,
+): Offer => ({
+  name,
+  description,
+  input_schema: z.toJSONSchema(schema, {
+    target: "draft-7",
+    io: "input",
+  }) as Offer["input_schema"],
+  ...(later ? { defer_loading: true as const } : {}),
+});
+/** Every tool in full. */
+export const workTools = Object.entries(definitions)
+  .filter(([name]) => name !== "open_tools")
+  .map(([name, [description, schema]]) => offer(name, description, schema));
+/**
+ * Changing the direction or the way takes long forms, reading them none. So the
+ * two are read with one tool and changed with another, which has the form.
+ */
+const forms = {
+  change_direction: "direction",
+  change_journey: "journey",
+} as const;
+/** Needed once in a while. The rest is used in nearly every conversation. */
+const seldom = new Set<string>([
+  "engine_draft",
+  "add_ability",
+  "view_models",
+  "versions",
+  "compare",
+  "restore",
+  "recall",
+  "delete_file",
+]);
+const beginning = (s: string) => s.split(/(?<=\.) /)[0];
+/**
+ * What a conversation begins with. All definitions weigh more than the rules, and
+ * they are read again with every single turn. Nothing is hidden: open_tools names
+ * all the others and says what they do. What judges and invents stays in sight,
+ * because what one does not see one does not think of.
+ */
+export function offeredTools(has: (name: string) => boolean = () => true) {
+  if (process.env.RISEBRICK_TOOLS === "all")
+    return workTools.filter((t) => has(t.name));
+  const [about, whole] = definitions.direction;
+  const [, way] = definitions.journey;
+  const steps = z
+    .array(z.record(z.string(), z.unknown()))
+    .min(1)
+    .max(limits.steps)
+    .describe("Written exactly like the steps of play, look and film too");
+  const all: Offer[] = workTools
+    .filter((t) => has(t.name))
+    .map((t) => {
+      if (t.name === "direction")
+        return offer(
+          t.name,
+          beginning(about).replace(/:.*/, ".") +
+            " Reads it. change_direction changes it, with a reason.",
+          only({}),
+        );
+      if (t.name === "journey")
+        return offer(
+          t.name,
+          "The whole way of a player, moment by moment, also when it goes wrong. Without anything: the whole of it. id: one moment. walked: you went through this moment in the running game and it follows from the one before, by scenario, picture or play as in criteria. change_journey changes it.",
+          way.omit({ set: true, remove: true, because: true }),
+        );
+      if (t.name === "judge_part")
+        return offer(
+          t.name,
+          t.description,
+          definitions.judge_part[1].extend({ steps }),
+        );
+      return seldom.has(t.name) ? { ...t, defer_loading: true as const } : t;
+    });
+  all.push(
+    offer("change_direction", about, whole, true),
+    offer("change_journey", definitions.journey[0], way, true),
+  );
+  const kept = all.filter((t) => t.defer_loading);
+  return [
+    ...all.filter((t) => !t.defer_loading),
+    offer(
+      "open_tools",
+      `${definitions.open_tools[0]} There are: ${kept
+        .map((t) => `${t.name} (${beginning(t.description).slice(0, 110)})`)
+        .join(", ")}.`,
+      definitions.open_tools[1],
+    ),
+    ...kept,
+  ];
+}
 /** They change nothing, so several of them may run at the same time. */
 export const reading = new Set<string>([
   "read_rest",
@@ -548,8 +672,16 @@ export function workbench(
   const build = join(project.dir, "build");
   const album = join(project.dir, "pictures");
   const taken = new Map<string, Shot>();
+  const studied = new Map<string, unknown>();
   let built: { digest: string; place: string; spec: GameSpec } | undefined;
-  let shot = existsSync(album) ? readdirSync(album).length : 0;
+  // Behind the highest number there is. A picture that failed leaves a gap, and
+  // one that is drawn over changes a conversation that was already sent.
+  let shot = Math.max(
+    0,
+    ...(existsSync(album) ? readdirSync(album) : []).map((f) =>
+      Number(/^(\d+)\.jpg$/.exec(f)?.[1] ?? 0),
+    ),
+  );
   /** Nothing is lost by being too long for one answer: read_rest has the rest. */
   const rest = join(project.dir, "rest");
   const cut = (text: string, most: number) => {
@@ -1051,6 +1183,18 @@ export function workbench(
     ) => string | Result | Promise<string | Result>;
   } = {
     status: () => told(brief(project)),
+    together: ({ steps }) => together(steps),
+    open_tools: ({ names }) => {
+      const there = offeredTools().flatMap((t) =>
+        t.defer_loading ? [t.name] : [],
+      );
+      const strange = names.filter((n) => !there.includes(n));
+      if (strange.length)
+        throw Error(
+          `${strange.join(", ")}: not to be opened. There are: ${there.join(", ")}`,
+        );
+      return { text: names.join(", "), opens: [...new Set(names)] };
+    },
     plan: ({ vision, tasks = [] }) => {
       if (vision) book.vision = vision;
       for (const t of tasks) {
@@ -1462,7 +1606,7 @@ export function workbench(
           }),
         ),
       );
-      return keep(
+      const text = keep(
         cut(
           [
             ...(stage === "full" && v
@@ -1487,6 +1631,7 @@ export function workbench(
           24_000,
         ),
       );
+      return { text, failed: bad.length > 0 };
     },
     play: async ({ steps, watch, seed }) => {
       few(steps);
@@ -1662,6 +1807,8 @@ return S
         throw Error(
           `Nothing it is made in changed since the last look. It asked for: ${part.next?.join(" | ")}`,
         );
+      if (part.seen === seen && part.state === "there" && !question)
+        return `${id} was found to be there, and nothing it is made in changed since. With a question somebody looks again.`;
       const { place } = made();
       const { out, shots } = await probe(place, { steps }, "part");
       for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
@@ -1844,7 +1991,12 @@ return S
     },
     study_games: async ({ about }) => {
       if (!o.games) throw Error("This machine may not look outside");
-      return told(await o.games(about), 30_000);
+      // Real games do not change within one order, so nobody reads them twice.
+      const key = [...new Set(about.toLowerCase().match(/[\p{L}\d]+/gu))]
+        .sort()
+        .join(" ");
+      if (!studied.has(key)) studied.set(key, await o.games(about));
+      return told(studied.get(key), 30_000);
     },
     finish: async ({ summary }) => {
       // What breaks when somebody dies or leaves is found before anybody judges.
@@ -2044,7 +2196,69 @@ return S
     },
   };
 
-  async function use(tool: string, input: unknown): Promise<Result> {
+  /** A row of steps the model wrote down in one go. Only tools it has anyway. */
+  async function together(
+    steps: z.infer<(typeof definitions)["together"][1]>["steps"],
+  ): Promise<Result> {
+    const said: string[] = [];
+    const pictures: Shot[] = [];
+    let ok = true;
+    const fill = (v: unknown, by: string): unknown =>
+      typeof v === "string"
+        ? v.replaceAll("{}", () => by)
+        : Array.isArray(v)
+          ? v.map((x) => fill(x, by))
+          : v && typeof v === "object"
+            ? Object.fromEntries(
+                Object.entries(v).map(([k, x]) => [k, fill(x, by)]),
+              )
+            : v;
+    for (const [i, s] of steps.entries()) {
+      const label = `${i + 1} ${s.tool}`;
+      const when = s.when ?? "ok";
+      if (when !== "always" && (when === "ok") !== ok) {
+        said.push(
+          `${label}: not done, ${ok ? "nothing went wrong" : "something before went wrong"}`,
+        );
+        continue;
+      }
+      if (/^(?:together|open_tools|finish)$/.test(s.tool))
+        throw Error(`${s.tool} cannot be a step`);
+      // Whether the next steps run is decided once, not in the middle of these.
+      let fine = true;
+      for (const by of s.each ?? [undefined]) {
+        const head = by === undefined ? label : `${label} ${by}`;
+        try {
+          const input = by === undefined ? s.input : fill(s.input ?? {}, by);
+          const got = await use(s.tool, input);
+          pictures.push(...(got.pictures ?? []));
+          if (got.failed) fine = false;
+          const lines = s.find
+            ? got.text.split("\n").filter((l) => l.includes(s.find!))
+            : undefined;
+          const text = got.failed
+            ? got.text
+            : lines
+              ? lines.join("\n") || `nothing with ${s.find}`
+              : s.show === "nothing"
+                ? "done"
+                : s.show === "short"
+                  ? cut(got.text, 400)
+                  : got.text;
+          said.push(`${head}: ${cut(text, 24_000)}`);
+        } catch (error) {
+          fine = false;
+          said.push(`${head} FAILED: ${(error as Error).message}`);
+        }
+      }
+      if (!fine) ok = false;
+    }
+    return { text: cut(said.join("\n\n"), 60_000), pictures, failed: !ok };
+  }
+  async function use(called: string, input: unknown): Promise<Result> {
+    const tool = Object.hasOwn(forms, called)
+      ? forms[called as keyof typeof forms]
+      : called;
     const one = Object.hasOwn(definitions, tool)
       ? definitions[tool as ToolName]
       : undefined;
@@ -2058,23 +2272,29 @@ return S
       .catch((error: Error) => {
         throw Error(plain(error.message));
       });
-    const { text, pictures } =
+    const { text, pictures, ...more }: Result =
       typeof answer === "string" ? { text: answer, pictures: [] } : answer;
-    return { text: plain(text), pictures };
+    return { ...more, text: plain(text), pictures };
   }
   return { use, missing, made, check, taken };
 }
 /** Pictures behind the words that name them, the way a model gets them. */
-export const shown = ({ text, pictures = [] }: Result) =>
-  pictures.length
-    ? [
-        { type: "text" as const, text },
-        ...pictures.flatMap((p) => [
-          { type: "text" as const, text: `Picture ${p.name}: ${p.shows}` },
-          { type: "picture", name: p.name, file: p.file } as Seen,
-        ]),
-      ]
-    : text;
+type Shown = Extract<
+  Message["content"],
+  { type: "tool_result" }[]
+>[number]["content"];
+export const shown = ({ text, pictures = [], opens }: Result): Shown =>
+  opens
+    ? opens.map((tool_name) => ({ type: "tool_reference" as const, tool_name }))
+    : pictures.length
+      ? [
+          { type: "text" as const, text },
+          ...pictures.flatMap((p) => [
+            { type: "text" as const, text: `Picture ${p.name}: ${p.shows}` },
+            { type: "picture", name: p.name, file: p.file } as Seen,
+          ]),
+        ]
+      : text;
 
 /** Everything somebody needs who opens this project for the first time. */
 export function brief(project: Project) {
