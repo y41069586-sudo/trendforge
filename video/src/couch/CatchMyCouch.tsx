@@ -456,13 +456,13 @@ function Sound() {
     click(TAB, 0.8), who(TAB + 0.05, 0.3), click(LENS - 0.12, 0.6), who(LENS, 0.36), ...keys(at("Stack"), at("anything") + 0.25), who(at("truck") - 0.36, 0.3), own("LandsOnPile-1", land, 0.5), hit(land, 0.3), who(at("drive"), 0.34), own("Creak-1", at("without") - 0.05, 0.55), hit(last, 0.42), own("LandsOnPile-2", last, 0.55), coin(last + 0.2, 0.4),
     ...TAPS.flatMap((x) => [click(x, 0.85), who(x + 0.08, 0.24)]), hit(at("Risebrick") + 0.36, 0.45), ...[at("map"), at("scripts"), at("sounds")].flatMap((x) => [hit(x - 0.02, 0.32), coin(x + 0.24, 0.32)]), own("FloorBuilt-1", at("Risebrick") + 0.1, 0.3),
     who(GAME - 0.04, 0.34), who(FULL, 0.6), hit(FULL + 0.45, 0.6), coin(FULL + 0.8, 0.4), hit(FULL + 0.8, 0.35),
-    own("LandsOnPile-1", GAME + 1.15, 0.6), who(CORNER - 0.05, 0.3), own("LandsOnPile-1", 24.72, 0.7), coin(24.76, 0.4), who(TIP - 0.05, 0.3), own("BreaksOnStreet-1", TIP + 0.1, 0.75), who(PIANO - 0.05, 0.3), own("Whistle-1", 27.25, 0.5), own("LandsOnPile-2", 28.0, 0.85), hit(28.0, 0.6), coin(28.1, 0.45), own("Creak-1", 28.35, 0.45),
+    own("LandsOnPile-1", GAME + 1.15, 0.6), who(CORNER - 0.05, 0.3), own("LandsOnPile-1", 24.72, 0.28), coin(25.1, 0.25), who(TIP - 0.05, 0.16), own("BreaksOnStreet-1", TIP + 0.1, 0.24), who(PIANO - 0.05, 0.3), own("Whistle-1", 27.6, 0.35), own("LandsOnPile-2", 28.0, 0.85), hit(28.0, 0.6), coin(28.1, 0.45), own("Creak-1", 28.35, 0.45),
     who(OUTRO, 0.5), hit(at("not") + 0.06, 0.6), hit(at("join") + 0.1, 0.35), hit(at("waitlist") + 0.2, 0.42), own("LandsOnPile-2", at("waitlist") + 0.2, 0.4), ...keys(at("risebrickcom", 2), at("risebrickcom", 2) + 0.72), click(at("risebrickcom", 2) + 0.95, 0.85), coin(at("risebrickcom", 2) + 0.98, 0.5),
   ];
   return (
     <>
-      <Sequence from={Math.round(VO * 60)} layout="none"><Audio src={staticFile("voiceover/couch.mp3")} /></Sequence>
-      <Sequence from={Math.round((FULL + 0.2) * 60)} durationInFrames={Math.round((OUTRO - FULL) * 60)} layout="none"><Audio src={file("QuayMorning-1.wav")} volume={0.35} /></Sequence>
+      <Sequence from={Math.round(VO * 60)} layout="none"><Audio src={staticFile("voiceover/couch.mp3")} volume={1.25} /></Sequence>
+      <Sequence from={Math.round((FULL + 0.2) * 60)} durationInFrames={Math.round((OUTRO - FULL) * 60)} layout="none"><Audio src={file("QuayMorning-1.wav")} volume={0.2} /></Sequence>
       {fx.map((e, i) => <Sequence key={i} from={Math.max(0, Math.round(e.at * 60))} durationInFrames={150} layout="none"><Audio src={staticFile(`${e.file}.wav`)} volume={e.volume} /></Sequence>)}
     </>
   );
