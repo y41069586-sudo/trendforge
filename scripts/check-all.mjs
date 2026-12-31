@@ -5,7 +5,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, homedir, tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -35,6 +35,9 @@ for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exi
 // Ohne diese Werkzeuge würden Tests still übersprungen. Das darf nicht wie „grün“ aussehen.
 const missing = ["rojo", "selene", "lune", "luau-lsp"].filter((tool) => spawnSync(tool, ["--version"], { env }).error);
 if (!env.RISEBRICK_TYPES || !existsSync(env.RISEBRICK_TYPES)) missing.push("globalTypes.d.luau (RISEBRICK_TYPES)");
+if (env.RISEBRICK_TYPES)
+  for (const part of ["manual.txt", "meaning/model.safetensors"])
+    if (!existsSync(join(dirname(env.RISEBRICK_TYPES), part))) missing.push(`${part} (Roblox-Doku)`);
 if (!existsSync(join(root, "node_modules"))) missing.push("node_modules");
 if (!existsSync(join(engine, "node_modules"))) missing.push("engine/node_modules");
 if (missing.length) {

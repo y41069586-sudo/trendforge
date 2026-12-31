@@ -300,6 +300,8 @@ export type Book = {
   /** Ideas that lost, and what was said against the one that won. */
   passedOver?: { idea: string; lost: string[] }[];
   worries?: string[];
+  /** Pages of the documentation somebody looked at for this game. */
+  read?: string[];
   /** How the direction changed on the way, and why. */
   turnsTaken?: string[];
   parts: Part[];

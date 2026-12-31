@@ -60,7 +60,8 @@ import {
   Task,
   type Project,
 } from "./project.ts";
-import { lookupApi, searchDocs, searchLibrary } from "./reference.ts";
+import { askManual, readPage, saysAbout, usedIn } from "./manual.ts";
+import { lookupApi, searchLibrary } from "./reference.ts";
 import { CustomModule, GameSpec, modelsOf, Scenario } from "./spec.ts";
 import { reviewVisits } from "./stranger.ts";
 import { runtimeApi } from "./tools.ts";
@@ -374,7 +375,7 @@ const definitions = {
     }),
   ],
   lookup_api: [
-    "Check a Roblox class or member, inherited ones too. Null means it does not exist or is not known.",
+    "Check a Roblox class or member, inherited ones too, with what the documentation says about it. Null means it does not exist or is not known.",
     only({
       class: z.string().regex(/^\w{1,80}$/),
       member: z
@@ -384,8 +385,18 @@ const definitions = {
     }),
   ],
   search_docs: [
-    "Short dated summaries of the official documentation for creators.",
-    only({ query: z.string().min(2).max(240) }),
+    "Asks the whole official documentation of Roblox for creators, by words and by meaning: guides, every class and member, limits, security, performance, news of the last months. It knows what is newer than you. also: the same question in other words, best in those Roblox uses (a crate that jitters is network ownership). Every answer says where it stands, how old it is and what kind of text it is, and unknown says what Roblox writes nothing about.",
+    only({
+      query: z.string().min(2).max(240),
+      also: z.array(z.string().min(2).max(240)).max(4).optional(),
+    }),
+  ],
+  read_docs: [
+    "Reads a page of the documentation that search_docs named, or the page of a class by its name. where: only the parts whose heading has this in it. Read before you build with something you have not used here yet.",
+    only({
+      page: z.string().min(2).max(160),
+      where: z.string().min(2).max(120).optional(),
+    }),
   ],
   search_library: [
     "Finds ready systems and learned abilities. An exact id gives settings, methods, signals and dependencies.",
@@ -432,6 +443,7 @@ export const reading = new Set<string>([
   "format",
   "lookup_api",
   "search_docs",
+  "read_docs",
   "search_library",
   "read_library",
   "knowledge",
@@ -464,6 +476,19 @@ const nameless = ({ files }: Project) =>
   (JSON.parse(files.get("game.json")!) as { meta?: { title?: string } }).meta
     ?.title === "Untitled";
 export type Bench = ReturnType<typeof workbench>;
+/** Parts of Roblox the library already works with. */
+let provenSet: Set<string> | undefined;
+const provenParts = () =>
+  (provenSet ??= new Set(
+    [...loadLibrary().values()].flatMap((s) =>
+      (["shared", "server", "client"] as const)
+        .filter((side) => s.sides[side])
+        .flatMap((side) =>
+          usedIn(readFileSync(join(s.dir, side + ".luau"), "utf8")),
+        ),
+    ),
+  ));
+
 export function workbench(
   project: Project,
   o: {
@@ -553,6 +578,33 @@ export function workbench(
     );
   }
   const keep = <T>(value: T): T => (project.store(), value);
+  const looked = (page: string) => {
+    const read = (book.read ??= []);
+    if (!read.includes(page)) read.push(page);
+  };
+  /**
+   * Whoever writes code from memory does not notice what they do not know. So the
+   * first use of a part of Roblox that neither the library nor this project has
+   * used or looked up is said out loud, once.
+   */
+  const strange = (path: string, source: string) => {
+    if (!path.endsWith(".luau")) return "";
+    const news = usedIn(source).filter(
+      (c) =>
+        !provenParts().has(c) &&
+        !book.read?.includes(`reference/engine/classes/${c}`),
+    );
+    if (!news.length) return "";
+    for (const c of news) looked(`reference/engine/classes/${c}`);
+    return `\nNever used here before and not looked up: ${news
+      .map((c) => {
+        const about = saysAbout(c);
+        return about ? `${c} (${about})` : `${c} (NOT in the documentation)`;
+      })
+      .join(
+        ", ",
+      )}. read_docs says how it behaves, what it costs and what is no longer used.`;
+  };
 
   async function probe(
     place: string,
@@ -794,12 +846,14 @@ export function workbench(
   /** Whatever is found gets a number and waits for an answer. */
   function finds(all: Omit<Overlooked, "id" | "state" | "digest">[]) {
     const list = (book.overlooked ??= []);
-    const next = all.map((f, i): Overlooked => ({
-      ...f,
-      id: `gap-${list.length + i + 1}`,
-      state: "open",
-      ...(f.when === "game" ? { digest: project.digest } : {}),
-    }));
+    const next = all.map(
+      (f, i): Overlooked => ({
+        ...f,
+        id: `gap-${list.length + i + 1}`,
+        state: "open",
+        ...(f.when === "game" ? { digest: project.digest } : {}),
+      }),
+    );
     list.push(...next);
     for (const n of next) project.note("overlooked", lost(n));
     return next;
@@ -1257,7 +1311,8 @@ export function workbench(
         `${old === undefined ? "new" : "replaced"}: ${path}, ${content.split("\n").length} lines` +
           (old === undefined && aimless().includes(path)
             ? "\nNo part says yet what this does for the idea of the game (part, files)."
-            : ""),
+            : "") +
+          strange(path, content),
       );
     },
     edit_file: ({ path, old, new: next, all }) => {
@@ -1277,7 +1332,10 @@ export function workbench(
           );
         }
       project.files.set(path, now);
-      return keep(`changed ${often} place${often > 1 ? "s" : ""} in ${path}`);
+      return keep(
+        `changed ${often} place${often > 1 ? "s" : ""} in ${path}` +
+          strange(path, next),
+      );
     },
     delete_file: ({ path }) => {
       if (path === "game.json") throw Error("A game needs its game.json");
@@ -1604,8 +1662,24 @@ return S
         "Code builds it with world/models :Make(name). A figure with the same name is shown instead of the forms, so for that a few lines with the right outline are enough.",
       ].join("\n");
     },
-    lookup_api: (a) => told(lookupApi(a.class, a.member) ?? null, 12_000),
-    search_docs: ({ query }) => told(searchDocs(query)),
+    lookup_api: (a) => {
+      const hit = lookupApi(a.class, a.member);
+      if (!hit) return "null";
+      // An inherited member is described where it comes from.
+      const owner = /^(\w+): /.exec(hit)?.[1] ?? a.class;
+      const says = saysAbout(a.member ? owner : a.class, a.member);
+      looked(`reference/engine/classes/${owner}`);
+      return cut(says ? `${hit}\n\n${says}` : told(hit), 12_000);
+    },
+    search_docs: ({ query, also }) => {
+      const answer = askManual(query, also);
+      for (const f of answer.found ?? []) looked(f.page);
+      return told(answer, 24_000);
+    },
+    read_docs: ({ page, where }) => {
+      looked(page.includes("/") ? page : `reference/engine/classes/${page}`);
+      return cut(readPage(page, where), 40_000);
+    },
     search_library: ({ query }) => {
       const item = loadLibrary().get(query);
       if (item) {

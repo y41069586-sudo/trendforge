@@ -7,7 +7,8 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { lookupApi, searchLibrary, searchDocs } from "./reference.ts";
+import { lookupApi, searchLibrary } from "./reference.ts";
+import { askManual } from "./manual.ts";
 import { searchSkills } from "./skills.ts";
 import { loadLibrary, type LibrarySystem } from "./library.ts";
 import { parseSpec } from "./spec.ts";
@@ -30,10 +31,13 @@ const definitions = {
     z.strictObject({ class: word, member: word.optional() }),
   ],
   search_docs: [
-    "Search dated summaries of official Creator documentation.",
+    "Search the official documentation of Roblox for creators, by words and by meaning.",
     query,
   ],
-  search_library: ["Find systems. Use an exact id to get config, server and client method signatures and signals.", query],
+  search_library: [
+    "Find systems. Use an exact id to get config, server and client method signatures and signals.",
+    query,
+  ],
   read_library: [
     "Read the source of one side of a library system: shared (pure functions), server or client.",
     z.strictObject({
@@ -101,7 +105,7 @@ export function workspace(dir: string, skills: string) {
         return lookupApi(args.class, args.member);
       }
       case "search_docs":
-        return searchDocs(query.parse(input).query);
+        return askManual(query.parse(input).query);
       case "search_library": {
         const q = query.parse(input).query;
         const item = loadLibrary().get(q);
@@ -150,7 +154,10 @@ export function workspace(dir: string, skills: string) {
           (all && !process.env.RISEBRICK_TYPES)
         )
           gates.push(typeGate(build.projectDir, "src"));
-        if (!all && (stages.includes("custom") || stages.includes("simulation")))
+        if (
+          !all &&
+          (stages.includes("custom") || stages.includes("simulation"))
+        )
           gates.push(customGate(build, true));
         if (all || stages.includes("simulation")) {
           const rules = all
@@ -179,10 +186,14 @@ export function workspace(dir: string, skills: string) {
 
 // Inspect only installed library modules. Never resolve a model-supplied path.
 export function runtimeApi(system: LibrarySystem) {
-  const api: Partial<Record<"server" | "client", { methods: string[]; signals: string[] }>> & { shared?: string[] } = {};
+  const api: Partial<
+    Record<"server" | "client", { methods: string[]; signals: string[] }>
+  > & { shared?: string[] } = {};
   if (system.sides.shared)
     api.shared = Array.from(
-      readFileSync(join(system.dir, "shared.luau"), "utf8").matchAll(/^function \w+\.([A-Za-z]\w*\(.*)$/gm),
+      readFileSync(join(system.dir, "shared.luau"), "utf8").matchAll(
+        /^function \w+\.([A-Za-z]\w*\(.*)$/gm,
+      ),
       (m) => m[1].trim(),
     );
   for (const side of ["server", "client"] as const) {
@@ -193,7 +204,9 @@ export function runtimeApi(system: LibrarySystem) {
       (m) => m[1].trim(),
     );
     const signals = Array.from(
-      source.matchAll(/^\s*(\w+\.[A-Z]\w*(?:, \w+\.[A-Z]\w*)*)\s*=\s*(?:ctx\.shared\["core\/signal"\]|signal)\.new\(/gm),
+      source.matchAll(
+        /^\s*(\w+\.[A-Z]\w*(?:, \w+\.[A-Z]\w*)*)\s*=\s*(?:ctx\.shared\["core\/signal"\]|signal)\.new\(/gm,
+      ),
       (m) => m[1].split(", ").map((s) => s.split(".")[1]),
     ).flat();
     api[side] = { methods, signals };
