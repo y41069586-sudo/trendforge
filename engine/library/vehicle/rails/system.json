@@ -1,0 +1,222 @@
+{
+  "id": "vehicle/rails",
+  "title": "Trains, mine carts and roller coasters",
+  "summary": "A track through spots of the map with everything on it: rails, ties, supports and a train of one or more cars with seats. Three kinds: a coaster that is fast downhill and slow uphill, a train that goes steadily and waits at its stations, a cart whose speed the game sets (own levers, own fuel, a push). A track is a circle or goes to and fro. It starts when somebody sits and the waiting time is over, or goes all the time. Also for cable cars, monorails, sushi belts, elevators on a slope, rides through a haunted house with things that happen at a place of the way. Server :Go(track), :Stop(track), :Speed(track, studs a second) for a cart, :Where(track) {share, speed, at}, :Mark(track, share, fn(track)) calls when it passes, :Riders(track), :Out(player), signals Boarded(player, track), Left(player, track), Started(track), Arrived(track, stop), Finished(player, track). Attribute OnRails.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/signal",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/labels",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "tracks": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "The tracks",
+      "items": {
+        "type": "object",
+        "description": "One track",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "spots": {
+            "type": "string",
+            "maxLength": 900,
+            "description": "Spots it goes through, with spaces between"
+          },
+          "heights": {
+            "type": "list",
+            "maxItems": 60,
+            "default": [
+              1
+            ],
+            "description": "Studs above the ground at each spot, the last one counts for the rest",
+            "items": {
+              "type": "number",
+              "min": -100,
+              "max": 1000,
+              "default": 1,
+              "description": "Studs"
+            }
+          },
+          "closed": {
+            "type": "boolean",
+            "default": true,
+            "description": "It ends where it begins"
+          },
+          "kind": {
+            "type": "enum",
+            "values": [
+              "coaster",
+              "train",
+              "cart"
+            ],
+            "default": "train",
+            "description": "How it moves"
+          },
+          "speed": {
+            "type": "number",
+            "min": 1,
+            "max": 300,
+            "default": 30,
+            "description": "Studs a second: of a train, at the start of a coaster"
+          },
+          "least": {
+            "type": "number",
+            "min": 1,
+            "max": 200,
+            "default": 10,
+            "description": "Slowest a coaster gets, as if a chain pulled it"
+          },
+          "most": {
+            "type": "number",
+            "min": 5,
+            "max": 400,
+            "default": 110,
+            "description": "Fastest a coaster gets"
+          },
+          "stops": {
+            "type": "string",
+            "maxLength": 400,
+            "default": "",
+            "description": "Spots of the track where it waits, with spaces between, empty for the first one"
+          },
+          "wait": {
+            "type": "number",
+            "min": 0,
+            "max": 600,
+            "default": 6,
+            "description": "Seconds it waits there"
+          },
+          "always": {
+            "type": "boolean",
+            "default": false,
+            "description": "It goes without anybody too"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of a car, its front at -z, its wheels on the ground, empty for a plain one"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "cars": {
+            "type": "integer",
+            "min": 1,
+            "max": 12,
+            "default": 1,
+            "description": "How many cars"
+          },
+          "gap": {
+            "type": "number",
+            "min": 2,
+            "max": 60,
+            "default": 8,
+            "description": "Studs from car to car"
+          },
+          "seats": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [
+              [
+                -0.9,
+                1.6,
+                0
+              ],
+              [
+                0.9,
+                1.6,
+                0
+              ]
+            ],
+            "description": "Seats in studs from the middle of a car on the ground",
+            "items": {
+              "type": "vector3",
+              "description": "x, y, z"
+            }
+          },
+          "rail": {
+            "type": "color",
+            "default": "#8d979f",
+            "description": "Colour of the rails"
+          },
+          "tie": {
+            "type": "color",
+            "default": "#6b4a30",
+            "description": "Colour of ties and supports"
+          },
+          "gauge": {
+            "type": "number",
+            "min": 0.5,
+            "max": 20,
+            "default": 3,
+            "description": "Studs between the rails"
+          },
+          "drawn": {
+            "type": "boolean",
+            "default": true,
+            "description": "Draw rails, ties and supports"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for a whole ride",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "enter": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Get in",
+      "description": "Button at a car"
+    }
+  }
+}

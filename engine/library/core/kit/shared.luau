@@ -51,4 +51,16 @@ function M.short(n: number): string
 	end
 	return (string.gsub(string.format("%.1f", n), "%.0$", ""))
 end
+--- The colour most of a thing has, what paint changes. rows are {color, size}, size as volume.
+function M.main(rows: { any }): any
+	local sum: { [any]: number } = {}
+	local best: any = nil
+	for _, row in rows do
+		sum[row.color] = (sum[row.color] or 0) + row.size
+		if best == nil or sum[row.color] > sum[best] then
+			best = row.color
+		end
+	end
+	return best
+end
 return M

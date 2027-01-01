@@ -52,4 +52,10 @@ return function(t: any)
 		end
 		assert(M.along(path, s.x, s.z) > 680 and worst < 12, `It arrives, {worst} studs beside the way at most`)
 	end)
+	t.test("a tuned car is quicker, an untuned one is as it was", function()
+		local c = { top = 60, pull = 20, long = 10, wide = 5 }
+		assert(M.tuned(c, nil, nil) == c, "Nothing tuned changes nothing")
+		local own = M.tuned(c, 1.5, 2)
+		assert(own.top == 90 and own.pull == 40 and own.long == 10 and c.top == 60, "Wrong numbers, or the settings of all were changed")
+	end)
 end

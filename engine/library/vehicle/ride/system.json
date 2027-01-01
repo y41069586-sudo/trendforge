@@ -1,0 +1,328 @@
+{
+  "id": "vehicle/ride",
+  "title": "Things to ride",
+  "summary": "Horses, bikes, motorbikes, scooters, skateboards, hoverboards, boats, jet skis, snowmobiles, giant animals: one sits or stands on it and steers like one walks, so it answers at once on a phone, with a controller and with keys. Each has a top speed, pull, brakes, how tight it turns, a jump and a boost. It goes on land, only on water, or hovers over both. Legs walk, wheels turn with the way, it leans into bends, others see it too. Friends can sit behind. Rides are owned and called with a button, bought in a window, won, or stand somewhere for anybody and go back there. Server :Use(player, key), :Off(player), :Riding(player) key or nil, :Give(player, key), :Faster(player, source, {speed, pull, turn, boost}) for upgrades (vehicle/tuning does it), .Allowed(player) may forbid it, prize kind ride, signals Got on as On(player, key), Left as Gone(player, key), Jumped(player). Attributes Riding, RideWith. Real cars with a cockpit are vehicle/roadcar, cars with physics vehicle/garage, flying player/flight, rails vehicle/rails.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "economy/currency",
+    "economy/prizes",
+    "npc/body",
+    "ui/shelf",
+    "ui/style",
+    "ui/toolbar",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Kinds of rides",
+      "items": {
+        "type": "object",
+        "description": "One ride",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "shoe",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#b9773d",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "limbs": {
+            "type": "string",
+            "maxLength": 400,
+            "default": "",
+            "description": "For animals: ranges of parts that move, as in npc/body, legs are called LegLF and the like"
+          },
+          "wheels": {
+            "type": "string",
+            "maxLength": 80,
+            "default": "",
+            "description": "For wheels: numbers of the lines of the model that turn, with spaces between"
+          },
+          "on": {
+            "type": "enum",
+            "values": [
+              "land",
+              "water",
+              "hover"
+            ],
+            "default": "land",
+            "description": "Where it goes"
+          },
+          "pose": {
+            "type": "enum",
+            "values": [
+              "sit",
+              "stand"
+            ],
+            "default": "sit",
+            "description": "How one is on it"
+          },
+          "seat": {
+            "type": "number",
+            "min": 0.5,
+            "max": 60,
+            "default": 4.4,
+            "description": "Studs from the ground to the middle of the rider"
+          },
+          "back": {
+            "type": "number",
+            "min": -20,
+            "max": 20,
+            "default": 0,
+            "description": "Studs the rider sits behind the middle of the model"
+          },
+          "seats": {
+            "type": "integer",
+            "min": 1,
+            "max": 8,
+            "default": 1,
+            "description": "People on it"
+          },
+          "speed": {
+            "type": "number",
+            "min": 1,
+            "max": 300,
+            "default": 40,
+            "description": "Top speed, studs a second, walking is 16"
+          },
+          "pull": {
+            "type": "number",
+            "min": 1,
+            "max": 500,
+            "default": 30,
+            "description": "Studs a second it gains each second"
+          },
+          "turn": {
+            "type": "number",
+            "min": 10,
+            "max": 720,
+            "default": 160,
+            "description": "Degrees a second it turns"
+          },
+          "jump": {
+            "type": "number",
+            "min": 0,
+            "max": 200,
+            "default": 45,
+            "description": "Speed of a jump, 0 for none"
+          },
+          "boost": {
+            "type": "number",
+            "min": 1,
+            "max": 5,
+            "default": 1.5,
+            "description": "Factor of the boost, 1 for none"
+          },
+          "boostFor": {
+            "type": "number",
+            "min": 0.2,
+            "max": 60,
+            "default": 2,
+            "description": "Seconds of a boost"
+          },
+          "rest": {
+            "type": "number",
+            "min": 0,
+            "max": 600,
+            "default": 6,
+            "description": "Seconds until the next"
+          },
+          "lean": {
+            "type": "number",
+            "min": 0,
+            "max": 45,
+            "default": 14,
+            "description": "Degrees it leans into a bend"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000000,
+            "default": 0,
+            "description": "Coins, 0 for everybody who has the block"
+          },
+          "locked": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only to win or to find, not in the window"
+          }
+        }
+      }
+    },
+    "stands": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Rides that stand somewhere for anybody",
+      "items": {
+        "type": "object",
+        "description": "One of them",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Key of a kind"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Direction in degrees"
+          }
+        }
+      }
+    },
+    "back": {
+      "type": "number",
+      "min": 0,
+      "max": 600,
+      "default": 5,
+      "description": "Seconds until such a ride stands there again after somebody got off"
+    },
+    "waters": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Flat waters of the map, water of the terrain is found by itself",
+      "items": {
+        "type": "object",
+        "description": "One water",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "radius": {
+            "type": "number",
+            "min": 3,
+            "max": 4000,
+            "default": 60,
+            "description": "Studs"
+          },
+          "high": {
+            "type": "number",
+            "min": -50,
+            "max": 100,
+            "default": 0,
+            "description": "Studs of its surface above the ground there"
+          }
+        }
+      }
+    },
+    "call": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Ride",
+      "description": "Button that calls it"
+    },
+    "boostWord": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Boost",
+      "description": "Button"
+    },
+    "get": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Get on",
+      "description": "Button at a ride"
+    },
+    "join": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Sit behind",
+      "description": "Button to sit behind somebody"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Rides",
+      "description": "Name of the window"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "shoe",
+      "description": "Picture of ui/icon"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 27,
+      "description": "Place of its button"
+    },
+    "buy": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Buy",
+      "description": "Button"
+    },
+    "use": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Use",
+      "description": "Button"
+    },
+    "inUse": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "In use",
+      "description": "Button of the one in use"
+    },
+    "dry": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "It needs water.",
+      "description": "When a boat is called on land"
+    }
+  }
+}

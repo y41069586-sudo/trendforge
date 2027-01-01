@@ -1,0 +1,65 @@
+{
+  "config": {
+    "parts": [
+      {
+        "key": "engine",
+        "name": "Engine",
+        "does": "speed",
+        "each": 0.15
+      },
+      {
+        "key": "tyres",
+        "name": "Tyres",
+        "does": "turn",
+        "each": 0.1,
+        "price": 30
+      }
+    ],
+    "paints": [
+      {
+        "key": "red",
+        "name": "Red",
+        "color": "#d9534f"
+      },
+      {
+        "key": "blue",
+        "name": "Blue",
+        "color": "#3d8fd8"
+      }
+    ],
+    "tank": 500,
+    "wears": 900,
+    "pumps": "PumpA",
+    "shops": "PumpB"
+  },
+  "spots": {
+    "PumpA": [
+      -50,
+      -20
+    ],
+    "PumpB": [
+      -50,
+      -28
+    ]
+  },
+  "also": {
+    "vehicle/ride": {
+      "kinds": [
+        {
+          "key": "cart",
+          "name": "Cart",
+          "model": "TuneCart",
+          "wheels": "1 2",
+          "boost": 1
+        }
+      ]
+    }
+  },
+  "models": {
+    "TuneCart": [
+      "roundX|0,1,-1.6|0.3,2,2|20262d|SmoothPlastic",
+      "roundX|0,1,1.6|0.3,2,2|20262d|SmoothPlastic",
+      "box|0,1.7,0|1,0.4,3.6|58b368|Metal"
+    ]
+  }
+}

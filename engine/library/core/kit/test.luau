@@ -30,4 +30,8 @@ return function(t: any)
 		table.sort(out)
 		t.expect(out).toEqual({ 1, 2, 3, 4 })
 	end)
+	t.test("the main colour is the one most of a thing has", function()
+		t.expect(M.main({ { color = "a", size = 5 }, { color = "b", size = 4 }, { color = "b", size = 3 } })).toBe("b")
+		t.expect(M.main({})).toBe(nil)
+	end)
 end

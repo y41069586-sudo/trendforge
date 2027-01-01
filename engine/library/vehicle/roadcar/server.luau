@@ -124,7 +124,9 @@ local function drive(car: Car)
 	params.FilterDescendantsInstances = skip
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local half: number, wide: number = S.cfg.long / 2, S.cfg.wide / 2
-	local hit = S.rules.step(s, tick, car.x, car.y, S.cfg, function(dx: number, dz: number, far: number): number?
+	local who = driver(car)
+	local cfg = if who then S.rules.tuned(S.cfg, who:GetAttribute("TuneSpeed"), who:GetAttribute("TunePull")) else S.cfg
+	local hit = S.rules.step(s, tick, car.x, car.y, cfg, function(dx: number, dz: number, far: number): number?
 		local best: number? = nil
 		local way = Vector3.new(dx, 0, dz) * (half + far)
 		for _, side in { -1, 0, 1 } do

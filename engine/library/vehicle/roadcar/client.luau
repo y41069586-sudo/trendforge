@@ -153,7 +153,7 @@ local function step(dt: number)
 			local move = if S.controls then S.controls:GetMoveVector() else Vector3.zero
 			local ix, iy = math.clamp(move.X, -1, 1), math.clamp(-move.Z, -1, 1)
 			-- Walls are the business of the server, its answer pulls the car back.
-			S.rules.step(s, dt, ix, iy, S.cfg, function()
+			S.rules.step(s, dt, ix, iy, S.rules.tuned(S.cfg, player:GetAttribute("TuneSpeed"), player:GetAttribute("TunePull")), function()
 				return nil
 			end)
 			local key = string.format("%.1f %.1f", ix, iy)

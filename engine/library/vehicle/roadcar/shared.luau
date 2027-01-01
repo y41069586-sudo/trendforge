@@ -114,4 +114,13 @@ function M.shown(what: string, speed: number, top: number, now: number): number
 	end
 	return share
 end
+--- The settings as the driver tuned them: TuneSpeed and TunePull of the player, set by vehicle/tuning.
+function M.tuned(c: Config, speed: number?, pull: number?): Config
+	if not speed and not pull then
+		return c
+	end
+	local own = table.clone(c)
+	own.top, own.pull = c.top * (speed or 1), c.pull * (pull or 1)
+	return own
+end
 return M

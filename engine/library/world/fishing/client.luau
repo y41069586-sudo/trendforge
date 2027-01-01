@@ -68,9 +68,8 @@ local function now()
 	S.Fights = state == "fight"
 	ui.words.Text = if state == "bite" then S.cfg.hook else S.cfg.hold
 	if state == "bite" then
-		for _, fill: Frame in { ui.share, ui.strain } do
-			fill.Size = UDim2.fromScale(0, 1)
-		end
+		local share: Frame, strain: Frame = ui.share, ui.strain
+		share.Size, strain.Size = UDim2.fromScale(0, 1), UDim2.fromScale(0, 1)
 		S.style:Pop(panel, 0.12)
 		if S.feel then
 			S.feel:Cue("alert")
@@ -88,7 +87,7 @@ function S:Init(cfg: any, ctx: any)
 	S.style = ctx.systems["ui/style"]
 	S.feel = ctx.systems["fx/feel"]
 	S.net.Message:Connect(function(topic: string, d: any)
-		if topic == "fight" and d.on and ui.share then
+		if topic == "fight" and d.on and ui.gui then
 			ui.share.Size = UDim2.fromScale(math.clamp(d.share, 0, 1), 1)
 			ui.strain.Size = UDim2.fromScale(math.clamp(d.strain, 0, 1), 1)
 			ui.strain.BackgroundColor3 = if d.tears then Color3.fromRGB(225, 62, 52) else Color3.fromRGB(232, 132, 58)

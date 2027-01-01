@@ -1,0 +1,68 @@
+{
+  "config": {
+    "tracks": [
+      {
+        "key": "coaster",
+        "name": "Coaster",
+        "kind": "coaster",
+        "spots": "RailA RailB RailC RailD",
+        "heights": [
+          2,
+          16,
+          4,
+          9
+        ],
+        "wait": 2,
+        "cars": 2,
+        "speed": 20,
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "key": "line",
+        "name": "Line",
+        "kind": "train",
+        "closed": false,
+        "spots": "RailE RailF RailG",
+        "stops": "RailE RailG",
+        "wait": 1,
+        "always": true,
+        "speed": 40
+      }
+    ]
+  },
+  "spots": {
+    "RailA": [
+      -100,
+      -40
+    ],
+    "RailB": [
+      -60,
+      -62
+    ],
+    "RailC": [
+      -70,
+      -100
+    ],
+    "RailD": [
+      -104,
+      -90
+    ],
+    "RailE": [
+      -20,
+      -100
+    ],
+    "RailF": [
+      0,
+      -84
+    ],
+    "RailG": [
+      24,
+      -90
+    ]
+  }
+}

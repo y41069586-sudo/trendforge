@@ -16,4 +16,10 @@ return function(t: any)
 		t.expect(math.abs(M.ease(1, 0, 1, 0.1) - 0.8) < 1e-9).toBe(true)
 		t.expect(math.abs(M.ease(1, -1, 1, 0.1) - 0.8) < 1e-9).toBe(true)
 	end)
+	t.test("a tuned car is quicker, an untuned one is as it was", function()
+		local cfg = { speed = 50, turn = 2 }
+		t.expect(M.tuned(cfg, nil, nil)).toBe(cfg)
+		t.expect(M.tuned(cfg, 1.5, nil).speed).toBe(75)
+		t.expect(M.tuned(cfg, 1.5, nil).turn).toBe(2)
+	end)
 end

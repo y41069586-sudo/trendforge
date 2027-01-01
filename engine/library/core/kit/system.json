@@ -1,7 +1,7 @@
 {
   "id": "core/kit",
   "title": "Helpers blocks share",
-  "summary": "Small helpers other blocks and custom code use. Server :Body(player) returns root and humanoid of somebody who lives, :Spot(name) the ground of a spot, :Make(model, cframe, scale, solid, parent) stands a model of world.site.models, :Part(name, size, cframe, color), :Ground(point), :Wear(player, id, model or nil, \"head\" or \"body\" or \"back\" or \"hand\" or \"left\") puts a model on a body, :Grip(player, model), :Push(player, velocity), :Say(player or \"all\", text), :Every(seconds, fn(dt)), :Each(fn(player)) for everybody here and later. Shared pick(list, weight, roll), hash(a, b, c), shuffle(list, roll), clock(seconds).",
+  "summary": "Small helpers other blocks and custom code use. Server :Body(player) returns root and humanoid of somebody who lives, :Spot(name) the ground of a spot, :Make(model, cframe, scale, solid, parent) stands a model of world.site.models, :Part(name, size, cframe, color), :Ground(point), :Wear(player, id, model or nil, \"head\" or \"body\" or \"back\" or \"hand\" or \"left\") puts a model on a body, :Grip(player, model), :Push(player, velocity), :Say(player or \"all\", text), :Every(seconds, fn(dt)), :Each(fn(player)) for everybody here and later. Shared pick(list, weight, roll), hash(a, b, c), shuffle(list, roll), clock(seconds), short(number), main(rows of {color, size}).",
   "genres": ["any"],
   "dependsOn": ["world/models", "core/net"],
   "config": {}

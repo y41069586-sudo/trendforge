@@ -15,4 +15,8 @@ function M.inputs(row: any, now: number, driver: any)
 	end
 	return { gas = 0, turn = 0, pitch = 0 }
 end
+--- The settings as the driver tuned them: TuneSpeed and TuneTurn of the player, set by vehicle/tuning.
+function M.tuned(cfg: any, speed: number?, turn: number?): any
+	return if speed or turn then { speed = cfg.speed * (speed or 1), turn = cfg.turn * (turn or 1) } else cfg
+end
 return M
