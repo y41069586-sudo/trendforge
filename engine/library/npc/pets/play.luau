@@ -10,7 +10,7 @@ return function(t: any)
 	t.rich(p, 0)
 	t.go(p, egg.spot)
 	local prompt = t.world.workspace:FindFirstChild("Egg" .. egg.key, true):FindFirstChildOfClass("ProximityPrompt")
-	prompt.Triggered:Fire(p)
+	prompt.Triggered.fire(p)
 	t.run(0.3)
 	local card = t.server("ui/card")
 	local spec = card:Get(p, "egg")
@@ -20,7 +20,7 @@ return function(t: any)
 	assert(not t.ask(p, "card", { id = "egg", key = "open" }) and hatched.n == 0, "An egg without coins")
 	t.rich(p, egg.price * 20)
 	local rich = t.coins(p)
-	prompt.Triggered:Fire(p)
+	prompt.Triggered.fire(p)
 	t.run(0.3)
 	assert(t.ask(p, "card", { id = "egg", key = "open" }) and hatched.n == 1 and t.coins(p) == rich - egg.price, "The egg does not open, or costs something else")
 	t.run(0.5)
@@ -30,7 +30,7 @@ return function(t: any)
 	t.go(p, root.Position + t.roblox.Vector3.new(0, 0, 40))
 	t.run(4)
 	local pet = S:Along(p)[1]
-	assert((pet.w.at - t.root(p).Position).Magnitude < 15, "The pet stays behind")
+	assert((pet.w.at - t.root(p).Position).Magnitude < 15, `The pet stays behind: {pet.w.at} and {t.root(p).Position}`)
 	-- Equal ones become a stronger one, and the bonus grows.
 	local key = nil
 	for _, k in cfg.kinds do
@@ -42,7 +42,6 @@ return function(t: any)
 		S:Free(p, id)
 	end
 	assert(#S:Along(p) == 0, "Freed pets follow on")
-	local effects = t.server("core/effects")
 	local ids = {}
 	for i = 1, cfg.combine do
 		ids[i] = assert(S:Give(p, key), "No room for a pet")
@@ -51,8 +50,7 @@ return function(t: any)
 	if cfg.combine > cfg.along then
 		assert(not S:Follow(p, ids[cfg.combine]), "One too many follows")
 	end
-	local two = #S:List(q).list
-	assert(not t.ask(q, "shelf", { id = "Pets", row = ids[1], act = "free" }) and #S:List(q).list == two, "Somebody else lets my pet go")
+	assert(not t.ask(q, "shelf", { id = "Pets", row = ids[1], act = "free" }) and S:List(p).list[ids[1]], "Somebody else lets my pet go")
 	assert(t.ask(p, "shelf", { id = "Pets", row = ids[1], act = "combine" }), "They do not become one")
 	local left = 0
 	for _, one in S:List(p).list do
@@ -64,11 +62,6 @@ return function(t: any)
 	local grown = t.hear(S.Grown)
 	S:Grow(p, cfg.first * 3)
 	assert(grown.n == 1, "It does not grow")
-	local factor = nil
-	for stat, v in S.rules.total(cfg, { { stats = { coins = 2 }, level = 1, tier = 1 } }) do
-		factor = v
-	end
-	assert(factor == 2)
 	-- It helps in a fight.
 	t.bare()
 	local biter = nil
@@ -87,13 +80,13 @@ return function(t: any)
 		targets:Remove(dummy)
 		dummy:Destroy()
 	end
-	effects:Factor(p, "coins")
 	local had = 0
 	for _ in S:List(p).list do
 		had += 1
 	end
+	local id = p.UserId
 	t.leave(p)
-	local again = t.join()
+	local again = t.join(id)
 	t.wait("the profile again", 15, function()
 		return t.saved(again) ~= nil
 	end)

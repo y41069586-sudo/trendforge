@@ -319,8 +319,12 @@ local function follow(p: Player)
 			continue
 		end
 		local goal = root.Position + root.CFrame.Rotation * S.rules.place(i, #mine, S.cfg.gap)
+		-- No place for it there, like inside of a wall: it comes close instead.
+		if math.abs(S.kit:Ground(goal).Y - root.Position.Y) > 8 then
+			goal = root.Position
+		end
 		local way = ((goal - w.at) * Vector3.new(1, 0, 1)).Magnitude
-		if way > 70 or math.abs(root.Position.Y - w.at.Y) > 40 then
+		if way > 70 or math.abs(root.Position.Y - w.at.Y) > 15 then
 			S.walk:Put(w, goal)
 		elseif way > 1.5 then
 			-- Faster the further it is behind, so nobody waits for it.
@@ -372,8 +376,8 @@ function S:Start()
 		along[p] = nil
 	end)
 	S.targets.Hurted:Connect(function(who: any, _n: number, by: any, how: string)
-		if how ~= "pet" and typeof(by) == "Instance" and by:IsA("Player") and who ~= by then
-			help(by :: Player, who)
+		if how ~= "pet" and along[by] and who ~= by then
+			help(by, who)
 		end
 	end)
 	for key, egg in eggs do

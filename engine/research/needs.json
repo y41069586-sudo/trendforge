@@ -70,7 +70,7 @@
     ["ropes", "physics", "Ropes, chains and swinging", "\\brope|swing(ing)?\\b|lasso|chain(ed)? together|tug of war", ["world/ropes"]],
     ["rides", "physics", "Belts, lifts and moving platforms", "conveyor|elevator|\\blift\\b|moving platform", ["world/movers"]],
 
-    ["pets", "npc", "Pets that follow, get stronger and give a bonus", "part:pets|\\bpets?\\b|companion", []],
+    ["pets", "npc", "Pets that follow, get stronger and give a bonus", "part:pets|\\bpets?\\b|companion", ["npc/pets"]],
     ["workers", "npc", "Helpers that work by themselves", "part:helpers|worker|employee|staff|helper", []],
     ["guests", "npc", "Customers with an order and patience", "part:npc-customers|act:serve|customers?\\b|\\borders?\\b.*(food|customer)", []],
     ["mind", "npc", "Characters that see, hear, patrol, chase, flee and search", "guards?\\b|patrol|\\bchas(e|es|ed|ing)|notice|sees you|hears", ["npc/agent", "npc/stalker"]],

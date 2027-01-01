@@ -2,13 +2,17 @@
 -- Windows with rows and buttons, told from the server: no screen code needed.
 local Players = game:GetService("Players")
 local S = {} :: any
-type Window = { id: string, options: any, answer: (Player, string, string) -> any, rows: { [Player]: any } }
+type Window = { id: string, options: { [string]: any }, answer: (Player, string, string) -> any, rows: { [Player]: any } }
 local windows: { [string]: Window } = {}
 local here: { [Player]: boolean } = {}
 local function tell(p: Player, one: Window)
 	if here[p] then
-		local mark: any = one.options.badge
-		S.net:Send(p, "shelf", { id = one.id, rows = one.rows[p] or {}, badge = if mark then mark(p) else nil })
+		local mark = one.options.badge :: any
+		local text: string? = nil
+		if mark then
+			text = (mark :: (Player) -> string?)(p)
+		end
+		S.net:Send(p, "shelf", { id = one.id, rows = one.rows[p] or {}, badge = text })
 	end
 end
 --- A window with a button of its own. options: label, icon, title, order, high, empty

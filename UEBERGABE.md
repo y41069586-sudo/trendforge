@@ -5,9 +5,9 @@
 ## Hier weitermachen (1.1.2027, sein letzter Auftrag, läuft)
 **Auftrag in Kurzform:** Die Bausteine der Engine in geprüften Paketen stark ausbauen (Ziel: Hunderte sinnvolle Fähigkeiten, keine künstlich aufgeteilten), nach Häufigkeit in 500 Spielen. Jeder Baustein muss einstellbar, kombinierbar, geprüft und im Export nutzbar sein, eigene Mechaniken bleiben frei möglich. Dazu: faire Lösung für Kunden, die noch Credits haben, aber durch unsere Fehler blockiert sind (interne Kostengrenze bleibt hart), und ein vorbereiteter 450-Credit-Testlauf. **450 Credits bleiben eine Versuchs-Einstellung, nicht öffentlich.** Kein Geld, kein Deploy, keine Preisänderung, keine Agenten, kein einzelnes Spiel.
 
-**Fertig und geprüft (nur auf dem nachgebauten Server, nicht in Studio):** vier Pakete, zuletzt Mehrspieler: `ui/card`, `ui/results`, `meta/ranks`, `core/roles`, `core/duels`, `core/judging`, `core/tables`, `core/quiz`, `core/ball`, `economy/bases`. Stand: 93 von 115 Bedürfnissen gedeckt, 88 % nach Häufigkeit (`npm run needs`). Jeder Baustein hat `system.json`, `example.json`, `test.luau`, `play.luau`.
+**Fertig und geprüft (nur auf dem nachgebauten Server, nicht in Studio):** vier Pakete, zuletzt Mehrspieler: `ui/card`, `ui/results`, `meta/ranks`, `core/roles`, `core/duels`, `core/judging`, `core/tables`, `core/quiz`, `core/ball`, `economy/bases`. Stand: 94 von 115 Bedürfnissen gedeckt, 89 % nach Häufigkeit (`npm run needs`). Jeder Baustein hat `system.json`, `example.json`, `test.luau`, `play.luau`.
 
-**Angefangen:** `npc/pets` (Begleiter) und `ui/shelf` (Fenster mit Zeilen und Knöpfen, ganz vom Server aus). `ui/shelf` läuft, `npc/pets` ist noch nicht durchgespielt, siehe Commit-Text.
+**Auch fertig:** `npc/pets` (Begleiter mit Eiern, offenen Chancen, Stufen) und `ui/shelf` (Fenster mit Zeilen und Knöpfen, ganz vom Server aus, nimm es für Läden und Sammlungen).
 
 **Danach, in dieser Reihenfolge:**
 1. Figuren auf `npc/walkers`: `npc/workers` (Helfer tragen von A nach B), `npc/guests` (Kunden mit Wunsch und Geduld), `npc/squad` (eigene Truppe mit Befehlen).
