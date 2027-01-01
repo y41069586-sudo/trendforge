@@ -156,7 +156,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Impressum und Datenschutz:** Angaben zentral in `lib/legal.ts`, nicht deployen, solange `legalComplete` false ist. Der Text beschreibt den echten Stand (keine Cookies, keine Analyse). Abschnitte zu Konto, Roblox und Zahlung erscheinen nur auf der verbundenen Seite. Vor dem Start rechtlich prüfen lassen, AGB kommen mit Stripe.
 
 ## Stand (31.12.2026)
-- **Live (1.1.):** risebrick.com mit Warteliste und `/en/skill`. Hochladen nur, was `scripts/live-site.sh` baut (sonst Konten online, Skill-Seite weg). **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
+- **Live (1.1.):** risebrick.com, Warteliste, `/en/skill`, Dashboard als Demo. Nur hochladen, was `scripts/live-site.sh` baut (sonst Konten online). **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
 - **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell.
 - **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. **Es fehlt das Urteil des Owners** (4 von 5 „würde ich spielen“).
 - **Etappe 2 gebaut (24.12.):** Konzept → Bauplan von Claude mit Begründung und Zahlen → Karte → fehlende Fähigkeit → Prüfungen → Abgleich mit dem Konzept (`src/blueprint.ts`, `src/pace.ts`). Fehlt Kern oder Besonderes, gilt der Bau als nicht fertig.
