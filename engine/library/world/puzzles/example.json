@@ -1,0 +1,123 @@
+{
+  "config": {
+    "puzzles": [
+      {
+        "key": "levers",
+        "name": "Levers",
+        "kind": "order",
+        "spots": "PuzA PuzB PuzC",
+        "length": 3,
+        "gate": "PuzGate",
+        "hints": "PuzHint",
+        "again": 8
+      },
+      {
+        "key": "plates",
+        "name": "Plates",
+        "kind": "plates",
+        "spots": "PuzD PuzE"
+      },
+      {
+        "key": "echo",
+        "name": "Echo",
+        "kind": "memory",
+        "spots": "PuzF PuzG PuzH",
+        "length": 3
+      },
+      {
+        "key": "statues",
+        "name": "Statues",
+        "kind": "turn",
+        "spots": "PuzI PuzJ",
+        "model": "PuzStatue"
+      },
+      {
+        "key": "lamps",
+        "name": "Lamps",
+        "kind": "lights",
+        "spots": "PuzK PuzL PuzM"
+      },
+      {
+        "key": "safe",
+        "name": "Safe",
+        "kind": "code",
+        "spots": "PuzN",
+        "length": 4
+      }
+    ]
+  },
+  "spots": {
+    "PuzA": [
+      -40,
+      -20
+    ],
+    "PuzB": [
+      -40,
+      -14
+    ],
+    "PuzC": [
+      -40,
+      -8
+    ],
+    "PuzGate": [
+      -46,
+      0
+    ],
+    "PuzHint": [
+      -36,
+      -26
+    ],
+    "PuzD": [
+      -38,
+      6
+    ],
+    "PuzE": [
+      -38,
+      14
+    ],
+    "PuzF": [
+      -40,
+      22
+    ],
+    "PuzG": [
+      -40,
+      28
+    ],
+    "PuzH": [
+      -40,
+      34
+    ],
+    "PuzI": [
+      40,
+      -20
+    ],
+    "PuzJ": [
+      40,
+      -13
+    ],
+    "PuzK": [
+      40,
+      -4
+    ],
+    "PuzL": [
+      40,
+      2
+    ],
+    "PuzM": [
+      40,
+      8
+    ],
+    "PuzN": [
+      40,
+      18
+    ]
+  },
+  "models": {
+    "PuzStatue": [
+      "round|0,0.5,0|2.4,1,2.4|8f8a80|Slate",
+      "box|0,2,0|1.3,2.2,1|a8a296|Slate",
+      "ball|0,3.6,0|1.3,1.3,1.3|a8a296|Slate",
+      "box|0,3.6,-0.8|0.3,0.3,0.7|7b766c|Slate"
+    ]
+  }
+}

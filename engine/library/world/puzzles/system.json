@@ -1,0 +1,243 @@
+{
+  "id": "world/puzzles",
+  "title": "Puzzles in the world",
+  "summary": "Doors that open for a clever head: order (press things in the right order), memory (things light up one after the other, do the same, longer each time), plates (all must be held down at once, by people or things), turn (turn statues, valves, mirrors until each points the right way), lights (each switches its neighbours too, all must be lit), code (a keypad, the digits are hidden in the world). The solution is drawn anew for every server and every reset, hints can stand on spots as signs. Solved opens a gate, pays everybody who helped and can start anew after a while. Each mistake answers. Solo or together. Questions are core/quiz, a chain of errands story/objectives. Server :Solve(key), :Reset(key), :Solved(key), :Hint(key, i) text for own signs or talks, signals Finished(key, players), Wrong(player, key), Step(player, key, done, all).",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "ui/labels",
+    "ui/style",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "puzzles": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "The puzzles",
+      "items": {
+        "type": "object",
+        "description": "One puzzle",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "kind": {
+            "type": "enum",
+            "values": [
+              "order",
+              "memory",
+              "plates",
+              "turn",
+              "lights",
+              "code"
+            ],
+            "default": "order",
+            "description": "How it works"
+          },
+          "spots": {
+            "type": "string",
+            "maxLength": 600,
+            "description": "Spots of its pieces in a row, with spaces between, for a code the spot of the keypad"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of each piece, empty for a plain one"
+          },
+          "colors": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [
+              "#e8b23a",
+              "#4aa3df",
+              "#d9534f",
+              "#58b368"
+            ],
+            "description": "Colours of the pieces one after the other",
+            "items": {
+              "type": "color",
+              "default": "#e8b23a",
+              "description": "One colour"
+            }
+          },
+          "length": {
+            "type": "integer",
+            "min": 2,
+            "max": 12,
+            "default": 4,
+            "description": "Steps of an order or a memory, digits of a code"
+          },
+          "hold": {
+            "type": "number",
+            "min": 0,
+            "max": 120,
+            "default": 0,
+            "description": "Seconds a plate stays down after one left it"
+          },
+          "gate": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Spot where the gate stands, empty for none"
+          },
+          "gateModel": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of the gate, empty for a plain wall"
+          },
+          "wide": {
+            "type": "number",
+            "min": 1,
+            "max": 100,
+            "default": 10,
+            "description": "Width of a plain gate"
+          },
+          "high": {
+            "type": "number",
+            "min": 1,
+            "max": 100,
+            "default": 10,
+            "description": "Height of a plain gate"
+          },
+          "hints": {
+            "type": "string",
+            "maxLength": 400,
+            "default": "",
+            "description": "Spots for signs with one part of the solution each, for order and code"
+          },
+          "again": {
+            "type": "number",
+            "min": 0,
+            "max": 36000,
+            "default": 0,
+            "description": "Seconds until it starts anew and the gate closes, 0 never"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [
+              {
+                "kind": "coins",
+                "amount": 50
+              }
+            ],
+            "description": "Prizes for everybody who helped",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "press": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Press",
+      "description": "Button"
+    },
+    "turn": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Turn",
+      "description": "Button"
+    },
+    "look": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Enter code",
+      "description": "Button at a keypad"
+    },
+    "start": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Watch",
+      "description": "Button before a memory plays"
+    },
+    "hint": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "{n}: {is}",
+      "description": "Sign of a hint, {n} is its place and {is} what it says"
+    },
+    "colorNames": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [
+        "first",
+        "second",
+        "third",
+        "fourth",
+        "fifth",
+        "sixth",
+        "seventh",
+        "eighth",
+        "ninth",
+        "tenth",
+        "eleventh",
+        "twelfth"
+      ],
+      "description": "Names of the places in a row for hints",
+      "items": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "One name"
+      }
+    },
+    "ask": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "What is the code?",
+      "description": "Over the field for the code"
+    },
+    "wrong": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "That was wrong.",
+      "description": "After a mistake"
+    },
+    "solved": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Solved",
+      "description": "Title when it is solved"
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "id": "world/disasters",
+  "title": "Disasters that come over the map",
+  "summary": "Flood, lava, poison fog, meteors, falling things, tornado, tsunami, earthquake: one after the other by itself or when the game says so, announced in time so that everybody can run to where it is safe. Shapes: rise (a surface climbs, high ground is safe), fall (things come down where a ring shows it, a roof helps), whirl (wanders, pulls in and throws), wave (a wall goes through the whole map, as high as it says), quake (the ground shakes and throws people over), own (only name, time and signals, the rest by own code). Whoever lives through it gets prizes. Server :Begin(key or nil for a random one), :End(), :Now() gives {key, kind, share}, signals Warned(key), Began(key), Ended(key, survivors), Landed(position, key) for things that break. Hurts through core/targets, so health, effects and teams count. Counts Survived.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/targets",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "ui/style",
+    "world/models"
+  ],
+  "config": {
+    "spot": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Spot in the middle of the map"
+    },
+    "radius": {
+      "type": "number",
+      "min": 10,
+      "max": 2000,
+      "default": 120,
+      "description": "Studs it reaches from there"
+    },
+    "every": {
+      "type": "number",
+      "min": 0,
+      "max": 3600,
+      "default": 40,
+      "description": "Seconds from the end of one to the next, 0 only when the game says so"
+    },
+    "warn": {
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 8,
+      "description": "Seconds of warning"
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "What can come",
+      "items": {
+        "type": "object",
+        "description": "One disaster",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "What to do, for players"
+          },
+          "color": {
+            "type": "color",
+            "default": "#3d8fd8",
+            "description": "Its colour"
+          },
+          "shape": {
+            "type": "enum",
+            "values": [
+              "rise",
+              "fall",
+              "whirl",
+              "wave",
+              "quake",
+              "own"
+            ],
+            "default": "rise",
+            "description": "What it does"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 2,
+            "max": 600,
+            "default": 25,
+            "description": "How long"
+          },
+          "damage": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000,
+            "default": 20,
+            "description": "Damage a second, of a fall for each hit"
+          },
+          "power": {
+            "type": "number",
+            "min": 0,
+            "max": 300,
+            "default": 40,
+            "description": "How hard it throws people, studs a second"
+          },
+          "high": {
+            "type": "number",
+            "min": 1,
+            "max": 300,
+            "default": 18,
+            "description": "Studs it climbs, or how high the wave is"
+          },
+          "size": {
+            "type": "number",
+            "min": 1,
+            "max": 200,
+            "default": 9,
+            "description": "Studs: reach of a hit, of the whirl, thickness of the wave"
+          },
+          "rate": {
+            "type": "number",
+            "min": 0.1,
+            "max": 20,
+            "default": 2,
+            "description": "Things that fall in a second"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model that falls or that whirls around, empty for a plain one"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 10,
+            "description": "How often"
+          }
+        }
+      }
+    },
+    "gives": {
+      "type": "list",
+      "maxItems": 5,
+      "default": [
+        {
+          "kind": "coins",
+          "amount": 25
+        }
+      ],
+      "description": "Prizes for whoever lives through it",
+      "items": {
+        "type": "object",
+        "description": "One prize",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "coins",
+            "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Its key, empty for coins and points"
+          },
+          "amount": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 1,
+            "description": "How much, seconds for an effect"
+          }
+        }
+      }
+    },
+    "survived": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You made it",
+      "description": "Title over the prizes, empty for none"
+    }
+  }
+}

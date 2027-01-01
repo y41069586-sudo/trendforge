@@ -1,0 +1,338 @@
+{
+  "id": "world/endless",
+  "title": "A way that never ends",
+  "summary": "A road, track, tower, tunnel, river or hall that goes on for ever: pieces are put together ahead of whoever goes and taken away behind them, each player can be somewhere else on it. Pieces come by weight and only from a distance on, so the further the harder and the more different. A piece can turn or climb, and carry things: obstacles that hurt, things that are collected, things one only sees, and own ones a game answers to. Something can chase the players, quicker with the distance. The distance counts, the best is kept, prizes come at milestones. Works for running, driving, flying, climbing. Server :Distance(player), :Best(player), :At(distance) gives the CFrame there, :Piece(i), :Restart(player) back to the start, :Pace(factor) for the chaser, signals Further(player, distance) every ten studs, Took(player, thing, i), Met(player, thing, i) for does own, Milestone(player, distance), Over(player, distance, why). Counts Distance. Short fixed courses are world/obstacles.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "core/targets",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "world/models"
+  ],
+  "config": {
+    "spot": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Spot where it begins"
+    },
+    "turn": {
+      "type": "number",
+      "min": -360,
+      "max": 360,
+      "default": 0,
+      "description": "Direction it goes in degrees, 0 away to -z"
+    },
+    "high": {
+      "type": "number",
+      "min": -50,
+      "max": 2000,
+      "default": 0,
+      "description": "Studs above that spot"
+    },
+    "pieces": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "What it is made of",
+      "items": {
+        "type": "object",
+        "description": "One piece",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of the whole piece with its front edge at the middle, going to -z, empty for a plain floor"
+          },
+          "long": {
+            "type": "number",
+            "min": 4,
+            "max": 400,
+            "default": 40,
+            "description": "Studs it is long"
+          },
+          "wide": {
+            "type": "number",
+            "min": 2,
+            "max": 400,
+            "default": 24,
+            "description": "Studs it is wide, for things on it"
+          },
+          "color": {
+            "type": "color",
+            "default": "#5a6b57",
+            "description": "Colour of a plain floor"
+          },
+          "turn": {
+            "type": "number",
+            "min": -90,
+            "max": 90,
+            "default": 0,
+            "description": "Degrees it turns at its end"
+          },
+          "rise": {
+            "type": "number",
+            "min": -100,
+            "max": 100,
+            "default": 0,
+            "description": "Studs it climbs"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 10,
+            "description": "How often"
+          },
+          "start": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000,
+            "default": 0,
+            "description": "From which distance on"
+          },
+          "things": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "What can stand on it",
+            "items": {
+              "type": "object",
+              "description": "One thing",
+              "fields": {
+                "key": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "Own key"
+                },
+                "model": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Model of world.site.models"
+                },
+                "scale": {
+                  "type": "number",
+                  "min": 0.1,
+                  "max": 10,
+                  "default": 1,
+                  "description": "Size"
+                },
+                "chance": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1,
+                  "default": 0.3,
+                  "description": "Chance for each place"
+                },
+                "places": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 20,
+                  "default": 2,
+                  "description": "How many places"
+                },
+                "high": {
+                  "type": "number",
+                  "min": -20,
+                  "max": 100,
+                  "default": 0,
+                  "description": "Studs above the floor"
+                },
+                "does": {
+                  "type": "enum",
+                  "values": [
+                    "look",
+                    "hurt",
+                    "take",
+                    "own"
+                  ],
+                  "default": "look",
+                  "description": "What it does"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000,
+                  "default": 25,
+                  "description": "Damage"
+                },
+                "start": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000,
+                  "default": 0,
+                  "description": "From which distance on"
+                },
+                "size": {
+                  "type": "number",
+                  "min": 0.5,
+                  "max": 60,
+                  "default": 3.5,
+                  "description": "How near one has to be"
+                },
+                "gives": {
+                  "type": "list",
+                  "maxItems": 5,
+                  "default": [],
+                  "description": "Prizes for taking it",
+                  "items": {
+                    "type": "object",
+                    "description": "One prize",
+                    "fields": {
+                      "kind": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "default": "coins",
+                        "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                      },
+                      "key": {
+                        "type": "string",
+                        "maxLength": 40,
+                        "default": "",
+                        "description": "Its key, empty for coins and points"
+                      },
+                      "amount": {
+                        "type": "number",
+                        "min": 0,
+                        "max": 1000000000,
+                        "default": 1,
+                        "description": "How much, seconds for an effect"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ahead": {
+      "type": "number",
+      "min": 40,
+      "max": 2000,
+      "default": 260,
+      "description": "Studs built ahead"
+    },
+    "behind": {
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "default": 80,
+      "description": "Studs kept behind"
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000,
+      "default": 0,
+      "description": "0 for another way on every server"
+    },
+    "chaser": {
+      "type": "object",
+      "description": "What comes from behind",
+      "fields": {
+        "model": {
+          "type": "string",
+          "maxLength": 40,
+          "default": "",
+          "description": "Its model, empty for a dark wall"
+        },
+        "speed": {
+          "type": "number",
+          "min": 0,
+          "max": 300,
+          "default": 0,
+          "description": "Studs a second, 0 when nothing chases"
+        },
+        "more": {
+          "type": "number",
+          "min": 0,
+          "max": 50,
+          "default": 0.5,
+          "description": "Studs a second more for each 100 studs"
+        },
+        "lead": {
+          "type": "number",
+          "min": 5,
+          "max": 1000,
+          "default": 60,
+          "description": "Studs it starts behind"
+        },
+        "damage": {
+          "type": "number",
+          "min": 0,
+          "max": 1000000,
+          "default": 1000,
+          "description": "Damage when it is there"
+        }
+      }
+    },
+    "every": {
+      "type": "number",
+      "min": 0,
+      "max": 1000000,
+      "default": 250,
+      "description": "Studs between milestones, 0 for none"
+    },
+    "gives": {
+      "type": "list",
+      "maxItems": 5,
+      "default": [
+        {
+          "kind": "coins",
+          "amount": 25
+        }
+      ],
+      "description": "Prizes at each milestone",
+      "items": {
+        "type": "object",
+        "description": "One prize",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "coins",
+            "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Its key, empty for coins and points"
+          },
+          "amount": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 1,
+            "description": "How much, seconds for an effect"
+          }
+        }
+      }
+    },
+    "word": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "studs",
+      "description": "Word for the distance"
+    },
+    "bestWord": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Best",
+      "description": "Word for the best"
+    }
+  }
+}

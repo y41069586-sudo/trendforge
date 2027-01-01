@@ -1,0 +1,66 @@
+{
+  "config": {
+    "spot": "WayStart",
+    "turn": 90,
+    "ahead": 120,
+    "behind": 40,
+    "every": 100,
+    "pieces": [
+      {
+        "key": "flat",
+        "long": 30,
+        "wide": 16,
+        "things": [
+          {
+            "key": "rock",
+            "model": "WayRock",
+            "chance": 0.5,
+            "does": "hurt",
+            "amount": 10
+          },
+          {
+            "key": "coin",
+            "model": "WayCoin",
+            "chance": 0.7,
+            "high": 1,
+            "does": "take",
+            "gives": [
+              {
+                "kind": "coins",
+                "amount": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "hill",
+        "long": 20,
+        "wide": 16,
+        "color": "#7a8f6a",
+        "rise": 4,
+        "weight": 4,
+        "start": 60
+      }
+    ],
+    "chaser": {
+      "speed": 6,
+      "lead": 40,
+      "more": 0
+    }
+  },
+  "spots": {
+    "WayStart": [
+      -70,
+      -60
+    ]
+  },
+  "models": {
+    "WayRock": [
+      "ball|0,1,0|3,2.4,2.6|6b6259|Slate"
+    ],
+    "WayCoin": [
+      "roundZ|0,1,0|1.6,1.6,0.3|ffd23f|Metal"
+    ]
+  }
+}
