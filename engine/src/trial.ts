@@ -61,6 +61,14 @@ export const arms = {
     what: "A without the building blocks, to see what reuse is worth",
     env: { RISEBRICK_LIBRARY: "off", RISEBRICK_LEARNED: "off" },
   },
+  L: {
+    what: "A, but every building block stands in the rules, none is looked up",
+    env: { RISEBRICK_SHELF: "list" },
+  },
+  P: {
+    what: "A, but only what the search picks for the order is shown",
+    env: { RISEBRICK_SHELF: "pick" },
+  },
   E: {
     what: "everything together, the way customers get it",
     env: { RISEBRICK_REPEAT: "off", roles: true },
@@ -74,6 +82,7 @@ export async function inArm<T>(arm: Arm, work: () => Promise<T>): Promise<T> {
     RISEBRICK_REPEAT: "on",
     RISEBRICK_LIBRARY: undefined,
     RISEBRICK_LEARNED: process.env.RISEBRICK_LEARNED,
+    RISEBRICK_SHELF: undefined,
     RISEBRICK_MODELS: roles ? process.env.RISEBRICK_MODELS : undefined,
     ...(own as Record<string, string>),
   };

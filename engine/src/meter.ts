@@ -10,7 +10,13 @@ import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { converse, type Known } from "./agents.ts";
 import { follow } from "./prefix.ts";
-import { Rejected, refusals, type Completion, type Model } from "./llm.ts";
+import {
+  picturesIn,
+  Rejected,
+  refusals,
+  type Completion,
+  type Model,
+} from "./llm.ts";
 import { workspace } from "./tools.ts";
 
 export type Bill = {
@@ -38,6 +44,18 @@ export type Bill = {
   };
   /** Times the main model had to take over from the model of a role. */
   escalated: number;
+  /** What hides inside the sums above. Bills of earlier runs do not have it. */
+  kinds?: {
+    /** Tokens kept for an hour, part of cache.written. */
+    hourWritten: number;
+    searches: number;
+    /** What those searches cost, part of usd. */
+    toolsUsd: number;
+    /** Pictures that were sent along. They are paid as input. */
+    pictures: number;
+    /** The same question once more, because the answer was of no use. */
+    again: { times: number; usd: number };
+  };
 };
 /**
  * Whoever holds the money of the customer. Asked before every single request,
@@ -99,6 +117,7 @@ export function spent(bill: Bill) {
     phases: sum,
     roles: Object.fromEntries(all),
     escalated: bill.escalated,
+    ...(bill.kinds ? { kinds: bill.kinds } : {}),
     cache: {
       /** Share of everything that was sent which came from the store. */
       hit: bill.input ? Math.round((100 * bill.cached) / bill.input) : 0,
@@ -156,6 +175,13 @@ export function meter(
       hourUsd: 0,
     },
     escalated: 0,
+    kinds: {
+      hourWritten: 0,
+      searches: 0,
+      toolsUsd: 0,
+      pictures: 0,
+      again: { times: 0, usd: 0 },
+    },
     ...before,
   };
   /**
@@ -390,6 +416,21 @@ export function meter(
       calls: 0,
       ms: 0,
     });
+    const hourWritten = answer.cacheWriteHour ?? 0;
+    const searches = answer.searches ?? 0;
+    const toolsUsd = answer.toolsUsd ?? 0;
+    const pictures = picturesIn(text);
+    const k = cost.kinds;
+    if (k) {
+      k.hourWritten += hourWritten;
+      k.searches += searches;
+      k.toolsUsd = money(k.toolsUsd + toolsUsd);
+      k.pictures += pictures;
+      if (attempt) {
+        k.again.times++;
+        k.again.usd = money(k.again.usd + usd);
+      }
+    }
     const ms = Date.now() - then;
     mine.usd = money(mine.usd + usd);
     mine.input += input;
@@ -405,6 +446,9 @@ export function meter(
       output,
       ...(cached ? { cached } : {}),
       ...(written ? { written } : {}),
+      ...(hourWritten ? { hourWritten } : {}),
+      ...(searches ? { searches, toolsUsd } : {}),
+      ...(pictures ? { pictures } : {}),
       ...(missed ? { missed } : {}),
       // Something before the end is another one than last time: this must not be.
       ...(went && !went.same ? { broke: went.where } : {}),
@@ -424,6 +468,11 @@ export function meter(
         output,
         cache_miss: missed,
         ms,
+        ...(hourWritten ? { cache_write_hour: hourWritten } : {}),
+        ...(searches ? { searches, tools_micro: micro(toolsUsd) } : {}),
+        ...(pictures ? { pictures } : {}),
+        ...(attempt ? { tries: attempt } : {}),
+        ...(answer.stop ? { result: answer.stop } : {}),
       },
     });
     if (usd > most.usd || input + output > most.tokens)

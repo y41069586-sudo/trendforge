@@ -55,9 +55,13 @@ Ohne die Werte aus `.env.example` bleibt das Dashboard die gekennzeichnete Demo 
 |---|---|
 | `plan_credits` | Credits und Preis je Plan. Ein Plan gilt erst mit `active = true`. Eingetragen, aber aus: Starter 1.000 für 29 €, Creator 2.000 für 49 €, Studio 3.500 für 79 € |
 | `credit_packs` | Pakete zum Nachkaufen, leer |
-| `credit_policy` | Grenzen für alle: `day_max_micro`, `month_max_micro`, `job_max_micro` (Millionstel Dollar), Wechselkurs, Aufschlag, `stopped` hält sofort alles an |
+| `credit_policy` | Grenzen für alle: `day_max_micro`, `month_max_micro`, `job_max_micro` (Millionstel Dollar), Wechselkurs, Aufschlag, Reserve für unsere Fehler (`user_reserve_ppm`), Steuer auf den Einkauf (`purchase_tax_ppm`), `stopped` hält sofort alles an |
 
 **Tag und Monat stehen auf 0. Bis dort eine Zahl steht, verlässt keine bezahlte Anfrage das Haus**, dazu braucht der Rechner der Engine `RISEBRICK_JOB_USD`. Die Preise auf der Website stammen vom 14.12. und sind andere: erst angleichen, dann einschalten.
+
+**20 € von 29 € (Vorschlag, aus):** Mit 450 Credits und höchstens 1 € Reserve bleiben 20,067 €, auch wenn alles schiefgeht: `update plan_credits set credits = 450 where plan = 'starter'; update credit_policy set user_reserve_ppm = 222222, purchase_tax_ppm = 190000;` Mit 1.000 Credits wie eingetragen bleiben es nicht. Annahmen zu Gebühren, Steuer und Server stehen in `engine/research/tariffs.json`, `npm run month` rechnet nach. Ob 350 Credits für ein ganzes erstes Spiel reichen, weiß niemand, solange kein Bau bezahlt wurde.
+
+Wie viel ein Kunde uns höchstens kosten darf, zählt je Monat seines Plans: seine Credits plus Reserve. Zurückgegebene Credits holen kein Geld zurück, das schon beim Anbieter ist.
 
 Vor jeder Anfrage an das Modell reserviert die Datenbank deren höchsten Preis, danach zählt die echte Rechnung und der Rest geht zurück. Eine Anfrage ohne Antwort bleibt als ungeklärt stehen und zählt voll, bis `/dashboard/costs` oder `GET /api/costs` sie nennt und jemand sie mit der Anthropic-Rechnung abgleicht. Fehler von uns zahlt der Kunde nicht. Prüfen: `node --test scripts/credits.test.mjs`.
 

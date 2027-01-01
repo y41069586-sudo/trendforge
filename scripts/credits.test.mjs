@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import test, { after, before } from "node:test";
+import { inDollar, inEuro, month as monthOf, tariffs } from "../engine/src/economics.ts";
 import { startDb } from "./local-db.mjs";
 
 let db, n = 0;
@@ -463,4 +464,162 @@ test("the report counts failures, keeps scripts apart and invents no margin", ()
     db = was;
     fresh.stop();
   }
+});
+
+/** Lets time pass: everything that was written is so many days older. */
+const older = (days) =>
+  db.sql(`set session_replication_role = replica;
+    update provider_calls set at = at - interval '${days} days';
+    update generations set created_at = created_at - interval '${days} days';
+    update credit_grants set created_at = created_at - interval '${days} days', expires_at = expires_at - interval '${days} days';
+    update credit_ledger set at = at - interval '${days} days';
+    update credit_payments set starts_at = starts_at - interval '${days} days', ends_at = ends_at - interval '${days} days';`);
+/** A build that fails and has cost this much. Or why it was not allowed to. */
+function lose(user, most, dollars) {
+  const id = order(user, most);
+  claim();
+  const go = open(id, usd(dollars));
+  if (go.ok) close(id, go.call, usd(dollars));
+  finish(id, false);
+  return go.ok ? "ok" : go.reason;
+}
+
+test("credits that last longer than a month pay for our failures once, not every month", () => {
+  const a = customer();
+  assert.ok(db.server(`select give('${a}', 'purchase', 1000, 'pack-of-${a}', now() + interval '1 year');`));
+  let lost = 0;
+  for (let m = 0; m < 4; m++) {
+    while (lose(a, 900, 5) === "ok") lost += 5;
+    older(31);
+    paid(a);
+  }
+  // Four months of 10 dollars and a pack of 10, and half of it on top. Before, it was 120.
+  assert.ok(lost <= 75, String(lost));
+  // And whoever has paid again can build again.
+  assert.equal(lose(a, 900, 5), "ok");
+  sound();
+});
+
+test("a new month starts with its own money, a build over the turn stays in the old one", () => {
+  const a = customer();
+  older(25);
+  const late = order(a, 900);
+  claim();
+  const first = open(late, usd(8));
+  close(late, first.call, usd(8));
+  finish(late);
+  older(4);
+  const over = order(a, 100);
+  claim();
+  older(2);
+  paid(a);
+  credits(a);
+  // The old month had 10 dollars and 5 of ours, 8 are gone. The build has one.
+  assert.equal(open(over, usd(1)).ok, true);
+  finish(over, false);
+  // Counted over 30 days this would have been refused, although it is paid for.
+  assert.equal(lose(a, 1000, 10), "ok");
+  assert.equal(lose(a, 1000, 6), "user_limit");
+  sound();
+});
+
+test("29 euros with 450 credits leave 20, whatever goes wrong", async () => {
+  const own = startDb();
+  const keep = db;
+  db = own;
+  try {
+    const plan = tariffs().find((t) => t.id === "starter-450");
+    const ppm = Math.floor((plan.reserve * 1e6) / (plan.credits * plan.perCredit));
+    db.sql(`update credit_policy set micro_eur_per_credit = ${plan.perCredit}, eur_per_usd_ppm = ${plan.usd.eurPer}, margin_ppm = ${plan.usd.buffer},
+        user_reserve_ppm = ${ppm}, purchase_tax_ppm = ${plan.purchaseTax}, payment_fee_ppm = ${plan.feeShare}, payment_fee_cents = ${plan.feeFixed / 1e4}, infra_month_cents = 0,
+        day_max_micro = 1000000000, month_max_micro = 1000000000;
+      update plan_credits set active = true, credits = ${plan.credits} where plan = 'starter';`);
+    const spent = (user) => Number(db.sql(`select coalesce(sum(counted(c)), 0) from provider_calls c where user_id = '${user}';`));
+    const left = (user) => monthOf(plan, inEuro(spent(user), plan));
+    /** Asks for as much as it gets, in steps of 25 cents, and uses all of it. */
+    const spend = (id, until = Infinity) => {
+      let all = 0;
+      for (const step of [0.5, 0.1, 0.01])
+        while (all + step <= until) {
+          const go = open(id, usd(step));
+          if (!go.ok) break;
+          close(id, go.call, usd(step));
+          all += step;
+        }
+      return all;
+    };
+    // Everything used as planned: 350 for the first build, 100 for changes.
+    const a = customer("starter", { pay: false });
+    paid(a, { total: 2900, net_cents: 2900 });
+    for (const most of [plan.firstBuild, plan.credits - plan.firstBuild]) {
+      const id = order(a, most);
+      claim();
+      spend(id);
+      finish(id);
+    }
+    assert.equal(credits(a).available, 0);
+    assert.ok(inEuro(spent(a), plan) <= plan.credits * plan.perCredit);
+    assert.ok(left(a).ok && left(a).left > 21e6, JSON.stringify(left(a)));
+    // The report of the owner says the same as the calculation. It knows no buffer.
+    const plain = monthOf(plan, inEuro(spent(a), { ...plan, usd: { ...plan.usd, buffer: 0 } }));
+    const kept = json(db.server("select money_kept(now() - interval '1 day', now() + interval '1 day');"));
+    assert.ok(Math.abs(kept.kept_eur - (plain.left + plan.variable) / 1e6) < 0.02, JSON.stringify([kept, plain]));
+
+    // Everything fails: they have all their credits, we have paid, and it ends there.
+    const b = customer("starter", { pay: false });
+    paid(b);
+    for (let i = 0; i < 4; i++) {
+      const id = order(b, plan.firstBuild);
+      claim();
+      const go = open(id, usd(0.5));
+      // One bill never becomes clear. It counts in full.
+      if (go.ok && i) close(id, go.call, usd(0.5));
+      spend(id);
+      finish(id, false);
+    }
+    assert.equal(credits(b).available, plan.credits, "a failure costs the customer nothing");
+    const worst = left(b);
+    assert.ok(worst.spent > 5_490_000 && worst.spent <= 5_500_000, JSON.stringify(worst));
+    assert.ok(worst.ok && worst.left >= 20_067_000, JSON.stringify(worst));
+
+    // Two orders at the same moment share one pot.
+    const c = customer("starter", { pay: false });
+    paid(c);
+    await together([0, 1, 2].map((i) =>
+      `begin; set local role authenticated; set local request.jwt.claim.sub = '${c}'; select request_generation('same-0000${i}', 'Ein Spiel mit Autos', 'x', null, null, ${plan.firstBuild}); commit;`));
+    assert.equal(db.sql(`select count(*) from credit_jobs where user_id = '${c}';`), "1");
+    sound();
+
+    // 750 credits work the same way and do not leave enough.
+    const big = tariffs().find((t) => t.id === "starter-750");
+    db.sql(`update plan_credits set credits = ${big.credits} where plan = 'starter'; update credit_policy set user_reserve_ppm = ${Math.floor((big.reserve * 1e6) / (big.credits * big.perCredit))};`);
+    const d = customer("starter", { pay: false });
+    paid(d);
+    db.sql("update generations set status = 'cancelled' where status = 'queued';");
+    for (let i = 0; i < 3; i++) {
+      const id = order(d, big.credits);
+      claim();
+      spend(id);
+      finish(id, false);
+    }
+    const most = monthOf(big, inEuro(spent(d), big));
+    assert.ok(!most.ok && most.left < 17e6, JSON.stringify(most));
+    assert.ok(inDollar(8_500_000, big) >= spent(d));
+  } finally {
+    db = keep;
+    own.stop();
+  }
+});
+
+test("every kind of cost of a request is written down on its own", () => {
+  const a = customer();
+  const id = order(a, 500);
+  claim();
+  const go = open(id, usd(1));
+  db.server(`select close_call('${id}', '${go.call}', 'settled', '{"cost_micro":50000,"input":10,"cache_write":300,"cache_write_hour":200,"cache_read":7,"output":5,"searches":2,"tools_micro":20000,"pictures":3,"tries":1,"result":"end_turn"}');`);
+  assert.equal(
+    db.sql(`select concat_ws(' ', cache_write_tokens, cache_write_hour_tokens, cache_read_tokens, searches, tools_micro, pictures, tries, result) from provider_calls where id = '${go.call}';`),
+    "300 200 7 2 20000 3 1 end_turn",
+  );
+  finish(id, false);
 });

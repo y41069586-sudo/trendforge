@@ -14,6 +14,11 @@ export type Completion = {
   stop?: string;
   cacheRead?: number;
   cacheWrite?: number;
+  /** Part of cacheWrite: kept for an hour, which costs more. */
+  cacheWriteHour?: number;
+  /** Searches of the service, and what they cost, part of usd. */
+  searches?: number;
+  toolsUsd?: number;
   /** What it would have cost without the store of the service. */
   uncachedUsd?: number;
   /** Which model it was, where roles have different ones. */
@@ -25,6 +30,8 @@ export type Completion = {
  * a stronger model.
  */
 export const refusals = new AsyncLocalStorage<number>();
+/** What one search of the service costs, in millionths of a dollar. */
+const searchMicro = 10_000;
 /** What was used of one request, every kind counted once. */
 export type Usage = {
   input: number;
@@ -47,7 +54,9 @@ export function billOf(p: Prices, u: Usage) {
   const long = p.long && whole > p.long.over ? p.long : undefined;
   const { input, output, write, read } = long ?? p;
   const up = (n: number) =>
-    Math.ceil(n * (u.region ? 1.1 : 1) + (u.searches ?? 0) * 10_000 - 1e-6);
+    Math.ceil(
+      n * (u.region ? 1.1 : 1) + (u.searches ?? 0) * searchMicro - 1e-6,
+    );
   const hour = p.writeHour ? (p.writeHour / p.write) * write : write;
   return {
     micro: up(
@@ -601,13 +610,14 @@ export function answered(raw: unknown, name: string, prices: Prices) {
   const cacheRead = data.usage.cache_read_input_tokens ?? 0,
     cacheWrite = data.usage.cache_creation_input_tokens ?? 0;
   const writeHour = data.usage.cache_creation?.ephemeral_1h_input_tokens;
+  const searches = data.usage.server_tool_use?.web_search_requests ?? 0;
   const { micro, uncachedMicro } = billOf(prices, {
     input,
     output,
     read: cacheRead,
     write: cacheWrite - (writeHour ?? 0),
     writeHour: writeHour ?? 0,
-    searches: data.usage.server_tool_use?.web_search_requests ?? 0,
+    searches,
     region: data.usage.inference_geo === "us",
   });
   return {
@@ -619,9 +629,20 @@ export function answered(raw: unknown, name: string, prices: Prices) {
     output,
     cacheRead,
     cacheWrite,
+    ...(writeHour ? { cacheWriteHour: writeHour } : {}),
+    ...(searches ? { searches, toolsUsd: (searches * searchMicro) / 1e6 } : {}),
     usd: micro / 1e6,
     uncachedUsd: uncachedMicro / 1e6,
   } satisfies Completion;
+}
+/** How many pictures go along with a request, for its bill. */
+export function picturesIn(text: string) {
+  try {
+    const turn = JSON.parse(text) as Turn;
+    return picturesOf(turn).length + seenIn(turn).length;
+  } catch {
+    return 0;
+  }
 }
 /** The shortest answer that is still worth asking for, thinking included. */
 const leastAnswer = 12_000;

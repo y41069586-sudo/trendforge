@@ -29,9 +29,16 @@ export interface CostReport {
   completion: number | null;
   free_usd: number;
   credits: Record<string, number>;
-  money: { net_eur: number; payments: number; returned: number; model_eur: number; fees_eur: number | null; infra_eur: number | null; margin_eur: number | null };
+  money: { net_eur: number; payments: number; returned: number; model_eur: number; fees_eur: number | null; infra_eur: number | null; margin_eur: number | null; purchase_tax_eur?: number | null; kept_eur?: number | null };
   limits: { stopped: boolean; day_usd: number; month_usd: number; job_usd: number; today_usd: number };
 }
 
-export const costReport = (days: number, simulated = false) =>
-  rpc<CostReport>(serviceClient(), "cost_report", { p_from: new Date(Date.now() - days * 864e5).toISOString(), p_to: new Date().toISOString(), p_simulated: simulated });
+export async function costReport(days: number, simulated = false): Promise<CostReport> {
+  const p_from = new Date(Date.now() - days * 864e5).toISOString();
+  const p_to = new Date().toISOString();
+  const report = rpc<CostReport>(serviceClient(), "cost_report", { p_from, p_to, p_simulated: simulated });
+  // Made-up calls cost nothing, so nothing was kept of them either.
+  if (simulated) return report;
+  const [r, money] = await Promise.all([report, rpc<CostReport["money"]>(serviceClient(), "money_kept", { p_from, p_to })]);
+  return { ...r, money };
+}

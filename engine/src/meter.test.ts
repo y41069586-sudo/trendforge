@@ -99,6 +99,7 @@ test("no request leaves without permission, and each one is closed", async () =>
   assert.deepEqual(closed.call.usage, {
     cost_micro: 100_000,
     uncached_micro: 200_000,
+    result: "end_turn",
     input: 30,
     cache_write: 30,
     cache_read: 40,
@@ -282,6 +283,56 @@ test("the bill says what the cache saved and why it did not help", async () => {
   // 3400 tokens for an hour would have been 0.0102 dearer, one pause cost 0.0048.
   assert.equal(cache.hourPays, false);
   assert.ok(Math.abs(cache.savedUsd - (0.0184 - 0.01724)) < 1e-6);
+});
+
+test("searches, pictures, an hour in the store and repeats are counted on their own", async () => {
+  const closed: Record<string, unknown>[] = [];
+  const turns = [
+    answer({ usd: 0.01 }),
+    answer({
+      input: 500,
+      cacheWrite: 400,
+      cacheWriteHour: 300,
+      searches: 2,
+      toolsUsd: 0.02,
+      usd: 0.03,
+      stop: "end_turn",
+    }),
+  ];
+  const m = purse(
+    fake(async () => turns.shift()!, {
+      reserve: () => ({ usd: 0.5, tokens: 5000 }),
+    }),
+    folder(),
+    {
+      budgetUsd: 9,
+      bank: {
+        open: async () => ({ ok: true }),
+        close: async (c: { usage?: Record<string, unknown> }) =>
+          closed.push(c.usage ?? {}),
+      },
+    },
+  );
+  await m.send("developer", "{}");
+  await m.send("developer", "{}", 1);
+  assert.deepEqual(spent(m.cost).kinds, {
+    hourWritten: 300,
+    searches: 2,
+    toolsUsd: 0.02,
+    pictures: 0,
+    again: { times: 1, usd: 0.03 },
+  });
+  const { cost_micro, cache_write, cache_write_hour, tools_micro } = closed[1];
+  assert.deepEqual(
+    { cost_micro, cache_write, cache_write_hour, tools_micro },
+    {
+      cost_micro: 30_000,
+      cache_write: 400,
+      cache_write_hour: 300,
+      tools_micro: 20_000,
+    },
+  );
+  assert.deepEqual([closed[1].tries, closed[1].result], [1, "end_turn"]);
 });
 
 test("the main model takes over when another one does not manage", async () => {

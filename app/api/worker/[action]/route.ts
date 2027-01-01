@@ -79,8 +79,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ act
       const usage = {
         // A bill without a number is no bill of zero.
         ...(Number.isSafeInteger(used.cost_micro) ? { cost_micro: used.cost_micro } : {}),
-        ...Object.fromEntries(["uncached_micro", "input", "cache_write", "cache_read", "output", "ms"].map((k) => [k, whole(used[k])])),
+        ...Object.fromEntries(["uncached_micro", "input", "cache_write", "cache_read", "output", "ms", "cache_write_hour", "searches", "tools_micro", "pictures", "tries"].map((k) => [k, whole(used[k])])),
         ...(used.cache_miss ? { cache_miss: text(used.cache_miss, 40) } : {}),
+        ...(used.result ? { result: text(used.result, 40) } : {}),
       };
       return json({ ok: await rpc<boolean>(db, "close_call", { p_id: id, p_call: call, p_status: text(body.status, 20), p_usage: usage }) });
     }

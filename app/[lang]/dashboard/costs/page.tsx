@@ -91,6 +91,8 @@ function Report({ r, de, usd, count }: { r: CostReport; de: boolean; usd: (n: nu
     [de ? "KI-Kosten in Euro, geschätzter Kurs" : "AI cost in euros, estimated rate", eur(r.money.model_eur)],
     [de ? "Gebühren und Server" : "Fees and servers", r.money.fees_eur === null || r.money.infra_eur === null ? none : eur(r.money.fees_eur + r.money.infra_eur)],
     [de ? "Bleibt übrig" : "What is left", eur(r.money.margin_eur)],
+    [de ? "Davon ab: Steuer auf den KI-Einkauf, die niemand erstattet" : "Less tax on the AI bill that nobody gives back", eur(r.money.purchase_tax_eur ?? null)],
+    [de ? "Bleibt nach dieser Steuer" : "Left after that tax", eur(r.money.kept_eur ?? null)],
     [de ? "Heute ausgegeben, Grenze" : "Spent today, limit", `${usd(r.limits.today_usd)} / ${usd(r.limits.day_usd)}${r.limits.stopped ? (de ? ", angehalten" : ", stopped") : ""}`],
   ];
   const head = de ? ["Anfragen", "Kosten", "Aus dem Cache", "Eingabe", "Ausgabe", "Ungeklärt"] : ["Requests", "Cost", "From cache", "Input", "Output", "Unclear"];

@@ -33,6 +33,15 @@ test("an arm changes one thing, puts it back, and says when it is no other way",
   }));
   assert.deepEqual([REPEAT, LIBRARY], ["on", false]);
   assert.ok(system().includes("THE LIBRARY"));
+  // The list in the rules against what the search finds. Nothing else changes.
+  const all = await inArm("L", async () => system());
+  const picked = await inArm("P", async () => system());
+  assert.ok(
+    all.length > picked.length + 5000,
+    `${all.length} ${picked.length}`,
+  );
+  assert.ok(picked.includes("THE LIBRARY"));
+  assert.equal(process.env.RISEBRICK_SHELF, before.RISEBRICK_SHELF);
   assert.equal(process.env.RISEBRICK_REPEAT, before.RISEBRICK_REPEAT);
   await assert.rejects(
     inArm("C", async () => {}),

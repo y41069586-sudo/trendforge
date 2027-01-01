@@ -125,10 +125,17 @@ order → understands the customer, asks only what is open, reads real games mea
 | `RISEBRICK_MODELS` | another model for single roles, JSON with its prices, for example `{"walker":{"model":"…","input":1,"output":2,"write":1,"read":0.1}}`. Empty: one model for all. Nobody has measured yet what quality that costs |
 | `RISEBRICK_CACHE_TTL=1h` | keeps the cache for an hour, needs `RISEBRICK_CACHE_WRITE_HOUR_USD`. `spent` in the report says whether it would have been cheaper |
 | `RISEBRICK_LIBRARY=off`, `RISEBRICK_REPEAT=on` | only for comparing: without the building blocks, and with every repeated answer sent again |
+| `RISEBRICK_SHELF=list` or `pick` | only for comparing: every building block stands in the rules, or only what the search finds. Default is both. Arms L and P of `src/trial.ts` |
 | `RISEBRICK_TOOLS=all` | every tool described from the start, to compare with looking seldom ones up |
 | `RISEBRICK_RECORD=1` | keeps every request with its answer beside the build, for `npm run audit -- <folder>`. It is the whole project of a customer, so only for own builds |
 | `RISEBRICK_API` | sends everything through a guard on this machine (`src/ceiling.ts`). Only `http://127.0.0.1:<port>` is accepted |
 | `RISEBRICK_LEARNED=off` | builds without the lessons of earlier builds, to measure what they are worth |
+
+**What is there already.** Three things are kept apart: knowledge about games (`research/`), building blocks that are installed (`library/`, read through `loadLibrary()`), and projects of other people that were only looked at (`research/outside.json`, 32 of them with revision, licence and verdict). `src/capabilities.ts` finds installed blocks for a wish in German or English on this machine, without a request. It respects what was ruled out ("ohne Shop"), names what a block brings along and what it must not run beside, and says when there is nothing. `npm run capabilities -- "…"` asks it, `-- --measure` compares it with the search before. Nothing of the 32 projects was taken over. A folder in `library/` whose manifest names foreign code without revision, licence text and permission is refused by `npm run check-library`, and the licences of what a game uses are exported beside it as `Licences.txt`.
+
+The three gaps that were closed first, by how often 500 studied games have them: `world/rooms` (a map out of kinds of rooms, drawn anew each run from a seed), `world/placing` (an own plot that is furnished and saved), `core/minigames` (short games in turn, with voting and five ways to win). `scripts/check-modules.luau` plays them in the exported game: cheating, coming late, leaving, dying, starting again. All of it in the emulated server, nobody has seen them in Studio.
+
+**What a month leaves.** `npm run month` calculates plans from `research/tariffs.json` in whole millionths of a euro. It books nothing: the books are in the database, and `scripts/credits.test.mjs` lets a whole month run through them, also one in which everything fails. `fits()` in `src/economics.ts` says whether a first build fits its plan. Until ten builds were really paid for, it says "unknown".
 
 By hand: `node src/deliver.ts <folder> "<sentence>" --usd 20`, later `node src/deliver.ts <folder> --wish "make it faster" --usd 5`.
 

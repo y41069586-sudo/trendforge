@@ -171,7 +171,7 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Etappe 6, Figuren und Szenen (25.12.):** Die KI entwirft für jedes Spiel neu, wer darin lebt (`sculptor`) und wie die großen Momente laufen (`animator`), nur wo die Idee es braucht (`engine/src/cast.ts`). **Nie fertige Figuren, die in jedes Spiel kommen** (Owner). Braucht Blender (`bpy`).
 - **Ganzes Horrorspiel „Don't Get Measured“ (25.12.):** in `engine/concepts/schneider/spiele/dont-get-measured/`, Video `engine/bilder/dont-get-measured/spielen.mp4`. Videos zeigen immer das Spielen. **Es fehlt sein Urteil.**
 - **Ein Satz muss reichen (27.12.):** Fehler immer in der Engine beheben, nicht im Spiel.
-- **Credits (31.12.):** Kontobuch, Kauf und Grenzen fertig, aus (`README.md` „Credits“).
+- **Credits (1.1.):** aus. 29 € → 20 € nur mit 450 Credits (`README.md` „Credits“).
 - **Vier Spiele aus je einem Satz (28. bis 30.12.):** in `engine/concepts/beweis/`, alle Kritiker „noch nicht“, geparkt. Menschen sind Roblox-Charaktere (`scripts/blocky.py`), Hände greifen zu (`player/hands`).
 - **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`). Davor wettet die KI (`src/bets.ts`), geändert wird nie die Wette.
 
