@@ -1,0 +1,289 @@
+{
+  "id": "npc/workers",
+  "title": "Helpers that work by themselves",
+  "summary": "Helpers, employees, robots, miners, farmers, drones: hired for coins in a window, they walk their round on their own: to one place, work there for a moment, carry something to the next, and at the end their owner gets the prizes. Each can be trained, earns more and walks quicker with every level, and a share goes on while the owner is away. Everything is saved. A step can do a job of another block: harvest of world/growing, serve of npc/guests, or own code through server :Job(name, fn(player, worker, step) returning true when something was done). Server :Hire(player, key), :Train(player, id), :Fire(player, id), :List(player), :Bodies(player), .Place(player, spot) may be replaced so that everybody has an own workplace, prize kind worker, signals Hired(player, key, id), Round(player, key, id), Away(player, coins, seconds). Counts Workers.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/save",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards",
+    "npc/walkers",
+    "ui/card",
+    "ui/labels",
+    "ui/shelf",
+    "world/models"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Kinds of helpers",
+      "items": {
+        "type": "object",
+        "description": "One kind",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "person",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#e5b04d",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "limbs": {
+            "type": "string",
+            "maxLength": 400,
+            "default": "",
+            "description": "Ranges of its parts that move, as in npc/body"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "speed": {
+            "type": "number",
+            "min": 1,
+            "max": 40,
+            "default": 8,
+            "description": "Studs a second"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000000,
+            "default": 100,
+            "description": "Coins for the first"
+          },
+          "growth": {
+            "type": "number",
+            "min": 1,
+            "max": 10,
+            "default": 1.6,
+            "description": "How much more each further one costs"
+          },
+          "most": {
+            "type": "integer",
+            "min": 1,
+            "max": 20,
+            "default": 3,
+            "description": "How many of this kind"
+          },
+          "steps": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "Its round",
+            "items": {
+              "type": "object",
+              "description": "One step",
+              "fields": {
+                "spot": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Name of a spot of an area (area.spots)"
+                },
+                "seconds": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 600,
+                  "default": 2,
+                  "description": "How long it works there"
+                },
+                "job": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "default": "",
+                  "description": "Job of a block or of own code, empty just for the look of it"
+                },
+                "carries": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Model it carries from here on, empty for nothing"
+                }
+              }
+            }
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [
+              {
+                "kind": "coins",
+                "amount": 5
+              }
+            ],
+            "description": "Prizes for each round",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "levels": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 10,
+      "description": "Highest level"
+    },
+    "train": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000000,
+      "default": 80,
+      "description": "Coins for the second level"
+    },
+    "harder": {
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "default": 1.5,
+      "description": "How much more each level costs"
+    },
+    "more": {
+      "type": "number",
+      "min": 0,
+      "max": 10,
+      "default": 0.25,
+      "description": "More prizes for each level"
+    },
+    "faster": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0.05,
+      "description": "Quicker for each level"
+    },
+    "away": {
+      "type": "number",
+      "min": 0,
+      "max": 168,
+      "default": 8,
+      "description": "Hours they work while the owner is away, 0 not at all"
+    },
+    "share": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Share of it that counts"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Helpers",
+      "description": "Name of the window"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "person",
+      "description": "Picture of ui/icon"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 24,
+      "description": "Place of its button"
+    },
+    "hire": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Hire",
+      "description": "Button"
+    },
+    "trainWord": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Train",
+      "description": "Button"
+    },
+    "fire": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Let go",
+      "description": "Button"
+    },
+    "gone": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "It leaves for good.",
+      "description": "What letting go means"
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Level",
+      "description": "Word"
+    },
+    "here": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Here",
+      "description": "Word for how many one has"
+    },
+    "back": {
+      "type": "string",
+      "maxLength": 90,
+      "default": "Your helpers earned {coins} while you were away.",
+      "description": "What is said after being away, {coins} is what they earned"
+    }
+  }
+}

@@ -11,7 +11,7 @@ import { searchLibrary } from "./capabilities.ts";
 import { lookupApi } from "./reference.ts";
 import { askManual } from "./manual.ts";
 import { searchSkills } from "./skills.ts";
-import { loadLibrary, runtimeApi } from "./library.ts";
+import { exampleIn, loadLibrary, runtimeApi } from "./library.ts";
 import { parseSpec } from "./spec.ts";
 import { writeProject } from "./build.ts";
 import {
@@ -112,7 +112,7 @@ export function workspace(dir: string, skills: string) {
         const item = loadLibrary().get(q);
         if (!item) return searchLibrary(q);
         const { id, summary, config, dependsOn } = item;
-        return { id, summary, config, dependsOn, runtime: runtimeApi(item) };
+        return { id, summary, config, dependsOn, runtime: runtimeApi(item), example: exampleIn(item) };
       }
       case "read_library": {
         const { id, side } = definitions.read_library[1].parse(input);

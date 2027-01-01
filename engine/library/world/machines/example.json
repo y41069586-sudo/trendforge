@@ -1,0 +1,117 @@
+{
+  "config": {
+    "machines": [
+      {
+        "key": "motor",
+        "name": "Motor",
+        "model": "MachMotor",
+        "spot": "MotorA",
+        "on": false,
+        "moves": [
+          {
+            "parts": "3-4",
+            "kind": "turn",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "pivot": [
+              0,
+              2,
+              -1.2
+            ],
+            "seconds": 1
+          }
+        ],
+        "switch": {
+          "kind": "lever",
+          "label": "Start"
+        },
+        "every": 2,
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "key": "gate",
+        "name": "Gate",
+        "model": "MachGate",
+        "spot": "GateA",
+        "on": false,
+        "needs": "motor",
+        "moves": [
+          {
+            "parts": "3",
+            "kind": "slide",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "amount": 5,
+            "seconds": 1
+          }
+        ],
+        "switch": {
+          "kind": "near",
+          "radius": 9
+        }
+      },
+      {
+        "key": "fan",
+        "name": "Fan",
+        "model": "MachMotor",
+        "spot": "FanA",
+        "hurt": 20,
+        "moves": [
+          {
+            "parts": "3-4",
+            "kind": "turn",
+            "axis": [
+              0,
+              0,
+              1
+            ],
+            "pivot": [
+              0,
+              2,
+              -1.2
+            ],
+            "seconds": 0.6
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "MotorA": [
+      -6,
+      24
+    ],
+    "GateA": [
+      10,
+      24
+    ],
+    "FanA": [
+      -24,
+      12
+    ]
+  },
+  "models": {
+    "MachMotor": [
+      "box|0,1,0|3,2,2|56616d|Metal",
+      "round|0,2,0|1,1.4,1|3c454f|Metal",
+      "box|0,2,-1.2|0.4,3,0.2|d8a13b|Metal",
+      "box|0,2,-1.2|3,0.4,0.2|d8a13b|Metal"
+    ],
+    "MachGate": [
+      "box|-3,3,0|1,6,1|7b6a58|Wood",
+      "box|3,3,0|1,6,1|7b6a58|Wood",
+      "box|0,2.8,0|5,5.4,0.5|a98b62|Wood"
+    ]
+  }
+}

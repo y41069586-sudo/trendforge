@@ -12,6 +12,7 @@ import {
   heard,
   loadTalk,
   readAnswers,
+  readyFor,
   reviewAsking,
   reviewOutline,
   roundOf,
@@ -227,4 +228,25 @@ test("what a page sends back is checked, anything else is left out", () => {
   assert.deepEqual(got.turned, { [t.outline!.dials[0].id]: "more" });
   for (const bad of [null, 5, "x", { answers: { [a.id]: 7 } }])
     assert.deepEqual(heard(t, bad), t);
+});
+
+test("whoever asks knows what was played before, as a hint and never as a name", () => {
+  const ready = talks.map(({ t }) => readyFor(t.idea, groundOf(t.findings!)));
+  for (const [i, list] of ready.entries()) {
+    assert.ok(list.length <= 14, talks[i].name);
+    for (const does of list) assert.doesNotMatch(does, /^\w+\/\w+$/);
+  }
+  // Each idea gets its own, not one list for everybody. Where nothing is near, nothing is said.
+  const some = ready.filter((r) => r.length).map((r) => r.join());
+  assert.ok(some.length >= 7, String(some.length));
+  assert.equal(new Set(some).size, some.length);
+  process.env.RISEBRICK_LIBRARY = "off";
+  try {
+    assert.deepEqual(
+      readyFor(talks[0].t.idea, groundOf(talks[0].t.findings!)),
+      [],
+    );
+  } finally {
+    delete process.env.RISEBRICK_LIBRARY;
+  }
 });

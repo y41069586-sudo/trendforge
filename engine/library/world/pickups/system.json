@@ -1,0 +1,237 @@
+{
+  "id": "world/pickups",
+  "title": "Things to pick up",
+  "summary": "Coins, gems, hearts, power-ups and boxes that lie or float around and are taken by touching: in rows, rings, arcs, grids or scattered around a spot, back after a while, for everybody or for each player alone. They turn and bob, fly to whoever comes near, and many quickly one after the other sound higher and pay more (streak). A mix holds rare ones. gives any prize of economy/prizes, effects as power-ups too; coins get the coin bonuses. Server :Drop(key, position, {owner, seconds}) for loot that falls out of something, :Put(field) for made levels and returns a handle with :Remove(), :Reach(player, source, factor) for a magnet, :Clear(), signal Taken(player, key, position, streak). Counts Pickups. Hidden finds are world/secrets, things one breaks world/breakables.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards",
+    "world/models",
+    "ui/style"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Things",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffd24a",
+            "description": "Colour of the spark"
+          },
+          "turn": {
+            "type": "number",
+            "min": 0,
+            "max": 5,
+            "default": 0.4,
+            "description": "Turns a second"
+          },
+          "bob": {
+            "type": "number",
+            "min": 0,
+            "max": 5,
+            "default": 0.4,
+            "description": "How far it goes up and down"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [
+              {
+                "kind": "coins",
+                "amount": 1
+              }
+            ],
+            "description": "Prizes",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "back": {
+            "type": "number",
+            "min": 0,
+            "max": 86400,
+            "default": 20,
+            "description": "Seconds until it is there again, 0 never"
+          },
+          "own": {
+            "type": "boolean",
+            "default": false,
+            "description": "Everybody has one of their own, it is gone only for who took it"
+          }
+        }
+      }
+    },
+    "fields": {
+      "type": "list",
+      "maxItems": 80,
+      "default": [],
+      "description": "Where they lie",
+      "items": {
+        "type": "object",
+        "description": "One field",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "form": {
+            "type": "enum",
+            "values": [
+              "scatter",
+              "ring",
+              "line",
+              "grid",
+              "arc"
+            ],
+            "default": "scatter",
+            "description": "How they lie"
+          },
+          "radius": {
+            "type": "number",
+            "min": 0,
+            "max": 500,
+            "default": 16,
+            "description": "How far from the spot, half the length of a line"
+          },
+          "count": {
+            "type": "integer",
+            "min": 1,
+            "max": 200,
+            "default": 10,
+            "description": "How many"
+          },
+          "height": {
+            "type": "number",
+            "min": 0,
+            "max": 200,
+            "default": 1.5,
+            "description": "Above the ground"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Direction in degrees"
+          },
+          "mix": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "What lies there",
+            "items": {
+              "type": "object",
+              "description": "One of them",
+              "fields": {
+                "key": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "Key of a thing"
+                },
+                "weight": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000,
+                  "default": 10,
+                  "description": "How often"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reach": {
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "default": 7,
+      "description": "Studs from which they come"
+    },
+    "streak": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.02,
+      "description": "More for each one that quickly follows, 0.02 is two percent"
+    },
+    "most": {
+      "type": "integer",
+      "min": 0,
+      "max": 500,
+      "default": 25,
+      "description": "Until how many it grows"
+    },
+    "hold": {
+      "type": "number",
+      "min": 0.2,
+      "max": 30,
+      "default": 1.6,
+      "description": "Seconds a streak lasts without a new one"
+    },
+    "stay": {
+      "type": "number",
+      "min": 1,
+      "max": 3600,
+      "default": 40,
+      "description": "Seconds something that was dropped lies there"
+    }
+  }
+}

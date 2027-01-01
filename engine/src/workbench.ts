@@ -54,7 +54,7 @@ import {
 } from "./journey.ts";
 import { knowhow, shelves } from "./knowhow.ts";
 import { find, shelfOf } from "./capabilities.ts";
-import { loadLibrary, runtimeApi, withoutLibrary } from "./library.ts";
+import { exampleIn, loadLibrary, runtimeApi, withoutLibrary } from "./library.ts";
 import type { Message, Seen } from "./llm.ts";
 import type { Overlooked } from "./overlooked.ts";
 import { paint, strip } from "./paint.ts";
@@ -1959,7 +1959,7 @@ return S
       if (item) {
         const { id, summary, config, dependsOn } = item;
         return told(
-          { id, summary, config, dependsOn, runtime: runtimeApi(item) },
+          { id, summary, config, dependsOn, runtime: runtimeApi(item), example: exampleIn(item) },
           24_000,
         );
       }

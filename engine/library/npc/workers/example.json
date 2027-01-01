@@ -1,0 +1,54 @@
+{
+  "config": {
+    "kinds": [
+      {
+        "key": "mole",
+        "name": "Mole",
+        "model": "WorkMole",
+        "limbs": "LegL 1-1 -0.4,0.6,0;LegR 2-2 0.4,0.6,0",
+        "price": 50,
+        "speed": 14,
+        "steps": [
+          {
+            "spot": "WorkA",
+            "seconds": 0.5,
+            "carries": "WorkOre"
+          },
+          {
+            "spot": "WorkB",
+            "seconds": 0.5
+          }
+        ],
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "train": 30
+  },
+  "spots": {
+    "WorkA": [
+      -26,
+      6
+    ],
+    "WorkB": [
+      -16,
+      14
+    ]
+  },
+  "models": {
+    "WorkMole": [
+      "box|-0.4,0.3,0|0.5,0.6,0.7|4a3b36|SmoothPlastic",
+      "box|0.4,0.3,0|0.5,0.6,0.7|4a3b36|SmoothPlastic",
+      "ball|0,1.5,0|1.9,2,1.8|5f4b45|SmoothPlastic",
+      "ball|0,1.7,-0.9|0.5,0.4,0.5|e79a9a|SmoothPlastic",
+      "round|0,2.5,0|1.5,0.5,1.5|e5b04d|SmoothPlastic"
+    ],
+    "WorkOre": [
+      "ball|0,0.5,0|1.1,1,1|7fd0e8|Glass"
+    ]
+  }
+}

@@ -113,6 +113,10 @@ local function build(card: Card)
 			y += if small then 20 else 28
 		end
 	end
+	if spec.close then
+		-- Nothing below the title reaches under the button that closes it.
+		y = math.max(y, if small then 32 else 38)
+	end
 	if spec.about then
 		local text = if small then 14 else 18
 		local high = math.min(6, S.rules.lines(spec.about, text, room)) * (text + 5) + 2

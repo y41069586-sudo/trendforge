@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
  * Every Luau side returns a table with optional `Init(self, config, ctx)` and
  * `Start(self)`; the runtime boot calls them in dependency order.
  */
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { SystemId } from "./spec.ts";
@@ -342,4 +342,22 @@ export function runtimeApi(system: LibrarySystem) {
     api[side] = { methods, signals };
   }
   return api;
+}
+
+/**
+ * How a block is really set, out of the small world it is played in: a config
+ * that works, the spots of the map it asks for, the blocks beside it and the
+ * look of its models. Shows the shape, the values belong to another game.
+ */
+export function exampleIn(s: LibrarySystem): Record<string, unknown> | undefined {
+  const path = join(s.dir, "example.json");
+  if (!existsSync(path)) return undefined;
+  const { config, spots, also, models } = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+  return {
+    about: "A test world that was played. Take the shape of it, never its names, numbers or looks.",
+    config,
+    ...(spots ? { spots } : {}),
+    ...(also ? { also } : {}),
+    ...(models ? { models } : {}),
+  };
 }

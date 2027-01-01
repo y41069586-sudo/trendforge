@@ -1,0 +1,259 @@
+{
+  "id": "world/machines",
+  "title": "Machines that move",
+  "summary": "Machines, mills, fans, pumps, cranes, gates, bridges, clockwork: models whose parts turn, swing, pump, shake, blink, slide aside or swing open, run up and run down. They run always or are switched: by a button, a lever, a plate somebody stands on, or when somebody comes near (things that open by themselves). needs links them, so a fan runs only while the generator does, and one lever can start a whole hall. A machine may stop after a time, work while it runs (every some seconds a prize for whoever started it) and hurt whoever touches its moving parts. Parts that slide or open let people through. Server :Set(key, on, player), :Toggle(key, player), :On(key), :Running(key), :Model(key), signals Started(key, player), Stopped(key), Worked(key, player). Platforms and belts that carry people are world/movers, traps world/obstacles, things that break and are repaired core/troubles.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/targets",
+    "economy/prizes",
+    "ui/labels",
+    "ui/style",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "machines": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Machines",
+      "items": {
+        "type": "object",
+        "description": "One machine",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "height": {
+            "type": "number",
+            "min": -50,
+            "max": 300,
+            "default": 0,
+            "description": "Above the ground"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Direction in degrees"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "solid": {
+            "type": "boolean",
+            "default": true,
+            "description": "One cannot walk through"
+          },
+          "on": {
+            "type": "boolean",
+            "default": true,
+            "description": "Runs from the beginning"
+          },
+          "needs": {
+            "type": "string",
+            "maxLength": 120,
+            "default": "",
+            "description": "Keys of machines that have to run too, with spaces between"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0,
+            "max": 3600,
+            "default": 0,
+            "description": "Stops by itself after this time, 0 never"
+          },
+          "moves": {
+            "type": "list",
+            "maxItems": 24,
+            "default": [],
+            "description": "What moves",
+            "items": {
+              "type": "object",
+              "description": "One movement",
+              "fields": {
+                "parts": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "description": "Which parts of the model move together: 3-7 or 2,5-6, in the order of its lines"
+                },
+                "kind": {
+                  "type": "enum",
+                  "values": [
+                    "turn",
+                    "swing",
+                    "pump",
+                    "shake",
+                    "blink",
+                    "slide",
+                    "open"
+                  ],
+                  "default": "turn",
+                  "description": "turn goes round and round, swing and pump go there and back, shake trembles, blink glows on and off. slide goes aside and open turns open: they stay there while it runs"
+                },
+                "axis": {
+                  "type": "vector3",
+                  "default": [
+                    0,
+                    1,
+                    0
+                  ],
+                  "description": "Around or along which direction of the model"
+                },
+                "pivot": {
+                  "type": "vector3",
+                  "default": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "description": "Point of the model it turns around"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": -720,
+                  "max": 720,
+                  "default": 20,
+                  "description": "Degrees to each side, studs of a way, or the strength"
+                },
+                "seconds": {
+                  "type": "number",
+                  "min": 0.05,
+                  "max": 120,
+                  "default": 3,
+                  "description": "For one round, one there and back, or for opening"
+                },
+                "phase": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1,
+                  "default": 0,
+                  "description": "Share of a round it is ahead, 0 to 1"
+                }
+              }
+            }
+          },
+          "switch": {
+            "type": "object",
+            "description": "How it is switched",
+            "fields": {
+              "kind": {
+                "type": "enum",
+                "values": [
+                  "none",
+                  "button",
+                  "lever",
+                  "plate",
+                  "near"
+                ],
+                "default": "none",
+                "description": "By what"
+              },
+              "spot": {
+                "type": "string",
+                "maxLength": 40,
+                "default": "",
+                "description": "Spot of the switch, empty for at the machine"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 24,
+                "default": "Switch",
+                "description": "What one reads at it"
+              },
+              "off": {
+                "type": "string",
+                "maxLength": 24,
+                "default": "Stop",
+                "description": "When it switches off"
+              },
+              "radius": {
+                "type": "number",
+                "min": 1,
+                "max": 60,
+                "default": 8,
+                "description": "How near for near and plate"
+              }
+            }
+          },
+          "hurt": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 0,
+            "description": "Damage a second for who touches what moves"
+          },
+          "every": {
+            "type": "number",
+            "min": 0,
+            "max": 3600,
+            "default": 0,
+            "description": "Seconds of running for one piece of work, 0 for none"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for one piece of work, for who started it",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "idle": {
+      "type": "string",
+      "maxLength": 90,
+      "default": "Nothing happens yet. Something else has to run first.",
+      "description": "When something it needs does not run"
+    }
+  }
+}

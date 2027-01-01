@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { terms } from "./brain.ts";
+import { find, shelfOf } from "./capabilities.ts";
 import { limits } from "./concept.ts";
 import {
   interview,
@@ -20,6 +21,7 @@ import {
   type Question,
   type Round,
 } from "./interview.ts";
+import { withoutLibrary } from "./library.ts";
 import {
   overlap,
   recallKinds,
@@ -207,19 +209,43 @@ export const askingRules = [
   "Suggestions are concrete and different, so somebody sees the game when reading them. Places fit the idea and the other answers, never a list from the shelf.",
   "Short words somebody of twelve understands. One question asks one thing.",
   "say is what the customer would say, with the words that matter. changed says what becomes different in the game.",
+  "ready lists what this machine has done and played before that is near the idea. It tells you which answers can become deep quickly. It is no menu: never ask about a part because it is there, never name one, and offer what is not in it just as gladly.",
   "At least one question is about playing together or alone, if the idea leaves it open.",
 ];
+/** What was built and played before and lies near this idea and its kind of game, in a line each. */
+export function readyFor(idea: string, ground: Ground, most = 14): string[] {
+  if (withoutLibrary()) return [];
+  const shelf = shelfOf();
+  const lines = new Map<string, number>();
+  for (const [i, text] of [idea, ...ground.must, ...ground.chance].entries()) {
+    const { hits, sure } = find(shelf, text, { most: i ? 2 : 4 });
+    if (sure === "none") continue;
+    for (const h of hits) {
+      const title = shelf.library.get(h.id)?.title;
+      // Some say first how they are called, that helps nobody who asks.
+      const does = /^(?:Server|Client) :/.test(h.does) ? "" : h.does;
+      const line = title && does ? `${title}: ${does}` : (title ?? does);
+      lines.set(line, (lines.get(line) ?? 0) + h.score * (i ? 1 : 2));
+    }
+  }
+  return [...lines]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, most)
+    .map(([does]) => does);
+}
 export async function askingFor(
   idea: string,
   ground: Ground,
   ask: AskResearch,
 ): Promise<Asking> {
+  const ready = readyFor(idea, ground);
   return until<Asking>(
     (last) =>
       ask("researcher", {
         task: "Ask the customer what this idea leaves open and the game hangs on. The questions come out of what you read.",
         customer: [idea],
         found: ground,
+        ...(ready.length ? { ready } : {}),
         rules: askingRules,
         schema: z.toJSONSchema(Asking, { io: "input" }),
         ...last,
