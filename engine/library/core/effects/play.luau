@@ -1,6 +1,8 @@
 return function(t: any)
 	local S, p, h = t.it, t.p, t.human(t.p)
 	local walk, began, ended = h.WalkSpeed, t.hear(t.it.Began), t.hear(t.it.Ended)
+	-- Gear or a class may be worn all the time in the same game.
+	local worn, full = S:Factor(p, "speed"), h.MaxHealth
 	S:Give(p, "slow", 1)
 	assert(math.abs(h.WalkSpeed - walk * 0.6) < 0.01, "Slow does not slow")
 	S:Bonus(p, "boots", { speed = 2 })
@@ -14,10 +16,10 @@ return function(t: any)
 	S:Give(p, "haste", 1)
 	h.WalkSpeed = walk * 2
 	t.run(1.4)
-	assert(math.abs(h.WalkSpeed - walk * 2) < 0.01, "A speed set by others is lost")
+	assert(math.abs(h.WalkSpeed - walk * 2 * worn) < 0.01, "A speed set by others is lost")
 	S:Give(p, "burn", 3, t.q)
 	t.run(2.2)
-	assert(h.Health < 100 and h.Health > 80, "Burning does not hurt, or too much: " .. h.Health)
+	assert(h.Health < full and h.Health > full - 20, "Burning does not hurt, or too much: " .. h.Health)
 	assert(p:GetAttribute("Effects"), "The device hears nothing of it")
 	S:Give(p, "immune", 2)
 	assert(not S:Give(p, "stun"), "Immune and stunned")

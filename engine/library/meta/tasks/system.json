@@ -1,0 +1,133 @@
+{
+  "id": "meta/tasks",
+  "title": "Daily and weekly tasks",
+  "summary": "New small tasks every day and every week, drawn from a pool, the same for everybody that day. Each counts something economy/rewards counts (Earned, Wins, Beaten, KOs, Emotes, Places, own stats with rewards:Count), shows how far one is, pays any prizes once and starts again at midnight UTC. A badge shows how many can be taken. Server :List(player), :Claim(player, key), signal Done(player, key, span).",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/rewards",
+    "economy/prizes",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "pool": {
+      "type": "list",
+      "maxItems": 120,
+      "default": [],
+      "description": "All tasks",
+      "items": {
+        "type": "object",
+        "description": "One task",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "What to do"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "scroll",
+            "description": "Picture of ui/icon"
+          },
+          "span": {
+            "type": "enum",
+            "values": ["day", "week"],
+            "default": "day",
+            "description": "How often it comes"
+          },
+          "stat": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "What is counted"
+          },
+          "goal": {
+            "type": "number",
+            "min": 1,
+            "max": 1000000000,
+            "default": 10,
+            "description": "How many"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "daily": {
+      "type": "integer",
+      "min": 0,
+      "max": 10,
+      "default": 3,
+      "description": "Tasks each day"
+    },
+    "weekly": {
+      "type": "integer",
+      "min": 0,
+      "max": 10,
+      "default": 2,
+      "description": "Tasks each week"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Tasks",
+      "description": "Name of the window"
+    },
+    "today": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Today",
+      "description": "Over the daily ones"
+    },
+    "week": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "This week",
+      "description": "Over the weekly ones"
+    },
+    "done": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "Task done",
+      "description": "Over the prizes"
+    }
+  }
+}

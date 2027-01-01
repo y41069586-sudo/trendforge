@@ -1,5 +1,6 @@
 return function(t: any)
 	local S, p, q, V = t.it, t.p, t.q, t.roblox.Vector3
+	t.bare()
 	local targets = t.server("core/targets")
 	targets.Rules[1] = function()
 		return true

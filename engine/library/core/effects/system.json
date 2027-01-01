@@ -1,7 +1,7 @@
 {
   "id": "core/effects",
   "title": "Status effects, buffs and potions",
-  "summary": "Effects on players, enemies and things for some seconds, and bonuses as long as something lasts. Known: burn poison bleed slow frozen stun root silence weak shield immune haste leap strong regen rich lucky big tiny, own ones with kinds (potions, curses, food, drinks, weather, growing, shrinking). Of two slow ones the stronger counts, good and bad multiply, stacks up to most, a new body starts clean. Works beside blocks that set the speed themselves. Server :Give(who, key, seconds, by) with a player or a model, :Clear(who, key or nil for all bad ones), :Has(who, key or tag), :Total(who) with speed jump damage taken coins size luck heal tags, :Factor(who, stat), :Bonus(who, source, {damage = 1.2}) for gear, classes, pets, skills, nil ends it. Signals Began(who, key, by), Ended(who, key). Attribute Effects as key:until:stacks. Signs at the bottom show what works on oneself.",
+  "summary": "Effects on players, enemies and things for some seconds, and bonuses as long as something lasts. Known: burn poison bleed slow frozen stun root silence weak shield immune haste leap strong regen rich lucky big tiny, own ones with kinds (potions, curses, food, drinks, weather, growing, shrinking). Of two slow ones the stronger counts, good and bad multiply, stacks up to most, a new body starts clean. Works beside blocks that set the speed themselves. Server :Give(who, key, seconds, by) with a player or a model, :Clear(who, key or nil for all bad ones), :Has(who, key or tag), :Total(who) with speed jump damage taken coins size luck health heal tags, :Factor(who, stat), :Bonus(who, source, {damage = 1.2}) for gear, classes, pets, skills, nil ends it. Signals Began(who, key, by), Ended(who, key). Attribute Effects as key:until:stacks. Signs at the bottom show what works on oneself.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "core/kit", "ui/style"],
   "config": {
@@ -91,6 +91,13 @@
             "max": 10,
             "default": 1,
             "description": "Factor on luck"
+          },
+          "health": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Factor on the most health"
           },
           "heal": {
             "type": "number",

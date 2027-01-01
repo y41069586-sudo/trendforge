@@ -1,5 +1,6 @@
 return function(t: any)
 	local S, V = t.it, t.roblox.Vector3
+	t.bare()
 	local at = t.root(t.p).Position
 	local came = 0
 	local w = S:Add({ model = "Table", at = at + V.new(0, 0, -6), speed = 10, health = 40, name = "Walker" })

@@ -1,0 +1,154 @@
+{
+  "id": "meta/season",
+  "title": "Season track",
+  "summary": "A season with levels: playing gives points for counted things of economy/rewards, each level has a prize for everybody and one for owners of a pass. Prizes are any of economy/prizes, taken once. Ends on a date, a new key starts a new season from the beginning, what one got stays. The paid row shows what is inside before anybody pays. Server :Add(player, points), :Level(player), :Claim(player, level, row), signal Reached(player, level).",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/rewards",
+    "economy/prizes",
+    "ui/dock",
+    "ui/style",
+    "ui/icon"
+  ],
+  "config": {
+    "key": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "s1",
+      "description": "Another key starts a new season"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "Season 1",
+      "description": "Its name"
+    },
+    "ends": {
+      "type": "string",
+      "maxLength": 10,
+      "default": "",
+      "description": "Last day as 2027-03-31, empty for no end"
+    },
+    "per": {
+      "type": "integer",
+      "min": 1,
+      "max": 1000000,
+      "default": 100,
+      "description": "Points for each level"
+    },
+    "points": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Sources",
+      "items": {
+        "type": "object",
+        "description": "What gives points",
+        "fields": {
+          "stat": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "What economy/rewards counts"
+          },
+          "points": {
+            "type": "number",
+            "min": 0.001,
+            "max": 1000000,
+            "default": 1,
+            "description": "Points for each"
+          }
+        }
+      }
+    },
+    "levels": {
+      "type": "list",
+      "maxItems": 100,
+      "default": [],
+      "description": "The track",
+      "items": {
+        "type": "object",
+        "description": "One level",
+        "fields": {
+          "free": {
+            "type": "object",
+            "description": "For everybody, amount 0 for none",
+            "fields": {
+              "kind": {
+                "type": "string",
+                "maxLength": 20,
+                "default": "coins",
+                "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "default": "",
+                "description": "Its key, empty for coins and points"
+              },
+              "amount": {
+                "type": "number",
+                "min": 0,
+                "max": 1000000000,
+                "default": 1,
+                "description": "How much, seconds for an effect"
+              }
+            }
+          },
+          "paid": {
+            "type": "object",
+            "description": "With the pass, amount 0 for none",
+            "fields": {
+              "kind": {
+                "type": "string",
+                "maxLength": 20,
+                "default": "coins",
+                "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "default": "",
+                "description": "Its key, empty for coins and points"
+              },
+              "amount": {
+                "type": "number",
+                "min": 0,
+                "max": 1000000000,
+                "default": 1,
+                "description": "How much, seconds for an effect"
+              }
+            }
+          }
+        }
+      }
+    },
+    "pass": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "",
+      "description": "Key of the pass of monetization/passes for the second row, empty for none"
+    },
+    "premium": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "with pass",
+      "description": "Word at prizes of the second row"
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 12,
+      "default": "Level",
+      "description": "Word"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Season",
+      "description": "Name of the window"
+    }
+  }
+}

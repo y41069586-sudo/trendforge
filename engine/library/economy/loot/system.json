@@ -1,0 +1,220 @@
+{
+  "id": "economy/loot",
+  "title": "Chests, crates and drops",
+  "summary": "Loot with honest odds: tables with weighted prizes of economy/prizes, rare entries that luck makes more likely and that come for sure after so many tries. Chests at spots, free every so many seconds, for coins or with a key from the bag; before one pays, a window lists every prize with its percentage, as Roblox demands for random items. Enemies that fall through core/targets drop loot by name and chance. Server :Roll(player, table, title) for custom code, :Open(player, chest), signal Rolled(player, table, list, rare).",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "player/inventory",
+    "world/triggers",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "tables": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Loot tables",
+      "items": {
+        "type": "object",
+        "description": "What may come out",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "default": "",
+            "description": "Shown over the prizes"
+          },
+          "rolls": {
+            "type": "integer",
+            "min": 1,
+            "max": 10,
+            "default": 1,
+            "description": "How many prizes at once"
+          },
+          "sure": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "default": 0,
+            "description": "A rare one at the latest after so many tries, 0 never for sure"
+          },
+          "entries": {
+            "type": "list",
+            "maxItems": 40,
+            "default": [],
+            "description": "Prizes",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins, points (levels), item (player/inventory), effect (core/effects, amount in seconds),"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much"
+                },
+                "most": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 0,
+                  "description": "Random up to this, 0 always the amount"
+                },
+                "weight": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 100000,
+                  "default": 10,
+                  "description": "How likely against the others"
+                },
+                "rare": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Counts as rare"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chests": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Chests",
+      "items": {
+        "type": "object",
+        "description": "One chest",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.2,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "loot": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Key of a table"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins"
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Key it needs from the bag, it is used up"
+          },
+          "every": {
+            "type": "integer",
+            "min": 0,
+            "max": 604800,
+            "default": 0,
+            "description": "Seconds until the same player can open it again"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "Open",
+            "description": "Word at the chest"
+          }
+        }
+      }
+    },
+    "drops": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Drops of enemies",
+      "items": {
+        "type": "object",
+        "description": "What an enemy leaves",
+        "fields": {
+          "from": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Part of its name, empty for every one"
+          },
+          "loot": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Key of a table"
+          },
+          "chance": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.25,
+            "description": "How often"
+          }
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Chest",
+      "description": "Name of the window"
+    },
+    "later": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Open again in",
+      "description": "When a free chest is not ready"
+    }
+  }
+}

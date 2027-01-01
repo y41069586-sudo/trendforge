@@ -2,7 +2,7 @@
 -- Effects on players and on things, for a while or as long as something is worn.
 local Players = game:GetService("Players")
 local S = {} :: any
-type State = { list: any, bonus: { [string]: { [string]: number } }, walk: { base: number, last: number }?, jump: { base: number, last: number }?, size: number, told: string }
+type State = { list: any, bonus: { [string]: { [string]: number } }, walk: { base: number, last: number }?, jump: { base: number, last: number }?, health: { base: number, last: number }?, size: number, told: string, body: any }
 local states: { [any]: State } = {}
 local function stateOf(who: any): State
 	local had = states[who]
@@ -20,13 +20,18 @@ local function stateOf(who: any): State
 	end
 	return s
 end
---- speed, jump, damage, taken, coins, size, luck as factors, heal and tags.
+--- speed, jump, damage, taken, coins, size, luck, health as factors, heal and tags.
 function S:Total(who: any): any
 	local s = states[who]
 	return S.rules.total(if s then s.list else {}, S.kinds, if s then s.bonus else nil)
 end
-function S:Factor(who: any, stat: string): number
-	return if states[who] then S:Total(who)[stat] or 1 else 1
+--- With a source only what that one adds, like "gear" or "class".
+function S:Factor(who: any, stat: string, source: string?): number
+	local s = states[who]
+	if s and source then
+		return (s.bonus[source] or {})[stat] or 1
+	end
+	return if s then S:Total(who)[stat] or 1 else 1
 end
 function S:Has(who: any, key: string): boolean
 	local s = states[who]
@@ -53,6 +58,10 @@ end
 local function apply(who: any, s: State)
 	local all = S:Total(who)
 	local body: any = if who:IsA("Player") then who.Character else who
+	-- A new body has the usual speed, health and size.
+	if s.body ~= body then
+		s.body, s.walk, s.jump, s.health, s.size = body, nil, nil, nil, 1
+	end
 	local human = body and body:FindFirstChildOfClass("Humanoid")
 	if human and human.Health > 0 then
 		if all.speed ~= 1 or s.walk then
@@ -64,6 +73,17 @@ local function apply(who: any, s: State)
 			local j = keep(s.jump, human.JumpHeight, all.jump)
 			human.JumpHeight = j.last
 			s.jump = if all.jump ~= 1 then j else nil
+		end
+		if all.health ~= 1 or s.health then
+			local before = human.MaxHealth
+			local h = keep(s.health, before, all.health)
+			if math.abs(h.last - before) > 0.01 then
+				-- The share of health stays, so changing clothes heals nobody.
+				local share = human.Health / math.max(1, before)
+				human.MaxHealth = h.last
+				human.Health = math.max(1, h.last * share)
+			end
+			s.health = if all.health ~= 1 then h else nil
 		end
 	end
 	if body and body:IsA("Model") and math.abs(all.size - s.size) > 0.01 then
@@ -103,10 +123,14 @@ function S:Clear(who: any, key: string?)
 		apply(who, s)
 	end
 end
---- A lasting factor with the name of its source: {damage = 1.2, speed = 1.1}. nil takes it away.
-function S:Bonus(who: any, source: string, stats: { [string]: number }?)
+--- A lasting factor with the name of its source: {damage = 1.2, speed = 1.1}. nil takes it away, without a source all end.
+function S:Bonus(who: any, source: string?, stats: { [string]: number }?)
 	local s = stateOf(who)
-	s.bonus[source] = stats :: any
+	if source then
+		s.bonus[source] = stats :: any
+	else
+		table.clear(s.bonus)
+	end
 	apply(who, s)
 end
 -- Without core/targets an effect hurts on its own.
@@ -137,7 +161,7 @@ function S:Init(cfg: any, ctx: any)
 end
 function S:Start()
 	S.kit:Each(function(p: Player)
-		-- A new body has the usual size and speed, what was running is over.
+		-- With a new body what was running is over.
 		p.CharacterAdded:Connect(function()
 			local s = states[p]
 			if s then
@@ -145,7 +169,6 @@ function S:Start()
 					s.list[key] = nil
 					S.Ended:Fire(p, key)
 				end
-				s.walk, s.jump, s.size = nil, nil, 1
 				task.wait(0.1)
 				apply(p, s)
 			end
@@ -169,7 +192,7 @@ function S:Start()
 					end
 				end
 			end
-			if next(s.list) or next(s.bonus) or s.walk or s.jump or s.told ~= "" or s.size ~= 1 then
+			if next(s.list) or next(s.bonus) or s.walk or s.jump or s.health or s.told ~= "" or s.size ~= 1 then
 				apply(who, s)
 			end
 		end

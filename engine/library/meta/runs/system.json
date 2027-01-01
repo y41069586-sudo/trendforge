@@ -1,0 +1,248 @@
+{
+  "id": "meta/runs",
+  "title": "Runs with cards",
+  "summary": "A run from nothing to its end, like in roguelikes: something counted (stat, like Beaten or Waves) brings an offer of three cards every so often, one is taken, cards add up, change health, damage, damage taken, speed, jump, coins or luck or give weapons and powers, some need another one first. The run ends with a fall or :Finish, pays a currency that stays and keeps the best score. Who does not choose in time gets one, nobody is hurt while choosing. Server :Begin(player), :Offer(player), :Finish(player, won), :Have(player, key), :On(player), signals Began, Chosen(player, key, times), Ended(player, score, won). With auto each life is a run.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/rewards",
+    "economy/prizes",
+    "ui/dock",
+    "ui/style",
+    "ui/icon",
+    "ui/notify"
+  ],
+  "config": {
+    "cards": {
+      "type": "list",
+      "maxItems": 80,
+      "default": [],
+      "description": "Cards",
+      "items": {
+        "type": "object",
+        "description": "One card",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "star",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#7cc7ff",
+            "description": "Its colour"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 10,
+            "description": "How likely"
+          },
+          "most": {
+            "type": "integer",
+            "min": 1,
+            "max": 50,
+            "default": 5,
+            "description": "How often in a run"
+          },
+          "needs": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "Card before it"
+          },
+          "stats": {
+            "type": "object",
+            "description": "What it changes, as factors",
+            "fields": {
+              "health": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Most health"
+              },
+              "damage": {
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "default": 1,
+                "description": "What one deals"
+              },
+              "taken": {
+                "type": "number",
+                "min": 0,
+                "max": 10,
+                "default": 1,
+                "description": "What one takes, below 1 is armour"
+              },
+              "speed": {
+                "type": "number",
+                "min": 0.1,
+                "max": 5,
+                "default": 1,
+                "description": "Walking"
+              },
+              "jump": {
+                "type": "number",
+                "min": 0,
+                "max": 5,
+                "default": 1,
+                "description": "Jumping"
+              },
+              "coins": {
+                "type": "number",
+                "min": 1,
+                "max": 100,
+                "default": 1,
+                "description": "Coins one earns"
+              },
+              "luck": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Luck"
+              }
+            }
+          },
+          "gives": {
+            "type": "object",
+            "description": "What it gives, empty key for nothing",
+            "fields": {
+              "kind": {
+                "type": "string",
+                "maxLength": 20,
+                "default": "coins",
+                "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "default": "",
+                "description": "Its key, empty for coins and points"
+              },
+              "amount": {
+                "type": "number",
+                "min": 0,
+                "max": 1000000000,
+                "default": 1,
+                "description": "How much, seconds for an effect"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stat": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "Beaten",
+      "description": "What is counted as score"
+    },
+    "every": {
+      "type": "number",
+      "min": 1,
+      "max": 1000000,
+      "default": 10,
+      "description": "How many until the next offer"
+    },
+    "choices": {
+      "type": "integer",
+      "min": 2,
+      "max": 4,
+      "default": 3,
+      "description": "Cards at once"
+    },
+    "wait": {
+      "type": "number",
+      "min": 3,
+      "max": 60,
+      "default": 12,
+      "description": "Seconds to choose"
+    },
+    "safe": {
+      "type": "boolean",
+      "default": true,
+      "description": "Nobody is hurt while choosing"
+    },
+    "first": {
+      "type": "integer",
+      "min": 0,
+      "max": 5,
+      "default": 0,
+      "description": "Offers at the start"
+    },
+    "auto": {
+      "type": "boolean",
+      "default": true,
+      "description": "Each life is a run"
+    },
+    "per": {
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "default": 1,
+      "description": "Currency for each point of the score"
+    },
+    "bonus": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 100,
+      "description": "More for a run that is won"
+    },
+    "currency": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "",
+      "description": "Another currency, empty for Coins"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Choose one",
+      "description": "Over the cards"
+    },
+    "over": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Run over:",
+      "description": "At the end"
+    },
+    "won": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You made it:",
+      "description": "When it is won"
+    },
+    "best": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "best",
+      "description": "Word before the best score"
+    }
+  }
+}

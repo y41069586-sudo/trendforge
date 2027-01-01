@@ -4,7 +4,7 @@
 local M = {}
 export type Kind = any
 export type Running = { key: string, till: number, stacks: number, by: any }
-local stats: { string } = { "speed", "jump", "damage", "taken", "coins", "size", "luck" }
+local stats: { string } = { "speed", "jump", "damage", "taken", "coins", "size", "luck", "health" }
 M.stats = stats
 local function kind(name: string, good: boolean, seconds: number, more: { [string]: any }): any
 	local k: { [string]: any } = { name = name, good = good, seconds = seconds, most = 1, tag = "none", heal = 0 }

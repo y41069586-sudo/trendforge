@@ -115,6 +115,16 @@ local function fresh(id: string): any
 			return true
 		end)
 	end
+	--- Both as plain bodies: what gear, classes and skills of other blocks add is taken off.
+	function t.bare()
+		world.run(0.6)
+		local effects = world.system("core/effects")
+		for _, who in if effects then { p, q } else {} do
+			effects:Bonus(who, nil)
+			local h = who.Character:FindFirstChildOfClass("Humanoid")
+			h.Health = h.MaxHealth
+		end
+	end
 	function t.saved(who: any): any
 		return world.system("core/save"):Get(who)
 	end

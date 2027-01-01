@@ -1,0 +1,195 @@
+{
+  "id": "player/classes",
+  "title": "Classes and kits",
+  "summary": "Picks who one plays: knight, medic, thief, kits of an arena, jobs of a town. Each class has strengths and weaknesses through core/effects, weapons, powers or items it starts with, an outfit, a level or price, and may be rare in a server (most). Chosen in a window that opens by itself when nobody has one yet, played at once or with the next body, kept for the next visit. Server :Pick(player, key, force), :Of(player), signal Played(player, key). Attribute Class.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "ui/labels",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "classes": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Classes",
+      "items": {
+        "type": "object",
+        "description": "One class",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "sword",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#7cc7ff",
+            "description": "Its colour"
+          },
+          "stats": {
+            "type": "object",
+            "description": "Strengths and weaknesses, as factors",
+            "fields": {
+              "health": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Most health"
+              },
+              "damage": {
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "default": 1,
+                "description": "What one deals"
+              },
+              "taken": {
+                "type": "number",
+                "min": 0,
+                "max": 10,
+                "default": 1,
+                "description": "What one takes, below 1 is armour"
+              },
+              "speed": {
+                "type": "number",
+                "min": 0.1,
+                "max": 5,
+                "default": 1,
+                "description": "Walking"
+              },
+              "jump": {
+                "type": "number",
+                "min": 0,
+                "max": 5,
+                "default": 1,
+                "description": "Jumping"
+              },
+              "coins": {
+                "type": "number",
+                "min": 1,
+                "max": 100,
+                "default": 1,
+                "description": "Coins one earns"
+              },
+              "luck": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Luck"
+              }
+            }
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 6,
+            "default": [],
+            "description": "What it starts each life with",
+            "items": {
+              "type": "object",
+              "description": "blade, gun, power or item",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "outfit": {
+            "type": "string",
+            "maxLength": 30,
+            "default": "",
+            "description": "Outfit of player/outfit"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins"
+          },
+          "level": {
+            "type": "integer",
+            "min": 1,
+            "max": 100000,
+            "default": 1,
+            "description": "Level it needs"
+          },
+          "most": {
+            "type": "integer",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "description": "Most players with it in a server, 0 any number"
+          }
+        }
+      }
+    },
+    "first": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "",
+      "description": "Class everybody has at first, empty asks them"
+    },
+    "change": {
+      "type": "enum",
+      "values": ["now", "spawn"],
+      "default": "spawn",
+      "description": "When another one is played"
+    },
+    "title": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show it over the head"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Class",
+      "description": "Name of the window"
+    }
+  }
+}

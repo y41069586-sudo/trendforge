@@ -1,0 +1,212 @@
+{
+  "id": "player/skilltree",
+  "title": "A tree of skills",
+  "summary": "A tree of skills drawn as a tree: nodes at columns and rows with lines between them, each needs others, costs points, can be learned several times and changes health, damage, damage taken, speed, jump, coins or luck, or gives a weapon or power. Points come from player/levels, from prizes of the kind skillpoints or from custom code. Everything can be forgotten for coins. Server :Learn(player, key), :Has(player, key) returns how often, :Points(player, n), :Reset(player), signal Learned(player, key, times). Attribute SkillPoints.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "ui/dock",
+    "ui/style",
+    "ui/icon"
+  ],
+  "config": {
+    "nodes": {
+      "type": "list",
+      "maxItems": 80,
+      "default": [],
+      "description": "Skills",
+      "items": {
+        "type": "object",
+        "description": "One skill",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "star",
+            "description": "Picture of ui/icon"
+          },
+          "col": {
+            "type": "integer",
+            "min": 0,
+            "max": 20,
+            "default": 0,
+            "description": "Column"
+          },
+          "row": {
+            "type": "integer",
+            "min": 0,
+            "max": 20,
+            "default": 0,
+            "description": "Row, 0 on top"
+          },
+          "needs": {
+            "type": "list",
+            "maxItems": 4,
+            "default": [],
+            "description": "Skills before it",
+            "items": {
+              "type": "string",
+              "maxLength": 24,
+              "description": "Key of a skill"
+            }
+          },
+          "cost": {
+            "type": "integer",
+            "min": 1,
+            "max": 1000,
+            "default": 1,
+            "description": "Points"
+          },
+          "most": {
+            "type": "integer",
+            "min": 1,
+            "max": 100,
+            "default": 1,
+            "description": "How often"
+          },
+          "stats": {
+            "type": "object",
+            "description": "What it changes each time, as factors",
+            "fields": {
+              "health": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Most health"
+              },
+              "damage": {
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "default": 1,
+                "description": "What one deals"
+              },
+              "taken": {
+                "type": "number",
+                "min": 0,
+                "max": 10,
+                "default": 1,
+                "description": "What one takes, below 1 is armour"
+              },
+              "speed": {
+                "type": "number",
+                "min": 0.1,
+                "max": 5,
+                "default": 1,
+                "description": "Walking"
+              },
+              "jump": {
+                "type": "number",
+                "min": 0,
+                "max": 5,
+                "default": 1,
+                "description": "Jumping"
+              },
+              "coins": {
+                "type": "number",
+                "min": 1,
+                "max": 100,
+                "default": 1,
+                "description": "Coins one earns"
+              },
+              "luck": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Luck"
+              }
+            }
+          },
+          "gives": {
+            "type": "object",
+            "description": "Weapon or power it gives, empty key for none",
+            "fields": {
+              "kind": {
+                "type": "string",
+                "maxLength": 20,
+                "default": "coins",
+                "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "default": "",
+                "description": "Its key, empty for coins and points"
+              },
+              "amount": {
+                "type": "number",
+                "min": 0,
+                "max": 1000000000,
+                "default": 1,
+                "description": "How much, seconds for an effect"
+              }
+            }
+          }
+        }
+      }
+    },
+    "start": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000,
+      "default": 0,
+      "description": "Points at the beginning"
+    },
+    "perLevel": {
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "default": 1,
+      "description": "Points for each level"
+    },
+    "reset": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 100,
+      "description": "Coins to forget everything"
+    },
+    "points": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "points",
+      "description": "Word"
+    },
+    "hint": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "Touch a skill to see what it does",
+      "description": "Over the tree"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Skills",
+      "description": "Name of the window"
+    }
+  }
+}

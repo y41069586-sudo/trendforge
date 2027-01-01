@@ -1,0 +1,65 @@
+{
+  "id": "economy/prizes",
+  "title": "Prizes of every kind",
+  "summary": "One way to give a player something, used by chests, tasks, seasons, crafting, runs and custom code. A prize is {kind, key, amount}. Kinds: coins, points (levels), item (player/inventory), effect (core/effects, amount in seconds), and gear, cosmetic, skillpoints, blade, gun, power, pet when their blocks are in the game. Server :Give(player, list, title or false, mark(profile)) gives all of it, mark returns false when it was taken before, so nothing is paid twice. :Kind(name, fn(player, key, amount)) adds a kind, :Words(list), signal Given(player, list). Cards pop up on the screen for each thing. What does not fit in the bag any more is paid in coins. looks gives items the names and pictures players see.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "player/inventory",
+    "ui/dock",
+    "ui/style",
+    "ui/icon"
+  ],
+  "config": {
+    "looks": {
+      "type": "list",
+      "maxItems": 200,
+      "default": [],
+      "description": "Names and pictures",
+      "items": {
+        "type": "object",
+        "description": "How one prize looks",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Kind of prize"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Its key, empty for all of the kind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "crate",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#c9a06a",
+            "description": "Colour of the picture"
+          }
+        }
+      }
+    },
+    "instead": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000,
+      "default": 10,
+      "description": "Coins for what does not fit any more"
+    }
+  }
+}

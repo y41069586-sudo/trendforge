@@ -1,0 +1,43 @@
+{
+  "config": {
+    "nodes": [
+      {
+        "key": "might",
+        "name": "Might",
+        "about": "+10% damage",
+        "icon": "sword",
+        "col": 1,
+        "most": 5,
+        "stats": {
+          "damage": 1.1
+        }
+      },
+      {
+        "key": "skin",
+        "name": "Thick skin",
+        "about": "-8% damage taken",
+        "icon": "shield",
+        "col": 0,
+        "row": 1,
+        "needs": ["might"],
+        "most": 3,
+        "stats": {
+          "taken": 0.92
+        }
+      },
+      {
+        "key": "feet",
+        "name": "Light feet",
+        "about": "+6% speed",
+        "icon": "shoe",
+        "col": 2,
+        "row": 1,
+        "needs": ["might"],
+        "most": 3,
+        "stats": {
+          "speed": 1.06
+        }
+      }
+    ]
+  }
+}

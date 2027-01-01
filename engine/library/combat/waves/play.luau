@@ -1,5 +1,6 @@
 return function(t: any)
 	local S, p, cfg = t.it, t.p, t.cfg
+	t.bare()
 	local targets = t.server("core/targets")
 	local began, cleared, lost = t.hear(S.Began), t.hear(S.Cleared), t.hear(S.Lost)
 	local came = t.hear(S.Came)

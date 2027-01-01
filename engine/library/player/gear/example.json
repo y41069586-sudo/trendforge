@@ -1,0 +1,41 @@
+{
+  "config": {
+    "kinds": [
+      {
+        "key": "Helmet",
+        "name": "Iron helmet",
+        "slot": "head",
+        "icon": "shield",
+        "model": "Hat",
+        "stats": {
+          "health": 1.25
+        },
+        "start": true
+      },
+      {
+        "key": "Ring",
+        "name": "Swift ring",
+        "slot": "charm",
+        "icon": "ring",
+        "stats": {
+          "speed": 1.08,
+          "luck": 1.1
+        }
+      },
+      {
+        "key": "Axe",
+        "name": "Heavy axe",
+        "slot": "hand",
+        "icon": "pickaxe",
+        "stats": {
+          "damage": 1.3,
+          "speed": 0.97
+        }
+      }
+    ],
+    "bag": 12
+  },
+  "models": {
+    "Hat": ["ball|0,0.5,0|1.5,1,1.5|9aa3ad|Metal"]
+  }
+}

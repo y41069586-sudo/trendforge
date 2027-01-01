@@ -1,5 +1,6 @@
 return function(t: any)
 	local S, p, q, cfg = t.it, t.p, t.q, t.cfg
+	t.bare()
 	local targets = t.server("core/targets")
 	targets.Rules[1] = function()
 		return true
@@ -26,7 +27,7 @@ return function(t: any)
 	if cfg.feed then
 		assert(t.client.gui:FindFirstChild("Feed").Lines:FindFirstChild("Row"), "Nobody reads who won")
 	end
-	assert(S:Streak(p) == 0 and not p:GetAttribute("Titles"), "The row goes on after a fall")
+	assert(S:Streak(p) == 0 and not (first and string.find(p:GetAttribute("Titles") or "", first.text, 1, true)), "The row goes on after a fall")
 	assert(t.coins(q) >= before + cfg.pay + cfg.bounty, "Ending a row is worth nothing")
 	return { kos = p:GetAttribute("KOs") }
 end

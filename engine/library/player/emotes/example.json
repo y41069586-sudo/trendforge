@@ -1,0 +1,35 @@
+{
+  "config": {
+    "emotes": [
+      {
+        "key": "wave",
+        "name": "Wave"
+      },
+      {
+        "key": "robot",
+        "name": "Robot",
+        "move": "robot",
+        "price": 30
+      },
+      {
+        "key": "hop",
+        "name": "Chicken",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "pose": "RightShoulder 20,0,40 LeftShoulder 20,0,-40 RightElbow 110,0,0 LeftElbow 110,0,0"
+          },
+          {
+            "at": 0.5,
+            "pose": "RightShoulder 20,0,80 LeftShoulder 20,0,-80 RightElbow 110,0,0 LeftElbow 110,0,0 Neck -14,0,0"
+          },
+          {
+            "at": 1,
+            "pose": "RightShoulder 20,0,40 LeftShoulder 20,0,-40 RightElbow 110,0,0 LeftElbow 110,0,0"
+          }
+        ]
+      }
+    ]
+  }
+}

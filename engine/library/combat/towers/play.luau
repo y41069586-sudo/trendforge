@@ -1,5 +1,6 @@
 return function(t: any)
 	local S, p, q, cfg, V = t.it, t.p, t.q, t.cfg, t.roblox.Vector3
+	t.bare()
 	local k = cfg.kinds[1]
 	local pad = S:List()[1].part.Position
 	local function build(who: any): boolean

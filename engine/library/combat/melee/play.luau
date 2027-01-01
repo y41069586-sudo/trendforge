@@ -1,5 +1,6 @@
 return function(t: any)
 	local S, p, q = t.it, t.p, t.q
+	t.bare()
 	local targets = t.server("core/targets")
 	targets.Rules[1] = function()
 		return true

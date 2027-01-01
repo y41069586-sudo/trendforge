@@ -1,5 +1,6 @@
 return function(t: any)
 	local S, p, q = t.it, t.p, t.q
+	t.bare()
 	local fell, hurt = t.hear(S.Fell), t.hear(S.Hurted)
 	local V = t.roblox.Vector3
 	t.go(p, "Ring")
