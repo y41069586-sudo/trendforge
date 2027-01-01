@@ -43,8 +43,11 @@ local function fresh(id: string): any
 		world.run(seconds)
 	end
 	--- A request as the device of a player sends it. True when it was accepted.
-	function t.ask(who: any, topic: string, data: any): boolean
-		world.run(0.12)
+	--- quick: right now, for what only counts within a moment.
+	function t.ask(who: any, topic: string, data: any, quick: boolean?): boolean
+		if not quick then
+			world.run(0.12)
+		end
 		if who == p then
 			local answer = false
 			client.system("core/net"):Ask(topic, data, function(ok)
@@ -139,6 +142,7 @@ end
 
 local home = emulator.open(place)
 local order = home.require(home.game:GetService("ReplicatedStorage"):FindFirstChild("Trendforge"):FindFirstChild("Config")).order
+local bad: { string } = {}
 for _, id in order do
 	local path = `{library}/{id}/play.luau`
 	if not fs.isFile(path) or (only and not table.find(only:split(","), id)) then
@@ -151,8 +155,11 @@ for _, id in order do
 	end, t)
 	local broken = if not ok then tostring(found) .. (if t.world.errors[1] then "\n" .. t.world.errors[1] elseif t.world.warnings[1] then "\n" .. t.world.warnings[1] else "") elseif #t.world.errors > 0 then t.world.errors[1] elseif #t.world.warnings > 0 then t.world.warnings[1] else nil
 	if broken then
-		error(`{id}: {broken}`, 0)
+		table.insert(bad, `{id}: {broken}`)
 	end
 	evidence[id] = found or true
+end
+if #bad > 0 then
+	error(table.concat(bad, "\n"), 0)
 end
 print("RISEBRICK_PLAY " .. serde.encode("json", evidence))

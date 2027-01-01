@@ -1,0 +1,161 @@
+{
+  "id": "combat/powers",
+  "title": "Spells, fruits and abilities",
+  "summary": "Powers on the bar: spells, elements, hero abilities, fruits, ultimates. Kinds: bolt (a shot, with radius it explodes), blast (around oneself), strike (falls on a spot after a warning), field (stays and hurts), dash (through everybody), leap, blink (never into a wall), heal (oneself and friends around), self (an effect of core/effects on oneself), wall (can be broken). Each with amount, range, radius, waiting time, energy, effect and an element as its look. charge makes it an ultimate that is earned with damage. Server :Give(player, key), :Take, :Has, :Use(player, key, at), :Kind(name, fn(player, power, root, at, way)) adds an own kind, signal Used(player, key, at). Who may be hurt: core/targets.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/targets",
+    "core/effects",
+    "player/motion",
+    "ui/toolbar",
+    "ui/style",
+    "ui/notify",
+    "fx/elements"
+  ],
+  "config": {
+    "powers": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Powers",
+      "items": {
+        "type": "object",
+        "description": "One power",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "bolt",
+            "description": "Picture of ui/icon"
+          },
+          "start": {
+            "type": "boolean",
+            "default": false,
+            "description": "Everybody has it from the start"
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "bolt",
+            "description": "bolt blast strike field dash leap blink heal self wall, or an own one"
+          },
+          "element": {
+            "type": "enum",
+            "values": [
+              "fire",
+              "ice",
+              "lightning",
+              "water",
+              "earth",
+              "wind",
+              "poison",
+              "light",
+              "dark",
+              "magic",
+              "slime",
+              "heart",
+              "confetti"
+            ],
+            "default": "magic",
+            "description": "Its look"
+          },
+          "amount": {
+            "type": "number",
+            "min": 0,
+            "max": 10000,
+            "default": 25,
+            "description": "Damage, healing or health of a wall"
+          },
+          "range": {
+            "type": "number",
+            "min": 0,
+            "max": 500,
+            "default": 80,
+            "description": "In studs"
+          },
+          "radius": {
+            "type": "number",
+            "min": 0,
+            "max": 120,
+            "default": 0,
+            "description": "In studs"
+          },
+          "cooldown": {
+            "type": "number",
+            "min": 0,
+            "max": 600,
+            "default": 4,
+            "description": "Seconds"
+          },
+          "cost": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 0,
+            "description": "Energy"
+          },
+          "push": {
+            "type": "number",
+            "min": -200,
+            "max": 300,
+            "default": 30,
+            "description": "How far it throws, below 0 it pulls"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Effect of core/effects it causes, or empty"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0,
+            "max": 120,
+            "default": 0,
+            "description": "How long the effect, field or wall lasts, 0 the usual time"
+          },
+          "charge": {
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "default": 0,
+            "description": "Damage until it is ready, for ultimates"
+          },
+          "letter": {
+            "type": "string",
+            "maxLength": 1,
+            "default": "",
+            "description": "A key of its own, like Q"
+          }
+        }
+      }
+    },
+    "energy": {
+      "type": "number",
+      "min": 1,
+      "max": 10000,
+      "default": 100,
+      "description": "Most energy"
+    },
+    "regain": {
+      "type": "number",
+      "min": 0.1,
+      "max": 1000,
+      "default": 10,
+      "description": "Energy each second"
+    }
+  }
+}

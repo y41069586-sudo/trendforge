@@ -30,6 +30,15 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 	camera.Parent = world.workspace
 	i.special.Workspace.CurrentCamera = camera
 
+	-- Where a point of the screen looks into the world.
+	i.special.Camera = {
+		ViewportPointToRay = function(self: any, x: number, y: number)
+			local size = self.ViewportSize
+			local up = math.tan(math.rad(self.FieldOfView) / 2)
+			local way = r.Vector3.new((x / size.X * 2 - 1) * up * size.X / size.Y, (1 - y / size.Y * 2) * up, -1)
+			return r.Ray.new(self.CFrame.Position, self.CFrame:VectorToWorldSpace(way.Unit))
+		end,
+	}
 	-- Services as the client sees them. Everything else is shared.
 	local steps: { [string]: { order: number, fn: (number) -> () } } = {}
 	local own: { [string]: any } = {}
@@ -75,6 +84,9 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		GamepadEnabled = false,
 		IsKeyDown = function()
 			return false
+		end,
+		GetMouseLocation = function()
+			return client.mouse or i.data[camera].props.ViewportSize / 2
 		end,
 		GetLastInputType = function()
 			return r.Enum.UserInputType.MouseMovement

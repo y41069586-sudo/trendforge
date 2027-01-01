@@ -94,7 +94,7 @@ function S:Slot(options: any): any
 	mark.Parent = ring
 	ring.Parent = frame
 	if slot.icon then
-		local view = S.icons:Make(frame, slot.icon, { color = slot.color })
+		local view = S.icons:Make(frame, slot.icon, { color = if type(slot.color) == "string" then Color3.fromHex(slot.color) else slot.color })
 		view.Size = UDim2.fromScale(0.86, 0.86)
 		view.Position = UDim2.fromScale(0.07, 0.04)
 	end

@@ -519,6 +519,10 @@ function S:Window(options: any): any
 			w.fill(w.body, w)
 			S.style:Pop(w.frame, 0.9)
 			S.style:Act("open", w.frame)
+		else
+			-- Used again at another place: it answers, and shows that one.
+			w.Refresh()
+			S.style:Act("open", w.frame)
 		end
 		open = w
 		cover(true)

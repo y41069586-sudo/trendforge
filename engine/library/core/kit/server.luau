@@ -46,6 +46,43 @@ function S:Part(name: string, size: Vector3, at: CFrame, color: Color3, parent: 
 	part.Parent = parent or S.folder
 	return part
 end
+--- The floor of the map under a point.
+function S:Ground(at: Vector3): Vector3
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { workspace:WaitForChild("Map") }
+	local hit = workspace:Raycast(at + Vector3.new(0, 6, 0), Vector3.new(0, -90, 0), params)
+	return if hit then hit.Position else at
+end
+--- Puts a model into the right hand, or takes it away with nil.
+function S:Grip(p: Player, name: string?, turn: CFrame?)
+	local character = p.Character
+	local hand = character and (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm"))
+	if not character or not hand or not hand:IsA("BasePart") then
+		return
+	end
+	local old = character:FindFirstChild("Grip")
+	if old then
+		old:Destroy()
+	end
+	if not name or name == "" then
+		return
+	end
+	local model = S.models:Make(name, { loose = true, plain = true })
+	model.Name = "Grip"
+	local root = model.PrimaryPart :: BasePart
+	model:PivotTo(hand.CFrame * CFrame.new(0, -0.15, 0) * (turn or CFrame.Angles(math.rad(-62), 0, 0)))
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = hand
+	weld.Part1 = root
+	weld.Parent = root
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.Massless = false, false, false, false, true
+		end
+	end
+	model.Parent = character
+end
 --- Throws a body: v in studs a second. Instead of its speed, or on top with add.
 function S:Push(p: Player, v: Vector3, add: boolean?)
 	S.net:Send(p, "push", { v = v, add = add == true })

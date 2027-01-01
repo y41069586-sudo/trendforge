@@ -1,0 +1,85 @@
+{
+  "config": {
+    "powers": [
+      {
+        "key": "Bolt",
+        "name": "Fire bolt",
+        "element": "fire",
+        "effect": "burn",
+        "cost": 20,
+        "start": true
+      },
+      {
+        "key": "Burst",
+        "name": "Ice ring",
+        "kind": "blast",
+        "element": "ice",
+        "radius": 16,
+        "effect": "slow"
+      },
+      {
+        "key": "Storm",
+        "name": "Storm",
+        "kind": "strike",
+        "element": "lightning",
+        "radius": 10
+      },
+      {
+        "key": "Swamp",
+        "name": "Swamp",
+        "kind": "field",
+        "element": "poison",
+        "radius": 10,
+        "seconds": 3
+      },
+      {
+        "key": "Dash",
+        "name": "Dash",
+        "kind": "dash",
+        "element": "wind",
+        "range": 24,
+        "push": 90,
+        "amount": 10
+      },
+      {
+        "key": "Blink",
+        "name": "Blink",
+        "kind": "blink",
+        "range": 30
+      },
+      {
+        "key": "Mend",
+        "name": "Mend",
+        "kind": "heal",
+        "element": "heart",
+        "amount": 40,
+        "radius": 20
+      },
+      {
+        "key": "Ward",
+        "name": "Ward",
+        "kind": "self",
+        "element": "light",
+        "effect": "shield"
+      },
+      {
+        "key": "Wall",
+        "name": "Stone wall",
+        "kind": "wall",
+        "element": "earth",
+        "amount": 120,
+        "radius": 8,
+        "seconds": 4
+      },
+      {
+        "key": "Nova",
+        "name": "Nova",
+        "kind": "blast",
+        "element": "magic",
+        "radius": 24,
+        "amount": 70,
+        "charge": 80
+      }
+    ]
+  }
+}

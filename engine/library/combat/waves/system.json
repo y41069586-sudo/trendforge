@@ -1,0 +1,299 @@
+{
+  "id": "combat/waves",
+  "title": "Enemies in waves",
+  "summary": "Waves of enemies, alone or together: for tower defence along a way of spots to a base, for survival from spawn spots after the players (hunt). Kinds with model, health, speed, damage, reach, a warning before each blow, reward for everybody who helped. Waves are a plan of groups, more players meet more, endless goes on stronger. The base can fall, then it starts again. Server :Begin(from), :Stop(), :Send(key, strength) for a boss, :Wave(), :Left(), signals Came(model, key), Began(n), Cleared(n), Beaten(model, by, key), Lost(n), Won(n). The screen shows the wave and how many are left.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/kit",
+    "core/targets",
+    "core/effects",
+    "npc/walkers",
+    "economy/currency",
+    "ui/style",
+    "ui/notify"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Enemies",
+      "items": {
+        "type": "object",
+        "description": "One enemy",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "limbs": {
+            "type": "string",
+            "maxLength": 600,
+            "default": "",
+            "description": "Limbs of the model as in npc/body, empty for one stiff body"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.2,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "health": {
+            "type": "number",
+            "min": 1,
+            "max": 1000000000.0,
+            "default": 60,
+            "description": "Points"
+          },
+          "speed": {
+            "type": "number",
+            "min": 0,
+            "max": 80,
+            "default": 9,
+            "description": "Studs a second"
+          },
+          "damage": {
+            "type": "number",
+            "min": 0,
+            "max": 10000,
+            "default": 10,
+            "description": "Each blow"
+          },
+          "pace": {
+            "type": "number",
+            "min": 0.2,
+            "max": 20,
+            "default": 1.5,
+            "description": "Seconds between blows"
+          },
+          "warn": {
+            "type": "number",
+            "min": 0,
+            "max": 4,
+            "default": 0.5,
+            "description": "Seconds it lifts its arm first"
+          },
+          "reach": {
+            "type": "number",
+            "min": 1,
+            "max": 120,
+            "default": 5,
+            "description": "In studs"
+          },
+          "fly": {
+            "type": "number",
+            "min": 0,
+            "max": 80,
+            "default": 0,
+            "description": "Height above the ground"
+          },
+          "reward": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000,
+            "default": 5,
+            "description": "Coins for everybody who helped"
+          }
+        }
+      }
+    },
+    "waves": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "The plan",
+      "items": {
+        "type": "object",
+        "description": "One wave",
+        "fields": {
+          "groups": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "Groups, one after the other",
+            "items": {
+              "type": "object",
+              "description": "One group",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "Key of an enemy"
+                },
+                "count": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 200,
+                  "default": 5,
+                  "description": "How many"
+                },
+                "gap": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 20,
+                  "default": 1,
+                  "description": "Seconds between two"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "path": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Spots of the way, the last one at the base",
+      "items": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Name of a spot of an area (area.spots)"
+      }
+    },
+    "spawns": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Spots where they appear without a way",
+      "items": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Name of a spot of an area (area.spots)"
+      }
+    },
+    "base": {
+      "type": "object",
+      "description": "What is defended, no model for none",
+      "fields": {
+        "spot": {
+          "type": "string",
+          "maxLength": 40,
+          "default": "",
+          "description": "Name of a spot of an area (area.spots)"
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 40,
+          "default": "",
+          "description": "Model of world.site.models"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 30,
+          "default": "The base",
+          "description": "Its name"
+        },
+        "scale": {
+          "type": "number",
+          "min": 0.2,
+          "max": 10,
+          "default": 1,
+          "description": "Size"
+        },
+        "health": {
+          "type": "number",
+          "min": 1,
+          "max": 1000000000.0,
+          "default": 500,
+          "description": "Points"
+        }
+      }
+    },
+    "hunt": {
+      "type": "boolean",
+      "default": false,
+      "description": "They go after players instead of along the way"
+    },
+    "lives": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000,
+      "default": 0,
+      "description": "How many may get through without a base, 0 any number"
+    },
+    "first": {
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 5,
+      "description": "Seconds before the first wave"
+    },
+    "rest": {
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 8,
+      "description": "Seconds between waves"
+    },
+    "prize": {
+      "type": "integer",
+      "min": 0,
+      "max": 100000,
+      "default": 10,
+      "description": "Coins for a cleared wave, times its number"
+    },
+    "perPlayer": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0.4,
+      "description": "More enemies for each further player"
+    },
+    "growth": {
+      "type": "number",
+      "min": 1,
+      "max": 3,
+      "default": 1.15,
+      "description": "Stronger with each wave after the plan"
+    },
+    "endless": {
+      "type": "boolean",
+      "default": true,
+      "description": "Goes on after the plan"
+    },
+    "auto": {
+      "type": "boolean",
+      "default": true,
+      "description": "Starts alone"
+    },
+    "again": {
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 8,
+      "description": "Seconds until a new try, 0 never"
+    },
+    "word": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Wave",
+      "description": "Word for a wave"
+    },
+    "lost": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "The base has fallen",
+      "description": "When it is lost"
+    },
+    "won": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "You held out",
+      "description": "When it is won"
+    }
+  }
+}
