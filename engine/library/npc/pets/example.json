@@ -1,0 +1,62 @@
+{
+  "config": {
+    "kinds": [
+      {
+        "key": "bear",
+        "name": "Bear",
+        "model": "PetBear",
+        "stats": {
+          "coins": 1.2
+        }
+      },
+      {
+        "key": "fire",
+        "name": "Fire bear",
+        "model": "PetBear",
+        "rarity": "Rare",
+        "color": "#ff7a3c",
+        "stats": {
+          "coins": 1.5,
+          "luck": 1.2
+        },
+        "bite": 5
+      }
+    ],
+    "eggs": [
+      {
+        "key": "spotted",
+        "name": "Spotted egg",
+        "spot": "EggA",
+        "model": "PetEgg",
+        "price": 50,
+        "pets": [
+          {
+            "pet": "bear",
+            "weight": 90
+          },
+          {
+            "pet": "fire",
+            "weight": 10
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "EggA": [-14, 10]
+  },
+  "models": {
+    "PetBear": [
+      "ball|0,1.1,0|1.6,1.4,2|c98b52|SmoothPlastic",
+      "ball|0,2.2,-0.9|1.5,1.4,1.3|c98b52|SmoothPlastic",
+      "ball|-0.5,2.9,-0.8|0.5,0.5,0.4|8a5a30|SmoothPlastic",
+      "ball|0.5,2.9,-0.8|0.5,0.5,0.4|8a5a30|SmoothPlastic",
+      "ball|0,2,-1.5|0.6,0.5,0.4|f2d3a8|SmoothPlastic"
+    ],
+    "PetEgg": [
+      "egg|0,1.6,0|2.4,3.2,2.4|f4efe4|SmoothPlastic",
+      "ball|0.5,2,-0.9|0.6,0.6,0.4|7fc8ff|SmoothPlastic",
+      "ball|-0.6,1.2,-0.9|0.5,0.5,0.4|ff9ecb|SmoothPlastic"
+    ]
+  }
+}
