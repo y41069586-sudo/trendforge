@@ -27,5 +27,9 @@ return function(t: any)
 	t.it:Title(t.p, "streak", nil)
 	box:Destroy()
 	t.run(0.2)
-	assert(not mine() and not gui:FindFirstChild("Titles"), "Words without a thing")
+	local left = false
+	for _, one in gui:GetDescendants() do
+		left = left or (one:IsA("TextLabel") and (one.Text == "Champion" or one.Text == "5 in a row"))
+	end
+	assert(not mine() and not left, "Words without a thing")
 end
