@@ -16,5 +16,7 @@ return function(t: any)
 		M.add(motion.motions, { { key = "hop", seconds = 1, loop = true, keys = { { at = 0, pose = "RightShoulder 10,0,-5 LeftHip 20,0,0" }, { at = 1, pose = "RightShoulder 30,0,-5" } } } })
 		t.expect(motion.sample("emote_hop", 0).RightShoulder[1]).toBe(10)
 		t.expect(motion.motions.emote_wave ~= nil).toBe(true)
+		-- The list is shared with the tests of player/motion: leave it as it was.
+		motion.motions.emote_hop = nil
 	end)
 end
