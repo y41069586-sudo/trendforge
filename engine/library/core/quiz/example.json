@@ -1,0 +1,30 @@
+{
+  "config": {
+    "questions": [
+      {
+        "ask": "Which animal is the tallest?",
+        "right": ["Giraffe"],
+        "wrong": ["Elephant", "Camel", "Moose"]
+      },
+      {
+        "ask": "How many legs has a spider?",
+        "kind": "say",
+        "right": ["8", "eight"]
+      }
+    ],
+    "sums": 0.3,
+    "rounds": 3,
+    "reveal": 1,
+    "gates": [
+      {
+        "key": "sphinx",
+        "spot": "Sphinx",
+        "ask": "What has keys but opens no door?",
+        "right": "piano|a piano"
+      }
+    ]
+  },
+  "spots": {
+    "Sphinx": [18, 0]
+  }
+}

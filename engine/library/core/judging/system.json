@@ -1,0 +1,97 @@
+{
+  "id": "core/judging",
+  "title": "Shows with a jury of players",
+  "summary": "A theme, time to make something for it, then one after the other stands on the stage and all others give stars. For fashion shows, building contests, drawing, dancing, cars, decorating. Few votes pull to the middle, nobody votes twice or for themselves, whoever gives everybody one star is not counted. Results with podium and prizes. Server :Begin(theme or nil), :Present() ends the time early, :Phase(), .Allowed(player) may be replaced (only who made something), signals Chosen(theme), Shown(player, theme) to bring out what somebody made, Done(player) to take it away, Rated, Over(list). Counts ShowsWon.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/card",
+    "ui/results",
+    "economy/rewards",
+    "player/motion"
+  ],
+  "config": {
+    "themes": {
+      "type": "list",
+      "maxItems": 200,
+      "default": ["Under the sea", "A rainy day", "Royal", "Outer space"],
+      "description": "Themes, each comes once before one comes again",
+      "items": {
+        "type": "string",
+        "maxLength": 60,
+        "description": "One theme"
+      }
+    },
+    "task": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "Make something that fits",
+      "description": "Below the theme"
+    },
+    "make": {
+      "type": "number",
+      "min": 5,
+      "max": 1800,
+      "default": 120,
+      "description": "Seconds to make it"
+    },
+    "show": {
+      "type": "number",
+      "min": 2,
+      "max": 60,
+      "default": 10,
+      "description": "Seconds on the stage"
+    },
+    "pause": {
+      "type": "number",
+      "min": 1,
+      "max": 300,
+      "default": 12,
+      "description": "Seconds between rounds"
+    },
+    "stars": {
+      "type": "integer",
+      "min": 2,
+      "max": 10,
+      "default": 5,
+      "description": "Most stars"
+    },
+    "stage": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Name of a spot of an area (area.spots)"
+    },
+    "minimum": {
+      "type": "integer",
+      "min": 2,
+      "max": 50,
+      "default": 3,
+      "description": "Players it needs"
+    },
+    "auto": {
+      "type": "boolean",
+      "default": true,
+      "description": "Begins by itself"
+    },
+    "color": {
+      "type": "color",
+      "default": "#f2b33c",
+      "description": "Of the stars"
+    },
+    "yours": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "The others look at yours",
+      "description": "On the own stage"
+    },
+    "missing": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Players missing:",
+      "description": "Before the number"
+    }
+  }
+}

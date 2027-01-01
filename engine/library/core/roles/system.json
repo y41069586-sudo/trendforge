@@ -1,0 +1,345 @@
+{
+  "id": "core/roles",
+  "title": "Roles in a round",
+  "summary": "Rounds in which players are not equal, all by roles in the config: hide and seek, one monster against all, murderer with a secret role, infection, tag, freeze tag, cops and robbers, hunters with a head start. Each role has a side, how many get it (count or share, the last takes the rest), what its touch does (out, turn, swap, freeze, none), what falling does (out, back, or the key of a role), stats, a weapon or power of other blocks, a spot, and may be secret (then no device of others learns it). Who was not chosen for long is likelier. Rounds run by themselves with lobby, clock, results and prizes. Server :Begin(players), :Win(side), :Out(player), :Turn(player, key), :Catch(by, player), :Role(player), :In(key or side), .Allowed(player) may be replaced, signals Began, Turned, Caught, Over(side, winners). Equal teams are core/contest.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/card",
+    "ui/results",
+    "ui/labels",
+    "core/effects",
+    "core/targets",
+    "economy/prizes",
+    "economy/rewards"
+  ],
+  "config": {
+    "title": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "The hunt",
+      "description": "Name over the clock"
+    },
+    "roles": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [
+        {
+          "key": "seeker",
+          "name": "Seeker",
+          "goal": "Touch everybody before the time is over",
+          "side": "seekers",
+          "count": 1,
+          "touch": "turn",
+          "waits": true
+        },
+        {
+          "key": "hider",
+          "name": "Hider",
+          "goal": "Do not get caught",
+          "color": "#3f8cff",
+          "side": "hiders"
+        }
+      ],
+      "description": "At least two. One without count and share takes the rest.",
+      "items": {
+        "type": "object",
+        "description": "One role",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 120,
+            "default": "",
+            "description": "What it has to do"
+          },
+          "color": {
+            "type": "color",
+            "default": "#e2574c",
+            "description": "Its colour"
+          },
+          "side": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Who wins together"
+          },
+          "sideName": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "Name of that side"
+          },
+          "count": {
+            "type": "integer",
+            "min": 0,
+            "max": 20,
+            "default": 0,
+            "description": "So many get it"
+          },
+          "share": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "description": "Or this part of all"
+          },
+          "from": {
+            "type": "integer",
+            "min": 0,
+            "max": 50,
+            "default": 0,
+            "description": "Only from so many players on"
+          },
+          "secret": {
+            "type": "boolean",
+            "default": false,
+            "description": "Nobody else may know"
+          },
+          "title": {
+            "type": "boolean",
+            "default": true,
+            "description": "Over the head"
+          },
+          "knows": {
+            "type": "boolean",
+            "default": false,
+            "description": "They know each other"
+          },
+          "touch": {
+            "type": "enum",
+            "values": ["none", "out", "turn", "swap", "freeze"],
+            "default": "none",
+            "description": "What happens to whom it touches"
+          },
+          "falls": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "out",
+            "description": "out, back, or the key of a role one becomes"
+          },
+          "weapon": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "Key of a gun, a blade or a power"
+          },
+          "stats": {
+            "type": "object",
+            "description": "What is different, as factors",
+            "fields": {
+              "health": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Most health"
+              },
+              "damage": {
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "default": 1,
+                "description": "What one deals"
+              },
+              "taken": {
+                "type": "number",
+                "min": 0,
+                "max": 10,
+                "default": 1,
+                "description": "What one takes, below 1 is armour"
+              },
+              "speed": {
+                "type": "number",
+                "min": 0.1,
+                "max": 5,
+                "default": 1,
+                "description": "Walking"
+              },
+              "jump": {
+                "type": "number",
+                "min": 0,
+                "max": 5,
+                "default": 1,
+                "description": "Jumping"
+              },
+              "coins": {
+                "type": "number",
+                "min": 1,
+                "max": 100,
+                "default": 1,
+                "description": "Coins one earns"
+              },
+              "luck": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Luck"
+              }
+            }
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "waits": {
+            "type": "boolean",
+            "default": false,
+            "description": "Stands still during the head start"
+          }
+        }
+      }
+    },
+    "minimum": {
+      "type": "integer",
+      "min": 2,
+      "max": 50,
+      "default": 2,
+      "description": "Players it needs"
+    },
+    "seconds": {
+      "type": "number",
+      "min": 10,
+      "max": 3600,
+      "default": 120,
+      "description": "Length of a round"
+    },
+    "pause": {
+      "type": "number",
+      "min": 1,
+      "max": 300,
+      "default": 12,
+      "description": "Seconds between rounds"
+    },
+    "head": {
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 8,
+      "description": "Head start in seconds"
+    },
+    "reveal": {
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 5,
+      "description": "How long the own role is shown"
+    },
+    "reach": {
+      "type": "number",
+      "min": 2,
+      "max": 20,
+      "default": 5,
+      "description": "How near a touch is"
+    },
+    "late": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "hiders",
+      "description": "Side that wins when time is over, empty for nobody"
+    },
+    "auto": {
+      "type": "boolean",
+      "default": true,
+      "description": "Rounds begin by themselves"
+    },
+    "lobby": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Name of a spot of an area (area.spots) for those who are out"
+    },
+    "prize": {
+      "type": "list",
+      "maxItems": 5,
+      "default": [],
+      "description": "For each winner",
+      "items": {
+        "type": "object",
+        "description": "One prize",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "coins",
+            "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Its key, empty for coins and points"
+          },
+          "amount": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 1,
+            "description": "How much, seconds for an effect"
+          }
+        }
+      }
+    },
+    "alive": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Still in",
+      "description": "Beside the number"
+    },
+    "won": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "win",
+      "description": "After the name of the side"
+    },
+    "nobody": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Nobody wins",
+      "description": "When no side has won"
+    },
+    "out": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You are out",
+      "description": "Title"
+    },
+    "outAbout": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "Watch the others, the next round comes soon",
+      "description": "Text"
+    },
+    "wait": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Let them run",
+      "description": "During the head start"
+    },
+    "missing": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Players missing:",
+      "description": "Before the number"
+    },
+    "with": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "With you:",
+      "description": "Before the names of the others"
+    }
+  }
+}

@@ -98,6 +98,40 @@ local function fresh(id: string): any
 	function t.human(who: any): any
 		return who.Character:FindFirstChildOfClass("Humanoid")
 	end
+	--- What is on the screen under a name fits a small phone and a laptop: nothing
+	--- leaves it, no button covers another, every word can be read.
+	function t.fits(name: string)
+		if p:GetAttribute("RisebrickTitle") == true then
+			-- The title screen hides everything else.
+			client.click("PLAY")
+			client.settle()
+			world.run(1)
+		end
+		for _, s in { { 667, 375 }, { 1280, 720 } } do
+			local keys, seen = {}, 0
+			for _, b in client.rects(s[1], s[2]) do
+				if not b.name:find(name, 1, true) or b.scrolled or b.name:find(".Skin", 1, true) then
+					continue
+				end
+				seen += 1
+				local where = `{b.name} on {s[1]}x{s[2]}`
+				assert(b.x >= -2 and b.y >= -2 and b.x + b.w <= s[1] + 2 and b.y + b.h <= s[2] + 2, `{where} leaves the screen: {b.x // 1} {b.y // 1} {b.w // 1} {b.h // 1}`)
+				if b.text ~= "" and b.textClear < 0.9 then
+					assert(b.scaled or b.textSize >= 12, where .. " is too small to read")
+				end
+				if b.class:match("Button$") then
+					assert(b.w >= 20 and b.h >= 20, where .. " is too small to press")
+					for _, other in keys do
+						local w = math.min(b.x + b.w, other.x + other.w) - math.max(b.x, other.x)
+						local h = math.min(b.y + b.h, other.y + other.h) - math.max(b.y, other.y)
+						assert(w <= 1 or h <= 1, `{where} covers {other.name}`)
+					end
+					table.insert(keys, b)
+				end
+			end
+			assert(seen > 0, `Nothing on the screen is called {name}`)
+		end
+	end
 	--- Feet on the ground of a spot, or at a position.
 	function t.go(who: any, to: any)
 		if type(to) == "string" then

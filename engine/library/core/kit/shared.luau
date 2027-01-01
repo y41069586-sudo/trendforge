@@ -42,4 +42,13 @@ function M.clock(seconds: number): string
 	end
 	return string.format("%d:%02d", s // 60, s % 60)
 end
+--- 1234567 is 1.2M, for big sums on signs.
+function M.short(n: number): string
+	for _, one in { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } } :: { any } do
+		if n >= one[1] then
+			return (string.gsub(string.format("%.1f", n / one[1]), "%.0$", "")) .. one[2]
+		end
+	end
+	return (string.gsub(string.format("%.1f", n), "%.0$", ""))
+end
 return M

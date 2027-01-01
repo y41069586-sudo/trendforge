@@ -1,0 +1,50 @@
+{
+  "config": {
+    "tables": [
+      {
+        "key": "three",
+        "name": "Three in a row",
+        "spot": "TableA",
+        "stake": 5,
+        "gives": [
+          {
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "key": "four",
+        "name": "Four that fall",
+        "spot": "TableB",
+        "columns": 7,
+        "rows": 6,
+        "need": 4,
+        "drop": true
+      },
+      {
+        "key": "cards",
+        "name": "Colours",
+        "spot": "TableC",
+        "kind": "shed",
+        "seats": 4,
+        "color": "#3c7d5b"
+      },
+      {
+        "key": "memory",
+        "name": "Pairs",
+        "spot": "TableD",
+        "kind": "pairs",
+        "columns": 4,
+        "rows": 4,
+        "seats": 4
+      }
+    ],
+    "wait": 2
+  },
+  "spots": {
+    "TableA": [-20, 14],
+    "TableB": [-8, 20],
+    "TableC": [8, 20],
+    "TableD": [20, 14]
+  }
+}

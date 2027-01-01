@@ -1,0 +1,33 @@
+{
+  "config": {
+    "divisions": [
+      {
+        "key": "bronze",
+        "name": "Bronze",
+        "from": 0
+      },
+      {
+        "key": "silver",
+        "name": "Silver",
+        "color": "#cfd6dd",
+        "from": 1050,
+        "gives": [
+          {
+            "amount": 100
+          }
+        ]
+      },
+      {
+        "key": "gold",
+        "name": "Gold",
+        "color": "#ffd24a",
+        "from": 1200,
+        "gives": [
+          {
+            "amount": 300
+          }
+        ]
+      }
+    ]
+  }
+}

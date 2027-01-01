@@ -1,0 +1,152 @@
+{
+  "id": "meta/ranks",
+  "title": "Ranked play",
+  "summary": "A rating by wins and losses like in chess: beating somebody stronger gives more, divisions with names, colours and prizes that are paid once, a window with all of them, the division over the head. Server :Match(winners, losers, draw) after every serious match, :Rating(player), :Division(player), :Pairs({{who, since}}) finds opponents of like strength, signals Changed(player, rating, by), Promoted(player, key, number). Used by duels, ball and tables by themselves. Attributes Rating, Division.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/prizes",
+    "ui/labels",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "start": {
+      "type": "integer",
+      "min": 0,
+      "max": 10000,
+      "default": 1000,
+      "description": "Rating of a new player"
+    },
+    "floor": {
+      "type": "integer",
+      "min": 0,
+      "max": 10000,
+      "default": 100,
+      "description": "Nobody falls below"
+    },
+    "swing": {
+      "type": "integer",
+      "min": 4,
+      "max": 200,
+      "default": 32,
+      "description": "Most a match changes"
+    },
+    "width": {
+      "type": "integer",
+      "min": 10,
+      "max": 5000,
+      "default": 150,
+      "description": "Difference of a good match, wider with waiting"
+    },
+    "divisions": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [
+        {
+          "key": "bronze",
+          "name": "Bronze",
+          "from": 0
+        },
+        {
+          "key": "silver",
+          "name": "Silver",
+          "color": "#cfd6dd",
+          "from": 1100
+        },
+        {
+          "key": "gold",
+          "name": "Gold",
+          "color": "#ffd24a",
+          "from": 1300
+        }
+      ],
+      "description": "From low to high, the first from 0",
+      "items": {
+        "type": "object",
+        "description": "One division",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "color": {
+            "type": "color",
+            "default": "#c98a4b",
+            "description": "Its colour"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "crown",
+            "description": "Picture of ui/icon"
+          },
+          "from": {
+            "type": "integer",
+            "min": 0,
+            "max": 100000,
+            "description": "Rating it begins at"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Once, when one climbs into it",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Rating",
+      "description": "What the number is called"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Ranks",
+      "description": "Name of the window"
+    },
+    "up": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Promoted to",
+      "description": "When one climbs"
+    }
+  }
+}

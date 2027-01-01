@@ -1,0 +1,26 @@
+{
+  "config": {
+    "places": [
+      {
+        "key": "ring",
+        "name": "The ring",
+        "a": "PadRed",
+        "b": "PadBlue",
+        "arenaA": "RingA",
+        "arenaB": "RingB",
+        "stake": 10,
+        "gives": [
+          {
+            "amount": 5
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "PadRed": [-16, -4],
+    "PadBlue": [-16, 6],
+    "RingA": [16, -20],
+    "RingB": [16, -6]
+  }
+}

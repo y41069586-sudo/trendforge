@@ -1,0 +1,40 @@
+{
+  "config": {
+    "roles": [
+      {
+        "key": "seeker",
+        "name": "Seeker",
+        "goal": "Touch everybody before the time is over",
+        "side": "seekers",
+        "sideName": "Seekers",
+        "count": 1,
+        "touch": "turn",
+        "waits": true,
+        "stats": {
+          "speed": 1.15
+        }
+      },
+      {
+        "key": "hider",
+        "name": "Hider",
+        "goal": "Do not get caught",
+        "color": "#3f8cff",
+        "side": "hiders",
+        "sideName": "Hiders",
+        "spot": "Field"
+      }
+    ],
+    "lobby": "Lobby",
+    "pause": 6,
+    "head": 3,
+    "prize": [
+      {
+        "amount": 20
+      }
+    ]
+  },
+  "spots": {
+    "Field": [16, 10],
+    "Lobby": [-16, 16]
+  }
+}

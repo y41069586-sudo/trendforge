@@ -105,6 +105,12 @@ end
 function S:Push(p: Player, v: Vector3, add: boolean?)
 	S.net:Send(p, "push", { v = v, add = add == true })
 end
+--- Brings somebody somewhere, body and all.
+function S:Put(p: Player, at: CFrame)
+	if p.Character then
+		p.Character:PivotTo(at)
+	end
+end
 --- A line for a player or for all, when the game shows messages.
 function S:Say(p: any, text: string, style: string?)
 	if S.notify then
