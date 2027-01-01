@@ -136,7 +136,8 @@ local function fresh(id: string): any
 	function t.go(who: any, to: any)
 		if type(to) == "string" then
 			local spot = world.workspace:FindFirstChild("Map"):FindFirstChild("Spot_" .. to, true)
-			to = assert(spot, "No spot " .. to).Position
+			-- A game without that spot: the place where one begins does as well.
+			to = if spot then spot.Position else spawn.Position
 		end
 		world.move(who, to)
 		world.run(0.1)

@@ -50,7 +50,7 @@ local function open(d: any)
 			dock:Label(face, "soft", `{S.style:Words("You have")} {have}`, UDim2.new(1, -16, 0, 20), UDim2.new(0, 8, 1, -28), 15)
 		end
 		b.Activated:Connect(function()
-			S.net:Request("card", { key = name })
+			S.net:Request("runcard", { key = name })
 		end)
 		b.Parent = new
 		style:Pop(b, 0.7)

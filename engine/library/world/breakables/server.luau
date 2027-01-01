@@ -138,7 +138,7 @@ function S:Init(cfg: any, ctx: any)
 			broken(things[who])
 		end
 	end)
-	S.net:Bind("swing", {}, function(p: Player)
+	S.net:Bind("chop", {}, function(p: Player)
 		return p:GetAttribute("ToolOut") == true and S:Swing(p)
 	end, true)
 	S.net:Bind("toolout", { on = { kind = "boolean" } }, function(p: Player, d: any)

@@ -6,7 +6,7 @@ return function(t: any)
 	end)
 	local broke = t.hear(S.Broke)
 	assert(S:Tool(p), "Nobody has a tool to begin with")
-	assert(not t.ask(p, "swing", {}), "It hits with an empty hand")
+	assert(not t.ask(p, "chop", {}), "It hits with an empty hand")
 	assert(t.ask(p, "toolout", { on = true }), "The tool stays in the bag")
 	local done = 0
 	for _, kind in cfg.kinds do
@@ -16,7 +16,7 @@ return function(t: any)
 				t.ask(p, "tool", { key = tool.key })
 				local weak = S:Add(kind.key, t.root(p).CFrame * t.roblox.CFrame.new(0, -3, -4))
 				t.run(1)
-				assert(not t.ask(p, "swing", {}), "A weak tool breaks " .. kind.key)
+				assert(not t.ask(p, "chop", {}), "A weak tool breaks " .. kind.key)
 				weak:Destroy()
 			end
 			best = if tool.tier >= kind.needs and (not best or tool.power > best.power) then tool else best
@@ -31,7 +31,7 @@ return function(t: any)
 		for _ = 1, math.ceil(kind.health / best.power) + 2 do
 			if broke.n == n then
 				t.run(best.rest + 0.05)
-				t.ask(p, "swing", {})
+				t.ask(p, "chop", {})
 			end
 		end
 		assert(broke.n == n + 1 and broke.last[2] == kind.key and not model.Parent, kind.key .. " never breaks")

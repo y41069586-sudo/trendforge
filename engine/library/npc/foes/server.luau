@@ -616,7 +616,8 @@ function S:Take(index: number, p: Player, amount: number, push: Vector3?): (bool
 	local way = push or Vector3.zero
 	local n = math.max(0.01, way.Magnitude)
 	harm(f, p, math.max(1, math.floor(amount)), way.X / n, way.Z / n, way.Magnitude / 10, 0)
-	return true, f.state == "down"
+	-- The blow above may have changed it.
+	return true, (f.state :: string) == "down"
 end
 -- For tests and custom code: every living enemy.
 function S:List(): { any }

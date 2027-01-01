@@ -43,7 +43,7 @@ local function swing()
 		tool = if one.key == mine.on then one else tool
 	end
 	while holding and tool and player:GetAttribute("ToolOut") do
-		S.net:Request("swing", {})
+		S.net:Request("chop", {})
 		task.wait(tool.rest)
 	end
 end

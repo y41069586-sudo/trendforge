@@ -11,7 +11,7 @@ return function(t: any)
 	t.run(0.3)
 	local gui = t.client.gui:FindFirstChild("Cards")
 	assert(gui and gui:FindFirstChild("Card" .. math.min(2, #cfg.cards)), "Nothing to choose from")
-	assert(not t.ask(p, "card", { key = "Nothing" }), "A card that was not offered")
+	assert(not t.ask(p, "runcard", { key = "Nothing" }), "A card that was not offered")
 	local effects, before = t.server("core/effects"), chosen.n
 	t.run(cfg.wait + 1)
 	assert(chosen.n >= before + 1, "The run stands still until somebody chooses")

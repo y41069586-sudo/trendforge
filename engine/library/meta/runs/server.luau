@@ -125,7 +125,7 @@ function S:Init(cfg: any, ctx: any)
 	for _, card in cfg.cards do
 		cards[card.key] = card
 	end
-	S.net:Bind("card", { key = { kind = "string", max = 24 } }, function(p: Player, d: any)
+	S.net:Bind("runcard", { key = { kind = "string", max = 24 } }, function(p: Player, d: any)
 		return S:Choose(p, d.key)
 	end, true)
 	local since: { [Player]: number } = {}
