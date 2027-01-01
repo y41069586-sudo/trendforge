@@ -115,7 +115,8 @@ import {
 import { tellNumbers } from "./takes.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
-import { searchLibrary, searchDocs } from "./reference.ts";
+import { searchLibrary } from "./capabilities.ts";
+import { searchDocs } from "./reference.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 export const Request = z

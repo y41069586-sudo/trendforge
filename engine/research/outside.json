@@ -1,0 +1,384 @@
+{
+  "about": "Projects of other people that were looked at for the library of this engine. Nothing in here is installed. idea: read, nothing taken. candidate: could be taken after the checks in src/outside.ts. blocked: not without a new look. The source of the named files was read, nothing of it was run.",
+  "looked": "2027-01-01",
+  "projects": [
+    {
+      "repo": "Quenty/NevermoreEngine",
+      "revision": "0a4956cb18d9bc6146f850bdf396c35a90d11c55",
+      "lastChange": "2026-12-17",
+      "licence": "MIT",
+      "holder": "2014-2026 James Onnen (Quenty)",
+      "state": "idea",
+      "what": "camera stacks, springs, octree, binders",
+      "found": "286 packages that only work with its own loader. One camera part pulls dozens along.",
+      "here": [
+        "camera/modes",
+        "camera/sequence",
+        "core/signal"
+      ]
+    },
+    {
+      "repo": "Sleitnick/RbxUtil",
+      "revision": "43a3048319feda0e15cfa3cd4cb9ffe6c60e64fa",
+      "lastChange": "2026-12-31",
+      "licence": "MIT",
+      "holder": "2026 Stephen Leitnick",
+      "state": "idea",
+      "what": "signal, trove, timer, input, shake",
+      "found": "Small and well kept. Everything we need of it exists here already, a second signal would only add a way to do the same.",
+      "here": [
+        "core/signal"
+      ]
+    },
+    {
+      "repo": "1ForeverHD/ZonePlus",
+      "revision": "3bb4bdb5eb0bfef5f3dfa59b40dcd103f850c788",
+      "lastChange": "2024-02-02",
+      "licence": "MIT",
+      "holder": "2021 Ben Horton",
+      "state": "idea",
+      "what": "enter and leave of areas",
+      "found": "Polls parts on every beat. Ours does the same with less and the server decides.",
+      "here": [
+        "world/triggers"
+      ]
+    },
+    {
+      "repo": "MadStudioRoblox/ProfileStore",
+      "revision": "45c9847cbcf1fc260369c50eb335aba7c35aecdd",
+      "lastChange": "2025-07-31",
+      "licence": "Apache-2.0",
+      "state": "blocked",
+      "what": "saved progress with session lock",
+      "found": "Opens its own DataStore. Two owners of one save lose data, core/save is the only one.",
+      "here": [
+        "core/save"
+      ]
+    },
+    {
+      "repo": "MadStudioRoblox/Replica",
+      "revision": "9cae236aee840b1f436b6b1a63c76f4384e285b7",
+      "lastChange": "2025-08-07",
+      "licence": "Apache-2.0",
+      "state": "blocked",
+      "what": "state from server to client",
+      "found": "A second way over the network beside core/net, without its limits per player.",
+      "here": [
+        "core/net"
+      ]
+    },
+    {
+      "repo": "Zyn-ic/Stoway",
+      "revision": "3c495aed40cd8a450e45914a45e8e78bc0d90ba0",
+      "lastChange": "2026-10-24",
+      "licence": "MIT",
+      "holder": "2026 Zyn",
+      "state": "blocked",
+      "what": "inventory and hotbar",
+      "found": "60,000 lines with five projects of others inside (Fusion, Janitor, conch, Promise, QuickNet), each needs its own papers.",
+      "here": [
+        "player/inventory"
+      ]
+    },
+    {
+      "repo": "tralfa42real/roblox-rpg-core-systems",
+      "revision": "38b6ba5bd4070990dc36240ac53958c5becf4e73",
+      "lastChange": "2026-08-12",
+      "licence": "MIT (no holder named)",
+      "state": "blocked",
+      "what": "quests, loot, trading",
+      "found": "Own DataStore. A trade moves things one by one, so an error in the middle leaves half a trade. The licence names nobody.",
+      "here": [
+        "economy/trade",
+        "story/objectives"
+      ]
+    },
+    {
+      "repo": "kpackk/roblox-gameplay-systems",
+      "revision": "7c6cb6f618cac2ff25e16719c90b191c0b7ee7a3",
+      "lastChange": "2026-07-11",
+      "licence": "MIT",
+      "holder": "2026 kpackk",
+      "state": "blocked",
+      "what": "inventory, economy, quests",
+      "found": "Falls back to memory without a word when saving fails. Players would lose everything and nobody would know.",
+      "here": [
+        "core/save",
+        "economy/shop"
+      ]
+    },
+    {
+      "repo": "shmeatley/atlas",
+      "revision": "5a366862f822aece2a8712e299647f83d29e4d3a",
+      "lastChange": "2026-10-17",
+      "licence": "MIT",
+      "holder": "2026 shmeatley",
+      "state": "candidate",
+      "what": "noise, even scattering, curves",
+      "found": "Strictly typed, no services, a seed gives the same again. Only the scattering would be new here, and that is twenty lines."
+    },
+    {
+      "repo": "Mythus-Z/Procedural-Dungeon-Generation-Roblox-",
+      "revision": "98b93a48f0702db78dd8501c76233508d7e4986d",
+      "lastChange": "2026-05-01",
+      "licence": "MIT",
+      "holder": "2025 Mythus-Z",
+      "state": "blocked",
+      "what": "dungeons",
+      "found": "A preview for selling: the functions are empty, the real part is left out."
+    },
+    {
+      "repo": "ahmicy/simplepath",
+      "revision": "f072cb39630c42ceb50fb993ef5862664a3234c7",
+      "lastChange": "2026-06-11",
+      "licence": "MIT",
+      "holder": "2023 grayzcale",
+      "state": "idea",
+      "what": "walking a path, stuck detection",
+      "found": "Good handling of being stuck. Ours walks creatures with the same service.",
+      "here": [
+        "npc/stalker",
+        "npc/foes"
+      ]
+    },
+    {
+      "repo": "birds3345/BehaviorTree",
+      "revision": "59570ef473dff7dbd55d19e74b8443fca162e3a5",
+      "lastChange": "2026-07-01",
+      "licence": "MIT",
+      "holder": "2026 birds3345",
+      "state": "idea",
+      "what": "behaviour of creatures",
+      "found": "Small and without tests. What decides here is core/state.",
+      "here": [
+        "core/state"
+      ]
+    },
+    {
+      "repo": "littensy/ripple",
+      "revision": "c33bb8bade786f0e772521bcfe2f56dfbbb548b6",
+      "lastChange": "2026-03-19",
+      "licence": "MIT",
+      "holder": "2025 littensy",
+      "state": "idea",
+      "what": "springs and tweens for interfaces",
+      "found": "For interfaces made with react, ours are not.",
+      "here": [
+        "ui/style"
+      ]
+    },
+    {
+      "repo": "Sleitnick/RbxCameraShaker",
+      "revision": "15412099389d746af13a2a661ec1196f980d726b",
+      "lastChange": "2019-12-15",
+      "licence": "MIT",
+      "holder": "2019 Stephen Leitnick",
+      "state": "idea",
+      "what": "camera shake",
+      "found": "From 2019. fx/feel shakes already and respects reduced motion.",
+      "here": [
+        "fx/feel"
+      ]
+    },
+    {
+      "repo": "boatbomber/WindShake",
+      "revision": "c2161ba08c1974fbb7716cb83b643097ba72f896",
+      "lastChange": "2025-02-24",
+      "licence": "MIT",
+      "holder": "2021 boatbomber",
+      "state": "idea",
+      "what": "leaves in the wind",
+      "found": "Moves tagged parts by distance. Worth a look when nature stands still, our models are joined and have no single leaves."
+    },
+    {
+      "repo": "centau/vide",
+      "revision": "62d6750b2eb59a9e96c9b2be70fe9059656b123a",
+      "lastChange": "2026-10-26",
+      "licence": "MIT",
+      "holder": "2022 centau",
+      "state": "idea",
+      "what": "reactive interfaces",
+      "found": "Another way to write interfaces beside ui/dock.",
+      "here": [
+        "ui/dock"
+      ]
+    },
+    {
+      "repo": "littensy/charm",
+      "revision": "af4eb5262d640cf89c56217ab7feb403e939cbd2",
+      "lastChange": "2026-09-30",
+      "licence": "MIT",
+      "holder": "2024-present Littensy",
+      "state": "idea",
+      "what": "state in atoms",
+      "found": "No gap that it closes.",
+      "here": [
+        "core/signal"
+      ]
+    },
+    {
+      "repo": "red-blox/zap",
+      "revision": "a4b0bda471cba7967e88b0bfedc87a1461861cc0",
+      "lastChange": "2027-01-01",
+      "licence": "MIT",
+      "holder": "2023 The Redblox Authors",
+      "state": "blocked",
+      "what": "packed network messages",
+      "found": "A generator in Rust that would have to run in every build. No message here is big enough for it to pay.",
+      "here": [
+        "core/net"
+      ]
+    },
+    {
+      "repo": "osyrisrblx/t",
+      "revision": "1dbfccc182d5870cca5266dd6f3d81618f69fc29",
+      "lastChange": "2025-03-11",
+      "licence": "MIT",
+      "holder": "2018 Osyris",
+      "state": "idea",
+      "what": "checking values at run time",
+      "found": "core/net checks by schema.",
+      "here": [
+        "core/net"
+      ]
+    },
+    {
+      "repo": "evaera/roblox-lua-promise",
+      "revision": "031d429c82ee458a849e79fa523523bd349d7695",
+      "lastChange": "2023-10-15",
+      "licence": "MIT",
+      "holder": "2019 Eryn L. K.",
+      "state": "idea",
+      "what": "promises",
+      "found": "No gap that it closes."
+    },
+    {
+      "repo": "awesome-roblox/awesome-roblox",
+      "revision": "54bac400b9d248a9611da3db20e3e356c4aa95b2",
+      "lastChange": "2026-12-31",
+      "licence": "CC0-1.0",
+      "state": "idea",
+      "what": "a list of projects",
+      "found": "Only a list, for the next look around."
+    },
+    {
+      "repo": "seaofvoices/awesome-luau",
+      "revision": "0c738a24886c784eeaf73aa1b6275266febe7699",
+      "lastChange": "2025-12-16",
+      "licence": "none found",
+      "state": "blocked",
+      "what": "a list of projects",
+      "found": "Only a list, and nothing says that it may be used."
+    },
+    {
+      "repo": "zblox164/PlacementService",
+      "revision": "7e414eb8fa406eb2376a01d478236e206c733a5f",
+      "lastChange": "2025-05-12",
+      "licence": "Apache-2.0",
+      "state": "idea",
+      "what": "placing furniture on a grid",
+      "found": "Places on the device. What the server has to check (whose plot, is there room) is left to the reader, and that is the hard half."
+    },
+    {
+      "repo": "aku-e/RagdollClass",
+      "revision": "0977de1e448d89c7a0ccf3149dd2a9ac571a05c6",
+      "lastChange": "2022-02-05",
+      "licence": "WTFPL",
+      "holder": "2022 guidable",
+      "state": "idea",
+      "what": "ragdolls",
+      "found": "From 2022, for old joints."
+    },
+    {
+      "repo": "DeOffMark/ProceduralGenerations",
+      "revision": "1eb296f1e476354121bcdae98a8445a30f052f48",
+      "lastChange": "2022-11-14",
+      "licence": "none found",
+      "state": "blocked",
+      "what": "worlds from noise",
+      "found": "No licence and no source, two place files that cannot be read."
+    },
+    {
+      "repo": "dig1t/roblox-modules",
+      "revision": "4848da15cb37e331bd554ae59ec0c26c95233f2d",
+      "lastChange": "2026-12-08",
+      "licence": "Apache-2.0",
+      "state": "idea",
+      "what": "many small helpers",
+      "found": "Own save and purchases, clashes like ProfileStore.",
+      "here": [
+        "core/save",
+        "economy/shop"
+      ]
+    },
+    {
+      "repo": "Ukendio/jecs",
+      "revision": "6a5ef656fba19395d4538e9b76b59942b10a1105",
+      "lastChange": "2026-12-04",
+      "licence": "MIT",
+      "holder": "2024 jecs authors",
+      "state": "idea",
+      "what": "entities and components, very fast",
+      "found": "Would change how every part here is written."
+    },
+    {
+      "repo": "matter-ecs/matter",
+      "revision": "f31981ba5dbc481f637c08e9fa3765419d566501",
+      "lastChange": "2024-11-24",
+      "licence": "MIT",
+      "holder": "2021 Eryn L. K.",
+      "state": "idea",
+      "what": "entities and components",
+      "found": "Like jecs: it would change how every part here is written."
+    },
+    {
+      "repo": "1Axen/blink",
+      "revision": "86b04ef50101fea622f7b701eaf936924040e5cd",
+      "lastChange": "2026-09-19",
+      "licence": "MIT",
+      "holder": "2024 Axen",
+      "state": "blocked",
+      "what": "packed network messages",
+      "found": "Ships binaries nobody here has read.",
+      "here": [
+        "core/net"
+      ]
+    },
+    {
+      "repo": "ffrostfall/ByteNet",
+      "revision": "fbdb156b6dafdd9ba58741ded20610215de3a39e",
+      "lastChange": "2025-08-01",
+      "licence": "MIT",
+      "holder": "2025 ffrostfall",
+      "state": "idea",
+      "what": "packed network messages",
+      "found": "No gap that it closes.",
+      "here": [
+        "core/net"
+      ]
+    },
+    {
+      "repo": "Swordphin/raycastHitboxRbxl",
+      "revision": "ed076f39a30bf83a77f799fcc95987bac7b1dfeb",
+      "lastChange": "2021-09-21",
+      "licence": "MIT",
+      "holder": "2019 Swordphin123",
+      "state": "idea",
+      "what": "hits of swords along their way",
+      "found": "Good idea: the blade is followed, not a box. Runs where it is told, so the server would have to ask again.",
+      "here": [
+        "npc/foes"
+      ]
+    },
+    {
+      "repo": "evaera/Cmdr",
+      "revision": "ba4f0ffed0c3a0c90932f8e541cd362160bffd81",
+      "lastChange": "2026-10-10",
+      "licence": "MIT",
+      "holder": "2018 Eryn L. K.",
+      "state": "blocked",
+      "what": "console for admins",
+      "found": "Runs commands and teleports. Nothing like it belongs in a game of a customer."
+    }
+  ]
+}

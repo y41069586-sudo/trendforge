@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
  * Every Luau side returns a table with optional `Init(self, config, ctx)` and
  * `Start(self)`; the runtime boot calls them in dependency order.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { SystemId } from "./spec.ts";
@@ -117,6 +117,30 @@ export const LIBRARY_DIR = fileURLToPath(
   new URL("../library/", import.meta.url),
 );
 
+/** A manifest is read again only when its file changed: nobody waits for thousands. */
+const read = new Map<string, { stamp: string; manifest: SystemManifest }>();
+function manifestOf(path: string, expected: string): SystemManifest {
+  const { mtimeMs, size } = statSync(path);
+  const stamp = `${mtimeMs} ${size}`;
+  const old = read.get(path);
+  if (old?.stamp === stamp) return old.manifest;
+  const manifest = SystemManifest.parse(JSON.parse(readFileSync(path, "utf8")));
+  if (manifest.id !== expected)
+    throw new Error(
+      `${path}: id "${manifest.id}" passt nicht zum Ordner "${expected}"`,
+    );
+  read.set(path, { stamp, manifest: frozen(manifest) });
+  return manifest;
+}
+/** Everybody gets the same one, so nobody may write into it. */
+function frozen<T>(value: T): T {
+  if (value && typeof value === "object") {
+    Object.values(value).forEach(frozen);
+    Object.freeze(value);
+  }
+  return value;
+}
+
 export function loadLibrary(root = LIBRARY_DIR): Map<string, LibrarySystem> {
   const systems = new Map<string, LibrarySystem>();
   for (const category of readdirSync(root, { withFileTypes: true })) {
@@ -126,21 +150,16 @@ export function loadLibrary(root = LIBRARY_DIR): Map<string, LibrarySystem> {
     })) {
       if (!entry.isDirectory()) continue;
       const dir = join(root, category.name, entry.name);
-      const manifestPath = join(dir, "system.json");
-      if (!existsSync(manifestPath)) continue;
-      const manifest = SystemManifest.parse(
-        JSON.parse(readFileSync(manifestPath, "utf8")),
+      const there = new Set(readdirSync(dir));
+      if (!there.has("system.json")) continue;
+      const manifest = manifestOf(
+        join(dir, "system.json"),
+        `${category.name}/${entry.name}`,
       );
-      const expected = `${category.name}/${entry.name}`;
-      if (manifest.id !== expected) {
-        throw new Error(
-          `${manifestPath}: id "${manifest.id}" passt nicht zum Ordner "${expected}"`,
-        );
-      }
       const sides = {
-        server: existsSync(join(dir, "server.luau")),
-        client: existsSync(join(dir, "client.luau")),
-        shared: existsSync(join(dir, "shared.luau")),
+        server: there.has("server.luau"),
+        client: there.has("client.luau"),
+        shared: there.has("shared.luau"),
       };
       if (!sides.server && !sides.client && !sides.shared) {
         throw new Error(
@@ -294,3 +313,33 @@ export function resolveOrder(
 
 /** RISEBRICK_LIBRARY=off hides the building blocks from the developer. Only for measuring what they are worth. */
 export const withoutLibrary = () => process.env.RISEBRICK_LIBRARY === "off";
+
+// Inspect only installed library modules. Never resolve a model-supplied path.
+export function runtimeApi(system: LibrarySystem) {
+  const api: Partial<
+    Record<"server" | "client", { methods: string[]; signals: string[] }>
+  > & { shared?: string[] } = {};
+  if (system.sides.shared)
+    api.shared = Array.from(
+      readFileSync(join(system.dir, "shared.luau"), "utf8").matchAll(
+        /^function \w+\.([A-Za-z]\w*\(.*)$/gm,
+      ),
+      (m) => m[1].trim(),
+    );
+  for (const side of ["server", "client"] as const) {
+    if (!system.sides[side]) continue;
+    const source = readFileSync(join(system.dir, side + ".luau"), "utf8");
+    const methods = Array.from(
+      source.matchAll(/^function \w+:((?!Init\(|Start\()[A-Za-z]\w*\(.*)$/gm),
+      (m) => m[1].trim(),
+    );
+    const signals = Array.from(
+      source.matchAll(
+        /^\s*(\w+\.[A-Z]\w*(?:, \w+\.[A-Z]\w*)*)\s*=\s*(?:ctx\.shared\["core\/signal"\]|signal)\.new\(/gm,
+      ),
+      (m) => m[1].split(", ").map((s) => s.split(".")[1]),
+    ).flat();
+    api[side] = { methods, signals };
+  }
+  return api;
+}

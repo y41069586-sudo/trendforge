@@ -321,6 +321,16 @@ export type Book = {
   /** Decisions, observations, results, one line each. */
   log: Entry[];
   versions: Version[];
+  /**
+   * What the customer got and went on from: the first one and the last ones.
+   * They know this game, so nothing of it may vanish while something is added.
+   */
+  delivered?: {
+    version: number;
+    digest: string;
+    systems: string[];
+    scenarios: string[];
+  }[];
   /** The state of the files the last players, pictures and reviews were about. */
   seen: {
     played?: string;
@@ -351,6 +361,18 @@ const fresh = (request: string): Book => ({
   state: "working",
 });
 
+type Delivered = NonNullable<Book["delivered"]>;
+/** The first one stays for good, of the others the last three. */
+const handed = (before: Delivered = [], now: Delivered[number]): Delivered => {
+  if (before.at(-1)?.digest === now.digest) return before;
+  const all = [...before, now];
+  return all.length <= 4 ? all : [all[0], ...all.slice(-3)];
+};
+/** systems/core/save.json is core/save. */
+const named = (files: Iterable<[string, string]>, folder: string) =>
+  [...files].flatMap(([p]) =>
+    p.startsWith(folder + "/") ? [p.slice(folder.length + 1, -5)] : [],
+  );
 const Packed = z.object({
   format: z.literal(1),
   files: z.array(z.tuple([z.string().refine(isFile), z.string()])).min(1),
@@ -425,6 +447,16 @@ export class Project {
       wishes: again ? kept.wishes : [...kept.wishes, wish].slice(-20),
       ...(kept.customer && !again
         ? { customer: wished(kept.customer, wish) }
+        : {}),
+      ...(best && kept.versions.length
+        ? {
+            delivered: handed(kept.delivered, {
+              version: kept.versions[0].n,
+              digest: digestOf(new Map(best)),
+              systems: named(best, "systems"),
+              scenarios: named(best, "scenarios"),
+            }),
+          }
         : {}),
       acceptance: undefined,
       learnedAt: undefined,

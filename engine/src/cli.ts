@@ -20,12 +20,17 @@ import {
   typeGate,
   type GateResult,
 } from "./gates.ts";
+import { unvetted } from "./outside.ts";
 import { openEyes } from "./eyes.ts";
 import { playerView } from "./player-view.ts";
 import { parseSpec } from "./spec.ts";
 
 const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
+const papers = (): GateResult => {
+  const wrong = unvetted();
+  return { gate: "papers", ok: !wrong.length, findings: wrong };
+};
 function report(gates: GateResult[]): boolean {
   let ok = true;
   for (const gate of gates) {
@@ -42,6 +47,7 @@ async function main(argv: string[]): Promise<number> {
     const tests = libraryTestGate(specPath);
     const ok = report([
       libraryLintGate(),
+      papers(),
       ...(process.env.RISEBRICK_TYPES
         ? [typeGate(ENGINE_DIR, "library", "runtime")]
         : []),

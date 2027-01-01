@@ -1,3 +1,4 @@
+import { licencesFor } from "./outside.ts";
 import { timeout } from "./deadline.ts";
 import { fileURLToPath } from "node:url";
 /**
@@ -243,6 +244,10 @@ export function writeProject(
     if (custom.config) configs[id] = custom.config;
     fullOrder.push(id);
   }
+
+  // Rojo makes a StringValue of it: the licence of foreign work goes where the work goes.
+  const licences = licencesFor(order, library);
+  if (licences) writeFileSync(join(src, "shared", "Licences.txt"), licences);
 
   writeFileSync(join(projectDir, ".risebrick"), "generated");
   const config = {

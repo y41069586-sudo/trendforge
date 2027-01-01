@@ -19,6 +19,7 @@
     "key": "node scripts/key.ts",
     "audit": "node scripts/audit.ts",
     "routes": "node scripts/routes.ts",
+    "capabilities": "node scripts/capabilities.ts",
     "concepts": "node scripts/concepts.ts",
     "server-check": "node src/cloud.ts",
     "benchmark": "node src/benchmark.ts",

@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import { loadLibrary } from "./library.ts";
 const dump = readFileSync(
   new URL("../roblox.yml", import.meta.url),
   "utf8",
@@ -75,22 +74,6 @@ export function lookupApi(type: string, member?: string) {
     name = row.match(/superclass: (\w+)/)?.[1] ?? "";
   }
   return null;
-}
-export function searchLibrary(query: string) {
-  const terms = query
-    .toLowerCase()
-    .split(/[^\p{L}\d]+/u)
-    .filter((w) => w.length > 2);
-  return [...loadLibrary().values()]
-    .map(({ id, summary }) => ({
-      id,
-      summary,
-      score: terms.filter((t) => (id + " " + summary).toLowerCase().includes(t))
-        .length,
-    }))
-    .sort((a, b) => b.score - a.score)
-    .filter((row) => row.score > 0)
-    .slice(0, 8);
 }
 const docs = [
   [

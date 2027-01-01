@@ -25,7 +25,8 @@ import { canSee } from "./eyes.ts";
 import { advocate } from "./acceptance.ts";
 import { lookAt, viewPart } from "./imagine.ts";
 import { how as craft } from "./invent.ts";
-import { loadLibrary, withoutLibrary } from "./library.ts";
+import { listed, planFor, shelfOf, showing, tellPlan } from "./capabilities.ts";
+import { withoutLibrary } from "./library.ts";
 import {
   Rejected,
   sizeOf,
@@ -62,7 +63,6 @@ const ours = craft.filter(
       r,
     ),
 );
-const first = (s: string) => s.split(/(?<=\.) /)[0];
 /** The same for every game, so the service keeps it between requests. */
 export const system = () =>
   [
@@ -109,9 +109,24 @@ A wish can be bigger than what was agreed. Then build it in milestones, and each
     withoutLibrary()
       ? "There is no library in this build. Everything is written by you."
       : `THE LIBRARY
-${[...loadLibrary()].map(([id, s]) => `- ${id}: ${first(s.summary)}`).join("\n")}
-search_library with an id gives settings and methods, read_library the source.`,
+${listed()}
+search_library finds parts for what you need, with an id it gives settings and methods, read_library the source.`,
   ].join("\n\n");
+
+/**
+ * What is ready for each wish of theirs, looked up on this machine. It changes
+ * with every order, so it stands in the conversation and not in the rules.
+ */
+function ready(project: Project) {
+  const { customer } = project.book;
+  if (!customer?.items.length || withoutLibrary() || showing() === "list")
+    return {};
+  const shelf = shelfOf({ files: project.files });
+  const there = [...project.files.keys()].flatMap(
+    (p) => /^systems\/(.+)\.json$/.exec(p)?.slice(1) ?? [],
+  );
+  return { ready: tellPlan(shelf, planFor(shelf, customer, there), there) };
+}
 
 /** Share of the room of a conversation after which it is wound up, and replaced. */
 const room = { warn: 0.7, end: 0.85 };
@@ -365,6 +380,7 @@ export async function develop(o: {
               }
             : {}),
           project: brief(project),
+          ...ready(project),
           ...(last ? { lastWords: last } : {}),
           agreed: `This order may cost $${meter.agreedUsd} for everything, reviews and pictures included. ${Math.round(meter.left() * 100)} percent of it is left.`,
           ...(book.research ? { research: book.research } : {}),

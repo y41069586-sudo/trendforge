@@ -18,10 +18,9 @@ import {
 } from "./abilities.ts";
 import { writeProject } from "./build.ts";
 import { runGates } from "./gates.ts";
-import { loadLibrary } from "./library.ts";
+import { loadLibrary, runtimeApi } from "./library.ts";
 import { cues, cuesOf } from "./sounds.ts";
 import { parseSpec, type GameSpec } from "./spec.ts";
-import { runtimeApi } from "./tools.ts";
 import { workspaceFor } from "./world.ts";
 import { compileWorld, grammar, readBrief } from "./world-plan.ts";
 

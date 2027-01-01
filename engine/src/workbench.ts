@@ -53,7 +53,8 @@ import {
   type Walked,
 } from "./journey.ts";
 import { knowhow, shelves } from "./knowhow.ts";
-import { loadLibrary, withoutLibrary } from "./library.ts";
+import { find, shelfOf } from "./capabilities.ts";
+import { loadLibrary, runtimeApi, withoutLibrary } from "./library.ts";
 import type { Message, Seen } from "./llm.ts";
 import type { Overlooked } from "./overlooked.ts";
 import { paint, strip } from "./paint.ts";
@@ -72,10 +73,9 @@ import {
 import { isFilm, type Review } from "./judging.ts";
 import { helps, meet } from "./learned.ts";
 import { askManual, readPage, saysAbout, usedIn } from "./manual.ts";
-import { lookupApi, searchLibrary } from "./reference.ts";
+import { lookupApi } from "./reference.ts";
 import { CustomModule, GameSpec, modelsOf, Scenario } from "./spec.ts";
 import { reviewVisits } from "./stranger.ts";
-import { runtimeApi } from "./tools.ts";
 import { cases, troubled, type Case } from "./trouble.ts";
 import { tellVision } from "./vision.ts";
 import { wiring } from "./wiring.ts";
@@ -419,7 +419,7 @@ const definitions = {
     }),
   ],
   search_library: [
-    "Finds ready systems and learned abilities. An exact id gives settings, methods, signals and dependencies.",
+    "Finds ready systems, learned abilities and your own modules by what you need, in German or English. Several small needs in one call, divided by ; find more than one long sentence. sure none: nothing is made for it, write it. Names only: an exact id gives settings, methods, signals and dependencies, and dependencies named in brings come along by themselves. What the customer excluded is left out.",
     only({ query: z.string().min(2).max(240) }),
   ],
   read_library: [
@@ -1135,6 +1135,10 @@ export function workbench(
       ...(book.criteria.length && !book.criteria.some((c) => c.from)
         ? ["No criterion says what the customer asked for (from)"]
         : []),
+      ...vanished(project).map(
+        (x) =>
+          `The customer has a game with ${x} in it, now it is gone. Bring it back, or note the decision with its name in it`,
+      ),
       ...(book.seen.refused === digest
         ? ["Nothing was changed since the reviewer said not yet"]
         : []),
@@ -1959,18 +1963,31 @@ return S
           24_000,
         );
       }
-      const words = query
-        .toLowerCase()
-        .split(/\W+/)
-        .filter((w) => w.length > 2);
-      return told({
-        systems: searchLibrary(query),
-        abilities: loadAbilities()
-          .filter((a) =>
-            words.some((w) => `${a.id} ${a.say}`.toLowerCase().includes(w)),
-          )
-          .map((a) => ({ id: "ability/" + a.id, does: a.say })),
+      // Each need on its own: a word that is everywhere hides the rare one else.
+      const v = book.customer;
+      const without = (v?.items ?? [])
+        .filter((i) => i.force === "never")
+        .map((i) => i.what);
+      const shelf = shelfOf({ files: project.files });
+      const there = [...project.files.keys()].flatMap((p) => {
+        const m = /^systems\/(.+)\.json$/.exec(p);
+        return m ? [m[1]] : [];
       });
+      const needs = query.split(/\s*;\s*/).filter((n) => n.length > 1);
+      return told(
+        needs.slice(0, 8).map((need) => {
+          const { hits, sure } = find(shelf, need, {
+            without,
+            there,
+            most: needs.length > 1 ? 3 : 5,
+          });
+          return {
+            ...(needs.length > 1 ? { need } : {}),
+            sure,
+            found: hits.map(({ score: _, ...h }) => h),
+          };
+        }),
+      );
     },
     read_library: ({ id, side }) => {
       if (withoutLibrary()) throw Error("There is no library in this build");
@@ -2301,6 +2318,21 @@ export const shown = ({ text, pictures = [], opens }: Result): Shown =>
         ]
       : text;
 
+/** What the customer already had and nobody decided to take away. */
+export function vanished({ files, book }: Project): string[] {
+  const had = book.delivered?.at(-1);
+  if (!had) return [];
+  const said = book.log
+    .filter((l) => l.kind === "decision")
+    .map((l) => l.text)
+    .join("\n");
+  return [
+    ...had.systems.map((s) => ["systems/", s]),
+    ...had.scenarios.map((s) => ["scenarios/", s]),
+  ]
+    .filter(([at, s]) => !files.has(`${at}${s}.json`) && !said.includes(s))
+    .map(([at, s]) => at + s);
+}
 /** Everything somebody needs who opens this project for the first time. */
 export function brief(project: Project) {
   const { book } = project;
@@ -2374,6 +2406,15 @@ export function brief(project: Project) {
       .slice(-8)
       .map((v) => `${v.n}: ${v.green ? "passes" : "fails"}, ${v.why}`),
     best: project.best?.n ?? "none passes yet",
+    ...(book.delivered?.length
+      ? {
+          customerHas: {
+            first: book.delivered[0].version,
+            last: book.delivered.at(-1)!.version,
+            note: "They played this one and went on from it. Change only what their new wish touches. Its systems and scenarios stay, unless you decide against one and note why.",
+          },
+        }
+      : {}),
     decisions: book.log
       .filter((l) => l.kind === "decision" || l.kind === "question")
       .slice(-40)
