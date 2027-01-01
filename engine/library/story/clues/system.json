@@ -1,0 +1,311 @@
+{
+  "id": "story/clues",
+  "title": "Clues, notes and a book that keeps them",
+  "summary": "Things to find and read: notes, pictures, footprints, recordings, evidence. A found one goes into a book with pages, for everybody in the group or for each alone. Hidden ones only show under a scanner or lamp that beeps faster the closer it is. Cases ask what it all means: who did it, which code, which monster, and only whoever has enough clues can answer, wrong answers cost. Server :Find(player, key), :Has(player, key), :Open(player, case), :Scan(player, on), :Hide(key) until the game shows it, :Place(key, spot) for another hiding place each round, :Reset(), signals Found(player, key, found, total), Solved(player, case), Wrong(player, case, answer), All(player). Counts Clues.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "core/signal",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "ui/shelf",
+    "ui/style",
+    "ui/toolbar",
+    "world/triggers"
+  ],
+  "config": {
+    "clues": {
+      "type": "list",
+      "maxItems": 80,
+      "default": [],
+      "description": "What can be found",
+      "items": {
+        "type": "object",
+        "description": "One clue",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Title of its page"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "What one reads"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "scroll",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#e8dcb8",
+            "description": "Its colour"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 300,
+            "default": "",
+            "description": "Where it is, more spots with spaces between and each server takes one of them, empty when the game gives it"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models, empty for a sheet of paper"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "hidden": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only the scanner shows it"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "Look",
+            "description": "Button"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for finding it",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "What the clues are good for",
+      "items": {
+        "type": "object",
+        "description": "One case",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "The question"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Spot where it is answered, empty when the game asks"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "Solve",
+            "description": "Button there"
+          },
+          "need": {
+            "type": "integer",
+            "min": 0,
+            "max": 80,
+            "default": 1,
+            "description": "Clues one must have"
+          },
+          "needs": {
+            "type": "string",
+            "maxLength": 300,
+            "default": "",
+            "description": "Keys of clues one must have, with spaces between"
+          },
+          "options": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Answers to choose from, empty for a typed one",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "description": "Answer"
+            }
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "The right one"
+          },
+          "wait": {
+            "type": "number",
+            "min": 0,
+            "max": 600,
+            "default": 10,
+            "description": "Seconds after a wrong one"
+          },
+          "right": {
+            "type": "string",
+            "maxLength": 120,
+            "default": "That is it!",
+            "description": "Words when it is right"
+          },
+          "wrong": {
+            "type": "string",
+            "maxLength": 120,
+            "default": "That does not fit.",
+            "description": "Words when it is wrong"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shared": {
+      "type": "boolean",
+      "default": false,
+      "description": "What one finds, everybody has"
+    },
+    "keeps": {
+      "type": "boolean",
+      "default": true,
+      "description": "The book stays when somebody comes back another day"
+    },
+    "scanner": {
+      "type": "boolean",
+      "default": false,
+      "description": "Everybody has the scanner"
+    },
+    "scan": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Scanner",
+      "description": "Its button"
+    },
+    "reach": {
+      "type": "number",
+      "min": 5,
+      "max": 300,
+      "default": 45,
+      "description": "Studs it reaches"
+    },
+    "light": {
+      "type": "color",
+      "default": "#7fe0f0",
+      "description": "Colour of what it shows"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Notes",
+      "description": "Name of the book"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "glass",
+      "description": "Picture of ui/icon"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 32,
+      "description": "Place of its button"
+    },
+    "read": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Read",
+      "description": "Button"
+    },
+    "close": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Close",
+      "description": "Button"
+    },
+    "missing": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "You need %d more clues.",
+      "description": "When clues are missing, %d is how many"
+    },
+    "count": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Clue %d of %d",
+      "description": "Line after finding one"
+    }
+  }
+}

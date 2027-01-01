@@ -1051,6 +1051,20 @@ local function open(path: string, keeps: boolean?)
 		tags[name] = tags[name] or { list = {}, added = signal() }
 		return tags[name]
 	end
+	service("CaptureService", {
+		CaptureScreenshot = function(_, ready)
+			world.pictures = (world.pictures or 0) + 1
+			ready("rbxtemp://" .. world.pictures)
+		end,
+		PromptSaveCapturesToGallery = function(_, list, done)
+			local kept = {}
+			for _, id in list do
+				kept[id] = true
+			end
+			done(kept)
+		end,
+		PromptShareCapture = function() end,
+	})
 	service("CollectionService", {
 		GetTagged = function(_, name)
 			local list = {}

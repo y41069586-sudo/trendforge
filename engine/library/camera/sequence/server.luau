@@ -102,6 +102,11 @@ function System:Start()
 	end
 end
 
+--- How many seconds each cutscene takes, by name.
+function System:Lengths(): { [string]: number }
+	return table.clone(duration)
+end
+
 --- Plays a cutscene for one player or for everyone ("all").
 function System:PlayFor(target: Player | "all", name: string): boolean
 	if not known[name] then

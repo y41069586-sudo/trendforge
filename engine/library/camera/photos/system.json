@@ -1,0 +1,239 @@
+{
+  "id": "camera/photos",
+  "title": "Photos, photo tasks and replays",
+  "summary": "A camera to hold up: zoom, free camera around oneself, looks of colour, the game without its buttons, a real picture that can be kept or shared with the tools of Roblox. What is in the picture counts: animals, places, friends, clues, ghosts, each with stars for size and middle, kept in an album with prizes, for photo safaris and proof. And replays: the last seconds of players and things again, slower, from another side, for goals, finishes, falls and last beats. Server :Subject(key, model) makes something a subject of config.subjects, :Replay(player or list or \"all\", {seconds, speed, focus = player or model, side}), :Watch(model) remembers also a ball or a car, :Stars(player, key), signals Shot(player, keys with stars), Snapped(player, key, stars, first).",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "core/signal",
+    "economy/prizes",
+    "ui/shelf",
+    "ui/style",
+    "ui/toolbar"
+  ],
+  "config": {
+    "camera": {
+      "type": "boolean",
+      "default": true,
+      "description": "Players have the camera"
+    },
+    "word": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Camera",
+      "description": "Button"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 30,
+      "description": "Place of its button"
+    },
+    "subjects": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "What counts in a picture",
+      "items": {
+        "type": "object",
+        "description": "One subject",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "Hint while it is missing"
+          },
+          "color": {
+            "type": "color",
+            "default": "#5aa9e0",
+            "description": "Colour in the album"
+          },
+          "models": {
+            "type": "string",
+            "maxLength": 300,
+            "default": "",
+            "description": "It is everywhere where the game puts these models or spots, names with spaces between"
+          },
+          "size": {
+            "type": "number",
+            "min": 0.5,
+            "max": 300,
+            "default": 6,
+            "description": "How big it is, studs"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for the first picture",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "best": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for the first with three stars",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "range": {
+      "type": "number",
+      "min": 5,
+      "max": 1000,
+      "default": 90,
+      "description": "Studs at most to a subject"
+    },
+    "free": {
+      "type": "number",
+      "min": 0,
+      "max": 200,
+      "default": 25,
+      "description": "Studs the free camera gets away, 0 for none"
+    },
+    "zoom": {
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "default": 4,
+      "description": "How much it zooms"
+    },
+    "looks": {
+      "type": "boolean",
+      "default": true,
+      "description": "Looks of colour"
+    },
+    "remember": {
+      "type": "number",
+      "min": 0,
+      "max": 30,
+      "default": 8,
+      "description": "Seconds that are remembered for replays, 0 for none"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Album",
+      "description": "Name of the album"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "photo",
+      "description": "Picture of ui/icon"
+    },
+    "snap": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Photo",
+      "description": "Button"
+    },
+    "keep": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Keep",
+      "description": "Button"
+    },
+    "share": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Share",
+      "description": "Button"
+    },
+    "close": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Done",
+      "description": "Button"
+    },
+    "look": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Colours",
+      "description": "Button"
+    },
+    "fly": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Free",
+      "description": "Button"
+    },
+    "missing": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Not yet",
+      "description": "In the album for what is missing"
+    },
+    "again": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Replay",
+      "description": "Words during a replay"
+    }
+  }
+}

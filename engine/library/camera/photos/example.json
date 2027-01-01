@@ -1,0 +1,24 @@
+{
+  "config": {
+    "subjects": [
+      {
+        "key": "bear",
+        "name": "Bear",
+        "models": "PhotoBear",
+        "size": 5,
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 15
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "PhotoBear": [
+      -30,
+      58
+    ]
+  }
+}

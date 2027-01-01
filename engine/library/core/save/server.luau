@@ -192,4 +192,64 @@ function System:Ranks(count: number): {any}?
 	return if ok then rows else nil
 end
 
+-- What belongs to several players at once, like a club. It has its own store, so a
+-- lost lease of one of them never touches it. Nobody who plays is named in it.
+local together: { [string]: any } = {}
+local function shared(): GlobalDataStore
+	return game:GetService("DataStoreService"):GetDataStore("RisebrickShared")
+end
+--- Changes one shared record in one go, even when several servers want to. fn(draft) gets a copy of what
+--- is there, {} at first, and returns false to leave it. Yields. Returns the new record, nil when refused or the store failed.
+function System:Shared(key: string, fn: (any) -> any): any
+	assert(#key > 0 and #key <= 40, "a key of 1 to 40 letters")
+	local function change(old: any): any
+		local draft = rules.copy(old or {})
+		if fn(draft) == false then
+			return nil
+		end
+		return rules.copy(draft)
+	end
+	if preview then
+		local new = change(together[key])
+		together[key] = new or together[key]
+		return if new then rules.copy(new) else nil
+	end
+	local ok, row = pcall(function()
+		return shared():UpdateAsync("s:" .. key, change)
+	end)
+	if not ok then
+		warn("[core/save] shared record not written: " .. tostring(row))
+	end
+	return if ok and row then rules.copy(row) else nil
+end
+--- Reads a shared record, {} when there is none, nil when the store failed. Yields.
+function System:Look(key: string): any
+	if preview then
+		return rules.copy(together[key] or {})
+	end
+	local ok, row = pcall(function()
+		return shared():GetAsync("s:" .. key)
+	end)
+	return if ok then rules.copy(row or {}) else nil
+end
+--- Puts a shared record on a list of the best, by a whole number.
+function System:Rank(list: string, key: string, score: number): boolean
+	if preview or score < 0 or score % 1 ~= 0 then
+		return false
+	end
+	return (pcall(function()
+		game:GetService("DataStoreService"):GetOrderedDataStore("RisebrickTop_" .. list):SetAsync(key, score)
+	end))
+end
+--- The best of such a list as {key, value}, nil when there is none.
+function System:Top(list: string, count: number): { any }?
+	if preview then
+		return nil
+	end
+	local ok, rows = pcall(function()
+		return game:GetService("DataStoreService"):GetOrderedDataStore("RisebrickTop_" .. list):GetSortedAsync(false, count):GetCurrentPage()
+	end)
+	return if ok then rows else nil
+end
+
 return System

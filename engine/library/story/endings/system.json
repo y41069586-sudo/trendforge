@@ -1,0 +1,272 @@
+{
+  "id": "story/endings",
+  "title": "Several endings",
+  "summary": "What players did decides how it ends. The game remembers facts with numbers: whom they helped, what they took, how often they were caught, how long they needed. At the end the first ending whose conditions fit comes, with its own title, words, scene and prizes, and is kept in a collection that gives an honest hint for the others. Choices can stand at places or come as a question, alone or as a vote of all. Facts count by themselves from the counters of economy/rewards, others come from the code. Server :Note(player or list or \"all\", fact, amount), :Set(who, fact, number), :Fact(player, fact), :Ask(who, choice key), :Finish(player or list, ending key or nil) returns the key, :Which(player) looks without ending, :Reset(who), signals Noted(player, fact, number), Chose(player, choice, option), Ended(players, key). For single games, stories and rounds.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/save",
+    "core/signal",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "ui/shelf",
+    "world/triggers"
+  ],
+  "config": {
+    "endings": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "The endings, the first that fits comes, the last one needs no conditions",
+      "items": {
+        "type": "object",
+        "description": "One ending",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Its title"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "What happens, in some sentences"
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 100,
+            "default": "",
+            "description": "Hint while it is missing"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffcf4a",
+            "description": "Its colour"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "book",
+            "description": "Picture of ui/icon"
+          },
+          "when": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "All of this must be true",
+            "items": {
+              "type": "object",
+              "description": "One condition",
+              "fields": {
+                "fact": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "Name of the fact"
+                },
+                "least": {
+                  "type": "number",
+                  "min": -1000000000,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "At least"
+                },
+                "most": {
+                  "type": "number",
+                  "min": -1000000000,
+                  "max": 1000000000,
+                  "default": 1000000000,
+                  "description": "At most"
+                }
+              }
+            }
+          },
+          "scene": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Scene of camera/sequence that is shown first, empty for none"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for the first time",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "choices": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Decisions",
+      "items": {
+        "type": "object",
+        "description": "One decision",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "The question"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Spot where it is asked, empty when the game asks"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "Decide",
+            "description": "Button there"
+          },
+          "again": {
+            "type": "boolean",
+            "default": false,
+            "description": "One can decide again"
+          },
+          "together": {
+            "type": "boolean",
+            "default": false,
+            "description": "At its spot all players of the server vote, not only who stands there"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 5,
+            "max": 120,
+            "default": 20,
+            "description": "Seconds for a vote of several"
+          },
+          "options": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "What one can choose",
+            "items": {
+              "type": "object",
+              "description": "One option",
+              "fields": {
+                "text": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Words"
+                },
+                "fact": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "default": "",
+                  "description": "Fact it adds to"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": -1000000,
+                  "max": 1000000,
+                  "default": 1,
+                  "description": "How much"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "end": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Spot where the story ends for whoever gets there, empty when the game ends it"
+    },
+    "endLabel": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Finish",
+      "description": "Button there"
+    },
+    "keeps": {
+      "type": "boolean",
+      "default": false,
+      "description": "Facts stay when somebody comes back another day"
+    },
+    "restart": {
+      "type": "boolean",
+      "default": true,
+      "description": "After an ending the facts begin anew"
+    },
+    "count": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "Ending %d of %d found",
+      "description": "Line on the card, %d are numbers"
+    },
+    "go": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Continue",
+      "description": "Button"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Endings",
+      "description": "Name of the collection"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "book",
+      "description": "Picture of ui/icon"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 31,
+      "description": "Place of its button"
+    },
+    "unknown": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "???",
+      "description": "Title of a missing one"
+    }
+  }
+}

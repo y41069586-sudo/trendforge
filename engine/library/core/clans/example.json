@@ -1,0 +1,12 @@
+{
+  "config": {
+    "counts": [
+      {
+        "stat": "Earned",
+        "each": 1
+      }
+    ],
+    "level": 60,
+    "save": 20
+  }
+}

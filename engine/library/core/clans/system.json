@@ -1,0 +1,308 @@
+{
+  "id": "core/clans",
+  "title": "Clubs that last",
+  "summary": "Clubs players found together and keep for weeks, on every server: a name, a colour, a tag over the heads, points everybody brings in, levels that make all members better, and a list of the best clubs. One is founded for coins with a name of two words of the game, so nobody can write something bad, and joined with a code, or by an invitation of a member who is here. Points come by themselves from the counters of economy/rewards or from the code. The leader can close it, hand it on, or send somebody away who is here. When a leader goes, the next member who comes leads. Nobody is named in the shared record. Server :Of(player) returns {id, name, tag, color, points, level, count, lead} or nil, :Give(player, points), :Same(a, b), :Join(player, code), :Leave(player), signals Founded(player, id), Joined(player, id), Gone(player, id), Level(id, level). Attribute Clan. Teams of one round are core/party.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/effects",
+    "core/kit",
+    "core/save",
+    "core/signal",
+    "economy/currency",
+    "economy/rewards",
+    "ui/card",
+    "ui/labels",
+    "ui/shelf"
+  ],
+  "config": {
+    "first": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [
+        "Brave",
+        "Golden",
+        "Silent",
+        "Lucky",
+        "Wild",
+        "Tiny",
+        "Royal",
+        "Stormy",
+        "Clever",
+        "Cosmic"
+      ],
+      "description": "First words of names",
+      "items": {
+        "type": "string",
+        "maxLength": 14,
+        "description": "Word"
+      }
+    },
+    "second": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [
+        "Foxes",
+        "Builders",
+        "Comets",
+        "Turtles",
+        "Ravens",
+        "Giants",
+        "Bakers",
+        "Pirates",
+        "Owls",
+        "Rockets"
+      ],
+      "description": "Second words of names",
+      "items": {
+        "type": "string",
+        "maxLength": 14,
+        "description": "Word"
+      }
+    },
+    "colors": {
+      "type": "list",
+      "maxItems": 16,
+      "default": [
+        "#5aa9e0",
+        "#d9534f",
+        "#58b368",
+        "#ffcf4a",
+        "#9b6bd6",
+        "#ef8b3a"
+      ],
+      "description": "Colours",
+      "items": {
+        "type": "color",
+        "default": "#5aa9e0",
+        "description": "Colour"
+      }
+    },
+    "price": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000000,
+      "default": 100,
+      "description": "Coins to found one"
+    },
+    "most": {
+      "type": "integer",
+      "min": 2,
+      "max": 200,
+      "default": 30,
+      "description": "Members at most"
+    },
+    "counts": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "What brings points by itself",
+      "items": {
+        "type": "object",
+        "description": "One counter",
+        "fields": {
+          "stat": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Counter of economy/rewards, like Earned, Wins, Minutes"
+          },
+          "each": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000,
+            "default": 1,
+            "description": "Points for each"
+          }
+        }
+      }
+    },
+    "level": {
+      "type": "integer",
+      "min": 1,
+      "max": 1000000000,
+      "default": 500,
+      "description": "Points for level two"
+    },
+    "growth": {
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "default": 1.6,
+      "description": "How much more each further level needs"
+    },
+    "levels": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 10,
+      "description": "Highest level"
+    },
+    "bonus": {
+      "type": "enum",
+      "values": [
+        "none",
+        "coins",
+        "luck",
+        "speed",
+        "damage",
+        "health"
+      ],
+      "default": "coins",
+      "description": "What a level makes better for its members"
+    },
+    "each": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.02,
+      "description": "How much with each level, 0.02 is a fiftieth"
+    },
+    "save": {
+      "type": "number",
+      "min": 20,
+      "max": 300,
+      "default": 60,
+      "description": "Seconds until points of a server are written down"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Club",
+      "description": "Name of the window"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "crown",
+      "description": "Picture of ui/icon"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 33,
+      "description": "Place of its button"
+    },
+    "found": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Found a club",
+      "description": "Button"
+    },
+    "other": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Other names",
+      "description": "Button"
+    },
+    "join": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Join with a code",
+      "description": "Button"
+    },
+    "code": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Code",
+      "description": "Words"
+    },
+    "invite": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Invite all here",
+      "description": "Button"
+    },
+    "invited": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "Join %s?",
+      "description": "Question, %s is the name"
+    },
+    "yes": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Join",
+      "description": "Button"
+    },
+    "no": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "No",
+      "description": "Button"
+    },
+    "leave": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Leave",
+      "description": "Button"
+    },
+    "kick": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Send away",
+      "description": "Button"
+    },
+    "crown": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Make leader",
+      "description": "Button"
+    },
+    "open": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Open it",
+      "description": "Button"
+    },
+    "shut": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Close it",
+      "description": "Button"
+    },
+    "members": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Members",
+      "description": "Words"
+    },
+    "points": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Points",
+      "description": "Words"
+    },
+    "levelWord": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Level",
+      "description": "Word"
+    },
+    "best": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "Best clubs",
+      "description": "Words"
+    },
+    "bad": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "This code does not open a club.",
+      "description": "When a code does not work"
+    },
+    "late": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "That did not work. Try again in a moment.",
+      "description": "When the store does not answer"
+    },
+    "up": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "Your club is level %d!",
+      "description": "When the club gets a level, %d is the level"
+    }
+  }
+}

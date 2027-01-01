@@ -1,0 +1,54 @@
+{
+  "config": {
+    "scanner": true,
+    "clues": [
+      {
+        "key": "note",
+        "title": "A torn note",
+        "text": "Meet me at the well. Come alone, and bring nothing that rings.",
+        "spot": "ClueA"
+      },
+      {
+        "key": "print",
+        "title": "A wet footprint",
+        "text": "Small, in a hurry, and barefoot.",
+        "spot": "ClueB",
+        "hidden": true
+      }
+    ],
+    "cases": [
+      {
+        "key": "who",
+        "question": "Who rang the bell?",
+        "spot": "CaseA",
+        "need": 2,
+        "options": [
+          "The baker",
+          "The child",
+          "The wind"
+        ],
+        "answer": "The child",
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "ClueA": [
+      -90,
+      26
+    ],
+    "ClueB": [
+      -80,
+      34
+    ],
+    "CaseA": [
+      -92,
+      42
+    ]
+  }
+}
