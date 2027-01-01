@@ -333,7 +333,7 @@ test("a refund takes back what is left and never more", () => {
   const a = customer("starter", { pay: false });
   paid(a, { id: "in_refund", total: 3000 });
   const back = (cents, disputed = "null") => Number(db.server(`select credits_returned('in_refund', ${cents}, ${disputed});`));
-  const id = order(a, 800);
+  const id = order(a, 1000);
   claim();
   close(id, open(id, usd(8)).call, usd(8));
   finish(id);
@@ -520,6 +520,158 @@ test("a new month starts with its own money, a build over the turn stays in the 
   // Counted over 30 days this would have been refused, although it is paid for.
   assert.equal(lose(a, 1000, 10), "ok");
   assert.equal(lose(a, 1000, 6), "user_limit");
+  sound();
+});
+
+/** What the page of a customer knows about credits they cannot use. */
+const fault = (user) => json(db.as(user, "select my_fault();"));
+const choose = (user, way) => db.as(user, `select choose_remedy('${way}');`);
+const pot = (all, each) => db.sql(`update credit_policy set fault_month_max_micro = ${usd(all)}, fault_user_max_micro = ${usd(each)};`);
+/** Ten dollars of credits, our reserve of five, and two failures that took all of it. */
+function stuck(more) {
+  const a = customer("starter", more);
+  assert.equal(lose(a, 1000, 9), "ok");
+  assert.equal(lose(a, 1000, 6), "ok");
+  return a;
+}
+
+test("when our failures use up the month, the pot for them pays, and never more than its size", async () => {
+  const before = db.sql("select coalesce(sum(cost_micro), 0) from provider_calls where fault_pot;");
+  assert.equal(before, "0", "nothing of all the above came out of it");
+  const a = stuck();
+  assert.deepEqual([fault(a).blocked, fault(a).credits, fault(a).usable], [true, 1000, 0]);
+  assert.equal(lose(a, 1000, 1), "user_limit", "without a pot the limit is as hard as ever");
+  pot(12, 8);
+  assert.deepEqual([fault(a).blocked, fault(a).usable], [true, 800]);
+  const id = order(a, 1000);
+  claim();
+  const one = open(id, usd(5));
+  assert.equal(one.ok, true);
+  close(id, one.call, usd(5));
+  assert.equal(open(id, usd(4)).reason, "user_limit", "eight for one customer");
+  const two = open(id, usd(3));
+  close(id, two.call, usd(3));
+  finish(id);
+  assert.equal(credits(a).available, 200, "a game they got is paid with their credits");
+  assert.equal(lose(a, 200, 1), "user_limit");
+  // Another one gets what is left for all: four, although it may have eight.
+  const b = stuck();
+  assert.equal(fault(b).usable, 400);
+  const next = order(b, 400);
+  claim();
+  const asked = await together(Array.from({ length: 8 }, (_, i) => `select open_call('${next}', 'w1', 'call-pot-000${i}', 'developer', 'build', 'test', ${usd(1)});`));
+  assert.equal(asked.filter((r) => json(r.out).ok).length, 4);
+  finish(next, false);
+  // What nobody knows the bill of counts in full, here too.
+  assert.equal(db.sql("select sum(counted(c)) from provider_calls c where fault_pot;"), String(usd(12)));
+  assert.equal(lose(b, 1000, 1), "user_limit");
+  // Nobody gets into it who did not lose anything through us.
+  const c = customer();
+  pot(1000, 1000);
+  assert.deepEqual([fault(c), db.sql(`select fault_pot_left('${c}');`)], [null, "0"]);
+  // And the limit of the day stands above it.
+  const day = db.sql("select day_max_micro from credit_policy;");
+  db.sql("update credit_policy set day_max_micro = 0;");
+  assert.equal(lose(b, 1000, 1), "global_limit");
+  db.sql(`update credit_policy set day_max_micro = ${day};`);
+  pot(0, 0);
+  sound();
+});
+
+test("whoever only changes their mind does not open the pot", () => {
+  db.sql("update credit_policy set charge_cancelled = false;");
+  const a = customer();
+  const id = order(a, 1000);
+  claim();
+  const go = open(id, usd(9));
+  close(id, go.call, usd(9));
+  db.as(a, `select cancel_generation('${id}');`);
+  finish(id, false);
+  pot(1000, 1000);
+  assert.equal(credits(a).available, 1000);
+  assert.equal(db.sql(`select fault_pot_left('${a}');`), "0");
+  db.sql("update credit_policy set charge_cancelled = true;");
+  pot(0, 0);
+});
+
+test("an empty pot leaves a choice, a person looks at it, and nothing is given twice", async () => {
+  const money = stuck();
+  assert.equal(lose(money, 1000, 1), "user_limit");
+  assert.equal(db.sql(`select state from fault_cases where user_id = '${money}';`), "open", "the owner sees who is stuck before they ask");
+  assert.deepEqual([fault(money).cents, fault(money).currency], [2900, "eur"]);
+  assert.equal(db.as(customer(), "select choose_remedy('refund');"), "f", "nobody who can build");
+  assert.equal(choose(money, "everything"), "f");
+  // Four clicks at once are one.
+  const clicks = await together(["refund", "refund", "credit", "extension"].map((w) =>
+    `begin; set local role authenticated; set local request.jwt.claim.sub = '${money}'; select choose_remedy('${w}'); commit;`));
+  assert.equal(clicks.filter((r) => r.out === "t").length, 1);
+  assert.equal(credits(money).available, 0);
+  const first = () => json(db.server("select admin_cases();")).cases.find((c) => c.account === money.slice(0, 8));
+  assert.equal(first().state, "chosen");
+  assert.equal(first().failures, 3);
+  assert.throws(() => db.as(money, `select settle_case('${first().id}', true, 'x');`), /permission denied/);
+
+  // Money back. The webhook of Stripe must not take any other credits for it.
+  const b = stuck();
+  const paidWith = db.sql(`select id from credit_payments where user_id = '${b}';`);
+  assert.equal(choose(b, "refund"), "t");
+  const id = db.sql(`select id from fault_cases where user_id = '${b}';`);
+  assert.throws(() => db.server(`select settle_case('${id}', true);`), /reference_missing/);
+  assert.equal(db.server(`select settle_case('${id}', true, 're_test');`), "t");
+  assert.equal(db.server(`select settle_case('${id}', true, 're_test');`), "f");
+  assert.equal(fault(b).case.state, "done");
+  db.server(`select credits_returned('${paidWith}', 2900);`);
+  assert.equal(credits(b).available, 0);
+  paid(b);
+  assert.equal(credits(b).available, 1000, "a new payment gives its credits");
+
+  // Half of the month was used, so half of the money is left. The rest of a payment stays.
+  const c = customer();
+  const own = db.sql(`select id from credit_payments where user_id = '${c}';`);
+  const good = order(c, 500);
+  claim();
+  const went = open(good, usd(5));
+  close(good, went.call, usd(5));
+  finish(good);
+  assert.equal(lose(c, 500, 5), "ok");
+  assert.equal(lose(c, 500, 5), "ok");
+  assert.deepEqual([fault(c).credits, fault(c).usable, fault(c).cents], [500, 0, 1450]);
+  db.sql("insert into credit_packs values ('small', 400, 1500, true) on conflict do nothing;");
+  assert.equal(choose(c, "refund"), "t");
+  paid(c, { id: "cs_" + ++n, kind: "pack", pack: "small" });
+  db.server(`select credits_returned('${own}', 1450);`);
+  assert.equal(credits(c).available, 400);
+  assert.equal(credits(c).history.filter((h) => h.kind === "revoke").length, 0);
+
+  // No, with a reason: everything is as before.
+  const d = stuck();
+  choose(d, "credit");
+  const no = db.sql(`select id from fault_cases where user_id = '${d}';`);
+  assert.throws(() => db.server(`select settle_case('${no}', false);`), /note_missing/);
+  assert.equal(db.server(`select settle_case('${no}', false, null, 'Please write to us.');`), "t");
+  assert.equal(credits(d).available, 1000);
+  assert.deepEqual([fault(d).blocked, fault(d).case.state, fault(d).case.note], [true, "refused", "Please write to us."]);
+  assert.equal(choose(d, "extension"), "t", "they can choose again");
+  sound();
+});
+
+test("more time: the credits hold a month longer and can be used in the next one", () => {
+  const a = stuck();
+  assert.equal(choose(a, "extension"), "t");
+  const id = db.sql(`select id from fault_cases where user_id = '${a}' and state = 'chosen';`);
+  // It lay with us for five days.
+  older(5);
+  assert.equal(db.server(`select settle_case('${id}', true);`), "t");
+  assert.equal(credits(a).available, 1000);
+  older(27);
+  paid(a);
+  assert.equal(credits(a).available, 2000, "the new month, and the old credits with it");
+  assert.ok(fault(a).usable >= 1500, JSON.stringify(fault(a)));
+  assert.equal(lose(a, 1000, 10), "ok");
+  // A payment that goes back takes them along, they are no gift.
+  const old = db.sql(`select payment_id from credit_grants where user_id = '${a}' and source like 'case:%';`);
+  db.server(`select credits_returned('${old}', null, true);`);
+  assert.equal(credits(a).available, 1000);
   sound();
 });
 

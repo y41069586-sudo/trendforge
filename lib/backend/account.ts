@@ -5,7 +5,7 @@ import { getRisers, TRENDS_TAKEN_AT } from "@/lib/data/trends";
 import type { Language } from "@/lib/language";
 import { mockProfile, mockSubscription, userGames } from "@/lib/mock/games";
 import { CORE, getPlan, plans } from "@/lib/mock/plans";
-import type { Build, Credits, PlanDefinition, PlanId, SubscriptionStatus, TrendRiser, TrendSortId, UserGameOverview } from "@/lib/types";
+import type { Build, Credits, Fault, PlanDefinition, PlanId, SubscriptionStatus, TrendRiser, TrendSortId, UserGameOverview } from "@/lib/types";
 import { connected, rpc, userClient } from "./server";
 
 export interface Account {
@@ -72,7 +72,15 @@ export async function getBuilds(locale: Language): Promise<Build[]> {
 export const getCredits = cache(async (locale: Language): Promise<Credits | null> => {
   if (!connected) return null;
   await getAccount(locale);
-  return rpc<Credits | null>(await userClient(), "my_credits");
+  const [credits, fault] = await Promise.all([rpc<Omit<Credits, "usable"> | null>(await userClient(), "my_credits"), getFault(locale)]);
+  return credits && { ...credits, usable: Math.min(credits.available, fault?.usable ?? credits.available) };
+});
+
+/** Null while nothing is wrong, which is nearly always. */
+export const getFault = cache(async (locale: Language): Promise<Fault | null> => {
+  if (!connected) return null;
+  await getAccount(locale);
+  return rpc<Fault | null>(await userClient(), "my_fault");
 });
 
 const named: Record<PlanId, string> = { solo: "Solo", founding: "Founding Dev", studio: "Studio", starter: "Starter", creator: "Creator" };

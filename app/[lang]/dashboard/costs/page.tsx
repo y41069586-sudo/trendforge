@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { getAccount, isAdmin } from "@/lib/backend/account";
 import { costKinds, costReport, type CostGroup, type CostReport } from "@/lib/backend/costs";
 import { rpc, serviceClient } from "@/lib/backend/server";
 import { getLanguage } from "@/lib/server-language";
+import type { Remedy } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { settleCase } from "./actions";
 
 export const metadata: Metadata = { title: "Costs", robots: { index: false } };
 
 interface Costs {
   months: { month: string; builds: number; done: number; failed: number; usd: number; unconfirmed_usd: number; tokens: number }[];
   builds: { id: string; theme: string; status: string; created_at: string; usd: number; unconfirmed_usd: number; tokens: number; attempts: number; account: string }[];
+}
+interface Cases {
+  pot: { most: number; each: number; used: number };
+  cases: { id: string; account: string; state: "open" | "chosen"; choice: Remedy | null; credits: number; cents: number; currency: string | null; until: string | null; created_at: string; chosen_at: string | null; invoices: string[] | null; failures: number }[];
 }
 const cell = "px-4 py-3 text-right tabular-nums first:text-left";
 
@@ -29,12 +36,13 @@ async function CostTables() {
   const locale = await getLanguage();
   const de = locale === "de";
   if (!isAdmin(await getAccount(locale))) notFound();
-  const [{ months, builds }, report] = await Promise.all([rpc<Costs>(serviceClient(), "admin_costs"), costReport(30)]);
+  const [{ months, builds }, report, blocked] = await Promise.all([rpc<Costs>(serviceClient(), "admin_costs"), costReport(30), rpc<Cases>(serviceClient(), "admin_cases")]);
   const usd = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(n);
   const count = (n: number) => new Intl.NumberFormat(locale).format(n);
   return (
     <>
       <PageHeader title={de ? "Kosten" : "Costs"} sub={de ? "Was die KI pro Spiel gekostet hat. Unbestätigt heißt: reserviert, aber ohne Abrechnung der API." : "What the AI cost per game. Unconfirmed means reserved without a receipt from the API."} />
+      <Blocked {...blocked} de={de} usd={usd} count={count} day={formatDate[locale]} />
       <Report r={report} de={de} usd={usd} count={count} />
       <Table head={de ? ["Monat", "Spiele", "Fertig", "Gescheitert", "Kosten", "Unbestätigt", "Tokens"] : ["Month", "Builds", "Done", "Failed", "Cost", "Unconfirmed", "Tokens"]}>
         {months.map((m) => (
@@ -59,6 +67,69 @@ async function CostTables() {
         ))}
       </Table>
     </>
+  );
+}
+
+/** Customers who have credits and cannot use them because of us. Money is moved in Stripe first, this only writes it down. */
+function Blocked({ pot, cases, de, usd, count, day }: Cases & { de: boolean; usd: (n: number) => string; count: (n: number) => string; day: (iso: string) => string }) {
+  const wants = (c: Cases["cases"][number]) => {
+    if (!c.choice) return de ? "hat noch nicht gewählt" : "has not chosen yet";
+    const sum = new Intl.NumberFormat(de ? "de" : "en", { style: "currency", currency: c.currency ?? "eur" }).format(c.cents / 100);
+    return {
+      extension: de ? `${count(c.credits)} Credits länger behalten, bis ${c.until ? day(c.until) : ""}` : `keep ${count(c.credits)} credits longer, until ${c.until ? day(c.until) : ""}`,
+      credit: de ? `${sum} Gutschrift für ${count(c.credits)} Credits` : `${sum} off the next invoice for ${count(c.credits)} credits`,
+      refund: de ? `${sum} zurück für ${count(c.credits)} Credits` : `${sum} back for ${count(c.credits)} credits`,
+    }[c.choice];
+  };
+  return (
+    <section className="card-game mb-8 rounded-[18px] p-5 sm:p-6">
+      <h2 className="text-display text-[1.2rem] font-black text-fg">{de ? "Kunden, die wegen uns nicht bauen können" : "Customers who can’t build because of us"}</h2>
+      <p className="mt-1.5 max-w-[70ch] text-[13.5px] leading-relaxed text-muted">
+        {pot.most
+          ? de
+            ? `Topf für unsere Fehler in diesem Monat: ${usd(pot.used)} von ${usd(pot.most)}, höchstens ${usd(pot.each)} je Kunde.`
+            : `Pot for our failures this month: ${usd(pot.used)} of ${usd(pot.most)}, at most ${usd(pot.each)} per customer.`
+          : de
+            ? "Der Topf für unsere Fehler ist noch auf 0. Betroffene Kunden sehen sofort die Auswahl."
+            : "The pot for our failures is still at 0. Customers who are affected see the choice at once."}
+      </p>
+      {cases.length > 0 && (
+        <ul className="mt-5 divide-y divide-white/[0.06]">
+          {cases.map((c) => (
+            <li key={c.id} className="py-4 text-[14.5px]">
+              <p className="font-semibold text-fg">
+                {c.account}: {wants(c)}
+              </p>
+              <p className="mt-1 text-[13.5px] text-muted">
+                {de ? `Seit ${day(c.chosen_at ?? c.created_at)}, gescheiterte Bauten: ${count(c.failures)}` : `Since ${day(c.chosen_at ?? c.created_at)}, failed builds: ${count(c.failures)}`}
+                {c.invoices?.length ? (de ? `, Rechnung ${c.invoices.join(", ")}` : `, invoice ${c.invoices.join(", ")}`) : ""}
+              </p>
+              {c.state === "chosen" && (
+                <form action={settleCase} className="mt-3 flex flex-wrap items-end gap-3">
+                  <input type="hidden" name="case" value={c.id} />
+                  {c.choice !== "extension" && (
+                    <label className="text-[13.5px] text-muted">
+                      {de ? "Beleg aus Stripe" : "Reference in Stripe"}
+                      <input name="reference" className="input-game mt-1 block w-[220px] px-3 py-2 text-[14px] text-fg" />
+                    </label>
+                  )}
+                  <label className="text-[13.5px] text-muted">
+                    {de ? "Antwort an den Kunden, Pflicht bei Nein" : "Answer to the customer, required for a no"}
+                    <input name="note" maxLength={400} className="input-game mt-1 block w-[300px] max-w-full px-3 py-2 text-[14px] text-fg" />
+                  </label>
+                  <Button name="ok" value="1" size="sm">
+                    {de ? "Erledigt" : "Done"}
+                  </Button>
+                  <Button name="ok" value="0" size="sm" variant="secondary">
+                    {de ? "Ablehnen" : "Refuse"}
+                  </Button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

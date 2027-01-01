@@ -1,11 +1,12 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getAccount, getPlans } from "@/lib/backend/account";
 import { connected, rpc, serviceClient, userClient } from "@/lib/backend/server";
 import { siteUrl } from "@/lib/backend/site";
 import { lookupKey, packKey, paymentsOpen, stripe } from "@/lib/backend/stripe";
-import type { Credits, PlanId } from "@/lib/types";
+import type { Credits, PlanId, Remedy } from "@/lib/types";
 
 const subscriptionOf = async (user: string) =>
   (await serviceClient().from("subscriptions").select("stripe_customer_id, status").eq("user_id", user).maybeSingle()).data as { stripe_customer_id: string; status: string } | null;
@@ -73,6 +74,22 @@ export async function buyCredits(input: { pack: string; de: boolean }): Promise<
     cancel_url: `${siteUrl}/${locale}/dashboard/billing`,
   });
   return { url: session.url };
+}
+
+/** Their credits for money off, more time or money back. A person looks at it before anything is paid out. */
+export async function chooseRemedy(input: { choice: Remedy; de: boolean }): Promise<{ error?: string }> {
+  const { choice, de } = input;
+  if (!connected || !["credit", "extension", "refund"].includes(choice)) return {};
+  try {
+    await rpc(await userClient(), "choose_remedy", { p_choice: choice });
+  } catch (e) {
+    const code = (e as Error).message;
+    if (code === "payment_disputed") return { error: de ? "Eine deiner Zahlungen wird gerade angefochten. Das muss zuerst geklärt sein." : "One of your payments is being disputed. That has to be settled first." };
+    if (code === "nothing_paid") return { error: de ? "Diese Credits waren geschenkt. Du kannst sie einen Monat länger behalten." : "These credits were a gift. You can keep them for another month." };
+    return { error: de ? "Das hat nicht geklappt. Es hat sich nichts geändert." : "That didn’t work. Nothing has changed." };
+  }
+  revalidatePath("/[lang]/dashboard", "layout");
+  return {};
 }
 
 export async function openPortal(form: FormData) {

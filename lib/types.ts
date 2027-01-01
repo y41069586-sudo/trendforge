@@ -178,13 +178,15 @@ export interface Credits {
   monthly: number | null;
   monthly_left: number;
   monthly_until: Timestamp | null;
+  /** Less than available only while our own failures have used up their month. */
+  usable: number;
   least: number;
-  most: number;
+  most: number | null;
   cancel_charges: boolean;
   usual: { build: UsualCost | null; change: UsualCost | null };
   packs: { id: string; credits: number; price_cents: number }[];
   history: {
-    kind: "grant" | "hold" | "settled" | "refund" | "expire" | "revoke" | "restore";
+    kind: "grant" | "hold" | "settled" | "refund" | "expire" | "revoke" | "restore" | "remedy";
     source: "subscription" | "purchase" | "promo" | "goodwill" | null;
     theme: string | null;
     outcome: "delivered" | "paused" | "failed" | "cancelled" | null;
@@ -193,6 +195,28 @@ export interface Credits {
     allowed: number | null;
     at: Timestamp;
   }[];
+}
+
+export type Remedy = "credit" | "extension" | "refund";
+/** Credits a customer cannot use because builds failed through us, and what becomes of them. */
+export interface Fault {
+  blocked: boolean;
+  credits: number;
+  usable: number;
+  /** What was paid for them. Zero for credits that were a gift. */
+  cents: number;
+  currency: string | null;
+  until: Timestamp;
+  case: {
+    state: "chosen" | "done" | "refused";
+    choice: Remedy;
+    credits: number;
+    cents: number;
+    currency: string | null;
+    until: Timestamp | null;
+    note: string | null;
+    at: Timestamp;
+  } | null;
 }
 
 /** What the customer sends back while the build waits. Nothing at all means: you decide. */

@@ -15,7 +15,7 @@ export function useBuildRun(live: boolean, credits: Credits | null = null, chang
   const [error, setError] = useState<string | null>(null);
   // Only what was measured may be suggested. Otherwise the number is theirs.
   const usual = change ? credits?.usual.change : credits?.usual.build;
-  const [most, setMost] = useState(credits && usual ? String(Math.max(credits.least, Math.min(usual.high, credits.most, credits.available))) : "");
+  const [most, setMost] = useState(credits && usual ? String(Math.max(credits.least, Math.min(usual.high, credits.most ?? Infinity, credits.usable))) : "");
   const follow = useBuild(run?.build);
   // Sent again after a lost connection, so one click never becomes two builds.
   const pending = useRef<{ key: string; text: string } | null>(null);

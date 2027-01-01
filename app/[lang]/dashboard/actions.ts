@@ -10,7 +10,7 @@ import { mechanicPrompt } from "@/lib/backend/worker";
 import { accessToken, disconnect, robloxOpen, settleUpload, uploadPlace } from "@/lib/roblox/cloud";
 import { fetchGameDetails } from "@/lib/roblox/endpoints";
 import { longestIdea } from "@/lib/config";
-import type { TalkAnswer } from "@/lib/types";
+import type { Fault, TalkAnswer } from "@/lib/types";
 
 /** Codes raised by the database, in words. */
 const reasons: Record<string, [en: string, de: string]> = {
@@ -27,6 +27,10 @@ const reasons: Record<string, [en: string, de: string]> = {
   credits_too_few: ["That is less than a build needs. Allow a few more credits.", "Das ist weniger, als ein Bau braucht. Erlaube ein paar Credits mehr."],
   credits_too_many: ["That is more than one build may use.", "Das ist mehr, als ein Bau nutzen darf."],
   credits_short: ["You don’t have that many credits left.", "So viele Credits hast du nicht mehr."],
+  blocked_by_us: [
+    "Builds of yours failed because of us, and that used up what we may spend on your month. Your credits are still there. On the Subscription page you choose what happens with them.",
+    "Bauten von dir sind an uns gescheitert, und damit ist aufgebraucht, was wir in deinem Monat ausgeben dürfen. Deine Credits sind noch da. Unter Abo wählst du, was damit passiert.",
+  ],
   limit_undecided: ["Building is not open for your plan yet.", "Für deinen Plan ist das Bauen noch nicht freigeschaltet."],
 };
 const say = (code: string, de: boolean) => (reasons[code] ?? ["That didn’t work. Please try again.", "Das hat nicht geklappt. Bitte versuch es noch einmal."])[de ? 1 : 0];
@@ -69,6 +73,9 @@ export async function requestBuild(input: { key: string; text: string; title: st
       from = data.id as string;
       prompt ||= data.prompt as string;
     }
+    // Said before they wait for a build that would be stopped at once. The limit itself is in open_call.
+    const fault = await rpc<Fault | null>(db, "my_fault");
+    if (fault?.blocked && Number(input.credits) > fault.usable) return fail("blocked_by_us");
     const id = await rpc<string>(db, "request_generation", {
       p_key: input.key,
       p_prompt: prompt,

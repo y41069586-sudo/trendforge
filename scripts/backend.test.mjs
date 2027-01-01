@@ -659,3 +659,56 @@ test("the cost page is for admins, sessions renew and end", async () => {
   await page.goto(`${site}/en/dashboard`);
   await page.waitForURL("**/en/login");
 });
+
+test("whoever is stuck because of us reads why, chooses, and a person answers", async () => {
+  const emil = await join_("emil@example.com");
+  sb.db.server(`select apply_subscription('evt_emil', now(), '${emil}', 'cus_e', 'sub_e', 'starter', 'active', now() + interval '28 days', false);`);
+  sb.db.server(`select credits_paid('${JSON.stringify({ id: "in_e", invoice: "in_e", user_id: emil, plan: "starter", months: 1, starts_at: new Date(Date.now() - 1000).toISOString(), ends_at: new Date(monthLater * 1000).toISOString(), total_cents: 2900, net_cents: 2437, currency: "eur" })}');`);
+  const fail = async (cost) => {
+    const id = sb.db.as(emil, `select request_generation('emil-' || gen_random_uuid(), 'Ein Spiel mit Booten', 'Hafen', null, null, 1000);`);
+    await api("claim", {});
+    const said = await (await api("open", { id, call: "call-" + id, max: cost, role: "developer", phase: "build", model: "test" })).json();
+    if (said.ok) await api("close", { id, call: "call-" + id, status: "settled", usage: { cost_micro: cost, output: 5 } });
+    await api("finish", { id, ok: false, error: said.ok ? "not_passed" : "paused_by_us", resumable: !said.ok, usd: 0 });
+    return said;
+  };
+  assert.equal((await fail(9_000_000)).ok, true);
+  assert.equal((await fail(5_000_000)).ok, true);
+  assert.deepEqual([(await fail(5_000_000)).reason, owned(emil).available], ["user_limit", 1000]);
+
+  // Before they wait for a build that we would stop at once, the page says it.
+  await page.goto(`${site}/en/dashboard/idea`);
+  await page.getByText("because builds failed through us").waitFor();
+  await page.goto(`${site}/de/dashboard/billing`);
+  await page.getByText("Das lag an uns").waitFor();
+  await shot("fault-choose");
+  await shot("fault-choose-phone", 390);
+  const go = page.getByRole("button", { name: "So machen" });
+  assert.equal(await go.isDisabled(), true, "nothing is chosen for them");
+  await page.getByText("Geld zurück").click();
+  await go.click();
+  await page.getByText("Ein Mensch sieht sich das gerade an").waitFor();
+  assert.equal(owned(emil).available, 0);
+  await page.goto(`${site}/en/dashboard/billing`);
+  await page.getByText("You want €29.00 back. A person is looking at it.").waitFor();
+
+  // The owner's side, here played by the same account.
+  app.kill("SIGKILL");
+  await new Promise((r) => app.once("exit", r));
+  start({ ...app.env, ADMIN_USER_IDS: emil });
+  await up();
+  await page.goto(`${site}/en/dashboard/costs`);
+  await page.getByText("€29.00 back for 1,000 credits").waitFor();
+  await shot("fault-owner");
+  const refunds = web.to("api.stripe.com", "/v1/refunds").length;
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.waitForTimeout(500);
+  assert.equal(sb.db.sql(`select state from fault_cases where user_id = '${emil}';`), "chosen", "not without a reference");
+  await page.locator("input[name=reference]").fill("re_123");
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByText("€29.00 back for 1,000 credits").waitFor({ state: "detached" });
+  assert.equal(web.to("api.stripe.com", "/v1/refunds").length, refunds, "we never move money ourselves");
+  await page.goto(`${site}/en/dashboard/billing`);
+  await page.getByText("Done: we have paid you €29.00 back").waitFor();
+  await page.goto("about:blank");
+});

@@ -37,6 +37,7 @@ function told(r: Row, de: boolean, count: (n: number) => string): [what: string,
     expire: de ? "Abgelaufen" : "Expired",
     revoke: de ? "Zurückgenommen, weil die Zahlung zurückging" : "Taken back because the payment was returned",
     restore: de ? "Wieder da, die Zahlung ist geklärt" : "Back again, the payment is settled",
+    remedy: r.credits < 0 ? (de ? "Abgegeben, weil Bauten an uns scheiterten" : "Handed in because builds failed through us") : de ? "Wieder da, nach unserer Prüfung" : "Back again after our review",
   }[r.kind];
   return [other, sign(r.credits)];
 }

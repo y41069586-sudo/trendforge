@@ -21,7 +21,7 @@ export function BuildBudget({ credits: c, change, value, onChange }: { credits: 
           type="number"
           inputMode="numeric"
           min={c.least}
-          max={Math.min(c.most, c.available)}
+          max={Math.min(c.most ?? Infinity, c.usable)}
           step={1}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -31,6 +31,10 @@ export function BuildBudget({ credits: c, change, value, onChange }: { credits: 
       </div>
       <p id="budget-more" className="mt-2.5 max-w-[60ch] text-[14px] leading-relaxed text-muted">
         {de ? `Frei sind ${count(c.available)}. Mindestens ${count(c.least)}. ` : `${count(c.available)} available. At least ${count(c.least)}. `}
+        {c.usable < c.available &&
+          (de
+            ? `Davon kannst du gerade ${count(c.usable)} nutzen, weil Bauten an uns gescheitert sind. Unter Abo steht, was du wählen kannst. `
+            : `You can use ${count(c.usable)} of them right now, because builds failed through us. The Subscription page shows your options. `)}
         {usual
           ? de
             ? `Die letzten ${count(usual.builds)} fertigen ${change ? "Änderungen" : "Spiele"} brauchten meist um ${count(usual.typical)}, neun von zehn höchstens ${count(usual.high)}. `
