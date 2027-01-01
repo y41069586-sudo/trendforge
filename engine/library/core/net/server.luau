@@ -44,7 +44,7 @@ function Bus:Init(cfg: any, ctx: any)
 		then
 			local ok, result = pcall(binding.handle, p, data)
 			if not ok then
-				warn("[core/net] handler failed: " .. topic)
+				warn(`[core/net] handler failed: {topic}: {result}`)
 			end
 			accepted = ok and result == true
 		end

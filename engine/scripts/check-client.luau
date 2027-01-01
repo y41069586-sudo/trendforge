@@ -173,6 +173,7 @@ end
 table.sort(queue, function(a, b)
 	return if a[1] == b[1] then a[2] < b[2] else a[1] < b[1]
 end)
+local silent: { string } = {}
 for _, item in queue do
 	local prompt = item[3]
 	local part = prompt.Parent
@@ -185,7 +186,11 @@ for _, item in queue do
 	if world.use(p, part) then
 		used += 1
 		world.run(0.4)
-		answered += if cues > before then 1 else 0
+		if cues > before then
+			answered += 1
+		else
+			table.insert(silent, part:GetFullName())
+		end
 	end
 end
 settled("prompts")
@@ -233,7 +238,7 @@ if feel then
 	end
 	world.run(3)
 	if answered < used then
-		complain(`{used - answered} of {used} things give no feedback when used. Create prompts with world/triggers`)
+		complain(`{used - answered} of {used} things give no feedback when used ({table.concat(silent, ", ")}). Create prompts with world/triggers`)
 	end
 end
 if process.args[2] and not process.args[3] then

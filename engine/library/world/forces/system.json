@@ -1,0 +1,81 @@
+{
+  "id": "world/forces",
+  "title": "Jump pads, wind and light gravity",
+  "summary": "Pads and fields that move bodies: jump (a pad that throws up), boost (a pad that throws ahead), wind (carries along), lift (carries up), pull (draws to its middle), light (less weight, power is the percent of gravity left). Felt at once on the own device. Each at a spot with a size, a turn in degrees (0 is ahead, -z) and a strength, with an own model if wanted. Server :Add(field, cframe) puts one into the running game. Works for towers, obbies, parkour, space, storms, fans, rivers.",
+  "genres": ["any"],
+  "dependsOn": ["core/kit", "fx/feel"],
+  "config": {
+    "fields": {
+      "type": "list",
+      "maxItems": 200,
+      "default": [],
+      "description": "Pads and fields",
+      "items": {
+        "type": "object",
+        "description": "One pad or field",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "height": {
+            "type": "number",
+            "min": -200,
+            "max": 2000,
+            "default": 0,
+            "description": "Above the spot"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["jump", "boost", "wind", "lift", "pull", "light"],
+            "default": "jump",
+            "description": "What it does"
+          },
+          "power": {
+            "type": "number",
+            "min": 1,
+            "max": 1000,
+            "default": 90,
+            "description": "Studs a second, for light the percent of gravity"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Turned by degrees"
+          },
+          "size": {
+            "type": "vector3",
+            "default": [6, 10, 6],
+            "description": "Width, height, length"
+          },
+          "color": {
+            "type": "color",
+            "default": "#57d9ff",
+            "description": "Its colour"
+          },
+          "seen": {
+            "type": "boolean",
+            "default": true,
+            "description": "A field one can see"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models instead of a plain pad"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 20,
+            "default": 1,
+            "description": "Size of that model"
+          }
+        }
+      }
+    }
+  }
+}

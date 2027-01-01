@@ -1,0 +1,131 @@
+{
+  "id": "player/flight",
+  "title": "Flying",
+  "summary": "Flying with wings, a jetpack, a carpet, a broom, a cape: where one looks and steers, Space up, Control down, a lean into the speed, F or jumping twice to take off and land. Fuel that runs out and comes back on the ground, or none. Several kinds with speed, price, level and a model on the back or under the feet. Server :Use(player, key or nil), :Give(player, key), :Stop(player), :Flying(player), .Allowed(player) may be replaced to forbid it, prize kind flight, signals Began, Ended(player, key). Attributes Flying, FlightFuel. Planes one sits in are vehicle/aircraft.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/currency",
+    "economy/prizes",
+    "ui/dock",
+    "ui/style",
+    "ui/toolbar"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Kinds",
+      "items": {
+        "type": "object",
+        "description": "One thing to fly with",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "rocket",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#8fd3ff",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models"
+          },
+          "on": {
+            "type": "enum",
+            "values": ["back", "feet"],
+            "default": "back",
+            "description": "Where it sits"
+          },
+          "speed": {
+            "type": "number",
+            "min": 5,
+            "max": 400,
+            "default": 50,
+            "description": "Studs a second"
+          },
+          "lean": {
+            "type": "number",
+            "min": 0,
+            "max": 80,
+            "default": 35,
+            "description": "Lean at full speed in degrees"
+          },
+          "fuel": {
+            "type": "number",
+            "min": 0,
+            "max": 3600,
+            "default": 0,
+            "description": "Seconds in the air, 0 never ends"
+          },
+          "refill": {
+            "type": "number",
+            "min": 0.1,
+            "max": 100,
+            "default": 2,
+            "description": "Seconds of fuel for each second on the ground"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins, 0 is free"
+          },
+          "level": {
+            "type": "integer",
+            "min": 1,
+            "max": 100000,
+            "default": 1,
+            "description": "Level it needs"
+          }
+        }
+      }
+    },
+    "ceiling": {
+      "type": "number",
+      "min": 20,
+      "max": 10000,
+      "default": 600,
+      "description": "Highest point"
+    },
+    "fly": {
+      "type": "string",
+      "maxLength": 12,
+      "default": "Fly",
+      "description": "Name of the button"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Flying",
+      "description": "Name of the window"
+    }
+  }
+}

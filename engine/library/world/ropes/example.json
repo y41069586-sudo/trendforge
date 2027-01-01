@@ -1,0 +1,29 @@
+{
+  "config": {
+    "ropes": [
+      {
+        "key": "vine",
+        "from": "RopeA"
+      },
+      {
+        "key": "line",
+        "kind": "zip",
+        "from": "RopeB",
+        "to": "RopeC"
+      },
+      {
+        "key": "ladder",
+        "kind": "climb",
+        "from": "RopeD",
+        "speed": 14,
+        "length": 20
+      }
+    ]
+  },
+  "spots": {
+    "RopeA": [-30, -10],
+    "RopeB": [30, -20],
+    "RopeC": [30, 10],
+    "RopeD": [-30, 2]
+  }
+}

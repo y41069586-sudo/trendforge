@@ -23,6 +23,25 @@ function S:Aim(range: number, screen: Vector2?): (Vector3, Vector3)
 	local hit = workspace:Raycast(ray.Origin, ray.Direction.Unit * range, params)
 	return if hit then hit.Position else ray.Origin + ray.Direction.Unit * range, ray.Direction.Unit
 end
+--- A quiet block only this device sees: it stands still and is in nobody's way.
+function S:Part(name: string, size: Vector3, at: CFrame, color: Color3, parent: Instance?): Part
+	if not S.folder then
+		S.folder = Instance.new("Folder")
+		S.folder.Name = "Own"
+		S.folder.Parent = workspace
+	end
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+	part.Size = size
+	part.CFrame = at
+	part.Color = color
+	part.Material = Enum.Material.SmoothPlastic
+	part.TopSurface, part.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+	part.Parent = parent or S.folder
+	return part
+end
 function S:Init(_cfg: any, ctx: any)
 	ctx.systems["core/net"].Message:Connect(function(topic, data)
 		if topic == "push" then

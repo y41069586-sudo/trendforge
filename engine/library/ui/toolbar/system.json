@@ -1,7 +1,7 @@
 {
   "id": "ui/toolbar",
   "title": "Bar of weapons, powers and tools",
-  "summary": "The bar at the bottom of the screen for whatever a player can use: weapons, powers, tools, potions, blocks. Keys 1 to 9 or an own letter, a tap on phones, shoulder buttons of a controller. Client :Slot({id, name, icon, order, color, letter, pick, hold, use = fn(down)}) returns a slot: with pick it stays chosen and use(true or false) tells when it is taken into the hand, with hold also the release is told. slot:Cool(seconds) darkens it until ready, slot:Count(text), slot:Press(down), slot:Remove(). :Select(slot or nil), :Chosen(), Selected(id). Shrinks to fit a phone.",
+  "summary": "The bar at the bottom of the screen for whatever a player can use: weapons, powers, tools, potions, blocks. Keys 1 to 9 or an own letter, a tap on phones, shoulder buttons of a controller. Client :Slot({id, name, icon, order, color, letter, pick, hold, use = fn(down)}) returns a slot: with pick it stays chosen and use(true or false) tells when it is taken into the hand, with hold also the release is told. slot:Cool(seconds) darkens it until ready, slot:Count(text), slot:Light(on) shows that it is running, slot:Press(down) presses it, slot:Remove(). :Select(slot or nil), :Chosen(), Selected(id). Shrinks to fit a phone.",
   "genres": ["any"],
   "dependsOn": ["core/signal", "ui/style", "ui/icon"],
   "config": {

@@ -1,0 +1,32 @@
+{
+  "config": {
+    "fields": [
+      {
+        "spot": "PadA"
+      },
+      {
+        "spot": "PadB",
+        "kind": "boost",
+        "turn": 90,
+        "power": 120
+      },
+      {
+        "spot": "PadC",
+        "kind": "wind",
+        "power": 40
+      },
+      {
+        "spot": "PadD",
+        "kind": "light",
+        "power": 25,
+        "color": "#b9a5ff"
+      }
+    ]
+  },
+  "spots": {
+    "PadA": [-14, -6],
+    "PadB": [-14, 4],
+    "PadC": [14, -2],
+    "PadD": [14, 12]
+  }
+}

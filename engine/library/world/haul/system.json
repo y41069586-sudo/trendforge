@@ -1,0 +1,246 @@
+{
+  "id": "world/haul",
+  "title": "Carrying, throwing and delivering",
+  "summary": "Things one picks up, carries before the body or over the head, puts down, throws and brings somewhere: boxes, logs, patients, batteries, sofas, a ball, flags. Weight makes slow, heavy ones may need two who lift together. Goals at spots take certain things and pay prizes to all who carried or threw it in. Things come back where they were, also when forgotten. With people players may lift each other, who is carried comes free by jumping. Server :Add(key, cframe, home), :Take(player, model), :Drop(player, throw), :Holds(player), :Goal(name, position, goal), :Lift(player, other), .MayLift, signals Taken(player, key, model), Dropped, Delivered(player, key, goal). Counts Delivered.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/effects",
+    "economy/prizes",
+    "economy/rewards",
+    "player/motion",
+    "world/models",
+    "world/triggers",
+    "fx/feel",
+    "ui/toolbar"
+  ],
+  "config": {
+    "things": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Things",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "spots": {
+            "type": "string",
+            "maxLength": 600,
+            "default": "",
+            "description": "Names of spots where one lies, with spaces between"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 2,
+            "description": "0 nothing, 3 slow, 6 very slow alone"
+          },
+          "hands": {
+            "type": "integer",
+            "min": 1,
+            "max": 4,
+            "default": 1,
+            "description": "How many may carry it together"
+          },
+          "over": {
+            "type": "boolean",
+            "default": false,
+            "description": "Over the head instead of before the body"
+          },
+          "throw": {
+            "type": "number",
+            "min": 0,
+            "max": 400,
+            "default": 60,
+            "description": "How hard it can be thrown, 0 not"
+          },
+          "back": {
+            "type": "number",
+            "min": 0,
+            "max": 3600,
+            "default": 10,
+            "description": "Seconds until it is there again"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "Lift",
+            "description": "Word at it"
+          }
+        }
+      }
+    },
+    "goals": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Where things are brought",
+      "items": {
+        "type": "object",
+        "description": "One goal",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "takes": {
+            "type": "string",
+            "maxLength": 300,
+            "default": "",
+            "description": "Keys with commas, empty takes all"
+          },
+          "radius": {
+            "type": "number",
+            "min": 1,
+            "max": 60,
+            "default": 5,
+            "description": "How near"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for each",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "keep": {
+            "type": "boolean",
+            "default": false,
+            "description": "The thing stays there"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "color": {
+            "type": "color",
+            "default": "#6ee06e",
+            "description": "Its colour"
+          }
+        }
+      }
+    },
+    "people": {
+      "type": "boolean",
+      "default": false,
+      "description": "Players may lift players"
+    },
+    "person": {
+      "type": "number",
+      "min": 0,
+      "max": 20,
+      "default": 3,
+      "description": "Weight of a player"
+    },
+    "toss": {
+      "type": "number",
+      "min": 0,
+      "max": 300,
+      "default": 70,
+      "description": "How hard a player is thrown"
+    },
+    "reach": {
+      "type": "number",
+      "min": 2,
+      "max": 30,
+      "default": 8,
+      "description": "How near one must be"
+    },
+    "lost": {
+      "type": "number",
+      "min": 5,
+      "max": 3600,
+      "default": 45,
+      "description": "Forgotten things go home after seconds"
+    },
+    "full": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Your hands are full",
+      "description": "When one more does not fit"
+    },
+    "drop": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Put down",
+      "description": "Button"
+    },
+    "throw": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Throw",
+      "description": "Button"
+    },
+    "lift": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Lift",
+      "description": "Button for people"
+    }
+  }
+}

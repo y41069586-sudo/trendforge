@@ -55,7 +55,7 @@ function S:Select(slot: any?)
 	local old = chosen
 	chosen = slot
 	local function tell(one: any)
-		one.mark.Visible = one == chosen
+		one.mark.Visible = one == chosen or one.lit == true
 		if not one.gone then
 			one.use(one == chosen)
 		end
@@ -79,8 +79,7 @@ function S:Slot(options: any): any
 	local frame = Instance.new("TextButton")
 	frame.Name = slot.id
 	frame.Text = ""
-	frame.AutoButtonColor = true
-	S.style:Panel(frame, "main")
+	S.style:Button(frame)
 	local mark = Instance.new("UIStroke")
 	mark.Thickness = 3
 	mark.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -96,6 +95,7 @@ function S:Slot(options: any): any
 	if slot.icon then
 		local view = S.icons:Make(frame, slot.icon, { color = if type(slot.color) == "string" then Color3.fromHex(slot.color) else slot.color })
 		view.Size = UDim2.fromScale(0.86, 0.86)
+		view.ZIndex = 3
 		view.Position = UDim2.fromScale(0.07, 0.04)
 	end
 	local function word(name: string, at: UDim2, extent: UDim2, size: number): TextLabel
@@ -154,6 +154,11 @@ function S:Slot(options: any): any
 	end
 	function slot.Count(_: any, text: any?)
 		slot.many.Text = if text == nil then "" else tostring(text)
+	end
+	-- Shows that something is running: flying, an engine, a shield.
+	function slot.Light(_: any, on: boolean)
+		slot.lit = on
+		slot.mark.Visible = on or chosen == slot
 	end
 	function slot.Press(_: any, down: boolean)
 		press(slot, down)

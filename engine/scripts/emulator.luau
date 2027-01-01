@@ -79,7 +79,7 @@ local runtime: { [string]: any } = {
 	AbsolutePosition = roblox.Vector2.zero,
 }
 local defaults: { [string]: { [string]: any } } = {
-	Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, JumpPower = 50, JumpHeight = 7.2, Sit = false },
+	Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, JumpPower = 50, JumpHeight = 7.2, Sit = false, Jump = false, PlatformStand = false, NameDisplayDistance = 100, HealthDisplayDistance = 100 },
 }
 local optional =
 	{ Parent = true, PrimaryPart = true, Occupant = true, SeatPart = true, Adornee = true, Character = true, Team = true }
@@ -501,6 +501,13 @@ local function open(path: string, keeps: boolean?)
 			end
 		end
 		return nil
+	end
+	function methods.FindFirstAncestor(self: any, name: string): any
+		local node = data[self].parent
+		while node and node.Name ~= name do
+			node = data[node].parent
+		end
+		return node
 	end
 	function methods.FindFirstAncestorOfClass(self: any, name: string): any
 		local node = data[self].parent
@@ -1369,7 +1376,7 @@ local function open(path: string, keeps: boolean?)
 	function world.embody(p: any, at: any)
 		local character = env.Instance.new("Model")
 		character.Name = p.Name
-		for name, shape in { HumanoidRootPart = { 0, 0, 2, 2 }, Head = { 0, 1.5, 2, 1 }, RightHand = { 1.5, -0.8, 1, 0.3 } } do
+		for name, shape in { HumanoidRootPart = { 0, 0, 2, 2 }, Head = { 0, 1.5, 2, 1 }, RightHand = { 1.5, -0.8, 1, 0.3 }, LeftHand = { -1.5, -0.8, 1, 0.3 }, UpperTorso = { 0, 0.2, 2, 1.6 } } do
 			local part = env.Instance.new("Part", character)
 			part.Name = name
 			part.Size = roblox.Vector3.new(shape[3], shape[4], 1)

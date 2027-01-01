@@ -1,0 +1,61 @@
+{
+  "config": {
+    "moves": [
+      {
+        "key": "double",
+        "name": "Double jump",
+        "power": 52
+      },
+      {
+        "key": "dash",
+        "name": "Dash",
+        "kind": "dash",
+        "power": 90,
+        "cooldown": 1.5,
+        "cost": 25,
+        "letter": "Q"
+      },
+      {
+        "key": "slide",
+        "name": "Slide",
+        "kind": "slide",
+        "power": 60,
+        "seconds": 0.6,
+        "cooldown": 1,
+        "letter": "C"
+      },
+      {
+        "key": "wall",
+        "name": "Wall jump",
+        "kind": "wall",
+        "power": 55
+      },
+      {
+        "key": "glide",
+        "name": "Glider",
+        "kind": "glide",
+        "power": 9,
+        "price": 100
+      },
+      {
+        "key": "slam",
+        "name": "Slam",
+        "kind": "slam",
+        "power": 120,
+        "cooldown": 2,
+        "letter": "X",
+        "price": 50
+      },
+      {
+        "key": "hook",
+        "name": "Hook",
+        "kind": "grapple",
+        "power": 110,
+        "cooldown": 3,
+        "cost": 30,
+        "letter": "Z",
+        "found": true
+      }
+    ]
+  }
+}

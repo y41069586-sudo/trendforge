@@ -1,0 +1,64 @@
+{
+  "config": {
+    "fields": [
+      {
+        "spot": "Mine",
+        "wide": 4,
+        "long": 4,
+        "deep": 6,
+        "top": 30
+      }
+    ],
+    "layers": [
+      {
+        "key": "soil",
+        "name": "Soil",
+        "gives": [
+          {
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "key": "stone",
+        "name": "Stone",
+        "from": 4,
+        "hard": 60,
+        "color": "#808890",
+        "material": "Slate",
+        "gives": [
+          {
+            "amount": 3
+          }
+        ]
+      }
+    ],
+    "ores": [
+      {
+        "key": "gold",
+        "name": "Gold",
+        "gives": [
+          {
+            "amount": 50
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "key": "shovel",
+        "name": "Shovel"
+      },
+      {
+        "key": "drill",
+        "name": "Drill",
+        "power": 40,
+        "rest": 0.15,
+        "price": 150
+      }
+    ]
+  },
+  "spots": {
+    "Mine": [30, 26]
+  }
+}

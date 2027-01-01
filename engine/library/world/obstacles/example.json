@@ -1,0 +1,42 @@
+{
+  "config": {
+    "obstacles": [
+      {
+        "key": "lava",
+        "spot": "ObA",
+        "size": [6, 0.6, 6]
+      },
+      {
+        "key": "beam",
+        "kind": "spin",
+        "spot": "ObB",
+        "size": [16, 1.4, 1.4],
+        "period": 4,
+        "damage": 0,
+        "push": 60,
+        "color": "#ffd23f"
+      },
+      {
+        "key": "spikes",
+        "kind": "spikes",
+        "spot": "ObC",
+        "size": [6, 3, 6],
+        "period": 2,
+        "damage": 40
+      },
+      {
+        "key": "tile",
+        "kind": "vanish",
+        "spot": "ObD",
+        "size": [6, 1, 6],
+        "period": 3
+      }
+    ]
+  },
+  "spots": {
+    "ObA": [-20, 10],
+    "ObB": [20, 6],
+    "ObC": [-20, -4],
+    "ObD": [22, -8]
+  }
+}

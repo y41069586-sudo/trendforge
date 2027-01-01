@@ -1,0 +1,29 @@
+{
+  "config": {
+    "kinds": [
+      {
+        "key": "crate",
+        "name": "Crate",
+        "model": "Crate"
+      },
+      {
+        "key": "frog",
+        "name": "Frog",
+        "icon": "paw",
+        "model": "Frog",
+        "price": 30,
+        "stats": {
+          "jump": 1.8
+        }
+      }
+    ]
+  },
+  "models": {
+    "Crate": ["box|0,1.5,0|3,3,3|b07a43|WoodPlanks"],
+    "Frog": [
+      "ball|0,0.9,0|2.4,1.8,2.6|59a84b|SmoothPlastic",
+      "ball|-0.6,1.8,-0.7|0.7,0.7,0.7|ffffff|SmoothPlastic",
+      "ball|0.6,1.8,-0.7|0.7,0.7,0.7|ffffff|SmoothPlastic"
+    ]
+  }
+}

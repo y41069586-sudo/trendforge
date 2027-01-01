@@ -1,0 +1,207 @@
+{
+  "id": "player/needs",
+  "title": "Hunger, thirst, warmth and sleep",
+  "summary": "Needs that run down and are looked after: hunger, thirst, warmth, sleep, air, fear, hygiene, any name. Each drains, faster while moving, warns when it is low, slows or hurts when it is empty. Filled by items of the bag (eaten from the bar at the bottom), and by places like a fire, a bed or a well. Bars on the screen. Server :Get(player, need), :Add(player, need, amount), :Place(need, position, radius, rate) returns a function that ends it, :Eat(player, item), .Running(player) may be replaced to stop it in a lobby, signals Low, Empty(player, need), Ate(player, item). Attributes Need_<key>.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "player/inventory",
+    "player/motion",
+    "ui/style",
+    "ui/icon",
+    "ui/toolbar"
+  ],
+  "config": {
+    "needs": {
+      "type": "list",
+      "maxItems": 6,
+      "default": [
+        {
+          "key": "hunger",
+          "name": "Hunger",
+          "icon": "apple"
+        }
+      ],
+      "description": "Needs",
+      "items": {
+        "type": "object",
+        "description": "One need",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "heart",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#f2a33c",
+            "description": "Its colour"
+          },
+          "start": {
+            "type": "number",
+            "min": 1,
+            "max": 100,
+            "default": 100,
+            "description": "At the beginning, of 100"
+          },
+          "drain": {
+            "type": "number",
+            "min": 0,
+            "max": 600,
+            "default": 8,
+            "description": "Points a minute"
+          },
+          "moving": {
+            "type": "number",
+            "min": 1,
+            "max": 10,
+            "default": 1.5,
+            "description": "Faster by this while walking"
+          },
+          "hurt": {
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "description": "Health a second when empty"
+          },
+          "slow": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1,
+            "default": 0.7,
+            "description": "Walking when empty"
+          },
+          "warn": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "You are getting weak",
+            "description": "When it is low"
+          },
+          "empty": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "You cannot go on",
+            "description": "When it is empty"
+          }
+        }
+      }
+    },
+    "foods": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Food, drinks, medicine",
+      "items": {
+        "type": "object",
+        "description": "One item that helps",
+        "fields": {
+          "item": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Item of player/inventory"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "apple",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#e2574c",
+            "description": "Its colour"
+          },
+          "need": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Key of a need"
+          },
+          "amount": {
+            "type": "number",
+            "min": -100,
+            "max": 100,
+            "default": 30,
+            "description": "Points, below 0 it takes"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Effect of core/effects"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0,
+            "max": 3600,
+            "default": 20,
+            "description": "How long that effect"
+          }
+        }
+      }
+    },
+    "places": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Places",
+      "items": {
+        "type": "object",
+        "description": "One place",
+        "fields": {
+          "need": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Key of a need"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "radius": {
+            "type": "number",
+            "min": 1,
+            "max": 200,
+            "default": 12,
+            "description": "How far"
+          },
+          "rate": {
+            "type": "number",
+            "min": 0.1,
+            "max": 100,
+            "default": 6,
+            "description": "Points a second"
+          }
+        }
+      }
+    },
+    "low": {
+      "type": "number",
+      "min": 1,
+      "max": 99,
+      "default": 25,
+      "description": "Below this it is low"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "config": {
+    "things": [
+      {
+        "key": "box",
+        "name": "Box",
+        "model": "Box",
+        "spots": "BoxA BoxB"
+      },
+      {
+        "key": "log",
+        "name": "Big log",
+        "model": "Log",
+        "spots": "LogA",
+        "weight": 6,
+        "hands": 2,
+        "over": true,
+        "throw": 0
+      }
+    ],
+    "goals": [
+      {
+        "key": "truck",
+        "spot": "Truck",
+        "takes": "box",
+        "gives": [
+          {
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "key": "saw",
+        "spot": "Saw",
+        "takes": "log",
+        "gives": [
+          {
+            "amount": 40
+          }
+        ]
+      }
+    ],
+    "people": true
+  },
+  "spots": {
+    "BoxA": [-10, 16],
+    "BoxB": [-6, 16],
+    "LogA": [6, 18],
+    "Truck": [-18, -14],
+    "Saw": [18, -14]
+  },
+  "models": {
+    "Box": ["box|0,1,0|2,2,2|c89b62|Cardboard"],
+    "Log": ["round|0,0.8,0|1.6,7,1.6|7a5230|Wood"]
+  }
+}
