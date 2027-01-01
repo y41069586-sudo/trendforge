@@ -487,7 +487,8 @@ const room = 18_000;
 /**
  * The list in the rules. It is the same for every game, so it costs a
  * twentieth when it is read again, and it is worth it as long as it is short.
- * When it is not, the names are left, and after that only the shelves.
+ * When it is not, every part says less, then the names are left, and after that
+ * only the shelves.
  */
 export function listed(
   library: Map<string, LibrarySystem> = loadLibrary(),
@@ -497,6 +498,14 @@ export function listed(
   const lines = [...library].map(([id, s]) => `- ${id}: ${first(s.summary)}`);
   const whole = lines.join("\n");
   if (how === "list" || (how === "both" && whole.length <= most)) return whole;
+  // Too many for whole sentences: fewer words for each, before only names are left.
+  if (how === "both")
+    for (const words of [140, 110, 80, 55]) {
+      const short = [...library]
+        .map(([id, s]) => `- ${id}: ${brief(first(s.summary), words)}`)
+        .join("\n");
+      if (short.length <= most) return short;
+    }
   const shelves = new Map<string, string[]>();
   for (const id of library.keys()) {
     const [shelf, name] = id.split("/");

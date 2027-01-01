@@ -144,7 +144,16 @@ test("with thousands of parts the rules stay small and the search stays quick", 
   assert.ok(listed(library, "list").length > 300_000);
   assert.ok(listed(library, "both").length < 7_000);
   // As long as it is short, everything is in it as before.
-  assert.equal(listed(loadLibrary(), "both"), listed(loadLibrary(), "list"));
+  const few = new Map([...loadLibrary()].slice(0, 60));
+  assert.equal(listed(few, "both"), listed(few, "list"));
+  // A full library still says of every part what it does, in fewer words.
+  const now = listed(loadLibrary(), "both").split("\n");
+  assert.ok(now.join("\n").length <= 18_000);
+  for (const id of loadLibrary().keys())
+    assert.ok(
+      now.find((l) => l.startsWith(`- ${id}: `))!.length > id.length + 15,
+      id,
+    );
   const big = shelfOf({ library });
   const at = performance.now();
   for (let i = 0; i < 20; i++) find(big, "Haustiere tauschen");

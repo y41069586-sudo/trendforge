@@ -45,5 +45,15 @@ return function(t: any)
 		S:Hide(p, name)
 		t.run(0.1)
 	end
+	-- Two long ones at once: the newer one is whole on a phone, the other one comes back.
+	S:Show(p, "first", { place = "middle", title = "Results", rows = rows })
+	S:Show(p, "second", { place = "middle", title = "Results", rows = rows })
+	t.run(0.4)
+	t.fits("Card_second")
+	S:Hide(p, "second")
+	t.run(0.2)
+	assert(card("first").Visible, "A card that made room stays away")
+	t.fits("Card_first")
+	S:Hide(p, "first")
 	return true
 end

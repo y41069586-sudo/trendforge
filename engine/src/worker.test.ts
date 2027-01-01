@@ -21,7 +21,8 @@ test("zero spend night keeps chart requests, enforces one report per date", asyn
 });
 test(
   "a night without a model builds own ideas and keeps failures for the next one",
-  { skip: !process.env.RISEBRICK_TYPES, timeout: 120000 },
+  // Real builds, one after the other. Under the whole suite the computer has a third of its speed.
+  { skip: !process.env.RISEBRICK_TYPES, timeout: 300000 },
   async () => {
     const folder = temp();
     const broken = "A game about nothing the planner knows";
@@ -44,7 +45,7 @@ test(
 );
 test(
   "worker processes a real build, enforces ceiling and cancels queue",
-  { skip: !process.env.RISEBRICK_TYPES, timeout: 60000 },
+  { skip: !process.env.RISEBRICK_TYPES, timeout: 180000 },
   async (t) => {
     const token = randomUUID();
     const w = worker(temp(), token);
@@ -75,7 +76,8 @@ test(
       method: "DELETE",
     });
     assert.equal((await cancel.json()).status, "cancelled");
-    for (let i = 0; i < 180; i++) {
+    // 20 seconds of it are checks in the exported game, more when other tests run beside it.
+    for (let i = 0; i < 700; i++) {
       const state = await (await fetch(url + "/" + one.id, { headers })).json();
       if (["running", "queued"].includes(state.status)) {
         await delay(200);

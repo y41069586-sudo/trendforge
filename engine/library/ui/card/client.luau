@@ -2,7 +2,7 @@
 -- Draws the cards. Everything is measured here, so it fits a phone and a wall.
 local player = game:GetService("Players").LocalPlayer
 local S = {} :: any
-type Card = { id: string, spec: any, frame: Frame, high: number, parts: { [string]: any }, order: number }
+type Card = { id: string, spec: any, frame: Frame, high: number, parts: { [string]: any }, order: number, age: number }
 local cards: { [string]: Card } = {}
 local gui: ScreenGui
 local made = 0
@@ -16,7 +16,8 @@ end
 local function tint(hex: string?): Color3?
 	return if hex and hex ~= "" then Color3.fromHex(hex) else nil
 end
--- One under the other at their place.
+-- One under the other at their place. What no longer fits waits behind the newest
+-- and comes back as soon as there is room.
 local function arrange()
 	local size, small = view(), low()
 	for _, place in { "top", "middle", "bottom" } do
@@ -29,10 +30,23 @@ local function arrange()
 			end
 		end
 		table.sort(list, function(a: any, b: any): boolean
+			return a.age > b.age
+		end)
+		local room = size.Y - (if small then 34 + 8 else 84 + 104)
+		for i = #list, 2, -1 do
+			if all <= room then
+				break
+			end
+			all -= list[i].high + 8
+			list[i].frame.Visible = false
+			table.remove(list, i)
+		end
+		table.sort(list, function(a: any, b: any): boolean
 			return a.order < b.order
 		end)
 		local y = if place == "top" then (if small then 34 else 84) elseif place == "middle" then math.max(if small then 34 else 84, (size.Y - all) / 2) else size.Y - all - (if small then 74 else 104)
 		for _, card in list do
+			card.frame.Visible = true
 			card.frame.Position = UDim2.new(0.5, 0, 0, y)
 			y += card.high + 8
 		end
@@ -254,7 +268,7 @@ function S:Show(id: string, spec: any)
 	frame.Name = "Card_" .. id
 	frame.AnchorPoint = Vector2.new(0.5, 0)
 	S.style:Panel(frame, "main")
-	local card: Card = { id = id, spec = spec, frame = frame, high = 0, parts = {}, order = spec.order or (if old then old.order else made) }
+	local card: Card = { id = id, spec = spec, frame = frame, high = 0, parts = {}, order = spec.order or (if old then old.order else made), age = if old then old.age else made }
 	cards[id] = card
 	build(card)
 	local box: any = card.parts.field

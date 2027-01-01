@@ -324,6 +324,7 @@ function S:Init(cfg: any, ctx: any)
 	S.short = ctx.shared["core/kit"].short
 	local signal = ctx.shared["core/signal"]
 	S.Got, S.Stolen, S.Delivered, S.Caught, S.Sold = signal.new(), signal.new(), signal.new(), signal.new(), signal.new()
+	S.Blocked = {}
 	for _, kind in cfg.kinds do
 		kinds[kind.key] = kind
 	end
@@ -389,6 +390,18 @@ function S:Start()
 		local plate = S.kit:Part("Sign" .. i, Vector3.new(6, 2, 0.4), at * CFrame.new(0, h * 0.55, l / 2), tone:Lerp(Color3.new(1, 1, 1), 0.7))
 		local base: Base = { at = at, owner = nil, slots = {}, things = {}, lock = 0, rest = 0, wall = gate, button = button, sign = plate }
 		table.insert(bases, base)
+		-- A sign or a shop in the middle of it would catch whoever comes home.
+		for _, one in workspace:WaitForChild("Map"):GetDescendants() do
+			if one:IsA("BasePart") and one.CanCollide and one.Position.Y + one.Size.Y / 2 > at.Y + 1.5 then
+				local there = at:PointToObjectSpace(one.Position)
+				if math.abs(there.X) < w / 2 and math.abs(there.Z) < l / 2 and there.Y < 12 then
+					S.Blocked[name] = one.Name
+				end
+			end
+		end
+		if S.Blocked[name] then
+			warn(`[economy/bases] {S.Blocked[name]} of the map stands in the base at {name}, move the spot`)
+		end
 		S.labels:Set(button, { title = S.cfg.lockName, height = 3 })
 		S.zones:Prompt(button, S.cfg.lockName, function(p: Player)
 			if of[p] ~= base then

@@ -1,6 +1,9 @@
 return function(t: any)
 	local S, p, q = t.it, t.p, t.q
 	t.bare()
+	-- Duels, roles and bases have their own word about who may hurt whom. Here it is this block alone.
+	local others = table.clone(S.Rules)
+	table.clear(S.Rules)
 	local fell, hurt = t.hear(S.Fell), t.hear(S.Hurted)
 	local V = t.roblox.Vector3
 	t.go(p, "Ring")
@@ -43,5 +46,9 @@ return function(t: any)
 	S:Hurt(q, 5, { by = p })
 	t.die(q)
 	assert(fell.last[1] == q and fell.last[2] == p and fell.last[3] == "world", "Running into death cheats the winner")
+	table.clear(S.Rules)
+	for key, rule in others do
+		S.Rules[key] = rule
+	end
 	return { hurt = hurt.n, fell = fell.n }
 end

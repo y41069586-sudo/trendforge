@@ -1,6 +1,5 @@
 return function(t: any)
 	local S, used, held = t.mine, 0, {}
-	local before = #S:Slots()
 	local a = S:Slot({ id = "Aa", name = "Boom", icon = "bolt", order = 0, use = function(down)
 		used += if down then 1 else 0
 	end })
@@ -23,5 +22,9 @@ return function(t: any)
 	b:Remove()
 	assert(held[2] == false and S:Chosen() == nil, "Something that is gone stays in the hand")
 	a:Remove()
-	assert(#S:Slots() == before, "A slot stays behind")
+	-- Other blocks may take or leave a slot of their own meanwhile.
+	for _, slot in S:Slots() do
+		assert(slot ~= a and slot ~= b, "A slot stays behind")
+	end
+	assert(not a.frame.Parent and not b.frame.Parent, "A slot is still on the screen")
 end

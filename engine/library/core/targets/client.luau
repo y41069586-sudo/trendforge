@@ -48,7 +48,10 @@ local function watch(model: Instance)
 			gui.Size = UDim2.fromOffset(96, 12)
 			gui.MaxDistance = 140
 			gui.StudsOffsetWorldSpace = Vector3.new(0, model:GetExtentsSize().Y / 2 + 1.5, 0)
-			gui.Adornee = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+			local body = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)
+			if body then
+				gui.Adornee = body
+			end
 			local back = Instance.new("Frame")
 			back.Size = UDim2.fromScale(1, 1)
 			S.style:Panel(back, "main")

@@ -4,6 +4,9 @@ return function(t: any)
 	t.wait("bases", 10, function()
 		return S:Base(p) and S:Base(q)
 	end)
+	for spot, what in S.Blocked do
+		error(`{what} of the map stands in the base at {spot}, move the spot`)
+	end
 	local stolen, home, caught = t.hear(S.Stolen), t.hear(S.Delivered), t.hear(S.Caught)
 	local kind = cfg.kinds[1]
 	local before = #(S:Things(p))

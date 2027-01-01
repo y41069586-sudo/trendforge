@@ -1,4 +1,6 @@
 return function(t: any)
+	-- A round of another block may hold them still just now.
+	t.bare()
 	local S, p, h = t.it, t.p, t.human(t.p)
 	local walk, began, ended = h.WalkSpeed, t.hear(t.it.Began), t.hear(t.it.Ended)
 	-- Gear or a class may be worn all the time in the same game.
