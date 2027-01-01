@@ -1,0 +1,13 @@
+{
+  "config": {
+    "kinds": [
+      {
+        "key": "sticky",
+        "name": "Sticky",
+        "seconds": 4,
+        "speed": 0.5,
+        "color": "#c99a3b"
+      }
+    ]
+  }
+}

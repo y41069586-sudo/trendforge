@@ -606,6 +606,18 @@ function S:Choose(p: Player, index: number): boolean
 	end
 	return false
 end
+--- Another weapon, a trap or a pet hits one of them. push is where to, in studs a second.
+function S:Take(index: number, p: Player, amount: number, push: Vector3?): (boolean, boolean)
+	local f = foes[index]
+	local d = S.save:Get(p)
+	if not f or f.state == "down" or not d or not S.rules.open(d, S.cfg.kinds, f.kind.area) then
+		return false, false
+	end
+	local way = push or Vector3.zero
+	local n = math.max(0.01, way.Magnitude)
+	harm(f, p, math.max(1, math.floor(amount)), way.X / n, way.Z / n, way.Magnitude / 10, 0)
+	return true, f.state == "down"
+end
 -- For tests and custom code: every living enemy.
 function S:List(): { any }
 	local out = {}

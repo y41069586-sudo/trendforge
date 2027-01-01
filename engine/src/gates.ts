@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import {
   closeSync,
   copyFileSync,
+  existsSync,
   mkdtempSync,
   openSync,
   readdirSync,
@@ -281,6 +282,23 @@ export function modulesGate(result: BuildResult): GateResult {
   );
 }
 
+/** Plays every building block that brings its own play.luau, each on a fresh server. */
+export function playGate(result: BuildResult, only?: string[]): GateResult {
+  return runEvidenceGate(
+    "play",
+    "scripts/check-play.luau",
+    result.placeFile,
+    "RISEBRICK_PLAY ",
+    ["library", ...(only ? [only.join(",")] : [])],
+    120_000,
+  );
+}
+/** Blocks of this game that somebody can play alone. */
+export const playable = (order: string[]) =>
+  order.filter((id) =>
+    existsSync(fileURLToPath(new URL(`../library/${id}/play.luau`, import.meta.url))),
+  );
+
 /** Brings things out of every maze, gets caught on purpose and tries to cheat. */
 export function huntGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -518,6 +536,8 @@ export function runGates(result: BuildResult): GateResult[] {
     )
   )
     results.push(modulesGate(result));
+  if (results.every((g) => g.ok) && playable(result.order).length)
+    results.push(playGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/foes"))
     results.push(foesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/hunter"))

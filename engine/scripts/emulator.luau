@@ -604,6 +604,36 @@ local function open(path: string, keeps: boolean?)
 		local main = self.PrimaryPart or self:FindFirstChildWhichIsA("BasePart")
 		return if main then main.CFrame else roblox.CFrame.new()
 	end
+	-- The box around a model, turned as its pivot is.
+	function methods.GetBoundingBox(self: any): (any, any)
+		local pivot = self:GetPivot()
+		local rest = pivot:Inverse()
+		local low, high = { math.huge, math.huge, math.huge }, { -math.huge, -math.huge, -math.huge }
+		for _, part in self:GetDescendants() do
+			if part:IsA("BasePart") then
+				local half = part.Size / 2
+				for corner = 0, 7 do
+					local at = rest * (part.CFrame * roblox.Vector3.new(
+						if corner % 2 == 0 then half.X else -half.X,
+						if corner // 2 % 2 == 0 then half.Y else -half.Y,
+						if corner // 4 == 0 then half.Z else -half.Z
+					))
+					for n, v in { at.X, at.Y, at.Z } do
+						low[n], high[n] = math.min(low[n], v), math.max(high[n], v)
+					end
+				end
+			end
+		end
+		if low[1] == math.huge then
+			return pivot, roblox.Vector3.zero
+		end
+		local middle = roblox.Vector3.new((low[1] + high[1]) / 2, (low[2] + high[2]) / 2, (low[3] + high[3]) / 2)
+		return pivot * roblox.CFrame.new(middle), roblox.Vector3.new(high[1] - low[1], high[2] - low[2], high[3] - low[3])
+	end
+	function methods.GetExtentsSize(self: any): any
+		local _, size = self:GetBoundingBox()
+		return size
+	end
 	function methods.GetScale(self: any): number
 		return data[self].scaled or 1
 	end
@@ -1515,7 +1545,7 @@ local function open(path: string, keeps: boolean?)
 		local function try(part: any)
 			local share =
 				enters(part.CFrame:PointToObjectSpace(from), part.CFrame:VectorToObjectSpace(way), part.Size)
-			if share and share < best and not skipped(part) then
+			if share and share < best and not skipped(part) and not (params and params.RespectCanCollide and not part.CanCollide) then
 				best, hit = share, part
 			end
 		end
@@ -1531,6 +1561,15 @@ local function open(path: string, keeps: boolean?)
 		for _, p in if only then {} else players:GetPlayers() do
 			for _, part in if p.Character then p.Character:GetChildren() else {} do
 				if part:IsA("BasePart") then
+					try(part)
+				end
+			end
+		end
+		-- What the game put up while it runs, when the ray is meant for it.
+		local props = services.Workspace:FindFirstChild("Props")
+		if props and (not only or table.find(params.FilterDescendantsInstances or {}, props)) then
+			for _, part in props:GetDescendants() do
+				if part:IsA("BasePart") and part.CanQuery then
 					try(part)
 				end
 			end

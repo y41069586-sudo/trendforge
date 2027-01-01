@@ -21,6 +21,7 @@
     "routes": "node scripts/routes.ts",
     "capabilities": "node scripts/capabilities.ts",
     "month": "node scripts/month.ts",
+    "needs": "node scripts/needs.ts",
     "concepts": "node scripts/concepts.ts",
     "server-check": "node src/cloud.ts",
     "benchmark": "node src/benchmark.ts",
