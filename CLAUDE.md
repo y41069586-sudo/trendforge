@@ -5,7 +5,7 @@
 Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners und Fallen, unter 25 KB halten. Ältere Langfassung: `git show 4eb4cd5:CLAUDE.md`.
 
 ## Hier weitermachen
-- **Zuerst `UEBERGABE.md`, dann `AUFTRAG.md` lesen** (28.12., läuft): Pakete A bis L und vier Spiele als Beweis, Haken oben in der Datei. Stand auf `claude/loving-volta-3ku7o9`.
+- **Zuerst `UEBERGABE.md` lesen.** `AUFTRAG.md` (28.12.) ist geparkt. Stand auf `claude/loving-volta-3ku7o9`.
 - **Plan danach:** `PLAN.md`. Pro Sitzung **eine** Etappe, vor der nächsten den Owner fragen (gilt nicht für den Auftrag). Reihenfolge 1 → 2 → 3 → 4 → 7, Studio (5) sofort, sobald ein PC da ist.
 - **Richtung (Owner, 23.12.):** KI-Entwicklerstudio. Claude entwirft, der Nutzer entscheidet, die Engine baut und prüft.
 - **Den Entwickler bauen, nicht Spiele (Owner, 31.12.):** „STOP WORKING ON INDIVIDUAL GAMES“. Mit Modell entwickelt eine KI das Spiel selbst (`src/deliver.ts`), bisher nur mit Skript statt Modell geprüft. Belegstufe je Fähigkeit: `engine/README.md` „The developer“. Nie aus Kundenbauten lernen.
@@ -155,23 +155,23 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Adressen (Owner: international, kein Deutsch):** Absender `hello@`, Antworten und Impressum `contact@`, Kunden `support@risebrick.com`. Kein noreply@. Empfang über Resend (MX `@` → `receive-euw1.forge.rmta.net`, Priorität 0), Inboxen nur `contact@` und `support@`, die dritte gehört einem anderen Projekt.
 - **Impressum und Datenschutz:** Angaben zentral in `lib/legal.ts`, nicht deployen, solange `legalComplete` false ist. Der Text beschreibt den echten Stand (keine Cookies, keine Analyse). Abschnitte zu Konto, Roblox und Zahlung erscheinen nur auf der verbundenen Seite. Vor dem Start rechtlich prüfen lassen, AGB kommen mit Stripe.
 
-## Stand (31.12.2026)
+## Stand (1.1.2027)
 - **Live (1.1.):** risebrick.com, Warteliste, `/en/skill`, Dashboard als Demo. Nur hochladen, was `scripts/live-site.sh` baut (sonst Konten online). **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
 - **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell.
 - **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. **Es fehlt das Urteil des Owners** (4 von 5 „würde ich spielen“).
 - **Etappe 2 gebaut (24.12.):** Konzept → Bauplan von Claude mit Begründung und Zahlen → Karte → fehlende Fähigkeit → Prüfungen → Abgleich mit dem Konzept (`src/blueprint.ts`, `src/pace.ts`). Fehlt Kern oder Besonderes, gilt der Bau als nicht fertig.
 - **„Throw An Egg“ als Kundenauftrag (24.12.):** `engine/concepts/wurf-ei/spiele/egg-up/`, **ungesehen**. Kritik: „blank und eklig“, Treffer „komplett krass“ je nach Stärke, es muss **beim ersten Mal** sitzen.
 - **Darauf gebaut:** Vor dem Zeichnen sieht die KI Bilder echter Spiele, danach legt der Kritiker jedes eigene Bild daneben (`src/bar.ts`, `src/eyes.ts`, nur mit `RISEBRICK_EYES=1`). **Kritik des Owners, die auch für andere Spiele gilt, in `engine/research/verdicts.json` eintragen**, aber nur so weit, wie sie wirklich gilt: zu breit gemachte Einzelkritik hat uns zu Steam-Spielen geführt.
-- **„Build a Keyboard Castle“ (24.12., dritte Fassung):** in `engine/concepts/tastatur/spiele/keyboard-castle/`. **Urteil: „Ja, das passt“**. Für jedes Spiel: nichts Ungefragtes erfinden, Wachstum muss dastehen, das Endziel ist riesig und begehbar, Upgrades innen **und** außen sichtbar.
+- **„Build a Keyboard Castle“ (24.12.):** in `engine/concepts/tastatur/spiele/`. **Urteil: „Ja, das passt“**. Für jedes Spiel: nichts Ungefragtes erfinden, Wachstum muss dastehen, das Endziel ist riesig und begehbar, Upgrades innen **und** außen sichtbar.
 - **Brain:** `engine/research/techniques.json` hält 32 Regeln mit Quelle, `playbook.json` sagt je Tätigkeit, was sie gut macht, `market.json` die Zahlen von 31.000 Spielen (30.12., nur Zusammenhänge, keine Ursachen, neu messen mit `scripts/market.py`).
 - **Etappe 3 gebaut (24.12.):** Erst der Kern (`desk --core`), dann Ausbau um den freigegebenen Kern (`--on`), Wünsche in eigenen Worten mit `npm run change`: kleine Änderungsliste am fertigen Spiel, jede Änderung eine Version, „zurück“ geht immer, Gelobtes ist geschützt, „langweilig“ bekommt gemessene Gründe mit Vorschlägen. Fehlt auf der Website.
 - **Etappe 4 gebaut (24.12.):** Claude sieht sich fertige Spiele an und bessert nach (`npm run change -- <Spiel> --look`), Icon und Thumbnail kommen aus einem echten Moment des Spiels (`--cover`). **Es fehlt das Blind-Urteil des Owners:** fünf Paare in `engine/bilder/etappe-4/blind/` (Lösung in `loesung.json`, erst danach verraten), fertig ab 4 von 5.
 - **Etappe 7 begonnen (25.12.):** Der Owner hat keinen PC. Ein Test-Spieler spielt jedes Spiel zehn Minuten (`--play`, `src/stranger.ts`). Echte Fremde mit `docs/testbogen.md` brauchen Freigabe.
-- **Etappe 8 begonnen (25.12.):** Level, Abzeichen, Bestenliste, Funde, Erkunden, Kämpfen, Verfolgen. **Ungesehen**, Rest in PLAN.
 - **Etappe 6, Figuren und Szenen (25.12.):** Die KI entwirft für jedes Spiel neu, wer darin lebt (`sculptor`) und wie die großen Momente laufen (`animator`), nur wo die Idee es braucht (`engine/src/cast.ts`). **Nie fertige Figuren, die in jedes Spiel kommen** (Owner). Braucht Blender (`bpy`).
-- **Ganzes Horrorspiel „Don't Get Measured“ (25.12.):** in `engine/concepts/schneider/spiele/dont-get-measured/`, Video `engine/bilder/dont-get-measured/spielen.mp4`. Videos zeigen immer das Spielen. **Es fehlt sein Urteil.**
+- **Horrorspiel „Don't Get Measured“ (25.12.):** in `engine/concepts/schneider/spiele/`. Videos zeigen immer das Spielen. **Es fehlt sein Urteil.**
 - **Ein Satz muss reichen (27.12.):** Fehler immer in der Engine beheben, nicht im Spiel.
-- **Credits (1.1.):** aus. 29 € → 20 € nur mit 450 Credits (`README.md` „Credits“).
+- **Credits (1.1.):** aus. 29 € → 20 € nur mit 450 Credits (`README.md` „Credits“), ein Versuch, nicht öffentlich. Blockierte Kunden: eigener Topf, steht auf 0.
+- **Bausteine (1.1.):** 173, **ungesehen**. Neue immer wie `npc/pets`.
 - **Vier Spiele aus je einem Satz (28. bis 30.12.):** in `engine/concepts/beweis/`, alle Kritiker „noch nicht“, geparkt. Menschen sind Roblox-Charaktere (`scripts/blocky.py`), Hände greifen zu (`player/hands`).
 - **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`). Davor wettet die KI (`src/bets.ts`), geändert wird nie die Wette.
 
