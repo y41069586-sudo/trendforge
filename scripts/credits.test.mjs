@@ -775,3 +775,45 @@ test("every kind of cost of a request is written down on its own", () => {
   );
   finish(id, false);
 });
+
+test("somebody let in by hand builds without Stripe, and nothing is for sale", () => {
+  const own = startDb(), keep = db;
+  db = own;
+  try {
+    const email = "owner@example.com";
+    const let_in = (more = "450, 5.52, 'first'", who = email) => json(db.server(`select open_test('${who}', ${more});`));
+    assert.throws(() => let_in(), /no_such_account/);
+    const a = db.sql(`insert into auth.users (email, raw_user_meta_data) values ('${email}', '{"adult":"true"}') returning id;`);
+    assert.throws(() => db.as(a, `select open_test('${email}', 450, 5, 'mine');`), /permission denied/);
+    assert.throws(() => let_in("450, 11, 'much'"), /out_of_range/);
+    assert.throws(() => order(a, 350), /plan_required/);
+    assert.equal(let_in(undefined, "Owner@Example.com ").credits, 450);
+    assert.equal(let_in().credits, 450, "the same again gives nothing more");
+    assert.equal(json(db.as(a, "select credit_plans();")).length, 0);
+    assert.deepEqual([credits(a).available, credits(a).monthly], [450, null]);
+    assert.throws(() => order(a, 451), /credits_short/);
+    const id = order(a, 350);
+    claim();
+    const one = open(id, usd(2));
+    assert.equal(one.ok, true);
+    assert.equal(open(id, usd(2)).reason, "job_limit");
+    close(id, one.call, usd(2));
+    finish(id);
+    assert.ok(credits(a).available > 240 && credits(a).available < 260, String(credits(a).available));
+    // The limit for everybody holds too.
+    const next = order(a, 200);
+    claim();
+    let_in("450, 2.5, 'first'");
+    assert.equal(open(next, usd(1)).reason, "global_limit");
+    // Somebody else who signs up gets nothing.
+    const b = db.sql(`insert into auth.users (email, raw_user_meta_data) values ('b@example.com', '{"adult":"true"}') returning id;`);
+    assert.throws(() => order(b, 100), /plan_required/);
+    sound();
+    // Where something is sold, or was, this door stays shut.
+    db.sql("update plan_credits set active = true, for_sale = true where plan = 'creator';");
+    assert.throws(() => let_in("10, 1, 'late'"), /shop_is_open/);
+  } finally {
+    db = keep;
+    own.stop();
+  }
+});

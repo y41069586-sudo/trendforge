@@ -51,6 +51,7 @@ const checks = [
   ["engine", "Engine-Tests", engine, "npm", "test"],
   ["site", "Backend-Durchlauf", root, "node", "--test", "scripts/backend.test.mjs"],
   ["site", "Testlauf mit 450 Credits", root, "node", "--test", "scripts/trial.test.mjs"],
+  ["site", "Eigene Seite mit Credits", root, "node", "--test", "scripts/own-worker.test.mjs"],
   ["site", "Starter-Probe", root, "node", "--test", "scripts/starter.test.mjs"],
   ["site", "Website-Build", root, "npm", "run", "build"],
   ["engine", "Bausteine", engine, "npm", "run", "check-library"],

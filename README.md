@@ -69,6 +69,16 @@ Vor jeder Anfrage an das Modell reserviert die Datenbank deren höchsten Preis, 
 
 **Testlauf mit 450 Credits** (`npm run trial`): mehrere Bestellungen, echte Kosten, blindes Urteil. Beschreibung in `engine/README.md`, startet bezahlt nur mit der Freigabe des Owners.
 
+**Eigene Seite mit echten Credits, ohne Stripe** (nur für den Owner, eigene Netlify-Seite, nicht risebrick.com):
+
+1. Supabase-Projekt mit allen Migrationen, unter Auth die Adresse der Seite eintragen.
+2. Netlify-Seite von diesem Branch mit `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SITE_URL`, `WORKER_TOKEN` (selbst ausgedacht, ab 32 Zeichen) und `ENGINE_ASKS=1`. Kein `CRON_TOKEN`, kein Stripe.
+3. Dort registrieren, dann einmal im SQL-Fenster von Supabase: `select open_test('<eigene E-Mail>', 450, 5.52, 'erster');`. Das gibt 450 Credits und setzt die harte Grenze für Tag und Monat auf 5,52 $. Derselbe Schlüssel (`erster`) gibt nie zweimal. Auf einer Seite, die etwas verkauft, lehnt die Funktion ab.
+4. Auf GitHub unter Settings, Secrets and variables, Actions: Secrets `RISEBRICK_API_KEY` und `RISEBRICK_WORKER_TOKEN` (gleich wie `WORKER_TOKEN`), Variable `RISEBRICK_SITE`.
+5. `start` in `engine/worker-job.json` ändern und pushen, oder den letzten Lauf „Engine worker“ noch einmal starten. Der Rechner nimmt drei Stunden lang Aufträge an (`scripts/own-worker.mjs`). Läuft er nicht, warten sie. Der Schlüssel geht nicht in einer Cloud-Sitzung von Claude, deshalb GitHub.
+
+Geprüft mit Skript statt Modell: `node --test scripts/own-worker.test.mjs`. Noch nie mit echten Diensten gelaufen.
+
 Veröffentlicht wird über die Assets API, weil die Place-Publishing-API kein OAuth annimmt. Vor dem Upload vergleicht der Server den Namen des Spiels mit den Charts (`lib/backend/similar.ts`). Bilder und Aufbau vergleicht er nicht. Die Montags-Ansage rechnet nur mit gemessenen Zahlen (`lib/backend/verdict.ts`), ein Modell ist nicht beteiligt.
 
 Prüfen: `node --test scripts/db.test.mjs scripts/monday.test.mjs scripts/backend.test.mjs`. Der erste und der letzte Test starten ein eigenes Postgres mit den echten Migrationen. `backend.test.mjs` baut die Seite und klickt sie im Browser durch, Supabase, Stripe, Roblox und Resend sind dabei nachgebaut.

@@ -19,10 +19,10 @@ import { ceiling, mostUsd } from "../engine/src/ceiling.ts";
 import { judged, playFun } from "../engine/src/fun.ts";
 import { heads } from "../engine/src/llm.ts";
 import { Project, specOf } from "../engine/src/project.ts";
-import { remote } from "../engine/src/remote.ts";
 import { pricesFrom, settingsFor } from "../engine/src/routing.ts";
 import { starterReport, tell } from "../engine/src/starter-report.ts";
 import { closeTo, wholeOf } from "../engine/src/whole.ts";
+import { hire } from "./own-worker.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 export const credits = 1000;
@@ -64,8 +64,8 @@ export async function offers(key) {
 const limitsOf = (t) => `update plan_credits set credits = ${t.credits} where plan = 'starter'; update credit_policy set micro_eur_per_credit = ${t.perCredit},
   eur_per_usd_ppm = ${t.usd.eurPer}, margin_ppm = ${t.usd.buffer}, user_reserve_ppm = ${Math.floor((t.reserve * 1e6) / (t.credits * t.perCredit))};`;
 
-/** tariff: another plan than the one of 1000 credits. change: what they want different once they have their game, for the credits that are left. */
-export async function run({ kind, idea, dir, key, upstream, settings, prices, allowed = credits, usd = mostUsd, tariff, change }) {
+/** letIn: credits from the owner by hand, without Stripe. tariff: another plan than the one of 1000 credits. change: what they want different once they have their game, for the credits that are left. */
+export async function run({ kind, idea, dir, key, upstream, settings, prices, allowed = credits, usd = mostUsd, tariff, change, letIn }) {
   // The stand-ins need the packages of the website, the check above does not.
   const { chromium } = createRequire(import.meta.url)("playwright");
   const [{ invoice, localSite, signUp, subscription }, { languageOf }] = await Promise.all([
@@ -90,7 +90,7 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
       port: await freePort(),
       env: { ENGINE_ASKS: "1" },
       // The proposal of the owner, switched on here only. The limits are those of this one run.
-      prepare: (db) => db.sql(`update plan_credits set active = true; update credit_policy set day_max_micro = ${Math.round(usd * 1e6)}, month_max_micro = ${Math.round(usd * 1e6)}; ${tariff ? limitsOf(tariff) : ""}`),
+      prepare: (db) => db.sql(`${letIn ? "" : "update plan_credits set active = true;"} update credit_policy set day_max_micro = ${Math.round(usd * 1e6)}, month_max_micro = ${Math.round(usd * 1e6)}; ${tariff ? limitsOf(tariff) : ""}`),
     });
     const de = languageOf(idea) === "de", lang = de ? "de" : "en";
     browser = await chromium.launch();
@@ -100,27 +100,37 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
 
     user = await signUp(page, site, "starter@example.com");
     step("signed up as an adult and confirmed the address");
-    site.web.state.stripe.prices.set("risebrick_starter_month", { id: "price_s", unit_amount: 2900, lookup_key: "risebrick_starter_month" });
-    await page.goto(`${site.site}/en/dashboard/billing`);
-    await page.getByRole("button", { name: "Get Starter" }).click();
-    await page.getByRole("dialog").locator("input[type=checkbox]").check();
-    await shot("checkout");
-    await page.getByRole("dialog").getByRole("button").last().click();
-    await page.waitForURL("**paid=1");
-    const now = Math.floor(Date.now() / 1000);
-    for (const e of [
-      invoice("in_1", user, [{ price: "price_s", amount: 2900 }], { from: now - 60, to: now + 30 * 86400 }),
-      subscription("evt_1", user, "active", { key: "risebrick_starter_month", sub: "sub_c", customer: "cus_c" }),
-    ])
-      if ((await site.signed(e)).status !== 200) throw Error("The subscription was not accepted");
-    step("bought Starter for 29 euros, played by the stand-in for Stripe, no money moved");
+    if (letIn) {
+      site.sb.db.server(`select open_test('starter@example.com', ${letIn}, ${usd}, 'first');`);
+      await page.goto(`${site.site}/en/dashboard/billing`);
+      // They see their credits, and nothing that could be bought.
+      await page.locator("main").getByText(`${letIn}`, { exact: false }).first().waitFor();
+      if (await page.getByRole("button", { name: /^(Get|Switch to) / }).count()) throw Error("Something is for sale");
+      await page.waitForTimeout(1000);
+      await shot("checkout");
+      step(`let in by the owner with ${letIn} credits`);
+    } else {
+      site.web.state.stripe.prices.set("risebrick_starter_month", { id: "price_s", unit_amount: 2900, lookup_key: "risebrick_starter_month" });
+      await page.goto(`${site.site}/en/dashboard/billing`);
+      await page.getByRole("button", { name: "Get Starter" }).click();
+      await page.getByRole("dialog").locator("input[type=checkbox]").check();
+      await shot("checkout");
+      await page.getByRole("dialog").getByRole("button").last().click();
+      await page.waitForURL("**paid=1");
+      const now = Math.floor(Date.now() / 1000);
+      for (const e of [
+        invoice("in_1", user, [{ price: "price_s", amount: 2900 }], { from: now - 60, to: now + 30 * 86400 }),
+        subscription("evt_1", user, "active", { key: "risebrick_starter_month", sub: "sub_c", customer: "cus_c" }),
+      ])
+        if ((await site.signed(e)).status !== 200) throw Error("The subscription was not accepted");
+      step("bought Starter for 29 euros, played by the stand-in for Stripe, no money moved");
+    }
 
     // From here on the engine may ask, and only through the guard.
-    Object.assign(process.env, {
-      RISEBRICK_EYES: "1", ...settings, RISEBRICK_API: guard.url, RISEBRICK_API_KEY: guard.password, RISEBRICK_PAID: "approved", RISEBRICK_RECORD: "1", RISEBRICK_CACHE: "1",
-      ...(kind === "rehearsal" ? { RISEBRICK_EYES: process.env.RISEBRICK_EYES ?? "0" } : {}),
+    worker = hire({
+      guard, settings, usd, site: site.site, token: site.token, name: "starter-" + process.pid,
+      directory: work, keep: true, listen: 1000, env: kind === "rehearsal" ? { RISEBRICK_EYES: process.env.RISEBRICK_EYES ?? "0" } : {},
     });
-    worker = remote({ site: site.site, token: site.token, name: "starter-" + process.pid, directory: work, usd, keep: true, heartbeat: 5000, listen: 1000 });
     // Somebody who leaves everything open. Every word more would be help.
     const decide = page.getByRole("button", { name: de ? "Rest entscheidest du" : "You decide the rest" });
     const agree = page.getByRole("button", { name: de ? "Passt, so bauen" : "Yes, build this" });

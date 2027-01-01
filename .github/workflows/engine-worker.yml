@@ -1,0 +1,44 @@
+# The machine that builds what is ordered on the connected website. Free as long as the repository is public,
+# the Claude API is paid by whoever owns the key. Starts when engine/worker-job.json is pushed, or again with "Re-run".
+# Secrets of the repository: RISEBRICK_API_KEY, RISEBRICK_WORKER_TOKEN (WORKER_TOKEN of the website).
+# Variable of the repository: RISEBRICK_SITE. Without them it ends at once and spends nothing.
+name: Engine worker
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - engine/worker-job.json
+permissions:
+  contents: read
+# Never two at once: both would count their money from zero.
+concurrency:
+  group: engine-worker
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    # Three hours for orders, two and a half for the last of them.
+    timeout-minutes: 355
+    env:
+      RISEBRICK_TYPES: /opt/roblox/globalTypes.d.luau
+      RISEBRICK_SITE: ${{ vars.RISEBRICK_SITE }}
+      RISEBRICK_STRONG: ${{ vars.RISEBRICK_STRONG }}
+      RISEBRICK_SOLID: ${{ vars.RISEBRICK_SOLID }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/engine
+        with:
+          look: "true"
+      # In a step of its own, so that no game ever runs beside an environment with the real key.
+      - env:
+          KEY: ${{ secrets.RISEBRICK_API_KEY }}
+          TOKEN: ${{ secrets.RISEBRICK_WORKER_TOKEN }}
+        run: |
+          umask 077
+          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP + "/secrets.json", JSON.stringify({ key: process.env.KEY, token: process.env.TOKEN }))'
+      - run: |
+          export RISEBRICK_JOB_USD=$(node -p "require('./engine/worker-job.json').usd")
+          export RISEBRICK_OPEN_MINUTES=$(node -p "require('./engine/worker-job.json').minutes")
+          node scripts/own-worker.mjs --secrets "$RUNNER_TEMP/secrets.json"
