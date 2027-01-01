@@ -1,0 +1,73 @@
+{
+  "config": {
+    "waters": [
+      {
+        "key": "pond",
+        "name": "Pond",
+        "spot": "PondA",
+        "radius": 14
+      }
+    ],
+    "wait": 2,
+    "fight": 3,
+    "fish": [
+      {
+        "key": "carp",
+        "name": "Carp",
+        "model": "FishCarp",
+        "weight": 10
+      },
+      {
+        "key": "boot",
+        "name": "Old boot",
+        "model": "FishBoot",
+        "icon": "shoe",
+        "weight": 3,
+        "power": 0.5,
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "rods": [
+      {
+        "key": "stick",
+        "name": "Stick",
+        "model": "FishRod"
+      },
+      {
+        "key": "pro",
+        "name": "Steel rod",
+        "model": "FishRod",
+        "price": 60,
+        "power": 2,
+        "luck": 2
+      }
+    ]
+  },
+  "spots": {
+    "PondA": [
+      46,
+      -46
+    ]
+  },
+  "models": {
+    "FishCarp": [
+      "ball|0,0.6,0|0.8,1.1,2.2|d98a3d|SmoothPlastic",
+      "slope2|0,0.6,1.4|0.2,1,0.8|c2702a|SmoothPlastic",
+      "ball|0.35,0.8,-0.8|0.15,0.2,0.2|20262d|SmoothPlastic"
+    ],
+    "FishBoot": [
+      "box|0,0.3,-0.3|0.8,0.6,1.8|5a3a26|SmoothPlastic",
+      "box|0,1,0.3|0.8,1.2,0.7|5a3a26|SmoothPlastic"
+    ],
+    "FishRod": [
+      "round|0,1.6,0|0.16,4.2,0.16|b98a4e|Wood",
+      "round|0,-0.2,0|0.26,0.9,0.26|3b2a20|SmoothPlastic",
+      "roundX|0.2,0.2,0|0.3,0.5,0.5|8d979f|Metal"
+    ]
+  }
+}
