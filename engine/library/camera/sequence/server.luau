@@ -18,6 +18,8 @@ local serial = 0
 local active = false
 local votes: { [number]: boolean } = {}
 local duration: { [string]: number } = {}
+-- How many seconds each cutscene takes, by name. To read, for blocks that wait for one.
+System.Seconds = duration
 local canSkip: { [string]: boolean } = {}
 local voting = false
 
@@ -100,11 +102,6 @@ function System:Start()
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayer, player)
 	end
-end
-
---- How many seconds each cutscene takes, by name.
-function System:Lengths(): { [string]: number }
-	return table.clone(duration)
 end
 
 --- Plays a cutscene for one player or for everyone ("all").

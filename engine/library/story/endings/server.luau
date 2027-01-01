@@ -230,7 +230,7 @@ function S:Init(cfg: any, ctx: any)
 end
 function S:Start()
 	-- How long a scene runs, so that the card comes after it.
-	S.long = if S.scenes then S.scenes:Lengths() else {}
+	S.long = if S.scenes then S.scenes.Seconds else {}
 	local function stand(spot: string, label: string, fn: (Player) -> ())
 		local part = S.kit:Part("Decision", Vector3.new(2, 2, 2), S.kit:Spot(spot) * CFrame.new(0, 3, 0), Color3.new())
 		part.Transparency = 1
