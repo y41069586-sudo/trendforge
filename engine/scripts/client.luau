@@ -76,6 +76,9 @@ function M.attach(world: any, player: any, noMeshes: boolean?): any
 		IsKeyDown = function()
 			return false
 		end,
+		GetLastInputType = function()
+			return r.Enum.UserInputType.MouseMovement
+		end,
 	})
 	own.ContextActionService = {
 		BindAction = function(_, name, fn, _touch, ...)

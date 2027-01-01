@@ -269,6 +269,18 @@ export function extrasGate(result: BuildResult): GateResult {
   );
 }
 
+/** New rooms, own plots and shows of short games: late, gone, dead, cheating, again. */
+export function modulesGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "modules",
+    "scripts/check-modules.luau",
+    result.placeFile,
+    "RISEBRICK_MODULES ",
+    [],
+    120_000,
+  );
+}
+
 /** Brings things out of every maze, gets caught on purpose and tries to cheat. */
 export function huntGate(result: BuildResult): GateResult {
   return runEvidenceGate(
@@ -499,6 +511,13 @@ export function runGates(result: BuildResult): GateResult[] {
     ].some((id) => result.order.includes(id))
   )
     results.push(extrasGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["world/rooms", "world/placing", "core/minigames"].some((id) =>
+      result.order.includes(id),
+    )
+  )
+    results.push(modulesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/foes"))
     results.push(foesGate(result));
   if (results.every((g) => g.ok) && result.order.includes("npc/hunter"))

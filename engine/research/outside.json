@@ -11,11 +11,7 @@
       "state": "idea",
       "what": "camera stacks, springs, octree, binders",
       "found": "286 packages that only work with its own loader. One camera part pulls dozens along.",
-      "here": [
-        "camera/modes",
-        "camera/sequence",
-        "core/signal"
-      ]
+      "here": ["camera/modes", "camera/sequence", "core/signal"]
     },
     {
       "repo": "Sleitnick/RbxUtil",
@@ -26,9 +22,7 @@
       "state": "idea",
       "what": "signal, trove, timer, input, shake",
       "found": "Small and well kept. Everything we need of it exists here already, a second signal would only add a way to do the same.",
-      "here": [
-        "core/signal"
-      ]
+      "here": ["core/signal"]
     },
     {
       "repo": "1ForeverHD/ZonePlus",
@@ -39,9 +33,7 @@
       "state": "idea",
       "what": "enter and leave of areas",
       "found": "Polls parts on every beat. Ours does the same with less and the server decides.",
-      "here": [
-        "world/triggers"
-      ]
+      "here": ["world/triggers"]
     },
     {
       "repo": "MadStudioRoblox/ProfileStore",
@@ -51,9 +43,7 @@
       "state": "blocked",
       "what": "saved progress with session lock",
       "found": "Opens its own DataStore. Two owners of one save lose data, core/save is the only one.",
-      "here": [
-        "core/save"
-      ]
+      "here": ["core/save"]
     },
     {
       "repo": "MadStudioRoblox/Replica",
@@ -63,9 +53,7 @@
       "state": "blocked",
       "what": "state from server to client",
       "found": "A second way over the network beside core/net, without its limits per player.",
-      "here": [
-        "core/net"
-      ]
+      "here": ["core/net"]
     },
     {
       "repo": "Zyn-ic/Stoway",
@@ -76,9 +64,7 @@
       "state": "blocked",
       "what": "inventory and hotbar",
       "found": "60,000 lines with five projects of others inside (Fusion, Janitor, conch, Promise, QuickNet), each needs its own papers.",
-      "here": [
-        "player/inventory"
-      ]
+      "here": ["player/inventory"]
     },
     {
       "repo": "tralfa42real/roblox-rpg-core-systems",
@@ -88,10 +74,7 @@
       "state": "blocked",
       "what": "quests, loot, trading",
       "found": "Own DataStore. A trade moves things one by one, so an error in the middle leaves half a trade. The licence names nobody.",
-      "here": [
-        "economy/trade",
-        "story/objectives"
-      ]
+      "here": ["economy/trade", "story/objectives"]
     },
     {
       "repo": "kpackk/roblox-gameplay-systems",
@@ -102,10 +85,7 @@
       "state": "blocked",
       "what": "inventory, economy, quests",
       "found": "Falls back to memory without a word when saving fails. Players would lose everything and nobody would know.",
-      "here": [
-        "core/save",
-        "economy/shop"
-      ]
+      "here": ["core/save", "economy/shop"]
     },
     {
       "repo": "shmeatley/atlas",
@@ -136,10 +116,7 @@
       "state": "idea",
       "what": "walking a path, stuck detection",
       "found": "Good handling of being stuck. Ours walks creatures with the same service.",
-      "here": [
-        "npc/stalker",
-        "npc/foes"
-      ]
+      "here": ["npc/stalker", "npc/foes"]
     },
     {
       "repo": "birds3345/BehaviorTree",
@@ -150,9 +127,7 @@
       "state": "idea",
       "what": "behaviour of creatures",
       "found": "Small and without tests. What decides here is core/state.",
-      "here": [
-        "core/state"
-      ]
+      "here": ["core/state"]
     },
     {
       "repo": "littensy/ripple",
@@ -163,9 +138,7 @@
       "state": "idea",
       "what": "springs and tweens for interfaces",
       "found": "For interfaces made with react, ours are not.",
-      "here": [
-        "ui/style"
-      ]
+      "here": ["ui/style"]
     },
     {
       "repo": "Sleitnick/RbxCameraShaker",
@@ -176,9 +149,7 @@
       "state": "idea",
       "what": "camera shake",
       "found": "From 2019. fx/feel shakes already and respects reduced motion.",
-      "here": [
-        "fx/feel"
-      ]
+      "here": ["fx/feel"]
     },
     {
       "repo": "boatbomber/WindShake",
@@ -199,9 +170,7 @@
       "state": "idea",
       "what": "reactive interfaces",
       "found": "Another way to write interfaces beside ui/dock.",
-      "here": [
-        "ui/dock"
-      ]
+      "here": ["ui/dock"]
     },
     {
       "repo": "littensy/charm",
@@ -212,9 +181,7 @@
       "state": "idea",
       "what": "state in atoms",
       "found": "No gap that it closes.",
-      "here": [
-        "core/signal"
-      ]
+      "here": ["core/signal"]
     },
     {
       "repo": "red-blox/zap",
@@ -225,9 +192,7 @@
       "state": "blocked",
       "what": "packed network messages",
       "found": "A generator in Rust that would have to run in every build. No message here is big enough for it to pay.",
-      "here": [
-        "core/net"
-      ]
+      "here": ["core/net"]
     },
     {
       "repo": "osyrisrblx/t",
@@ -238,9 +203,7 @@
       "state": "idea",
       "what": "checking values at run time",
       "found": "core/net checks by schema.",
-      "here": [
-        "core/net"
-      ]
+      "here": ["core/net"]
     },
     {
       "repo": "evaera/roblox-lua-promise",
@@ -306,10 +269,7 @@
       "state": "idea",
       "what": "many small helpers",
       "found": "Own save and purchases, clashes like ProfileStore.",
-      "here": [
-        "core/save",
-        "economy/shop"
-      ]
+      "here": ["core/save", "economy/shop"]
     },
     {
       "repo": "Ukendio/jecs",
@@ -340,9 +300,7 @@
       "state": "blocked",
       "what": "packed network messages",
       "found": "Ships binaries nobody here has read.",
-      "here": [
-        "core/net"
-      ]
+      "here": ["core/net"]
     },
     {
       "repo": "ffrostfall/ByteNet",
@@ -353,9 +311,7 @@
       "state": "idea",
       "what": "packed network messages",
       "found": "No gap that it closes.",
-      "here": [
-        "core/net"
-      ]
+      "here": ["core/net"]
     },
     {
       "repo": "Swordphin/raycastHitboxRbxl",
@@ -366,9 +322,7 @@
       "state": "idea",
       "what": "hits of swords along their way",
       "found": "Good idea: the blade is followed, not a box. Runs where it is told, so the server would have to ask again.",
-      "here": [
-        "npc/foes"
-      ]
+      "here": ["npc/foes"]
     },
     {
       "repo": "evaera/Cmdr",

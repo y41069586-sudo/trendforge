@@ -4,11 +4,17 @@
   "groups": [
     ["inventory backpack bag items", "inventar rucksack gepaeck tasche"],
     ["trade swap exchange barter", "tausch handel"],
-    ["shop store vendor merchant", "shop laden geschaeft verkaeufer kaufen kauft haendler"],
+    [
+      "shop store vendor merchant",
+      "shop laden geschaeft verkaeufer kaufen kauft haendler"
+    ],
     ["upgrade improvement", "upgrade verbesser aufwert"],
     ["pet creature animal", "haustier begleiter"],
     ["animal creature", "tier"],
-    ["monster creature hunter stalker beast", "monster ungeheuer bestie verfolger"],
+    [
+      "monster creature hunter stalker beast",
+      "monster ungeheuer bestie verfolger"
+    ],
     ["enemy foe mob npc", "gegner feind"],
     ["boss", "boss endgegner"],
     ["hunt chase pursue follow", "jag verfolg hetz"],
@@ -22,7 +28,10 @@
     ["day", "tag"],
     ["night", "nacht naecht"],
     ["daily", "taeglich"],
-    ["weather rain storm snow", "wetter regen regnen sturm stuerm gewitter schnee"],
+    [
+      "weather rain storm snow",
+      "wetter regen regnen sturm stuerm gewitter schnee"
+    ],
     ["car vehicle drive", "auto fahrzeug wagen laster lkw"],
     ["drive steer", "fahren faehrt lenk steuer"],
     ["plane aircraft fly pilot", "flugzeug flieg flug pilot"],
@@ -42,7 +51,10 @@
     ["ring", "ringe"],
     ["save saving profile persistent", "speicher spielstand gespeichert"],
     ["camera view", "kamera ansicht sicht"],
-    ["cutscene sequence scene shot", "kamerafahrt zwischensequenz filmszene sequenz"],
+    [
+      "cutscene sequence scene shot",
+      "kamerafahrt zwischensequenz filmszene sequenz"
+    ],
     ["scene", "szene"],
     ["skip", "ueberspring"],
     ["leaderboard score best top board", "bestenliste rangliste punktestand"],
@@ -108,7 +120,10 @@
     ["deliver cargo logistics", "liefer fracht paket"],
     ["event", "ereignis veranstaltung"],
     ["server everybody", "server"],
-    ["clothes outfit uniform costume", "kleidung uniform kostuem anzieh verkleid"],
+    [
+      "clothes outfit uniform costume",
+      "kleidung uniform kostuem anzieh verkleid"
+    ],
     ["arrow way guide path", "pfeil wegweiser"],
     ["goal target objective", "ziel aufgabe"],
     ["quest objective", "quest auftrag"],
@@ -153,8 +168,9 @@
     ["fish", "angel fisch"],
     ["season pass track tier", "saison saisonpass"],
     ["vote", "abstimm stimm"],
+    ["vote voice", "stimmen"],
     ["minigame", "minispiel"],
-    ["random generated procedural", "zufaellig zufall generiert"],
+    ["random generated procedural", "zufaellig zufall generiert gewuerfel"],
     ["dungeon rooms", "verlies dungeon kerker"],
     ["role secret traitor", "verraeter rolle"],
     ["steal", "klau stehl stiehl raub"],
@@ -168,6 +184,10 @@
     ["controller gamepad", "controller"],
     ["admin", "admin"],
     ["classroom school", "schule"],
-    ["hospital", "krankenhaus"]
+    ["hospital", "krankenhaus"],
+    ["plot garden home", "grundstueck parzelle"],
+    ["survive survival alive", "ueberleb"],
+    ["disaster storm", "katastroph unwetter"],
+    ["place placing stand", "hinstell stellt"]
   ]
 }

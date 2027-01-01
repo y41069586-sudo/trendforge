@@ -515,6 +515,9 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   vehicles: "vehicle/garage",
   reviving: "player/health",
   lobby: "core/departures",
+  building: "world/placing",
+  minigames: "core/minigames",
+  voting: "core/minigames",
 };
 /** Sentences the planner understands, for what players of a game do. */
 const sayOf: Partial<Record<(typeof doings)[number], string>> = {

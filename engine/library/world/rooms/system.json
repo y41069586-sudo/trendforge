@@ -1,0 +1,369 @@
+{
+  "id": "world/rooms",
+  "title": "Rooms that are different every time",
+  "summary": "Procedural generation of a random map out of kinds of rooms: one way from the start to the finish, side rooms, special rooms at a fixed share of the way. Every run has other rooms in another order, the same seed gives the same map. It is walked through before it is built: nothing overlaps, every room is reached, furniture never blocks a door. For dungeons, mazes of corridors, endless hotels, caves, ships, expeditions and escapes. You decide the kinds, how dense they are, what one sees from the door, where the quiet and the special rooms come. The building is done here, never place rooms one by one. People enter at gate (a spot of the map) or with :Enter(player), whoever comes late joins the others, whoever dies comes back outside, after the last one left the rooms are drawn anew. Server :Build(seed?), :Enter(player), :Home(player), :Inside(), :RoomOf(player), :Places(kind) for the middle of each such room, :Plan(). Signals Built(plan), Entered(player, room, first), Reached(player, seconds), Left(player). Attributes Room and RoomNumber on players. Dangers, finds and puzzles are code of the game that listens to Built and Entered.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "world/models", "world/triggers"],
+  "config": {
+    "gate": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "",
+      "description": "Name of a spot of the map where one goes in, empty when code does it"
+    },
+    "gateText": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Go in",
+      "description": "Words on the button there"
+    },
+    "at": {
+      "type": "vector3",
+      "default": [0, 600, 0],
+      "description": "Where the corner of the start room stands, far from everything else"
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 0,
+      "description": "0 for other rooms each time, any other number for always the same ones"
+    },
+    "length": {
+      "type": "integer",
+      "min": 3,
+      "max": 40,
+      "default": 10,
+      "description": "Rooms from the start to the finish, both counted"
+    },
+    "sides": {
+      "type": "integer",
+      "min": 0,
+      "max": 30,
+      "default": 4,
+      "description": "Side rooms besides"
+    },
+    "cell": {
+      "type": "number",
+      "min": 14,
+      "max": 60,
+      "default": 24,
+      "description": "Studs of one cell. 20 is a small room, 32 a hall"
+    },
+    "height": {
+      "type": "number",
+      "min": 8,
+      "max": 40,
+      "default": 13,
+      "description": "Height of the rooms"
+    },
+    "door": {
+      "type": "number",
+      "min": 5,
+      "max": 16,
+      "default": 7,
+      "description": "Width of the openings"
+    },
+    "prize": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 0,
+      "description": "Coins for reaching the finish"
+    },
+    "stay": {
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 8,
+      "description": "Seconds at the finish before one is back outside, 0 when code does it"
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 30,
+      "description": "The kinds of rooms. At least a start, a finish and two for the way",
+      "items": {
+        "type": "object",
+        "description": "One kind of room",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Short name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Shown big when somebody comes in for the first time, empty for rooms one only passes"
+          },
+          "where": {
+            "type": "enum",
+            "values": ["start", "way", "side", "any", "finish"],
+            "default": "any",
+            "description": "start, finish, on the way between them, only as a side room, or any of the last two"
+          },
+          "wide": {
+            "type": "integer",
+            "min": 1,
+            "max": 3,
+            "default": 1,
+            "description": "Cells in one direction"
+          },
+          "deep": {
+            "type": "integer",
+            "min": 1,
+            "max": 3,
+            "default": 1,
+            "description": "Cells in the other"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0.01,
+            "max": 100,
+            "default": 1,
+            "description": "How often it is drawn beside the others"
+          },
+          "most": {
+            "type": "integer",
+            "min": 1,
+            "max": 40,
+            "default": 40,
+            "description": "How often it stands there at most"
+          },
+          "at": {
+            "type": "number",
+            "min": 0,
+            "max": 0.95,
+            "default": 0,
+            "description": "0: wherever it is drawn. Above: exactly once at this share of the way, 0.5 in the middle. For a safe room, a puzzle, the big hall"
+          },
+          "floor": {
+            "type": "color",
+            "default": "#6b5a45",
+            "description": "Floor"
+          },
+          "floorMaterial": {
+            "type": "enum",
+            "values": [
+              "SmoothPlastic",
+              "Plaster",
+              "Concrete",
+              "Brick",
+              "Cobblestone",
+              "Marble",
+              "Slate",
+              "Wood",
+              "WoodPlanks",
+              "Carpet",
+              "CeramicTiles",
+              "Metal",
+              "DiamondPlate",
+              "Ice",
+              "Grass",
+              "Sand",
+              "Rock",
+              "Fabric"
+            ],
+            "default": "WoodPlanks",
+            "description": "What the floor is made of"
+          },
+          "wall": {
+            "type": "color",
+            "default": "#b9ad98",
+            "description": "Walls and ceiling"
+          },
+          "wallMaterial": {
+            "type": "enum",
+            "values": [
+              "SmoothPlastic",
+              "Plaster",
+              "Concrete",
+              "Brick",
+              "Cobblestone",
+              "Marble",
+              "Slate",
+              "Wood",
+              "WoodPlanks",
+              "Carpet",
+              "CeramicTiles",
+              "Metal",
+              "DiamondPlate",
+              "Ice",
+              "Grass",
+              "Sand",
+              "Rock",
+              "Fabric"
+            ],
+            "default": "Plaster",
+            "description": "What the walls are made of"
+          },
+          "open": {
+            "type": "boolean",
+            "default": false,
+            "description": "No ceiling"
+          },
+          "light": {
+            "type": "number",
+            "min": 0,
+            "max": 2,
+            "default": 0.8,
+            "description": "How bright its lamp is, 0 for none"
+          },
+          "glow": {
+            "type": "color",
+            "default": "#ffe2b0",
+            "description": "Colour of the lamp"
+          },
+          "things": {
+            "type": "list",
+            "maxItems": 10,
+            "default": [],
+            "description": "What stands in it. Six to twelve pieces make a room that somebody uses",
+            "items": {
+              "type": "object",
+              "description": "One thing",
+              "fields": {
+                "model": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Model of world.site.models"
+                },
+                "count": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 12,
+                  "default": 1,
+                  "description": "How many, fewer when they would block the way"
+                },
+                "near": {
+                  "type": "enum",
+                  "values": ["wall", "corner", "middle"],
+                  "default": "wall",
+                  "description": "Where it belongs. At the wall it stands with its back to it"
+                },
+                "scale": {
+                  "type": "number",
+                  "min": 0.2,
+                  "max": 6,
+                  "default": 1,
+                  "description": "Size"
+                }
+              }
+            }
+          }
+        }
+      },
+      "default": [
+        {
+          "key": "entrance",
+          "name": "",
+          "where": "start",
+          "wide": 1,
+          "deep": 1,
+          "weight": 1,
+          "most": 40,
+          "at": 0,
+          "floor": "#6b5a45",
+          "floorMaterial": "WoodPlanks",
+          "wall": "#b9ad98",
+          "wallMaterial": "Plaster",
+          "open": false,
+          "light": 0.8,
+          "glow": "#ffe2b0",
+          "things": []
+        },
+        {
+          "key": "corridor",
+          "name": "",
+          "where": "way",
+          "wide": 1,
+          "deep": 2,
+          "weight": 2,
+          "most": 40,
+          "at": 0,
+          "floor": "#6b5a45",
+          "floorMaterial": "WoodPlanks",
+          "wall": "#b9ad98",
+          "wallMaterial": "Plaster",
+          "open": false,
+          "light": 0.8,
+          "glow": "#ffe2b0",
+          "things": []
+        },
+        {
+          "key": "room",
+          "name": "",
+          "where": "any",
+          "wide": 1,
+          "deep": 1,
+          "weight": 1,
+          "most": 40,
+          "at": 0,
+          "floor": "#6b5a45",
+          "floorMaterial": "WoodPlanks",
+          "wall": "#b9ad98",
+          "wallMaterial": "Plaster",
+          "open": false,
+          "light": 0.8,
+          "glow": "#ffe2b0",
+          "things": []
+        },
+        {
+          "key": "hall",
+          "name": "",
+          "where": "way",
+          "wide": 2,
+          "deep": 2,
+          "weight": 1,
+          "most": 3,
+          "at": 0,
+          "floor": "#6b5a45",
+          "floorMaterial": "WoodPlanks",
+          "wall": "#b9ad98",
+          "wallMaterial": "Plaster",
+          "open": false,
+          "light": 0.8,
+          "glow": "#ffe2b0",
+          "things": []
+        },
+        {
+          "key": "closet",
+          "name": "",
+          "where": "side",
+          "wide": 1,
+          "deep": 1,
+          "weight": 1,
+          "most": 40,
+          "at": 0,
+          "floor": "#6b5a45",
+          "floorMaterial": "WoodPlanks",
+          "wall": "#b9ad98",
+          "wallMaterial": "Plaster",
+          "open": false,
+          "light": 0.8,
+          "glow": "#ffe2b0",
+          "things": []
+        },
+        {
+          "key": "exit",
+          "name": "",
+          "where": "finish",
+          "wide": 2,
+          "deep": 1,
+          "weight": 1,
+          "most": 40,
+          "at": 0,
+          "floor": "#6b5a45",
+          "floorMaterial": "WoodPlanks",
+          "wall": "#b9ad98",
+          "wallMaterial": "Plaster",
+          "open": false,
+          "light": 0.8,
+          "glow": "#ffe2b0",
+          "things": []
+        }
+      ]
+    }
+  }
+}
