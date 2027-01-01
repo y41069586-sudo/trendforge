@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { shelfOf } from "./capabilities.ts";
 import { reviewConcept } from "./concept.ts";
 import { load } from "./session.ts";
 import { overlap } from "./research.ts";
@@ -240,6 +241,39 @@ test("whoever asks knows what was played before, as a hint and never as a name",
   const some = ready.filter((r) => r.length).map((r) => r.join());
   assert.ok(some.length >= 7, String(some.length));
   assert.equal(new Set(some).size, some.length);
+  // Every wish of a sentence is found, not only the loudest one.
+  const nothing = { must: [], chance: [] } as unknown as Parameters<
+    typeof readyFor
+  >[1];
+  for (const [idea, ...titles] of [
+    [
+      "Ein Detektivspiel, in dem man Hinweise sammelt, und es gibt mehrere Enden",
+      "story/clues",
+      "story/endings",
+    ],
+    [
+      "Ein Café, in dem Gäste bestellen und Helfer arbeiten",
+      "npc/guests",
+      "npc/workers",
+    ],
+    [
+      "Ride horses across the land and take photos of animals",
+      "vehicle/ride",
+      "camera/photos",
+    ],
+    [
+      "We ride a roller coaster and found a clan",
+      "vehicle/rails",
+      "core/clans",
+    ],
+  ])
+    for (const id of titles)
+      assert.ok(
+        readyFor(idea, nothing).some((line) =>
+          line.startsWith(shelfOf().library.get(id)!.title + ":"),
+        ),
+        `${idea}: ${id}`,
+      );
   process.env.RISEBRICK_LIBRARY = "off";
   try {
     assert.deepEqual(

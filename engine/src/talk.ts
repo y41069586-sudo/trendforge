@@ -217,7 +217,17 @@ export function readyFor(idea: string, ground: Ground, most = 14): string[] {
   if (withoutLibrary()) return [];
   const shelf = shelfOf();
   const lines = new Map<string, number>();
-  for (const [i, text] of [idea, ...ground.must, ...ground.chance].entries()) {
+  // Several wishes in one sentence hide each other, so every part of it is looked up too.
+  const pieces = idea
+    .split(/[,;.!?]\s*|\s(?:und|and|oder|or|with|mit)\s/i)
+    .filter((x) => x.trim().length > 7);
+  const texts = [
+    idea,
+    ...(pieces.length > 1 ? pieces : []),
+    ...ground.must,
+    ...ground.chance,
+  ];
+  for (const [i, text] of texts.entries()) {
     const { hits, sure } = find(shelf, text, { most: i ? 2 : 4 });
     if (sure === "none") continue;
     for (const h of hits) {

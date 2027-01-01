@@ -10,9 +10,17 @@ return function(t: any)
 	S:Give(p, w.key)
 	S:Give(q, w.key)
 	local look = t.root(p).CFrame.LookVector
-	t.world.move(q, t.root(p).Position + look * 3)
-	t.root(q).CFrame = t.roblox.CFrame.lookAt(t.root(q).Position, t.root(p).Position)
-	t.run(0.2)
+	-- Somebody so close may be the end of a round of tag in the same game, which
+	-- puts everybody back to the lobby: then they stand up once more.
+	for _ = 1, 3 do
+		look = t.root(p).CFrame.LookVector
+		t.world.move(q, t.root(p).Position + look * 3)
+		t.root(q).CFrame = t.roblox.CFrame.lookAt(t.root(q).Position, t.root(p).Position)
+		t.run(0.2)
+		if (t.root(q).Position - t.root(p).Position - look * 3).Magnitude < 0.5 then
+			break
+		end
+	end
 	assert(not t.ask(p, "bladeswing", {}), "One hits without a weapon")
 	assert(t.ask(p, "blade", { key = w.key }) and t.ask(q, "blade", { key = w.key }), "It cannot be taken")
 	local swung = t.hear(S.Swung)

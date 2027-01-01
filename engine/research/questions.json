@@ -186,12 +186,33 @@
     },
     {
       "ask": "Runden mit Naturkatastrophen, wer überlebt gewinnt",
-      "want": ["core/minigames"]
+      "want": ["core/minigames", "world/disasters"]
     },
     {
       "ask": "Players vote between three obstacle rounds",
       "want": ["core/minigames"]
-    }
+    },
+    {"ask": "Münzen schweben in der Welt und man sammelt sie im Vorbeilaufen ein", "want": ["world/pickups"]},
+    {"ask": "Windmühlen und Zahnräder, die sich drehen", "want": ["world/machines"]},
+    {"ask": "Seeds that grow while the player is away", "want": ["world/growing"]},
+    {"ask": "Gäste bestellen etwas und verlieren die Geduld", "want": ["npc/guests"]},
+    {"ask": "Helpers that carry and sell by themselves", "want": ["npc/workers"]},
+    {"ask": "Eine eigene Armee, der man Befehle gibt", "want": ["npc/squad"]},
+    {"ask": "Every few minutes a flood or an earthquake hits the map", "want": ["world/disasters"]},
+    {"ask": "Rätsel mit Hebeln in der richtigen Reihenfolge", "want": ["world/puzzles"]},
+    {"ask": "Spot what is different in the hallway", "want": ["world/anomalies"]},
+    {"ask": "Eine Straße, die nie endet, endlos weiterfahren", "want": ["world/endless"]},
+    {"ask": "Angeln mit Köder und verschieden seltenen Fischen", "want": ["world/fishing"]},
+    {"ask": "Players draw a picture on a canvas", "want": ["world/canvas"]},
+    {"ask": "Auf einem Pferd durch die Welt reiten", "want": ["vehicle/ride"]},
+    {"ask": "A roller coaster with carts people ride", "want": ["vehicle/rails"]},
+    {"ask": "Autos tunen und lackieren, mit Tank", "want": ["vehicle/tuning"]},
+    {"ask": "Eine Minimap mit Markierungen", "want": ["ui/map"]},
+    {"ask": "Take photos of animals for an album", "want": ["camera/photos"]},
+    {"ask": "Im Takt der Musik tanzen, Pfeile treffen", "want": ["core/rhythm"]},
+    {"ask": "Several endings depending on what players did", "want": ["story/endings"]},
+    {"ask": "Ein Detektivspiel mit Hinweisen und Beweisen", "want": ["story/clues"]},
+    {"ask": "Players found a clan and level it together", "want": ["core/clans"]}
   ],
   "test": [
     {
@@ -335,6 +356,14 @@
     {
       "ask": "Das Publikum wirft Buchstaben, aus denen eine Brücke entsteht",
       "none": true
-    }
+    },
+    {"ask": "Ein Motorrad, mit dem man übers Land fährt", "want": ["vehicle/ride"]},
+    {"ask": "A train that stops at stations", "want": ["vehicle/rails"]},
+    {"ask": "Kompass oben am Bildschirm", "want": ["ui/map"]},
+    {"ask": "Show the last goal again in slow motion", "want": ["camera/photos"]},
+    {"ask": "Ein Verein mit Namen und Code zum Beitreten", "want": ["core/clans"]},
+    {"ask": "A notebook that keeps the notes one finds", "want": ["story/clues"]},
+    {"ask": "Meteore und steigende Lava", "want": ["world/disasters"]},
+    {"ask": "Employees work in my shop", "want": ["npc/workers"]}
   ]
 }

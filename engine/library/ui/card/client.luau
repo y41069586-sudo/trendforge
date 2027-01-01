@@ -17,7 +17,8 @@ local function tint(hex: string?): Color3?
 	return if hex and hex ~= "" then Color3.fromHex(hex) else nil
 end
 -- One under the other at their place. What no longer fits waits behind the newest
--- and comes back as soon as there is room.
+-- and comes back as soon as there is room. What somebody opened for themselves or was
+-- asked alone is not pushed away by what everybody gets.
 local function arrange()
 	local size, small = view(), low()
 	for _, place in { "top", "middle", "bottom" } do
@@ -30,6 +31,9 @@ local function arrange()
 			end
 		end
 		table.sort(list, function(a: any, b: any): boolean
+			if (a.spec.common == true) ~= (b.spec.common == true) then
+				return b.spec.common == true
+			end
 			return a.age > b.age
 		end)
 		local room = size.Y - (if small then 34 + 8 else 84 + 104)

@@ -11,6 +11,13 @@ return function(t: any)
 		t.rich(who, pad.stake)
 	end
 	local coins = t.coins(p)
+	-- What was paid is listened to: a game may pay its players for other things in the meantime.
+	local stakes = 0
+	t.server("economy/currency").Paid:Connect(function(who, key, n)
+		if who == p and key == "Coins" and n == pad.stake then
+			stakes += 1
+		end
+	end)
 	if pad.a ~= "" then
 		t.go(p, pad.a)
 		t.go(q, pad.b)
@@ -20,7 +27,7 @@ return function(t: any)
 	else
 		assert(S:Begin(pad.key, { p }, { q }), "No duel begins")
 	end
-	assert(S:In(p) == pad.key and t.coins(p) == coins - pad.stake, "The stake is not paid")
+	assert(S:In(p) == pad.key and stakes == (if pad.stake > 0 then 1 else 0), "The stake is not paid")
 	assert(effects:Factor(p, "speed", "duel") == 0 and not targets:Hostile(p, q), "It begins without getting ready")
 	local rounds = 0
 	while over.n == 0 and rounds < 12 do

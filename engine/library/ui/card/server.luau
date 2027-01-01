@@ -28,6 +28,8 @@ function S:Show(to: any, id: string, spec: any, answer: ((Player, string) -> any
 	end
 	local one: Shown = { spec = card, answer = answer, mark = marks }
 	if to == "all" then
+		-- Every device knows: this one waits while somebody reads a card of their own.
+		card.common = true
 		common[id] = one
 	end
 	local list = each(to)

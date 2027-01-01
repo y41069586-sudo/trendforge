@@ -30,5 +30,6 @@ return function(t: any)
 	assert(fell, "It cannot be beaten")
 	S:Remove(w, true)
 	t.run(1.3)
-	assert(not w.model.Parent and #S:List() == 0, "It is never gone")
+	-- Guests and helpers of the same game may walk on.
+	assert(not w.model.Parent and not table.find(S:List(), w), "It is never gone")
 end

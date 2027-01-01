@@ -113,7 +113,7 @@ const no =
 const turns =
   /[,;.!?()]|\s(?:und|and|or|oder)\s(?=(?:ohne|kein|without|no)\b)|\s(?:aber|sondern|nur|dafür|stattdessen|but|only|just|instead|rather)\s/iu;
 const harmless =
-  /^(?:nur|only|just|so|zu|too|mehr|more|weniger|less|weit|far|lange|long|einfach|matter|zwischen)\b/iu;
+  /^(?:nur|only|just|so|zu|too|mehr|more|weniger|less|weit|far|lange|long|einfach|matter|zwischen|ende|endet|enden|ends?|ending)\b/iu;
 /** "Ohne Shop, aber mit Haustieren" wants pets and no shop. */
 export function heard(text: string): { wants: string; without: string[] } {
   const without: string[] = [];

@@ -21,6 +21,20 @@ return function(t: any)
 	S:Show(p, "word", { title = "Say it", field = "Your answer", close = true })
 	t.run(0.2)
 	assert(card("word"):FindFirstChild("Field") and t.ask(p, "card", { id = "word", key = "hello there" }) and t.ask(p, "card", { id = "word", key = "close" }) and not card("word"), "Typing or closing does not work")
+	-- What one opened oneself stays in front of what comes for everybody.
+	local long = {}
+	for i = 1, 8 do
+		long[i] = { text = i .. ". Somebody", value = i }
+	end
+	S:Show(p, "mine", { place = "middle", title = "My own", rows = long, close = true })
+	S:Show("all", "common", { place = "middle", title = "For all", rows = long })
+	t.run(0.3)
+	t.client.settle()
+	assert(card("mine").Visible, "A card for everybody hides the own one")
+	S:Hide(p, "mine")
+	t.run(0.3)
+	assert(card("common").Visible, "The one for everybody does not come afterwards")
+	S:Hide("all", "common")
 	-- Big boards, many choices and long words on a phone.
 	local cells, hand, rows = {}, {}, {}
 	for i = 1, 42 do
