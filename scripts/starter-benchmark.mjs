@@ -47,7 +47,7 @@ const freePort = () =>
     });
   });
 
-async function offers(key) {
+export async function offers(key) {
   const get = async (url, headers) => {
     const res = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw Error(`${new URL(url).host} answered ${res.status}`);
@@ -60,7 +60,12 @@ async function offers(key) {
   return { offered: models.data.map((m) => m.id), prices: pricesFrom(page) };
 }
 
-export async function run({ kind, idea, dir, key, upstream, settings, prices, allowed = credits }) {
+/** The limits of a plan that is only calculated with so far, for the database of one run. */
+const limitsOf = (t) => `update plan_credits set credits = ${t.credits} where plan = 'starter'; update credit_policy set micro_eur_per_credit = ${t.perCredit},
+  eur_per_usd_ppm = ${t.usd.eurPer}, margin_ppm = ${t.usd.buffer}, user_reserve_ppm = ${Math.floor((t.reserve * 1e6) / (t.credits * t.perCredit))};`;
+
+/** tariff: another plan than the one of 1000 credits. change: what they want different once they have their game, for the credits that are left. */
+export async function run({ kind, idea, dir, key, upstream, settings, prices, allowed = credits, usd = mostUsd, tariff, change }) {
   // The stand-ins need the packages of the website, the check above does not.
   const { chromium } = createRequire(import.meta.url)("playwright");
   const [{ invoice, localSite, signUp, subscription }, { languageOf }] = await Promise.all([
@@ -73,9 +78,9 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
     steps.push({ at: new Date().toISOString(), what });
     console.log(steps.at(-1).at.slice(11, 19), what);
   };
-  const guard = await ceiling({ key, dir: join(dir, "money"), usd: mostUsd, prices, upstream });
+  const guard = await ceiling({ key, dir: join(dir, "money"), usd, prices, upstream });
   let site, browser, worker, error;
-  const out = { file: false, bytes: 0, says: "" };
+  const out = { file: false, bytes: 0, says: "", changed: undefined };
   const work = join(dir, "work");
   const sql = (q) => site.sb.db.sql(q);
   const row = (q) => JSON.parse(sql(`select coalesce(row_to_json(x), '{}') from (${q}) x;`) || "{}");
@@ -85,7 +90,7 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
       port: await freePort(),
       env: { ENGINE_ASKS: "1" },
       // The proposal of the owner, switched on here only. The limits are those of this one run.
-      prepare: (db) => db.sql(`update plan_credits set active = true; update credit_policy set day_max_micro = ${mostUsd * 1e6}, month_max_micro = ${mostUsd * 1e6};`),
+      prepare: (db) => db.sql(`update plan_credits set active = true; update credit_policy set day_max_micro = ${Math.round(usd * 1e6)}, month_max_micro = ${Math.round(usd * 1e6)}; ${tariff ? limitsOf(tariff) : ""}`),
     });
     const de = languageOf(idea) === "de", lang = de ? "de" : "en";
     browser = await chromium.launch();
@@ -115,58 +120,73 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
       RISEBRICK_EYES: "1", ...settings, RISEBRICK_API: guard.url, RISEBRICK_API_KEY: guard.password, RISEBRICK_PAID: "approved", RISEBRICK_RECORD: "1", RISEBRICK_CACHE: "1",
       ...(kind === "rehearsal" ? { RISEBRICK_EYES: process.env.RISEBRICK_EYES ?? "0" } : {}),
     });
-    worker = remote({ site: site.site, token: site.token, name: "starter-" + process.pid, directory: work, usd: mostUsd, keep: true, heartbeat: 5000, listen: 1000 });
-    await page.goto(`${site.site}/${lang}/dashboard/idea`);
-    await page.locator("#idea").fill(idea);
-    await page.fill("#budget", String(allowed));
-    await shot("order");
-    await page.locator("form button[type=submit]").click();
-    let done = false;
-    const building = (async () => {
-      for (let i = 0; i < 60; i++) {
-        if (await worker.step()) return;
-        await new Promise((r) => setTimeout(r, 1000));
-      }
-      throw Error("The order never reached the worker");
-    })().finally(() => (done = true));
-    building.catch(() => {});
-    step("ordered: " + idea);
+    worker = remote({ site: site.site, token: site.token, name: "starter-" + process.pid, directory: work, usd, keep: true, heartbeat: 5000, listen: 1000 });
     // Somebody who leaves everything open. Every word more would be help.
     const decide = page.getByRole("button", { name: de ? "Rest entscheidest du" : "You decide the rest" });
     const agree = page.getByRole("button", { name: de ? "Passt, so bauen" : "Yes, build this" });
-    let was = "", looked = 0;
-    while (!done) {
-      for (const [button, name] of [[decide, "questions"], [agree, "outline"]])
-        if (await button.isEnabled({ timeout: 200 }).catch(() => false)) {
-          await shot(name);
-          await button.click({ timeout: 5000 }).catch(() => {});
-          step(name === "questions" ? "was asked and left the answers to Risebrick" : "agreed to what Risebrick is going to build");
-          await page.waitForTimeout(1500);
+    const latest = () => row(`select id, status, stage, error, report from generations where user_id = '${user}' order by created_at desc limit 1`);
+    /** One order from the field on the page to the file, or to the words why there is none. */
+    const order = async (where, text, most, name) => {
+      await page.goto(`${site.site}/${lang}/dashboard/idea${where}`);
+      await page.locator("#idea").fill(text);
+      await page.fill("#budget", String(most));
+      await shot(name);
+      await page.locator("form button[type=submit]").click();
+      let done = false;
+      const building = (async () => {
+        for (let i = 0; i < 60; i++) {
+          if (await worker.step()) return;
+          await new Promise((r) => setTimeout(r, 1000));
         }
-      const s = row(`select status, stage, progress from generations where user_id = '${user}'`);
-      if (s.stage && s.stage !== was) step(`sees "${(was = s.stage)}"`);
-      if (Date.now() - looked > 120_000) {
-        looked = Date.now();
-        await shot("building");
+        throw Error("The order never reached the worker");
+      })().finally(() => (done = true));
+      building.catch(() => {});
+      step("ordered: " + text);
+      let was = "", looked = 0;
+      while (!done) {
+        for (const [button, what] of [[decide, "questions"], [agree, "outline"]])
+          if (await button.isEnabled({ timeout: 200 }).catch(() => false)) {
+            await shot(what);
+            await button.click({ timeout: 5000 }).catch(() => {});
+            step(what === "questions" ? "was asked and left the answers to Risebrick" : "agreed to what Risebrick is going to build");
+            await page.waitForTimeout(1500);
+          }
+        const s = latest();
+        if (s.stage && s.stage !== was) step(`sees "${(was = s.stage)}"`);
+        if (Date.now() - looked > 120_000) {
+          looked = Date.now();
+          await shot("building");
+        }
+        await page.waitForTimeout(700);
       }
-      await page.waitForTimeout(700);
-    }
-    await building;
-    job = row(`select id, status, error, report from generations where user_id = '${user}'`);
-    await page.waitForTimeout(6000);
-    await shot("end");
-    await page.goto(`${site.site}/${lang}/dashboard/games`);
-    await page.waitForLoadState("networkidle").catch(() => {});
-    await shot("games");
-    out.says = (await page.locator("main").innerText()).slice(0, 4000);
-    const link = page.locator(`a[href="/api/builds/${job.id}/file"]`).first();
-    if (await link.count()) {
+      await building;
+      const now = latest();
+      await page.waitForTimeout(6000);
+      await shot("end");
+      await page.goto(`${site.site}/${lang}/dashboard/games`);
+      await page.waitForLoadState("networkidle").catch(() => {});
+      await shot("games");
+      out.says = (await page.locator("main").innerText()).slice(0, 4000);
+      const link = page.locator(`a[href="/api/builds/${now.id}/file"]`).first();
+      if (!(await link.count())) {
+        step(`got no game: ${now.error ?? now.status}`);
+        return { ...now, file: false };
+      }
       const [file] = await Promise.all([page.waitForEvent("download"), link.click()]);
       await file.saveAs(join(dir, "game.rbxlx"));
-      out.file = true;
-      out.bytes = readFileSync(join(dir, "game.rbxlx")).length;
       step("downloaded the game");
-    } else step(`got no game: ${job.error ?? job.status}`);
+      return { ...now, file: true };
+    };
+    job = await order("", idea, allowed, "order");
+    out.file = job.file;
+    const left = () => row(`select coalesce(sum(available), 0)::int as left from credit_ledger where user_id = '${user}'`).left;
+    if (change && job.file && left() >= 100) {
+      const again = await order(`?build=${job.id}`, change, left(), "change");
+      // A change that fails leaves them the game they had.
+      out.changed = again.file;
+      if (again.file) job = again;
+    } else if (change) out.changed = false;
+    if (out.file) out.bytes = readFileSync(join(dir, "game.rbxlx")).length;
   } catch (e) {
     error = e;
     step("the run broke off: " + e.message);
@@ -199,7 +219,9 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
       unresolved: calls.filter((c) => c.status === "open" || c.status === "unresolved").length,
     };
     wallet = row(`select coalesce(sum(available), 0)::int as left from credit_ledger where user_id = '${user}'`);
-    used = tables.credit_jobs[0] ?? {};
+    // Whatever they allowed and paid, the first order and the change together.
+    const jobs = tables.credit_jobs;
+    used = { held: jobs[0]?.held, charged: jobs.length ? jobs.reduce((n, j) => n + (j.charged ?? 0), 0) : undefined };
     writeFileSync(join(dir, "database.json"), JSON.stringify(tables, null, 1));
   }
   worker?.stop();
@@ -209,12 +231,14 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
   const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" }).trim();
   const report = starterReport(
     {
-      kind, idea, from, to: new Date().toISOString(), limitUsd: mostUsd, steps, delivered: out, database, whole, played,
+      kind, idea, from, to: new Date().toISOString(), limitUsd: usd, steps, delivered: out, database, whole, played,
       commit: git("rev-parse", "--short", "HEAD"), changed: git("status", "--porcelain", "--untracked-files=no") !== "",
       credits: { authorized: used.held ?? allowed, used: used.charged ?? null, left: wallet.left ?? null },
     },
     guard.lines(), prices, project,
   );
+  if (tariff) report.tariff = tariff.id;
+  if (there) report.run.pictures = join(project, "pictures");
   writeFileSync(join(dir, "report.json"), JSON.stringify(report, null, 1));
   writeFileSync(join(dir, "bericht.md"), tell(report) + "\n");
   const parts = dirname(dir);
@@ -224,16 +248,17 @@ export async function run({ kind, idea, dir, key, upstream, settings, prices, al
   return report;
 }
 
-/** The whole way with a script in place of the paid service. */
-export async function rehearse(out, allowed = credits) {
+/** The whole way with a script in place of the paid service. more: what run() takes besides. */
+export async function rehearse(out, allowed = credits, more = {}) {
   const { pretend } = await import("../engine/fixtures/developer/service.ts");
   const service = await pretend();
-  const dir = join(out, "probe-" + new Date().toISOString().replace(/\D/g, "").slice(0, 14));
+  const dir = more.dir ?? join(out, "probe-" + new Date().toISOString().replace(/\D/g, "").slice(0, 14));
   const price = { input: 4, output: 20, write: 5, read: 0.2, writeHour: 8 };
   try {
     const report = await run({
       kind: "rehearsal", idea: rehearsed, dir, key: "nothing", upstream: service.url, prices: new Map([["script", price]]), allowed,
       settings: { RISEBRICK_MODEL: "script", RISEBRICK_INPUT_USD: "4", RISEBRICK_OUTPUT_USD: "20", RISEBRICK_CACHE_WRITE_USD: "5", RISEBRICK_CACHE_READ_USD: "0.2", RISEBRICK_CACHE_WRITE_HOUR_USD: "8", RISEBRICK_MODELS: "", RISEBRICK_LOOK: "off" },
+      ...more, dir,
     });
     return { dir, report };
   } finally {

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "check:all": "node scripts/check-all.mjs",
     "starter": "node scripts/starter-benchmark.mjs",
+    "trial": "node scripts/credit-trial.mjs",
     "snapshot:roblox": "node scripts/roblox-snapshot.mts"
   },
   "dependencies": {

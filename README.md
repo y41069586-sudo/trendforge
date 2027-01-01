@@ -65,6 +65,10 @@ Wie viel ein Kunde uns höchstens kosten darf, zählt je Monat seines Plans: sei
 
 Vor jeder Anfrage an das Modell reserviert die Datenbank deren höchsten Preis, danach zählt die echte Rechnung und der Rest geht zurück. Eine Anfrage ohne Antwort bleibt als ungeklärt stehen und zählt voll, bis `/dashboard/costs` oder `GET /api/costs` sie nennt und jemand sie mit der Anthropic-Rechnung abgleicht. Fehler von uns zahlt der Kunde nicht. Prüfen: `node --test scripts/credits.test.mjs`.
 
+**Scheitern Bauten durch uns** (Migration `20270104000000_our_faults.sql`, nur lokal geprüft), hat ein Kunde noch Credits und stößt trotzdem an unsere Monatsgrenze. Dafür gibt es einen eigenen Topf: `fault_user_max_micro` je Kunde und Monat, `fault_month_max_micro` für alle zusammen, in Millionstel Dollar. **Beide stehen auf 0**, der Owner setzt sie. Der Topf zahlt erst, wenn es an uns lag, und zählt in Tages- und Monatsgrenze mit, die bleiben hart. Ist er leer, liest der Kunde unter Abo den Grund und wählt Gutschrift, Verlängerung oder Rückzahlung. Die Fälle stehen unter `/dashboard/costs`: Ein Mensch prüft, überweist oder schreibt selbst gut (nichts davon macht der Code) und trägt den Beleg ein. Erst dann ist der Fall zu.
+
+**Testlauf mit 450 Credits** (`npm run trial`): mehrere Bestellungen, echte Kosten, blindes Urteil. Beschreibung in `engine/README.md`, startet bezahlt nur mit der Freigabe des Owners.
+
 Veröffentlicht wird über die Assets API, weil die Place-Publishing-API kein OAuth annimmt. Vor dem Upload vergleicht der Server den Namen des Spiels mit den Charts (`lib/backend/similar.ts`). Bilder und Aufbau vergleicht er nicht. Die Montags-Ansage rechnet nur mit gemessenen Zahlen (`lib/backend/verdict.ts`), ein Modell ist nicht beteiligt.
 
 Prüfen: `node --test scripts/db.test.mjs scripts/monday.test.mjs scripts/backend.test.mjs`. Der erste und der letzte Test starten ein eigenes Postgres mit den echten Migrationen. `backend.test.mjs` baut die Seite und klickt sie im Browser durch, Supabase, Stripe, Roblox und Resend sind dabei nachgebaut.
