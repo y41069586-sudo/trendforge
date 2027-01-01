@@ -1,6 +1,24 @@
-# Übergabe an die nächste Sitzung (31.12.2026)
+# Übergabe an die nächste Sitzung (1.1.2027)
 
 `CLAUDE.md` (Regeln) und `PLAN.md` (Etappen) gelten weiter, hier steht nur, was dort fehlt. Diese Datei löschen, sobald sie nicht mehr stimmt.
+
+## Hier weitermachen (1.1.2027, sein letzter Auftrag, läuft)
+**Auftrag in Kurzform:** Die Bausteine der Engine in geprüften Paketen stark ausbauen (Ziel: Hunderte sinnvolle Fähigkeiten, keine künstlich aufgeteilten), nach Häufigkeit in 500 Spielen. Jeder Baustein muss einstellbar, kombinierbar, geprüft und im Export nutzbar sein, eigene Mechaniken bleiben frei möglich. Dazu: faire Lösung für Kunden, die noch Credits haben, aber durch unsere Fehler blockiert sind (interne Kostengrenze bleibt hart), und ein vorbereiteter 450-Credit-Testlauf. **450 Credits bleiben eine Versuchs-Einstellung, nicht öffentlich.** Kein Geld, kein Deploy, keine Preisänderung, keine Agenten, kein einzelnes Spiel.
+
+**Fertig und geprüft (nur auf dem nachgebauten Server, nicht in Studio):** vier Pakete, zuletzt Mehrspieler: `ui/card`, `ui/results`, `meta/ranks`, `core/roles`, `core/duels`, `core/judging`, `core/tables`, `core/quiz`, `core/ball`, `economy/bases`. Stand: 93 von 115 Bedürfnissen gedeckt, 88 % nach Häufigkeit (`npm run needs`). Jeder Baustein hat `system.json`, `example.json`, `test.luau`, `play.luau`.
+
+**Angefangen:** `npc/pets` (Begleiter) und `ui/shelf` (Fenster mit Zeilen und Knöpfen, ganz vom Server aus). `ui/shelf` läuft, `npc/pets` ist noch nicht durchgespielt, siehe Commit-Text.
+
+**Danach, in dieser Reihenfolge:**
+1. Figuren auf `npc/walkers`: `npc/workers` (Helfer tragen von A nach B), `npc/guests` (Kunden mit Wunsch und Geduld), `npc/squad` (eigene Truppe mit Befehlen).
+2. Welt: Münzen zum Aufsammeln (`pickups`, 145 Spiele), bewegliche Maschinen (`machines`, 144), endloser Weg (63), Wachsen, Angeln, Katastrophen, Rätsel, Anomalien.
+3. Fahrzeuge (`rides`, 76, Schienen, Tuning), Karte und Kompass, Fotos, Takt, Zeichnen, mehrere Enden, Hinweise. Clans brauchen Speicher über Spieler hinweg, den `core/save` nicht hat: offen lassen und sagen.
+4. Suche und Planer: neue Bausteine in `research/lexicon.json`, `systemOf` in `src/brain.ts` und in die Rückfragen; die Entwickler-KI soll beim Lesen eines Bausteins auch `example.json` sehen.
+5. **Blockierte Kunden:** In `supabase/migrations/20270103000000_customer_month.sql` begrenzen `customer_month`, `room_between`, `customer_room`, `open_call`, `close_call` unsere Ausgaben je Abo-Monat. Scheitern Bauten durch uns, bekommt der Kunde Credits zurück, kann aber bis zum nächsten Monat nichts starten. Idee: eigener, kleiner und ebenfalls harter Topf für unsere Fehler, danach automatische Gutschrift oder Verlängerung oder Rückzahlung zur Wahl, menschliche Prüfung, klare Meldung DE/EN. Neue Migration nur lokal, Tests in `scripts/credits.test.mjs`.
+6. **Testlauf mit 450 Credits:** auf `npm run starter`, `src/trial.ts`, `scripts/starter.test.mjs` aufbauen, echte Kosten und Kreativität messen (Mensch urteilt blind, Studio getrennt), startbar nur nach seinem ausdrücklichen Ja.
+7. Alle Prüfungen. **Seit den neuen Paketen noch nicht gelaufen:** `check:all` für Engine und Website, `npm run build`, `check-library`.
+
+**So prüft man einen Baustein** (in `engine/`, `RISEBRICK_TYPES` gesetzt): `lune run scripts/test-luau.luau <id>`, `node scripts/play-blocks.ts <ids> --more` (fünf bis sechs je Aufruf), `selene library`. Fallen: `core/save` nimmt keine Listen, nur Schlüssel aus Text. Jeder Knopf über `S.style:Button`. Spieler versetzen mit `core/kit:Put`. `vector3` in Einstellungen kommt als Liste an. Bewegungsnamen stehen in `player/motion/shared.luau`. `t.fits(name)` in `play.luau` misst, ob etwas auf ein Handy passt. Deckung eintragen: letzte Liste der Zeile in `research/needs.json`.
 
 ## Zuerst lesen: der Entwickler (31.12.)
 Neue Vorgabe des Owners: **„STOP WORKING ON INDIVIDUAL GAMES“**. Gebaut wird der Entwickler, der dann Spiele baut. Keine Schaufenster-Spiele mehr, kein Nachbessern einzelner Spiele von Hand. Braucht ein Spiel einen Eingriff von uns, fehlt der Engine eine Fähigkeit.
