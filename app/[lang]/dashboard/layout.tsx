@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardLayout({ children }: LayoutProps<"/[lang]/dashboard">) {
   const locale = await getLanguage();
   return (
-    <div className="relative isolate flex min-h-dvh flex-col lg:flex-row">
+    <div className="app-ui relative isolate flex min-h-dvh flex-col lg:flex-row">
       {/* The account streams in. In demo mode there is nothing to wait for. */}
       <Suspense fallback={<Sidebar planName="–" activeGames={0} gameLimit={0} />}>
         <AccountSidebar locale={locale} />

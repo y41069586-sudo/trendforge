@@ -2,6 +2,9 @@
 
 The visual system for risebrick.com. Owner decisions are binding and marked **(Owner)**. Everything else is our own rule, written so the generic AI/template look does not creep back in. Research behind it: `reports/Premium UI statt Vibe Coding.md`.
 
+## UI-Finish (Owner, 1.1.2027, Testbranch)
+Geist für UI-Schrift, Buttons und Überschriften mit moderaten Gewichten; Montserrat bleibt am unveränderten Wortlogo. Kompakte flache Aktionsbuttons in Risebrick-Lime, dezente Hover- und Fokusringe. Dashboard und Anmeldung erhalten ruhigere Flächen, Eingaben und eine klare Profilnavigation mit Initialen und Icons. Die Regeln zu schweren Schlagschatten, extrudierter Schrift und Button-Kanten sind für diese Oberflächen entsprechend überholt. Landing-Artwork, Aufbau, Farben und alle Funktionen bleiben erhalten.
+
 ## World
 
 A premium gaming tool for the Roblox creator economy. **Gaming-Look across the whole page (Owner, Dec. 2026)**, based on the owner's hero mockup: large rendered block worlds, glass navigation with icons, strong lime with glow, a bold rounded display font, game cards with images and badges. Every section uses the same few building blocks so the page reads as one piece, not as separate widgets.

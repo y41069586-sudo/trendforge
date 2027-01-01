@@ -47,7 +47,7 @@ export function LogoMark({ className, small }: { className?: string; /** In a li
 /** The name, with the mark as its R (Owner). Grows with the font size. */
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("text-display inline-flex items-baseline text-[23px] leading-none font-black tracking-[-0.045em] text-fg", className)}>
+    <span className={cn("brand-wordmark text-display inline-flex items-baseline text-[23px] leading-none font-black tracking-[-0.045em] text-fg", className)}>
       <LogoMark small className="mr-[0.07em] h-[1.52em] translate-y-[0.09em]" />
       isebrick
     </span>
