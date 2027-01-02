@@ -62,6 +62,7 @@ type Message = {
   file?: string;
   checks?: unknown;
   notes?: string[];
+  ended?: { state: string; why?: string; turns: number };
   /** It runs, but it is not what was ordered yet. */
   draft?: boolean;
   /** Whether it is theirs, good and working, and what kind of proof there is. */
@@ -260,6 +261,18 @@ export function remote(options: RemoteOptions) {
       // case the lease runs out and the build starts again elsewhere.
       if (stopping) return true;
       const ok = !gone && last.status === "local-pass" && Boolean(last.file);
+      // The log of the machine is public: how it ended and what it cost, nothing
+      // of the idea or of the game.
+      console.log(
+        "[remote] ended",
+        JSON.stringify({
+          status: last.status ?? "failed",
+          ...last.ended,
+          why: last.ended?.why?.slice(0, 120),
+          usd: Number((cost.usd ?? 0).toFixed(2)),
+          byStrong: (cost as { escalated?: number }).escalated,
+        }),
+      );
       const put = (to: string, file: string, type: string) =>
         retry(async () => {
           const res = await fetch(to, {

@@ -769,6 +769,24 @@ test("when the solid model stops early the strong one goes on, and the money is 
   assert.equal(ending.state, "paused");
 });
 
+test("the strong one takes over only for a stretch and then hands back", async () => {
+  const dir = fresh();
+  const project = Project.create(join(dir, "game"), "a quiet game about rain");
+  const read: Say = [["read_file", { path: "game.json" }]];
+  const strong = scripted(Array(20).fill(read), () => good);
+  const solid = scripted(["It is done!", "It is done!", "It is done!", "It is done!", "It is done!", read, read], () => good);
+  let off = false;
+  const model: Model = {
+    ...solid.model,
+    strong: () => (off ? undefined : strong.model),
+  };
+  await develop({ model, project, meter: limitsFor(model, dir), turns: 15 });
+  off = true;
+  // Five turns until it stops, eight by the strong one, then the usual one again.
+  assert.equal(strong.asked.length, 8);
+  assert.equal(solid.asked.length, 7);
+});
+
 test("a long answer is not paid for twice, and circles come to an end", async () => {
   const dir = fresh();
   const project = Project.create(join(dir, "game"), "a quiet game about rain");

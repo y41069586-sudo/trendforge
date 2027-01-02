@@ -450,8 +450,15 @@ export async function develop(o: {
    * paid thrifty build ended with 40 percent of its money unused, because the solid
    * one stopped while the most important parts were still weak.
    */
+  // Only for a stretch and not often: a paid build stayed with the strong model
+  // from the first look on, and every step of it cost two to three times as much.
+  let borrowed = 0;
+  let since: number | undefined;
+  let answered: unknown;
   const handOver = (why: string) => {
-    if (!meter.lift("developer")) return false;
+    if (borrowed >= mostTakeovers || !meter.lift("developer")) return false;
+    borrowed++;
+    since = book.turns;
     project.note("strong", why);
     begin(lastWords(messages));
     quiet = round = 0;
@@ -460,7 +467,19 @@ export async function develop(o: {
   /** Somebody who does not know the plan looked, and what was promised did not arrive. */
   const weak = () => book.look && book.parts.some((p) => p.state !== "there");
   for (let turn = 0; turn < (o.turns ?? Infinity); turn++) {
-    if (weak()) handOver("What the game lives from is not there yet");
+    if (
+      since !== undefined &&
+      book.turns - since >= strongStretch &&
+      meter.lower("developer")
+    ) {
+      since = undefined;
+      // It has answered what was seen so far. The next look decides anew.
+      answered = book.look;
+      begin(lastWords(messages));
+      quiet = round = 0;
+    }
+    if (weak() && book.look !== answered)
+      handOver("What the game lives from is not there yet");
     const text = JSON.stringify({ system: rules, messages, tools });
     const full =
       Buffer.byteLength(text) /
@@ -647,6 +666,9 @@ function lastWords(messages: Message[]): string | undefined {
       if (text) return text.slice(-3000);
     }
 }
+/** Turns the strong model stays, and how often it is called in one build. */
+const strongStretch = 8;
+const mostTakeovers = 3;
 async function sending(
   meter: Meter,
   text: string,

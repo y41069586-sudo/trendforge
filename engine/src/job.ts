@@ -169,6 +169,10 @@ process.once("message", async (message) => {
           ? { money: "credits_used", stopped: "paused_by_us" }[report.dry]
           : undefined,
       cost: report.cost,
+      // Why it ended, for the log of the machine. Never words of the customer.
+      ...("state" in report
+        ? { ended: { state: report.state, why: report.reason, turns: report.turns } }
+        : {}),
     });
   } catch {
     process.send?.({ status: "failed" });

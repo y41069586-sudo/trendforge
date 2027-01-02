@@ -245,6 +245,8 @@ export function meter(
     lifted.set(agent, strong);
     return true;
   };
+  /** Back to the usual model. Again a new conversation, for the same reason. */
+  const lower = (agent: string) => lifted.delete(agent);
   /**
    * Every request word for word with its answer, for whoever wants to check a
    * build later (scripts/audit.ts). Only on request: it is the whole project of
@@ -555,6 +557,7 @@ export function meter(
     ask,
     send,
     lift,
+    lower,
     left,
     signal,
     cost,
