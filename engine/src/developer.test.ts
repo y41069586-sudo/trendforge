@@ -745,6 +745,30 @@ test("whoever only talks or runs in circles is told so, and stopped in the end",
   assert.match(heard(asked[5].turn.messages), /only finish says that it is/);
 });
 
+test("when the solid model stops early the strong one goes on, and the money is not left over", async () => {
+  const dir = fresh();
+  const project = Project.create(join(dir, "game"), "a quiet game about rain");
+  const strong = scripted(
+    [[["read_file", { path: "game.json" }]], ...Array(5).fill("Done.")],
+    () => good,
+  );
+  const solid = scripted(Array(5).fill("It is done!"), () => good);
+  const model: Model = {
+    ...solid.model,
+    strong: (agent) => (agent === "developer" ? strong.model : undefined),
+  };
+  const purse = limitsFor(model, dir);
+  const ending = await develop({ model, project, meter: purse });
+  assert.equal(solid.asked.length, 5);
+  // A new conversation that knows what the other one said last.
+  assert.equal(strong.asked[0].turn.messages.length, 1);
+  assert.match(JSON.stringify(strong.asked[0].turn), /It is done!/);
+  assert.equal(strong.asked.length, 6);
+  assert.equal(purse.cost.escalated, 6);
+  // Nobody stronger is left. Then it is a draft and says so.
+  assert.equal(ending.state, "paused");
+});
+
 test("a long answer is not paid for twice, and circles come to an end", async () => {
   const dir = fresh();
   const project = Project.create(join(dir, "game"), "a quiet game about rain");

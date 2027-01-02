@@ -143,6 +143,7 @@ process.once("message", async (message) => {
       studio: report.studio,
       checks: report.gates.map((g) => ({ gate: g.gate, ok: g.ok })),
       ready: report.ready,
+      draft: report.status === "local-pass" && !report.ready,
       ...("acceptance" in report
         ? { acceptance: report.acceptance, evidence: report.evidence }
         : {}),

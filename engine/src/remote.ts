@@ -62,6 +62,8 @@ type Message = {
   file?: string;
   checks?: unknown;
   notes?: string[];
+  /** It runs, but it is not what was ordered yet. */
+  draft?: boolean;
   /** Whether it is theirs, good and working, and what kind of proof there is. */
   acceptance?: unknown;
   evidence?: unknown;
@@ -300,6 +302,7 @@ export function remote(options: RemoteOptions) {
           ...(kept ? { resumable: true } : {}),
           report: {
             checks: last.checks,
+            ...(last.draft ? { draft: true } : {}),
             ...(last.acceptance
               ? { acceptance: last.acceptance, evidence: last.evidence }
               : {}),

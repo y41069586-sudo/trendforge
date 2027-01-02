@@ -17,7 +17,7 @@
 
 **Neu, sein Auftrag „mit api und brain verbinden, gib mir 450 credits“ (1.1., abends):** Testzugang ohne Stripe (`open_test`, Migration `20270105000000_test_access.sql`) und ein Engine-Rechner auf GitHub (`scripts/own-worker.mjs`, `.github/workflows/engine-worker.yml`). Mit Skript statt Modell geht der ganze Weg. Es fehlen nur seine Zugänge: Supabase, Claude-API-Schlüssel als GitHub-Secret, eine eigene Netlify-Seite. Schritte: `README.md` unter „Credits“. risebrick.com bleibt, wie es ist.
 
-**Sparmodus (2.1., sein Auftrag „Kosten komplett krass optimieren“, nach über 2 € für ein unfertiges Spiel):** gilt beim Engine-Rechner für jeden neuen Auftrag, Beschreibung in `engine/README.md` „The thrifty way“. Ersparnis nur gerechnet, **nicht gemessen**: zuerst nach seinem Ja einen kleinen bezahlten Lauf, danach die Kosten je Rolle aus `provider_calls` ansehen.
+**Sparmodus (2.1., sein Auftrag „Kosten komplett krass optimieren“, nach über 2 € für ein unfertiges Spiel):** gilt beim Engine-Rechner für jeden neuen Auftrag, Beschreibung in `engine/README.md` „The thrifty way“. Erster echter Lauf (2.1., Horror): 2,97 $ statt 3,42 $ ohne Spiel, Bauschritt rund 4 statt 27 Cent, Ergebnis aber nur ein **Entwurf**: Die günstige KI hörte mit 2 $ Rest auf. Seitdem übernimmt dann die starke KI, und die Website nennt einen Entwurf nicht mehr fertig, sondern bietet „Weiterbauen“ an. Das ist **nur mit Skript geprüft**, Qualität ungesehen.
 
 **Offen, nur mit seinem Ja:** der bezahlte Lauf, die Beträge im Topf, ein Blick in Studio, Migrationen auf der echten Datenbank.
 

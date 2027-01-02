@@ -190,7 +190,7 @@ By hand: `node src/deliver.ts <folder> "<sentence>" --usd 20`, later `node src/d
 `RISEBRICK_LEAN=1`, set by the worker of the website for every order (`RISEBRICK_FULL=1` turns it off). Made because the first paid order of the owner spent over two dollars before the game was near its end.
 - One strong head finds, doubts and works out the idea in one conversation (`alone` in `src/imagine.ts`) instead of muses, a skeptic, a director and judges.
 - Real games are only read on the web when the order names one. No walker and no specialists before the first file, none at the end. Reviewer, the customer's advocate, every gate and every played check stay as they were.
-- Three kinds of models (`thrifty` in `src/routing.ts`): strong decides the idea, solid builds and judges, small reads and looks. Answers that do not hold still go to the strong one.
+- Three kinds of models (`thrifty` in `src/routing.ts`): strong decides the idea and whether the game is good enough, solid builds, small reads and looks. The strong one takes over the building (`handOver` in `src/developer.ts`) as soon as an outside look finds that something the game lives from is missing or weak, or when the solid one stops or goes in circles. Answers that do not hold still go to the strong one.
 - The conversation of the developer starts afresh from its notebook after about 80,000 tokens instead of 190,000, because all of it is paid again with every step.
 
 What it saves is calculated, not measured, and nobody has compared the games. That takes a paid run.

@@ -7,7 +7,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { useLanguage } from "@/lib/use-language";
 import type { Build } from "@/lib/types";
 import { cn, formatDate, formatNumber } from "@/lib/utils";
-import { buildError } from "./buildError";
+import { buildError, isDraft } from "./buildError";
 import { TalkPanel } from "./TalkPanel";
 
 /** Builds that are not live yet: running, finished or refused. */
@@ -40,6 +40,7 @@ export function BuildList({ builds, publish }: { builds: Build[]; publish: boole
       <ul className="card-game divide-y divide-white/[0.06] overflow-hidden rounded-[18px]">
         {rows.map((b) => {
           const running = b.status === "queued" || b.status === "running";
+          const more = b.resumable || isDraft(b);
           return (
             <li key={b.id} className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
@@ -53,6 +54,8 @@ export function BuildList({ builds, publish }: { builds: Build[]; publish: boole
                         ? (de ? "Wartet auf deine Antwort" : "Waiting for your answer")
                       : running
                         ? (de ? `Wird gebaut, ${b.progress} %` : `Building, ${b.progress}%`)
+                        : isDraft(b)
+                          ? (de ? "Noch nicht fertig. Du kannst den Entwurf laden oder daran weiterbauen." : "Not finished yet. You can download the draft or go on building.")
                         : (de ? `Automatisch geprüft am ${formatDate[locale](b.finished_at!)}. Spiel es in Roblox Studio, bevor du es veröffentlichst.` : `Checked automatically on ${formatDate[locale](b.finished_at!)}. Play it in Roblox Studio before you publish.`)}
                 </p>
                 {b.credits && (
@@ -75,8 +78,8 @@ export function BuildList({ builds, publish }: { builds: Build[]; publish: boole
                 </ButtonLink>
               )}
               {(b.resumable || b.has_file) && (
-                <ButtonLink href={`/${locale}/dashboard/idea?build=${b.id}`} variant={b.resumable ? "primary" : "ghost"}>
-                  {b.resumable ? (de ? "Weiterbauen" : "Go on building") : de ? "Ändern" : "Change"}
+                <ButtonLink href={`/${locale}/dashboard/idea?build=${b.id}`} variant={more ? "primary" : "ghost"}>
+                  {more ? (de ? "Weiterbauen" : "Go on building") : de ? "Ändern" : "Change"}
                 </ButtonLink>
               )}
               {running && (

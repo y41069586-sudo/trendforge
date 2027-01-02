@@ -143,6 +143,8 @@ export interface Build {
   report: {
     checks?: { gate: string; ok: boolean }[];
     notes?: string[];
+    /** It runs, but it is not what was ordered yet. */
+    draft?: boolean;
     /** Wishes that are not shown to be in the game yet. */
     open?: string[];
     /** Three separate answers. None of them comes from Roblox Studio. */

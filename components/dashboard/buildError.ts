@@ -11,3 +11,7 @@ export function buildError(b: Pick<Build, "status" | "error" | "credits">, de: b
   if (b.error === "timeout") return de ? "Der Bau hat zu lange gedauert. Er wurde dir nicht angerechnet." : "The build took too long. It wasn’t counted.";
   return de ? "Das Spiel hat nicht alle Prüfungen bestanden, deshalb bekommst du es nicht. Es wurde dir nicht angerechnet." : "The game didn’t pass every check, so we won’t hand it over. It wasn’t counted.";
 }
+
+/** It runs, but it is not what was ordered yet. Builds from before the flag only say so in their notes. */
+export const isDraft = (b: Build) =>
+  b.status === "done" && Boolean(b.report?.draft ?? b.report?.notes?.some((n) => /^(?:This is a draft\.|Das ist ein Entwurf\.)/.test(n)));

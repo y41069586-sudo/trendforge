@@ -122,12 +122,16 @@ export function newerThan(id: string, offered: string[]): string[] {
   });
 }
 
+/** Who decides what the game is, and whether it is good enough to be handed over. */
+const deciding = ["creative-director", "part-critic", "reviewer", "advocate"];
 /**
- * Who does what in a thrifty build: one strong head decides what the game is, a
- * solid one builds and judges it, and who only reads or looks gets the small one.
+ * Who does what in a thrifty build: a strong head decides what the game is and
+ * whether it is good, a solid one builds until somebody saw what is still weak
+ * (then the strong one builds, see develop), and who only reads or looks gets the
+ * small one.
  */
 export const thrifty = (role: string): Tier | "light" =>
-  role === "creative-director"
+  deciding.includes(role)
     ? "strong"
     : seats[role]?.tier === "solid" || role === "judge"
       ? "light"

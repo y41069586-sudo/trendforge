@@ -76,7 +76,9 @@ test("only the one who decides the game thinks long with the strongest model", (
       role,
     );
   }
-  assert.equal(thrifty("creative-director"), "strong");
+  for (const role of ["creative-director", "part-critic", "reviewer"])
+    assert.equal(thrifty(role), "strong", role);
+  assert.equal(thrifty("developer"), "solid");
 });
 
 test("the web is only read for somebody who names a game", () => {

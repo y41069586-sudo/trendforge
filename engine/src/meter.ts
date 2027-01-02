@@ -232,6 +232,19 @@ export function meter(
   const tell = (call: Parameters<Bank["close"]>[0]) =>
     o.bank?.close(call).catch(() => undefined);
   let slow: Model | undefined;
+  /** Roles whose work goes on with the strong model, see lift. */
+  const lifted = new Map<string, Model>();
+  /**
+   * From now on the strong model does the work of this role. False when it
+   * already does, or when nobody stronger is there. Whoever calls it begins a new
+   * conversation: what the service has kept belongs to the other model.
+   */
+  const lift = (agent: string) => {
+    const strong = model.strong?.(agent);
+    if (!strong || lifted.has(agent)) return false;
+    lifted.set(agent, strong);
+    return true;
+  };
   /**
    * Every request word for word with its answer, for whoever wants to check a
    * build later (scripts/audit.ts). Only on request: it is the whole project of
@@ -261,6 +274,7 @@ export function meter(
     known?: Known,
     instead?: Model,
   ): Promise<Completion> {
+    instead ??= lifted.get(agent);
     const by = instead ?? model;
     for (;;) {
       const room =
@@ -322,7 +336,12 @@ export function meter(
     instead?: Model,
   ): Promise<Completion | undefined> {
     const id = randomUUID();
-    const event = { agent, model: by.routedName?.(text) ?? by.name, attempt, id };
+    const event = {
+      agent,
+      model: by.routedName?.(text) ?? by.name,
+      attempt,
+      id,
+    };
     const landed = () => flying.delete(id);
     // Written down before it leaves. Whoever finds it after a crash knows that
     // this may have been billed.
@@ -535,6 +554,7 @@ export function meter(
   return {
     ask,
     send,
+    lift,
     left,
     signal,
     cost,

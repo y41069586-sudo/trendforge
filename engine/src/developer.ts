@@ -445,7 +445,22 @@ export async function develop(o: {
   let round = 0;
   let refused = 0;
   let told = 1;
+  /**
+   * The strong model goes on, with a new conversation from the notebook. The first
+   * paid thrifty build ended with 40 percent of its money unused, because the solid
+   * one stopped while the most important parts were still weak.
+   */
+  const handOver = (why: string) => {
+    if (!meter.lift("developer")) return false;
+    project.note("strong", why);
+    begin(lastWords(messages));
+    quiet = round = 0;
+    return true;
+  };
+  /** Somebody who does not know the plan looked, and what was promised did not arrive. */
+  const weak = () => book.look && book.parts.some((p) => p.state !== "there");
   for (let turn = 0; turn < (o.turns ?? Infinity); turn++) {
+    if (weak()) handOver("What the game lives from is not there yet");
     const text = JSON.stringify({ system: rules, messages, tools });
     const full =
       Buffer.byteLength(text) /
@@ -482,8 +497,10 @@ export async function develop(o: {
     const calls = content.filter((b) => b.type === "tool_use");
     const broken = answer.stop === "max_tokens";
     if (!calls.length) {
-      if (++quiet > silent)
+      if (++quiet > silent) {
+        if (handOver("The work stopped before the end")) continue;
         return ended("paused", "The model stopped working before the end");
+      }
       add({
         role: "user",
         content: broken
@@ -560,6 +577,7 @@ export async function develop(o: {
     round = moved || project.digest !== files ? 0 : round + 1;
     if (round >= circles.over) {
       add({ role: "user", content: results });
+      if (handOver("The work went in circles")) continue;
       return ended("paused", "The work went in circles and was stopped");
     }
     if (round >= circles.told)

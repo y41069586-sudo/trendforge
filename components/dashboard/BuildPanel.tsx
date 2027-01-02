@@ -7,7 +7,7 @@ import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import type { Build } from "@/lib/types";
 import { useLanguage } from "@/lib/use-language";
 import { cn, formatTimer } from "@/lib/utils";
-import { buildError } from "./buildError";
+import { buildError, isDraft } from "./buildError";
 import { LINK, SLAB } from "./stage/Stage";
 import type { Following } from "./useBuild";
 
@@ -62,7 +62,7 @@ export function BuildPanel({ run, follow: { build, seconds }, onReset, onProgres
     <section className={SLAB}>
       <div aria-live="polite">
           <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-display text-[1.35rem] leading-tight font-extrabold tracking-[-0.02em] sm:text-[1.6rem] text-balance text-fg">{done ? (de ? "Dein Spiel ist fertig" : "Your game is ready") : failed ? (de ? "Nicht fertig geworden" : "Not finished") : step}</h2>
+          <h2 className="text-display text-[1.35rem] leading-tight font-extrabold tracking-[-0.02em] sm:text-[1.6rem] text-balance text-fg">{done && build && isDraft(build) ? (de ? "Dein Entwurf ist da" : "Your draft is here") : done ? (de ? "Dein Spiel ist fertig" : "Your game is ready") : failed ? (de ? "Nicht fertig geworden" : "Not finished") : step}</h2>
           {!done && !failed && (
             <span className="text-[16px] text-muted tabular-nums" aria-hidden>
               {formatTimer(live ? seconds : p * EXAMPLE_SECONDS)}
@@ -100,7 +100,9 @@ export function BuildPanel({ run, follow: { build, seconds }, onReset, onProgres
           {done && (
             <>
               <p className="mt-2 text-[16px] leading-relaxed text-fg-2">
-                {live
+                {live && isDraft(build!)
+                  ? de ? "Noch nicht fertig. Du kannst den Entwurf laden oder unter „Meine Spiele“ daran weiterbauen." : "Not finished yet. You can download the draft or go on building under “My games”."
+                  : live
                   ? de ? "Automatisch geprüft, noch nicht von einem Menschen gespielt." : "Checked automatically, not played by a person yet."
                   : de ? "So sieht es aus, wenn ein Bau fertig ist. In der Demo entsteht kein Spiel." : "This is what a finished build looks like. The demo doesn’t make a game."}
               </p>

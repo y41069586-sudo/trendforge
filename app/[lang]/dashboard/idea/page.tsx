@@ -2,6 +2,7 @@ import { getLanguage } from "@/lib/server-language";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { IdeaBuilder } from "@/components/dashboard/IdeaBuilder";
+import { isDraft } from "@/components/dashboard/buildError";
 import { getBuilds, getCredits, getGames } from "@/lib/backend/account";
 import { connected, engineAsks } from "@/lib/backend/server";
 import { longestIdea } from "@/lib/config";
@@ -19,7 +20,7 @@ async function Builder({ search }: { search: PageProps<"/[lang]/dashboard/idea">
   const locale = await getLanguage();
   const credits = await getCredits(locale);
   const on = typeof build === "string" ? (await getBuilds(locale)).find((b) => b.id === build && (b.resumable || b.status === "done")) : undefined;
-  if (on) return <IdeaBuilder live asks={engineAsks} credits={credits} on={{ id: on.id, title: on.theme, half: on.status !== "done" }} />;
+  if (on) return <IdeaBuilder live asks={engineAsks} credits={credits} on={{ id: on.id, title: on.theme, half: on.status !== "done" || isDraft(on) }} />;
   if (typeof update !== "string") return <IdeaBuilder live asks={engineAsks} credits={credits} />;
   const [games, builds] = await Promise.all([getGames(locale), getBuilds(locale)]);
   const item = games.find((g) => g.game.id === update);
