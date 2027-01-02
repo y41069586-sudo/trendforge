@@ -335,6 +335,20 @@ export function mind(agent: string, data: Data): unknown {
       because: "It feels the metal and not the player, as they said",
       next: [],
     };
+  if (agent === "creative-director" && data.beginnings)
+    return {
+      everybodySays: [
+        "A monster chases you through a dark house",
+        "Collect keys and run to the exit",
+        "Hide in lockers until it is gone",
+        "Survive five nights with a flashlight",
+      ],
+      ideas: [0, 1, 2, 3, 4].map((i) => ({
+        idea: `${three[i % 3].idea} ${i}`,
+        dull: "Once everybody knows where to stand",
+      })),
+      direction: three[0],
+    };
   if (agent === "creative-director" && data.ideas)
     return { directions: three.map((d, i) => ({ ...d, made: [i + 1] })) };
   if (agent === "judge") {

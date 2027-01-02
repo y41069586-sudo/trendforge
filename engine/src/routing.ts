@@ -122,9 +122,20 @@ export function newerThan(id: string, offered: string[]): string[] {
   });
 }
 
+/**
+ * Who does what in a thrifty build: one strong head decides what the game is, a
+ * solid one builds and judges it, and who only reads or looks gets the small one.
+ */
+export const thrifty = (role: string): Tier | "light" =>
+  role === "creative-director"
+    ? "strong"
+    : seats[role]?.tier === "solid" || role === "judge"
+      ? "light"
+      : "solid";
+
 /** The settings of a machine, checked against what the service says today. */
 export function settingsFor(
-  use: Record<Tier, string>,
+  use: Record<Tier, string> & { light?: string },
   offered: string[],
   prices: Map<string, Price>,
 ): Record<string, string> {
@@ -141,10 +152,24 @@ export function settingsFor(
   const solid = priceOf(use.solid);
   // One ceiling cannot hold two prices, and the main model reads the most.
   if (strong.long) throw Error(`${use.strong} has two prices, use another one`);
-  const { writeHour: _, ...route } = solid;
-  const others = Object.entries(seats)
-    .filter(([, s]) => s.tier === "solid")
-    .map(([role]) => role);
+  const routeOf = (model: string, { writeHour: _, ...price }: Price) => ({
+    model,
+    ...price,
+  });
+  const tierOf = (role: string) =>
+    use.light ? thrifty(role) : seats[role].tier;
+  const given = (["solid", "light"] as const).flatMap((tier) => {
+    const model = use[tier];
+    const roles = Object.keys(seats).filter((r) => tierOf(r) === tier);
+    return model && model !== use.strong && roles.length
+      ? [
+          [
+            roles.join(","),
+            routeOf(model, tier === "solid" ? solid : priceOf(model)),
+          ],
+        ]
+      : [];
+  });
   return {
     RISEBRICK_MODEL: use.strong,
     RISEBRICK_INPUT_USD: String(strong.input),
@@ -154,12 +179,9 @@ export function settingsFor(
     RISEBRICK_CACHE_READ_USD: String(strong.read),
     RISEBRICK_CACHE_WRITE_HOUR_USD: String(strong.writeHour),
     RISEBRICK_REPEAT: "off",
-    ...(use.solid === use.strong
-      ? {}
-      : {
-          RISEBRICK_MODELS: JSON.stringify({
-            [others.join(",")]: { model: use.solid, ...route },
-          }),
-        }),
+    ...(given.length
+      ? { RISEBRICK_MODELS: JSON.stringify(Object.fromEntries(given)) }
+      : {}),
+    ...(use.light ? { RISEBRICK_LEAN: "1", RISEBRICK_COMPACT_PLAN: "1" } : {}),
   };
 }

@@ -185,6 +185,16 @@ By hand: `node src/deliver.ts <folder> "<sentence>" --usd 20`, later `node src/d
 
 **Left out on purpose.** Automatic change to another model when one refuses: its price is not in our reservation. A refusal is told to the model once, then the order ends as a draft.
 
+
+### The thrifty way
+`RISEBRICK_LEAN=1`, set by the worker of the website for every order (`RISEBRICK_FULL=1` turns it off). Made because the first paid order of the owner spent over two dollars before the game was near its end.
+- One strong head finds, doubts and works out the idea in one conversation (`alone` in `src/imagine.ts`) instead of muses, a skeptic, a director and judges.
+- Real games are only read on the web when the order names one. No walker and no specialists before the first file, none at the end. Reviewer, the customer's advocate, every gate and every played check stay as they were.
+- Three kinds of models (`thrifty` in `src/routing.ts`): strong decides the idea, solid builds and judges, small reads and looks. Answers that do not hold still go to the strong one.
+- The conversation of the developer starts afresh from its notebook after about 80,000 tokens instead of 190,000, because all of it is paid again with every step.
+
+What it saves is calculated, not measured, and nobody has compared the games. That takes a paid run.
+
 ## Commands
 
 Use Rojo 7.7.1, Selene 0.33, Lune 0.11.2, Node 22.18+ and luau-lsp. For the additional offline type gate, download [Roblox type definitions](https://github.com/JohnnyMorganz/luau-lsp/blob/main/scripts/globalTypes.d.luau) and set `RISEBRICK_TYPES` to the absolute file path. Without it, legacy commands skip the type gate. This checks runtime scripts and building blocks, excluding the Lune test harness. The signatures are supplementary to the Roblox API dump.

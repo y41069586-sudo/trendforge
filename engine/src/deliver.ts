@@ -3,6 +3,7 @@
  * engine around it reads real games, asks the customer, keeps the budget and
  * hands over the best version there is, with an honest word about what it is.
  */
+import { lean, namesAGame } from "./lean.ts";
 import { learn, meet, type Learned } from "./learned.ts";
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
@@ -160,7 +161,7 @@ export async function deliver(
     };
     // Real games are read while the customer is asked, nobody waits for it.
     const reading =
-      o.look && !book.research
+      o.look && !book.research && (!lean() || namesAGame(asked.prompt))
         ? research([asked.prompt], ask, join(dir, "recherche"), {
             get: o.look.get,
           }).then(
@@ -262,7 +263,7 @@ export async function deliver(
           "Nobody wrote the way: " + (error as Error).message,
         );
       }
-    if (direction && !book.overlooked && purse.left() > 0.5)
+    if (direction && !book.overlooked && !lean() && purse.left() > 0.5)
       try {
         o.onStage?.("overlooked", 7);
         const found = await overlooked(
@@ -293,6 +294,8 @@ export async function deliver(
         model,
         project,
         meter: purse,
+        // The customer's advocate and the reviewer still go through the game.
+        ...(lean() ? { gaps: false as const } : {}),
         turns: o.turns,
         note: (what) => o.onStage?.(what, progressOf(project)),
         helpers: {

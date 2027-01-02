@@ -5,6 +5,7 @@
  * moments there are and in what order is up to the game. That none of them ends
  * in nothing is checked here.
  */
+import { lean } from "./lean.ts";
 import { z } from "zod";
 import type { Direction, Part } from "./imagine.ts";
 import { until } from "./research.ts";
@@ -262,6 +263,8 @@ export async function plan(o: {
       },
     );
   const first = await write({});
+  // Programs walk it in the running game anyway, and for nothing.
+  if (lean()) return { journey: first };
   let walk: Walk;
   try {
     walk = await walkIt(first, o.ask, o.walker);

@@ -77,13 +77,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   const o = await offers(key);
-  const [strong, solid] = [env.RISEBRICK_STRONG || "opus", env.RISEBRICK_SOLID || "sonnet"].map((n) => newest(n, o.offered, o.prices));
+  // The thrifty way is the usual one. RISEBRICK_FULL=1 gives every role the model it had before.
+  const [strong, solid, light] = [env.RISEBRICK_STRONG || "opus", env.RISEBRICK_SOLID || "sonnet", ...(env.RISEBRICK_FULL === "1" ? [] : [env.RISEBRICK_LIGHT || "haiku"])].map((n) => newest(n, o.offered, o.prices));
   const usd = Math.min(mostUsd, Number(env.RISEBRICK_JOB_USD) || 0);
   if (!(usd > 0)) throw Error("RISEBRICK_JOB_USD has to say how many dollars this machine may spend until it ends");
   const base = join(root, "engine/out/own-worker");
   mkdirSync(base, { recursive: true, mode: 0o700 });
-  const settings = settingsFor({ strong, solid }, o.offered, o.prices);
-  const guard = await ceiling({ key, usd, dir: join(base, "money"), prices: new Map([strong, solid].map((id) => [id, o.prices.get(id)])) });
+  const settings = settingsFor({ strong, solid, light }, o.offered, o.prices);
+  const guard = await ceiling({ key, usd, dir: join(base, "money"), prices: new Map([strong, solid, light].filter(Boolean).map((id) => [id, o.prices.get(id)])) });
   const worker = hire({
     guard, usd, settings,
     // Apply the compact planning policy only to this isolated owner trial.

@@ -1,3 +1,4 @@
+import { lean } from "./lean.ts";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -174,7 +175,10 @@ export function sizeOf(turn: Turn) {
   const agent =
     typeof first === "string" ? /^\{"agent":"([\w-]+)"/.exec(first)?.[1] : "";
   // One conversation in which a whole game grows. Bytes, about a quarter of the window.
-  if (agent === "developer") return { context: 900000, output: 32000 };
+  // Everything in it is paid again with every step, so the thrifty one starts afresh
+  // from its notebook much sooner.
+  if (agent === "developer")
+    return { context: lean() ? 380000 : 900000, output: 32000 };
   if (agent === "reviewer") return { context: 200000, output: 12000 };
   // Those who find ideas and hold the build against them.
   if (agent === "creative-director") return { context: 240000, output: 20000 };
@@ -225,6 +229,13 @@ export function effortOf(turn: Turn): (typeof levels)[number] | undefined {
   const set = process.env.RISEBRICK_EFFORT;
   if (set === "off") return undefined;
   if (set) return z.enum(levels).parse(set);
+  // One decides what the game is and thinks long, everybody else has its plan.
+  if (lean())
+    return agentOf(turn) === "creative-director"
+      ? "high"
+      : /^(?:researcher|walker|stranger|learner|judge)$/.test(agentOf(turn))
+        ? "low"
+        : "medium";
   if (process.env.RISEBRICK_COMPACT_PLAN === "1") {
     const role = agentOf(turn);
     if (role === "researcher") return "low";

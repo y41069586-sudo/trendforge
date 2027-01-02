@@ -23,6 +23,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { knowhow } from "./knowhow.ts";
+import { lean } from "./lean.ts";
 import { until } from "./research.ts";
 import { overlap, personally, reachOf } from "./spark.ts";
 
@@ -465,6 +466,81 @@ const withDoubt = (ideas: Idea[], d: Doubt) =>
     return { ...i, against };
   });
 
+const Alone = z.strictObject({
+  everybodySays: z
+    .array(line(8, 200))
+    .min(4)
+    .max(8)
+    .describe("What nearly everybody would answer. None of it is the game."),
+  ideas: z
+    .array(
+      z.strictObject({
+        idea: line(20, 300),
+        dull: line(8, 200).describe("When or why this would get dull"),
+      }),
+    )
+    .min(5)
+    .max(8)
+    .describe("Each from another beginning, none a variation of another one"),
+  direction: Direction.describe(
+    "The strongest of them, joined with what helps it, worked out",
+  ),
+});
+/** Ideas, doubt and choice in one conversation instead of a dozen. */
+async function alone(wish: Wish, ask: Ask, dice: (max: number) => number) {
+  const { reach } = reachOf(wish.said);
+  const v = await until<z.infer<typeof Alone>>(
+    (last) =>
+      ask("creative-director", {
+        task: "You are the creative director. A customer who knows nothing about making games said what they want. First write down what everybody would say and put it aside. Then find ideas, each from one of the beginnings below and through the eyes of one of the people. Doubt every one of them. Take the one you would still play in minute forty, and work it out as the game that gets built.",
+        customer: wish.said,
+        beginnings: drawn(pool.starts, 5, dice).map((s) => s.ask),
+        people: drawn(pool.lives, 5, dice),
+        reach,
+        ...(wish.known ? { alreadyThere: wish.known } : {}),
+        saidAboutOurs: tried().map(({ idea, good, said, so }) => ({
+          idea,
+          good,
+          said,
+          so,
+        })),
+        craft: craftFor(wish.said.join(" ")),
+        mind: [
+          inside,
+          "Title and idea are understood at once: what one does and what one gets.",
+          "A small idea carried through everything beats a large one with parts.",
+          "Say what happens and not how it feels. Use the shortest specific wording.",
+          "Moments come out of rules, other people and chance, not out of a script.",
+          "All ages, no gore, no gambling. No names of real games, brands or persons.",
+          "It has to be built by one developer in code, parts, terrain, light and sound.",
+        ],
+        ...last,
+        schema: schemaOf(Alone),
+      }),
+    checked(Alone, (a) =>
+      a.everybodySays.some(
+        (o) => overlap(o, `${a.direction.idea} ${a.direction.joy}`) >= 0.75,
+      )
+        ? ["direction: this is what everybody would say, by your own list"]
+        : [],
+    ),
+  );
+  return {
+    direction: v.direction,
+    worries: v.ideas
+      .filter((i) => overlap(i.idea, v.direction.idea) >= 0.5)
+      .map((i) => i.dull),
+    others: v.ideas
+      .filter((i) => overlap(i.idea, v.direction.idea) < 0.5)
+      .map((i) => ({ idea: i.idea, lost: [i.dull] })),
+    rounds: 1,
+    ideas: [],
+    obvious: v.everybodySays,
+    agreed: false,
+    spread: 0,
+  } satisfies Imagined;
+}
+
 const pitch = (d: Direction) => ({
   idea: d.idea,
   oneDoes: d.joy,
@@ -502,6 +578,12 @@ export async function imagine(o: {
     file && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
   const keep = () => file && writeFileSync(file, JSON.stringify(kept, null, 1));
   if (kept.done) return kept.done;
+  if (lean()) {
+    o.note?.("direction");
+    kept.done = await alone(wish, ask, dice);
+    keep();
+    return kept.done;
+  }
   kept.rounds ??= [];
   kept.doubts ??= [];
 
