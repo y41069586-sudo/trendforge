@@ -44,6 +44,7 @@ import {
   type PartView,
 } from "./imagine.ts";
 import { compileWith } from "./invent.ts";
+import { RoutePlan, routeFiles } from "./route-builder.ts";
 import {
   Beat,
   holesIn,
@@ -348,6 +349,10 @@ const definitions = {
       seed: z.int().min(1).max(9999).optional(),
     }),
   ],
+  build_route: [
+    "Builds a playable team journey from a compact plan on a blank map: lobby, furnished places, gated tasks, ending and return. Use before writing world.json. Keeps your models and modules. Edit the resulting files for unique mechanics.",
+    RoutePlan,
+  ],
   engine_draft: [
     "Lets the planner of the engine build a whole running game with an open map from a sentence, for kinds of play it knows (collecting, throwing, racing, climbing, building, farming, tycoons and others). Fast and plain. A start to change everything about, or a source to learn from. Replaces all files, what was there stays as a version.",
     only({ sentence: z.string().min(10).max(1500) }),
@@ -505,6 +510,7 @@ const forms = {
 /** Needed once in a while. The rest is used in nearly every conversation. */
 const seldom = new Set<string>([
   "engine_draft",
+  "build_route",
   "add_ability",
   "view_models",
   "versions",
@@ -1661,6 +1667,31 @@ export function workbench(
             : ""),
         pictures: shots,
       });
+    },
+    build_route: (plan) => {
+      const owner = book.parts.find((p) => p.id === plan.part);
+      if (plan.part && !owner) throw Error("Unknown part " + plan.part);
+      const next = routeFiles(project.files, plan);
+      if (owner) {
+        owner.files = [
+          ...new Set([
+            ...(owner.files ?? []),
+            ...[...next.keys()].filter((k) => !project.files.has(k)),
+          ]),
+        ];
+        owner.state = "open";
+        owner.seen = undefined;
+      }
+      project.files = next;
+      return keep(
+        "Lobby → " +
+          plan.places.map((p) => p.name).join(" → ") +
+          " → " +
+          plan.ending +
+          ". " +
+          plan.goals.length +
+          " tasks. Edit world.json and systems/story/chapters.json. Add the signature mechanic and scenarios, check full and play before judging.",
+      );
     },
     engine_draft: ({ sentence }) => {
       const spec = compileWith(sentence, []);
