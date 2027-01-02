@@ -591,7 +591,7 @@ export async function research(
     const choice = await until<z.infer<typeof Choice>>(
       (last) =>
         ask("researcher", {
-          task: "Choose at least six games to read: three of the biggest, two rising ones, one that fans love. They have to be of the kind the customer could mean, what only shares a word stays out.",
+          task: "Choose " + (process.env.RISEBRICK_COMPACT_PLAN === "1" ? "exactly" : "at least") + " six games to read: three of the biggest, two rising ones, one that fans love. They have to be of the kind the customer could mean, what only shares a word stays out.",
           customer: said,
           candidates: facts,
           ...(missing.length ? { notReachable: missing } : {}),
@@ -639,6 +639,9 @@ export async function research(
       ask("researcher", {
         task: "Read and look, then write one report per game, the three lists and three exact kinds. Choose the kind that serves this customer best and say why.",
         customer: said,
+        ...(process.env.RISEBRICK_COMPACT_PLAN === "1" ? {
+          brevity: "Use one short, specific observation per field. Preserve source evidence and all required fields. Aim for four must, three never, two chance entries and four search words per language. Do not repeat observations.",
+        } : {}),
         questions: asked,
         games: looked.map(
           ({ letter, seat, playing, likes, since, sources }) => ({

@@ -300,7 +300,7 @@ export function meter(
           landed();
           note({
             agent,
-            model: by.name,
+            model: by.routedName?.(text) ?? by.name,
             attempt,
             result: "not allowed: job_limit",
           });
@@ -322,7 +322,7 @@ export function meter(
     instead?: Model,
   ): Promise<Completion | undefined> {
     const id = randomUUID();
-    const event = { agent, model: by.name, attempt, id };
+    const event = { agent, model: by.routedName?.(text) ?? by.name, attempt, id };
     const landed = () => flying.delete(id);
     // Written down before it leaves. Whoever finds it after a crash knows that
     // this may have been billed.
@@ -334,7 +334,7 @@ export function meter(
           call: id,
           role: agent,
           phase: phaseOf(agent),
-          model: by.name,
+          model: event.model,
           max: micro(most.usd),
           simulated: Boolean(by.fixture),
           escalated: Boolean(instead) && instead !== slow,

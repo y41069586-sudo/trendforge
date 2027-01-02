@@ -506,11 +506,12 @@ export async function imagine(o: {
   kept.doubts ??= [];
 
   for (let look: string | undefined; !kept.choice; ) {
-    const last = kept.rounds.length === 2 || o.enough?.() === false;
+    const compact = process.env.RISEBRICK_COMPACT_PLAN === "1";
+    const last = compact || kept.rounds.length === 2 || o.enough?.() === false;
     if (kept.doubts.length === kept.rounds.length) {
       o.note?.("ideas");
       kept.rounds.push({
-        ...(await gather(ask, wish, { lives: 4, veteran: true, dice, look })),
+        ...(await gather(ask, wish, { lives: compact ? 2 : 4, veteran: true, dice, look })),
         ...(look ? { look } : {}),
       });
       keep();
@@ -544,6 +545,7 @@ export async function imagine(o: {
           craft: craftFor(wish.said.join(" ")),
           mind: [
             inside,
+            ...(compact ? ["Use the shortest specific wording allowed for every field. Keep a single distinctive mechanic and a playable ending in each proposal. Do not repeat the pitch across fields."] : []),
             "Each of the three is worked out as if it were the one. A small idea carried through everything beats a large one with parts.",
             "Say what happens and not how it feels: words like unique, thrilling or immersive say nothing.",
             "Moments come out of rules, other people and chance, not out of a script that is over once one has seen it.",

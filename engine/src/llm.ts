@@ -73,6 +73,7 @@ export interface Model {
   name: string;
   prices?: Prices;
   /** Who takes over from the model of this role when it does not manage. */
+  routedName?: (text: string) => string;
   strong?: (agent: string) => Model | undefined;
   protocol?: "messages";
   fixture?: boolean;
@@ -224,6 +225,11 @@ export function effortOf(turn: Turn): (typeof levels)[number] | undefined {
   const set = process.env.RISEBRICK_EFFORT;
   if (set === "off") return undefined;
   if (set) return z.enum(levels).parse(set);
+  if (process.env.RISEBRICK_COMPACT_PLAN === "1") {
+    const role = agentOf(turn);
+    if (role === "researcher") return "low";
+    if (/^(listener|muse|skeptic|creative-director)$/.test(role)) return "medium";
+  }
   return deep.test(agentOf(turn)) ? "high" : "medium";
 }
 /** Thinking counts as output, an answer needs room behind it. */
@@ -450,6 +456,7 @@ export function anthropic(): Model {
   };
   return {
     ...main,
+    routedName: (text) => who(text).name,
     strong: (agent) => (others.has(agent) ? main : undefined),
     reserve: (text, known, room) => who(text).reserve(text, known, room),
     complete: (text, signal, output) =>

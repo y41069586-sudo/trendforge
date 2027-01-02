@@ -353,6 +353,7 @@ async function listen(v: Vision, ask: Asker, found: unknown, may: number) {
         ...known(v),
         ...(found ? { gamesOfThisKind: found } : {}),
         mind: [
+          "Use short, concrete choices. Ask about actions the player can picture. No abstract dilemmas, lore trivia, repeated questions or requests to type. Aim for 12 words per question and 7 per option. Never ask about something the player already specified.",
           "Their words weigh more than your taste. Do not make their idea into another one because you like it better.",
           "Keep every requirement on its own, the small ones too, and what belongs together stays connected in your words.",
           "A question is worth asking when the answers lead to different games and you cannot tell which one they mean. The one that decides most comes first. What you ask next follows from what they just said.",
@@ -385,6 +386,7 @@ function conceptFor(v: Vision, direction: unknown, ask: Asker) {
           ...v.open,
         ],
         mind: [
+          "Aim for three short sentences, one idea each. Put the playable goal and hook first. Prefer at most three important decisions and two useful dials. Keep every explicit customer requirement even when more space is needed.",
           "sentences: who one is, what one does, where, what goes wrong, what one does together, how it goes on. As one sees it while playing. Everything they said is in there or follows from it.",
           "decided: only what they did not say and what makes it this game and no other. Say it openly as ours, they may refuse each one. Nothing they said stands here.",
           "The unusual in it is what they should feel, in words somebody of twelve understands.",
@@ -599,6 +601,7 @@ export async function understandCustomer(
   o: Talking,
   most = talking.rounds,
 ): Promise<Vision> {
+  if (process.env.RISEBRICK_COMPACT_PLAN === "1") most = Math.min(most, 1);
   let here = Boolean(o.show);
   // Asked before a restart and not answered yet.
   let waiting = v.asked.filter(

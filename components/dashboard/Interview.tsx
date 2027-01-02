@@ -38,6 +38,11 @@ export function Interview({ on, busy, refused, onBuild, ends }: { on: Interviewi
         )}
       </div>
 
+      {on.current && on.count > 0 && (
+        <div aria-hidden className="mt-3 flex gap-1.5">
+          {Array.from({ length: on.count }, (_, i) => <span key={i} className={cn("h-1 flex-1 rounded-full", i <= on.at ? "bg-accent" : "bg-white/10")} />)}
+        </div>
+      )}
       <div>
         {on.current && changed && (
           <p className="mt-2 text-[14px] leading-relaxed font-semibold text-fg-2">
@@ -90,7 +95,7 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
         on.answer(q, own.trim() && !q.many ? [] : picks, own);
       }}
     >
-      <p className="mt-2.5 max-w-[34rem] text-[16px] leading-relaxed text-fg-2">{q.why}</p>
+      {q.why && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer hover:text-fg">{de ? "Warum diese Frage?" : "Why this question?"}</summary><p className="mt-2">{q.why}</p></details>}
       <div role="group" aria-label={q.ask} className={cn("mt-6 grid gap-2 sm:grid-cols-2", q.id === "world" && "grid-cols-2")}>
         {q.options.map((o) => {
           const active = picks.includes(o.id);
@@ -102,13 +107,13 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
               onClick={() => pick(o.id)}
               className={cn(
                 "flex min-h-[60px] items-center gap-3 rounded-[12px] px-4 py-2.5 text-left transition-[background-color,color,transform] duration-150 active:scale-[0.98]",
-                active ? "bg-accent text-[#0a1404]" : "bg-white/[0.07] text-fg hover:bg-white/[0.12]",
+                active ? "bg-accent/10 text-fg ring-1 ring-accent/60" : "bg-white/[0.045] text-fg ring-1 ring-white/10 hover:bg-white/[0.09]",
               )}
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[16px] leading-snug font-semibold">{o.label}</span>
                 {o.hits && games > 0 ? (
-                  <span className={cn("mt-0.5 block text-[13px]", active ? "text-[#274008]" : "text-muted")}>
+                  <span className={cn("mt-0.5 block text-[13px]", active ? "text-accent" : "text-muted")}>
                     {de ? o.hits === 1 ? "Gibt es in einem gespielten Spiel dieser Art" : `Gibt es in ${o.hits} gespielten Spielen dieser Art` : o.hits === 1 ? "In one popular game like this" : `In ${o.hits} popular games like this`}
                   </span>
                 ) : null}
@@ -122,10 +127,13 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
           );
         })}
       </div>
-      <label htmlFor={"own-" + q.id} className="mt-6 block text-[15px] font-semibold text-fg">
+      <details className="mt-5" open={Boolean(before?.own) || !q.options.length}>
+        <summary className="cursor-pointer text-sm font-medium text-fg-2 hover:text-fg">{de ? "Eigene Antwort schreiben" : "Write my own answer"}</summary>
+      <label htmlFor={"own-" + q.id} className="sr-only">
         {de ? "Oder in deinen Worten" : "Or in your own words"}
       </label>
       <input id={"own-" + q.id} value={own} maxLength={600} onChange={(e) => setOwn(e.target.value)} placeholder={q.own} autoComplete="off" className="input-game mt-2 h-[52px] w-full px-4 text-[16px] text-fg placeholder:text-subtle" />
+      </details>
       <div className="mt-6 flex items-center gap-1 sm:gap-3">
         {on.canBack !== false && (
           <Button type="button" variant="secondary" onClick={on.back}>

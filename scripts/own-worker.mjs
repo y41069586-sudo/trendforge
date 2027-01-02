@@ -86,6 +86,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const guard = await ceiling({ key, usd, dir: join(base, "money"), prices: new Map([strong, solid].map((id) => [id, o.prices.get(id)])) });
   const worker = hire({
     guard, usd, settings,
+    // Apply the compact planning policy only to this isolated owner trial.
+    env: env.RISEBRICK_SITE.replace(/\/$/, "") === "https://risebrick-owner-3ku7o9.netlify.app" && usd <= 5.52
+      ? { RISEBRICK_COMPACT_PLAN: "1" } : {},
     site: env.RISEBRICK_SITE.replace(/\/$/, ""), token, name: `own-${Date.now().toString(36)}`, directory: join(base, "work"),
     hours: Number(env.RISEBRICK_JOB_HOURS) || 2.5,
   });

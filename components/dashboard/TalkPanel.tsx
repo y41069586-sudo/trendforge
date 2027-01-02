@@ -27,7 +27,7 @@ export function TalkPanel({ build }: { build: Build | null }) {
     const send = async (answer: TalkAnswer) => {
       setFailed(false);
       try {
-        await answerBuild(build.id, talk.round, answer);
+        if (!(await answerBuild(build.id, talk.round, answer))) { setFailed(true); return; }
         setSent(talk.round);
       } catch {
         setFailed(true);
@@ -136,12 +136,17 @@ function Outline({ talk, refused, onSend }: Sending) {
     <div>
       <section className={PANEL} aria-live="polite">
         <div>
-          <h2 className="text-display text-[2rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance text-white sm:text-[2.6rem]">{de ? "Das wird dein Spiel" : "This will be your game"}</h2>
-          <div className="mt-4 grid max-w-[62ch] gap-3 text-[17px] leading-relaxed text-fg-2">
-            {talk.sentences!.map((s) => (
-              <p key={s}>{s}</p>
-            ))}
+          <h2 className="text-display text-[2rem] leading-tight font-extrabold tracking-[-0.03em] text-white sm:text-[2.4rem]">{de ? "Dein Spielplan" : "Your game plan"}</h2>
+          <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+            <p className="text-[18px] leading-relaxed font-medium text-fg">{talk.sentences![0]}</p>
+            {talk.sentences![1] && <p className="mt-3 leading-relaxed text-fg-2">{talk.sentences![1]}</p>}
+            {talk.sentences!.length > 2 && <details className="mt-4">
+              <summary className="cursor-pointer text-sm font-semibold text-fg-2 hover:text-fg">{de ? "Ganzen Ablauf lesen" : "Read the full story"}</summary>
+              {talk.sentences!.slice(2).map((s, i) => <p key={i} className="mt-3 leading-relaxed text-fg-2">{s}</p>)}
+            </details>}
           </div>
+          <details className="mt-4 rounded-xl border border-white/10 px-4 open:pb-4">
+            <summary className="cursor-pointer py-4 font-semibold text-fg">{de ? "Spiel anpassen" : "Customize game"} <span className="ml-1 text-sm font-normal text-muted">{de ? "(optional)" : "(optional)"}</span></summary>
           {talk.questions.length > 0 && (
             <Button type="button" variant="ghost" className="mt-3 -ml-3" onClick={() => setEditing(true)}>
               {de ? "Antworten ändern" : "Change my answers"}
@@ -150,19 +155,19 @@ function Outline({ talk, refused, onSend }: Sending) {
 
           {talk.points?.length ? (
             <>
-              <h3 className="text-display mt-9 text-[1.3rem] font-black text-fg">{de ? "Das haben wir entschieden" : "This is what we decided"}</h3>
-              <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{de ? "Du hast dazu nichts gesagt. Was du nicht willst, denkt Risebrick neu." : "You didn’t mention these. Risebrick rethinks whatever you don’t want."}</p>
+              <h3 className="text-display mt-9 text-[1.3rem] font-black text-fg">{de ? "Vorschläge" : "Suggestions"}</h3>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{de ? "Ändere nur, was dir nicht passt." : "Only change what you want to."}</p>
               <ul className="mt-2 divide-y divide-white/[0.09] border-y border-white/[0.09]">
                 {talk.points.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 py-3">
                     <div className="min-w-0 flex-1 basis-[240px]">
                       <p className="text-[15px] leading-snug font-semibold text-fg">{p.what}</p>
-                      <p className="mt-0.5 text-[14px] leading-relaxed text-muted">{p.because}</p>
+                      <details className="mt-1 text-sm text-muted"><summary className="cursor-pointer">{de ? "Warum?" : "Why?"}</summary>{p.because}</details>
                     </div>
                     <span role="group" aria-label={p.what} className="flex gap-2">
                       {(["no", "yes"] as const).map((w) => (
                         <Key key={w} on={points[p.id] === w} onClick={() => setPoints(({ [p.id]: before, ...rest }) => (before === w ? rest : { ...rest, [p.id]: w }))}>
-                          {w === "yes" ? (de ? "Passt" : "Fine") : de ? "Anders" : "Not this"}
+                          {w === "yes" ? (de ? "Behalten" : "Keep") : de ? "Ändern" : "Change"}
                         </Key>
                       ))}
                     </span>
@@ -201,7 +206,8 @@ function Outline({ talk, refused, onSend }: Sending) {
               <textarea id="say" rows={2} maxLength={2000} value={say} onChange={(e) => setSay(e.target.value)} placeholder={de ? "Sag es in deinen Worten" : "Say it in your own words"} className="input-game mt-2 w-full resize-y px-4 py-3 text-[16px] leading-relaxed text-fg placeholder:text-subtle" />
             </>
           )}
-          <Button type="button" size="lg" disabled={busy} className="mt-5 ml-auto flex" onClick={() => send({ turned, points, say: say.trim() || undefined })}>
+          </details>
+          <Button type="button" size="lg" disabled={busy} className="mt-5 w-full" onClick={() => send({ turned, points, say: say.trim() || undefined })}>
             {other && talk.points ? (de ? "Neu denken" : "Rethink it") : de ? "Passt, so bauen" : "Yes, build this"}
           </Button>
         </div>
@@ -223,7 +229,7 @@ function Key({ on, onClick, children }: { on: boolean; onClick: () => void; chil
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn("min-h-11 min-w-[88px] rounded-[10px] px-4 text-[15px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]", on ? "bg-accent text-[#0a1404]" : "bg-white/[0.07] text-fg hover:bg-white/[0.12]")}
+      className={cn("min-h-11 min-w-[88px] rounded-[10px] px-4 text-[15px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]", on ? "bg-accent/10 text-accent ring-1 ring-accent/50" : "bg-white/[0.07] text-fg hover:bg-white/[0.12]")}
     >
       {children}
     </button>

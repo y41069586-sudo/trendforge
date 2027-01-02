@@ -442,3 +442,17 @@ test("shared material is written by the first and waited for by the others", asy
   for (const o of open.slice(1)) o();
   await Promise.all(all);
 });
+
+test("compact effort changes planning only and respects explicit overrides", async (t) => {
+  const prior = process.env;
+  process.env = { ...prior, RISEBRICK_COMPACT_PLAN: "1" };
+  t.after(() => { process.env = prior; });
+  delete process.env.RISEBRICK_EFFORT;
+  const { effortOf } = await import("./llm.ts");
+  assert.equal(effortOf(ask("researcher")), "low");
+  assert.equal(effortOf(ask("listener")), "medium");
+  assert.equal(effortOf(ask("developer")), "high");
+  assert.equal(effortOf(ask("reviewer")), "high");
+  process.env.RISEBRICK_EFFORT = "off";
+  assert.equal(effortOf(ask("listener")), undefined);
+});

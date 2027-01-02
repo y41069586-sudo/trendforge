@@ -322,3 +322,13 @@ test("the last pair is only compared while it can still change who wins", async 
   assert.equal(r.direction.idea, three[1].idea);
   assert.ok(r.others.every((o) => o.lost.length));
 });
+
+test("compact planning keeps independent proposals and a director", async (t) => {
+  const prior = process.env;
+  process.env = { ...prior, RISEBRICK_COMPACT_PLAN: "1" };
+  t.after(() => { process.env = prior; });
+  const { ask, of } = listening();
+  await imagine({ wish, ask });
+  assert.equal(of("muse").length, 3);
+  assert.ok(of("creative-director").length > 0);
+});
