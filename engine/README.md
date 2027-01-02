@@ -156,6 +156,8 @@ By hand: `node src/deliver.ts <folder> "<sentence>" --usd 20`, later `node src/d
 | Disturbances, cheaters, one or many players | yes | run on real built games | network, bodies moved by cheaters |
 | Reviewer by field, three answers | yes | script | agreement with people |
 | Learning from own builds | own builds only | script | no lesson yet, no measured effect |
+| Connected places with tasks (`build_route`) | yes | local lobby, code puzzle, return trip, saved win | real model choice, Studio, replay value |
+| Shared scene review (`judge_part.also`) | yes | scripted separate verdicts in one call | actual spend and agreement with humans |
 | Cost by phase, hard limits | yes | script | real prices of a game |
 | Another model per role | switch, off | script | quality compared |
 | Sound | placed and checked for presence | nobody listened | ears |
@@ -188,6 +190,16 @@ By hand: `node src/deliver.ts <folder> "<sentence>" --usd 20`, later `node src/d
 
 ### How much game
 The direction says for every idea how large the place has to be (`size`) and what comes into play after the first round (`amount`, four to ten things), each in the form this kind of game has it. Both become promised parts: they have to be met on the way (journey) and seen in the running game (judge_part) before finish. No rule about rooms or any genre. It costs more turns and money per build, unmeasured, and no paid build has used it yet.
+
+### Connected places on a small budget
+
+For a team journey, open `build_route` before writing `world.json`. The developer supplies a departure, lobby furnishings, title, premise, two to twelve named places, a sequence of goals and the ending. The tool expands those decisions locally into editable files. It leaves existing maps and story systems alone. Existing models take precedence over catalogue names. Set `part` to an existing environment promise to associate the generated files with its next review.
+
+Each place has a 40-stud square footprint inside one chapter. Choose turns or use automatic layout. First visits follow the list, earlier places can matter again. The last action before entering a new place opens its door. Goals support gathering, activating or replacing an object, reading randomized digits, choosing between exhibits, or waiting for the signal of a server module written for this game. Place and slot numbers start at one, e.g. `P2S1`. A choice uses one slot per option, a code one per note plus the keypad. Six slots per place. For special layouts, branching stories or other play, use the regular files and systems. The tool grants no journey, scenario, originality or release evidence.
+
+`node --test src/route-builder.test.ts` with the Roblox tools and `RISEBRICK_TYPES` exercises the exported place in the local emulator. The fixture compares bytes of compact decisions and generated files. It measures neither paid tokens nor final quality.
+
+For up to four promises demonstrated together, pass the extra ids in `judge_part.also`. A single play and critic request share the pictures. Each id needs an independent finding, a weak or missing part needs a repair, movement still requires film. Invalid answers may require paid retries under the existing budget. Unrelated moments need separate sessions.
 
 ### The thrifty way
 `RISEBRICK_LEAN=1`, set by the worker of the website for every order (`RISEBRICK_FULL=1` turns it off). Made because the first paid order of the owner spent over two dollars before the game was near its end.
