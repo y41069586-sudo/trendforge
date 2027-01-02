@@ -189,6 +189,23 @@ export const Direction = z.strictObject({
     )
     .min(1)
     .max(8),
+  size: line(20, 400).describe(
+    "How large this game's place has to be for this idea and why, in studs or in the time it takes to cross it. Small only where the play itself needs it small",
+  ),
+  amount: z
+    .array(
+      z.strictObject({
+        what: line(12, 300).describe(
+          "Something to see or do beyond the first round, in the form this kind of game has it. Something new, never only more of the same",
+        ),
+        when: line(4, 120).describe("When a player first meets it"),
+      }),
+    )
+    .min(4)
+    .max(10)
+    .describe(
+      "How much game this idea needs to be a whole game and not a sample of one, decided for this idea alone. After the first round a player has not met most of it",
+    ),
   ties: z
     .array(line(15, 300))
     .min(2)
@@ -1060,6 +1077,21 @@ export function partsOf(d: Direction, old: Part[] = []): Part[] {
           },
         ]
       : []),
+    // Older projects have neither yet.
+    ...(d.size
+      ? [
+          {
+            id: "whole-size",
+            kind: "environment" as const,
+            what: `The place is as large and as full as the idea needs, not a model of it: ${d.size}`,
+          },
+        ]
+      : []),
+    ...(d.amount ?? []).map((a, i) => ({
+      id: `more-${i + 1}`,
+      kind: "moment" as const,
+      what: `${a.what} First met: ${a.when}`,
+    })),
     ...d.moments.map((m, i) => ({
       id: `moment-${i + 1}`,
       kind: "moment" as const,

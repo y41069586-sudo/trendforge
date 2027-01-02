@@ -44,6 +44,13 @@ const direction = (idea: string, joy: string, rule: string, place: string) => ({
       unlike: "It hunts places and never persons",
     },
   ],
+  size: "About four hundred studs from the door to the far end, a minute on foot, so that steps are heard long before anything is seen.",
+  amount: [
+    { what: "A hall where every floor plate rings differently", when: "the second round" },
+    { what: "Pipes overhead that carry a sound to another room", when: "after five minutes" },
+    { what: "A creature that learns which plates are avoided", when: "the third round" },
+    { what: "A deeper floor under water where nothing rings", when: "after half an hour" },
+  ],
   places: [
     {
       where: place,
@@ -163,7 +170,7 @@ export const way = {
       "return",
       "The way back out",
       [["the bell rings", "arrive"]],
-      ["moment-2"],
+      ["moment-2", "more-1", "more-2", "more-3", "more-4"],
     ),
   ],
   mishaps: Object.keys(mishaps).map((what) => ({

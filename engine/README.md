@@ -186,6 +186,9 @@ By hand: `node src/deliver.ts <folder> "<sentence>" --usd 20`, later `node src/d
 **Left out on purpose.** Automatic change to another model when one refuses: its price is not in our reservation. A refusal is told to the model once, then the order ends as a draft.
 
 
+### How much game
+The direction says for every idea how large the place has to be (`size`) and what comes into play after the first round (`amount`, four to ten things), each in the form this kind of game has it. Both become promised parts: they have to be met on the way (journey) and seen in the running game (judge_part) before finish. No rule about rooms or any genre. It costs more turns and money per build, unmeasured, and no paid build has used it yet.
+
 ### The thrifty way
 `RISEBRICK_LEAN=1`, set by the worker of the website for every order (`RISEBRICK_FULL=1` turns it off). Made because the first paid order of the owner spent over two dollars before the game was near its end.
 - One strong head finds, doubts and works out the idea in one conversation (`alone` in `src/imagine.ts`) instead of muses, a skeptic, a director and judges.

@@ -181,7 +181,7 @@ test(
     assert.match(packed.book.direction.idea, /blind thing feels every step/);
     assert.deepEqual(
       packed.book.parts.map((p: { state: string }) => p.state),
-      Array(7).fill("there"),
+      Array(12).fill("there"),
     );
     assert.ok(web.stages.some(([s]) => s === "ideas"));
     // They said enough, so nobody asked them anything, but they read what it

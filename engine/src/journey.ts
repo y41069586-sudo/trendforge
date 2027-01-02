@@ -185,7 +185,7 @@ export function holesIn(
   const used = new Set(j.beats.flatMap((b) => b.parts));
   // A thing nobody meets on the way is not in the game for a player.
   for (const p of parts)
-    if (p.promised && !/^(?:heart|whole-look)$/.test(p.id) && !used.has(p.id))
+    if (p.promised && !/^(?:heart|whole-look|whole-size)$/.test(p.id) && !used.has(p.id))
       out.push(`Nobody meets ${p.id} on the way (parts of a moment)`);
   return out;
 }

@@ -179,7 +179,7 @@ const definitions = {
     }),
   ],
   direction: [
-    "What makes this game extraordinary and what it promises: idea, joy, rule, voice, moments, beings, places, ties, choices, what is left out, what would make it ordinary, what has to be proven first. Without set: reads it. With set: changes whole fields, because says why (the first time all fields are needed and no reason). What it promises becomes parts that have to arrive in the finished game.",
+    "What makes this game extraordinary and what it promises: idea, joy, rule, voice, moments, beings, places, size, amount, ties, choices, what is left out, what would make it ordinary, what has to be proven first. Without set: reads it. With set: changes whole fields, because says why (the first time all fields are needed and no reason). What it promises becomes parts that have to arrive in the finished game.",
     only({
       set: Direction.partial().optional(),
       because: z.string().min(15).max(600).optional(),
@@ -1152,6 +1152,11 @@ export function workbench(
             ? `Nobody saw ${p.id} arrive in the game (judge_part): ${cut(p.what, 200)}`
             : `${p.id} is there and weak: ${p.next?.join(" | ")}`,
         ),
+      ...(book.direction && !book.direction.amount && !book.wishes.length
+        ? [
+            "Nobody decided how large this game is and how much there is in it (change_direction: size, amount)",
+          ]
+        : []),
       ...(book.journey || book.wishes.length
         ? []
         : ["Nobody thought the way of a player through to its end (journey)"]),
