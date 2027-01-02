@@ -17,9 +17,10 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { ceiling, mostUsd } from "../engine/src/ceiling.ts";
 import { judged, playFun } from "../engine/src/fun.ts";
-import { heads } from "../engine/src/llm.ts";
 import { Project, specOf } from "../engine/src/project.ts";
-import { pricesFrom, settingsFor } from "../engine/src/routing.ts";
+import { settingsFor } from "../engine/src/routing.ts";
+import { offers } from "./model-offers.mjs";
+export { offers } from "./model-offers.mjs";
 import { starterReport, tell } from "../engine/src/starter-report.ts";
 import { closeTo, wholeOf } from "../engine/src/whole.ts";
 import { hire } from "./own-worker.mjs";
@@ -47,18 +48,6 @@ const freePort = () =>
     });
   });
 
-export async function offers(key) {
-  const get = async (url, headers) => {
-    const res = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) });
-    if (!res.ok) throw Error(`${new URL(url).host} answered ${res.status}`);
-    return res;
-  };
-  const [models, page] = await Promise.all([
-    get("https://api.anthropic.com/v1/models?limit=100", heads(key)).then((r) => r.json()),
-    get("https://platform.claude.com/docs/en/about-claude/pricing.md").then((r) => r.text()),
-  ]);
-  return { offered: models.data.map((m) => m.id), prices: pricesFrom(page) };
-}
 
 /** The limits of a plan that is only calculated with so far, for the database of one run. */
 const limitsOf = (t) => `update plan_credits set credits = ${t.credits} where plan = 'starter'; update credit_policy set micro_eur_per_credit = ${t.perCredit},

@@ -14,6 +14,7 @@ import { parseArgs } from "node:util";
 import { ceiling, mostUsd } from "../engine/src/ceiling.ts";
 import { remote } from "../engine/src/remote.ts";
 import { newerThan, settingsFor } from "../engine/src/routing.ts";
+import { offers } from "./model-offers.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -75,7 +76,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error("Not started, nothing was spent:\n- " + lacks.join("\n- "));
     process.exit(1);
   }
-  const { offers } = await import("./starter-benchmark.mjs");
   const o = await offers(key);
   const [strong, solid] = [env.RISEBRICK_STRONG || "opus", env.RISEBRICK_SOLID || "sonnet"].map((n) => newest(n, o.offered, o.prices));
   const usd = Math.min(mostUsd, Number(env.RISEBRICK_JOB_USD) || 0);

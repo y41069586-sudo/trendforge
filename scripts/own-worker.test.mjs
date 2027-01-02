@@ -27,6 +27,23 @@ test("the machine does not start without key, password and address, and the secr
   assert.ok(job.usd > 0 && job.usd <= 5.52 && job.minutes <= 180);
 });
 
+test("the executable reaches model discovery without an import cycle or paid request", () => {
+  const dir = mkdtempSync(join(tmpdir(), "own-start-"));
+  try {
+    const file = join(dir, "secrets.json");
+    const mock = join(dir, "offline.mjs");
+    writeFileSync(file, JSON.stringify({ key: "fake-key", token: "t".repeat(32) }));
+    writeFileSync(mock, 'globalThis.fetch = async () => { throw Error("offline-model-discovery-test"); };');
+    const r = spawnSync("node", ["--import", mock, join(import.meta.dirname, "own-worker.mjs"), "--secrets", file], {
+      encoding: "utf8", env: { ...process.env, RISEBRICK_SITE: "https://example.com", RISEBRICK_TYPES: "test-types", RISEBRICK_JOB_USD: "5.52" },
+    });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /offline-model-discovery-test/);
+    assert.doesNotMatch(r.stderr, /unsettled top-level await|fake-key/);
+    assert.equal(existsSync(file), false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("of a family it takes the newest with a price", () => {
   const offered = ["claude-big-5", "claude-big-5-2", "claude-big-9", "claude-small-4-1"];
   const prices = new Map([["claude-big-5", 1], ["claude-big-5-2", 1], ["claude-small-4-1", 1]]);
