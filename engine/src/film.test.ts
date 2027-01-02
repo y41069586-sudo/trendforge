@@ -114,3 +114,28 @@ test("the moments of a film stand in one picture", async () => {
   const { width, height } = await sharp(out).metadata();
   assert.deepEqual([width, height], [1200, 450]);
 });
+
+test("sharing a scene cannot turn a still image into evidence of motion", async () => {
+  const p = Project.create(
+    join(mkdtempSync(join(tmpdir(), "film-")), "game"),
+    "a station arrival",
+  );
+  p.book.direction = {} as never;
+  const { use } = workbench(p, { parts: async () => assert.fail() });
+  for (const [id, kind] of [["station", "place"], ["arrival", "animation"]]) {
+    await use("part", {
+      id,
+      kind,
+      what: "The station lights pulse as the train enters",
+      serves: "The pulse tells players which platform to reach",
+      ours: "A ripple of lights leads to the correct carriage",
+    });
+  }
+  const input = {
+    id: "station",
+    steps: [{ do: "join", who: "Ann" }, { do: "look" }],
+  };
+  await assert.rejects(use("judge_part", { ...input, also: ["arrival"] }), /Film it/);
+  await assert.rejects(use("judge_part", { ...input, also: ["station"] }), /only once/);
+  assert.ok(p.book.parts.every((part) => part.state === "open" && part.looks === 0));
+});

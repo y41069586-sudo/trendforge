@@ -1139,61 +1139,97 @@ export const PartView = z.strictObject({
 });
 export type PartView = z.infer<typeof PartView>;
 /** One part, played and seen, held against what it was meant to do for the whole. */
-export const viewPart = (
-  o: {
-    part: Part;
-    direction: Direction;
-    /** Parts it touches, to judge it as a piece of one thing. */
-    around: Pick<Part, "id" | "what" | "state">[];
-    played: unknown;
-    pictures: { name: string; shows: string; file: string }[];
-    question?: string;
-  },
-  ask: Ask,
-) =>
+type ViewInput = {
+  part: Part;
+  direction: Direction;
+  /** Parts it touches, to judge it as a piece of one thing. */
+  around: Pick<Part, "id" | "what" | "state">[];
+  played: unknown;
+  pictures: { name: string; shows: string; file: string }[];
+  question?: string;
+};
+const viewDetails = (part: Part) => ({
+  id: part.id,
+  kind: part.kind,
+  what: part.what,
+  for: part.serves,
+  othersDo: part.usual,
+  oursDoes: part.ours,
+});
+function evidence(o: Omit<ViewInput, "part">) {
+  return {
+    game: {
+      idea: o.direction.idea,
+      rule: o.direction.rule,
+      voice: o.direction.voice,
+      ordinaryWouldBe: o.direction.ordinary,
+    },
+    ...(o.around.length ? { touches: o.around } : {}),
+    ...(o.question ? { question: o.question } : {}),
+    played: o.played,
+    pictures: o.pictures.map((p) => ({
+      ...p,
+      name: `${p.name} (${p.shows})`,
+    })),
+    ...(o.pictures.length
+      ? {}
+      : {
+          unseen:
+            "There are no pictures. What it looks like is unknown, do not guess it",
+        }),
+    mind: [
+      "Judge what the kind of part is about. A place: composition, light, what one does only there. A being: what it wants, how it announces itself, whether its body moves like something with weight. A movement: how it starts, carries weight and stops, read from pictures one after the other. A handling: what answers, how fast, and whether one feels it. A sequence: whether tension rises, breaks and rests.",
+      "next: the few things that would change most, so that somebody can begin at once. Taking away counts.",
+      "The pictures are drawn by an engine, not by Roblox. Nobody knows yet how it feels in the hand.",
+    ],
+  };
+}
+const actionNeeded = (v: PartView) =>
+  v.state !== "there" && !v.next.length
+    ? ["next: say what would make it arrive"]
+    : [];
+export const viewPart = (o: ViewInput, ask: Ask) =>
   until<PartView>(
     (before) =>
       ask("part-critic", {
         task: "One part of a game that is being built was played and seen. First say what is really there, as if you knew nothing. Then judge whether it does for the whole game what it was made for, or whether it is only present. there: a player would notice it and it could be from no other game. weak: it works and is ordinary, flat, unreadable, stiff or stands alone. missing: one does not meet it.",
-        part: {
-          id: o.part.id,
-          kind: o.part.kind,
-          what: o.part.what,
-          for: o.part.serves,
-          othersDo: o.part.usual,
-          oursDoes: o.part.ours,
-        },
-        game: {
-          idea: o.direction.idea,
-          rule: o.direction.rule,
-          voice: o.direction.voice,
-          ordinaryWouldBe: o.direction.ordinary,
-        },
-        ...(o.around.length ? { touches: o.around } : {}),
-        ...(o.question ? { question: o.question } : {}),
+        part: viewDetails(o.part),
+        ...evidence(o),
         ...(o.part.next?.length ? { lastTimeYouAskedFor: o.part.next } : {}),
-        played: o.played,
-        pictures: o.pictures.map((p) => ({
-          ...p,
-          name: `${p.name} (${p.shows})`,
-        })),
-        ...(o.pictures.length
-          ? {}
-          : {
-              unseen:
-                "There are no pictures. What it looks like is unknown, do not guess it",
-            }),
-        mind: [
-          "Judge what the kind of part is about. A place: composition, light, what one does only there. A being: what it wants, how it announces itself, whether its body moves like something with weight. A movement: how it starts, carries weight and stops, read from pictures one after the other. A handling: what answers, how fast, and whether one feels it. A sequence: whether tension rises, breaks and rests.",
-          "next: the few things that would change most, so that somebody can begin at once. Taking away counts.",
-          "The pictures are drawn by an engine, not by Roblox. Nobody knows yet how it feels in the hand.",
-        ],
         ...before,
         schema: schemaOf(PartView),
       }),
-    checked(PartView, (v) =>
-      v.state !== "there" && !v.next.length
-        ? ["next: say what would make it arrive"]
-        : [],
-    ),
+    checked(PartView, actionNeeded),
   );
+
+// Pay for the shared frames and play transcript once. Each promise still
+// needs its own assessment. Never accept a missing, repeated or unknown id.
+export async function viewParts(
+  o: Omit<ViewInput, "part"> & { parts: Part[] },
+  ask: Ask,
+) {
+  const ids = o.parts.map((p) => p.id);
+  const shape = z.strictObject({
+    views: z.array(PartView.extend({ id: z.string() })).length(ids.length),
+  });
+  const { views } = await until(
+    (before) =>
+      ask("part-critic", {
+        task: "Judge each listed part independently from this one session. Describe what you actually observe before comparing to its purpose. there: distinctive and achieves its purpose. weak: ordinary, unclear or poorly connected. missing: absent or not demonstrated by this evidence. Never infer one verdict from another. Return each id exactly once.",
+        parts: o.parts.map((p) => ({
+          ...viewDetails(p),
+          lastTimeYouAskedFor: p.next,
+        })),
+        ...evidence(o),
+        ...before,
+        schema: schemaOf(shape),
+      }),
+    checked(shape, ({ views }) => [
+      ...ids
+        .filter((id) => views.filter((v) => v.id === id).length !== 1)
+        .map((id) => "Need exactly one assessment of " + id),
+      ...views.flatMap((v) => actionNeeded(v).map((s) => v.id + ": " + s)),
+    ]),
+  );
+  return ids.map((id) => views.find((v) => v.id === id)!);
+}

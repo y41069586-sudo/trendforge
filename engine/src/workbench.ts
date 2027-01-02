@@ -373,6 +373,13 @@ const definitions = {
     "Shows one part, as it really plays, to somebody who did not make it: steps like in play, with look at what matters, and film for whatever moves, acts or answers. They say what they see, whether it does for the game what it was made for or is only present, and what would change most. Only they can say that a part is there.",
     only({
       id: z.string().max(40),
+      also: z
+        .array(z.string().max(40))
+        .max(3)
+        .optional()
+        .describe(
+          "Other part ids demonstrable in the very same shots. Share one review call, separate verdicts.",
+        ),
       steps: z.array(Try).min(1).max(limits.steps),
       question: z.string().min(8).max(300).optional(),
     }),
@@ -656,6 +663,13 @@ export function workbench(
       pictures: Shot[];
       question?: string;
     }) => Promise<PartView>;
+    parts?: (o: {
+      parts: Part[];
+      around: Pick<Part, "id" | "what" | "state">[];
+      played: unknown;
+      pictures: Shot[];
+      question?: string;
+    }) => Promise<PartView[]>;
     /** A stranger and the creative director look at the whole game. */
     look?: (o: {
       pictures: Shot[];
@@ -1834,57 +1848,79 @@ return S
       return keep(told(await players(minutes), 24_000));
     },
 
-    judge_part: async ({ id, steps, question }) => {
-      const part = book.parts.find((p) => p.id === id);
-      if (!part) throw Error(`There is no part ${id}. Write it down with part`);
-      if (!o.part) throw Error("There is nobody here who could judge it");
+    judge_part: async ({ id, also = [], steps, question }) => {
+      const ids = [id, ...also];
+      if (new Set(ids).size !== ids.length) throw Error("Each part only once");
+      const parts = ids.map((key) => {
+        const part = book.parts.find((p) => p.id === key);
+        if (!part)
+          throw Error(`There is no part ${key}. Write it down with part`);
+        return part;
+      });
       if (!book.direction)
         throw Error("Without a direction nobody knows what it is for");
       few(steps);
       if (!steps.some((s) => /look|film/.test(s.do)))
         throw Error("Without a look nobody sees it");
-      if (moving.has(part.kind) && !steps.some((s) => s.do === "film"))
+      const motion = parts.find((p) => moving.has(p.kind));
+      if (motion && !steps.some((s) => s.do === "film"))
         throw Error(
-          `Nobody can judge ${part.kind === "sequence" ? "a sequence" : "movement"} from single pictures. Film it (do film, during: what sets it off)`,
+          `Nobody can judge ${motion.kind === "sequence" ? "a sequence" : "movement"} from single pictures. Film it (do film, during: what sets it off)`,
         );
-      const seen = `${madeOf(part)} ${question ?? ""}`;
-      if (part.seen === seen && part.state === "weak")
-        throw Error(
-          `Nothing it is made in changed since the last look. It asked for: ${part.next?.join(" | ")}`,
-        );
-      if (part.seen === seen && part.state === "there" && !question)
-        return `${id} was found to be there, and nothing it is made in changed since. With a question somebody looks again.`;
+      const pending = parts
+        .map((part) => ({ part, seen: `${madeOf(part)} ${question ?? ""}` }))
+        .filter(({ part, seen }) => {
+          if (part.seen === seen && part.state === "weak")
+            throw Error(
+              `Nothing it is made in changed since the last look. It asked for: ${part.next?.join(" | ")}`,
+            );
+          return question || part.seen !== seen || part.state !== "there";
+        });
+      if (!pending.length)
+        return `${ids.join(", ")} already judged, nothing changed. With a question somebody looks again.`;
+      if (pending.length > 1 ? !o.parts : !o.part)
+        throw Error("There is nobody here who could judge it");
       const { place } = made();
       const { out, shots } = await probe(place, { steps }, "part");
       for (const s of shots) project.note("picture", `${s.name}: ${s.shows}`);
       if (shots.length) book.seen.pictures = project.digest;
-      const view = await o.part({
-        part,
+      const shared = {
         around: book.parts
-          .filter(
-            (p) => part.touches?.includes(p.id) || p.touches?.includes(id),
+          .filter((p) =>
+            parts.some(
+              (other) =>
+                other.touches?.includes(p.id) || p.touches?.includes(other.id),
+            ),
           )
           .map(({ id, what, state }) => ({ id, what, state })),
         played: cut(told(out, 14_000), 14_000),
         pictures: shots,
         question,
-      });
-      part.looks++;
-      part.seen = seen;
-      part.state = view.state === "there" ? "there" : "weak";
-      part.next = view.next.map((n) => n.do);
-      project.note(
-        "part",
-        `${id} ${view.state}: ${view.because}${part.next.length ? " Next: " + part.next.join(" | ") : ""}`,
-      );
-      return keep({
-        text:
+      };
+      const views =
+        pending.length === 1
+          ? [await o.part!({ ...shared, part: pending[0].part })]
+          : await o.parts!({ ...shared, parts: pending.map((p) => p.part) });
+      if (views.length !== pending.length) throw Error("Incomplete review");
+      const text = pending.map(({ part, seen }, i) => {
+        const view = views[i];
+        part.looks++;
+        part.seen = seen;
+        part.state = view.state === "there" ? "there" : "weak";
+        part.next = view.next.map((n) => n.do);
+        project.note(
+          "part",
+          `${part.id} ${view.state}: ${view.because}${part.next.length ? " Next: " + part.next.join(" | ") : ""}`,
+        );
+        return (
+          (also.length ? part.id + " " : "") +
           told(view) +
           (part.state === "weak" && part.looks >= limits.looks
             ? `\nThis was look ${part.looks}. More of the same will not help: let others think about it (ideas), change what it is, or take it away.`
-            : ""),
-        pictures: shots,
+            : "")
+        );
       });
+      return keep({ text: text.join("\n"), pictures: shots });
     },
     fresh_eyes: async ({ minutes }) => {
       const { stranger, match } = await look(minutes, false);

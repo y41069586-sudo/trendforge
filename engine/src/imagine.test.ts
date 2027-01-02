@@ -14,6 +14,7 @@ import {
   partsOf,
   spreadOf,
   tried,
+  viewParts,
 } from "./imagine.ts";
 import { compare } from "./inventing.ts";
 import { knowhow } from "./knowhow.ts";
@@ -341,4 +342,50 @@ test("compact planning keeps independent proposals and a director", async (t) =>
   await imagine({ wish, ask });
   assert.equal(of("muse").length, 3);
   assert.ok(of("creative-director").length > 0);
+});
+
+test("one critic call for four promises seen together, with independent decisions", async () => {
+  const parts = partsOf(chosen).slice(0, 4);
+  assert.equal(parts.length, 4);
+  const session = {
+    parts,
+    direction: chosen,
+    around: [],
+    played: "walked through the gate",
+    pictures: [{ name: "gate", shows: "open", file: "one.jpg" }],
+  };
+  const views = parts.map(({ id }, i) => ({
+    id,
+    sees: "The gate is lit and open.",
+    state: i === 2 ? "weak" : "there",
+    because: "The action is visible to everyone.",
+    ordinary: "metal",
+    next:
+      i === 2
+        ? [
+            {
+              do: "Move the sign closer",
+              because: "Unreadable at this distance",
+            },
+          ]
+        : [],
+  }));
+  let calls = 0;
+  const judged = await viewParts(session, async (agent, data) => {
+    assert.equal(agent, "part-critic");
+    assert.equal((data as { pictures: unknown[] }).pictures.length, 1);
+    calls++;
+    return { views: [...views].reverse() };
+  });
+  assert.equal(calls, 1);
+  assert.deepEqual(judged, views);
+  for (const wrong of [
+    [...views.slice(1), views[3]],
+    views.map((v) => ({ ...v, next: [] })),
+  ]) {
+    await assert.rejects(
+      viewParts(session, async () => ({ views: wrong })),
+      /No usable answer/,
+    );
+  }
 });

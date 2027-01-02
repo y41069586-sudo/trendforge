@@ -23,7 +23,7 @@ import { z } from "zod";
 import { essence } from "./essence.ts";
 import { canSee } from "./eyes.ts";
 import { advocate } from "./acceptance.ts";
-import { lookAt, viewPart } from "./imagine.ts";
+import { lookAt, viewPart, viewParts } from "./imagine.ts";
 import { how as craft } from "./invent.ts";
 import { listed, planFor, shelfOf, showing, tellPlan } from "./capabilities.ts";
 import { withoutLibrary } from "./library.ts";
@@ -246,7 +246,14 @@ export async function develop(o: {
           }
         : {}),
       ...(book.direction
-        ? { promises: { idea: book.direction.idea, tell: book.direction.tell } }
+        ? {
+            promises: {
+              idea: book.direction.idea,
+              tell: book.direction.tell,
+              size: book.direction.size,
+              amount: book.direction.amount,
+            },
+          }
         : {}),
       vision: book.vision,
       criteria: book.criteria.map(({ id, what, from, proof }) => ({
@@ -314,6 +321,8 @@ export async function develop(o: {
               ask,
             ),
         }),
+    parts: (seen) =>
+      viewParts({ ...seen, direction: project.book.direction! }, ask),
     part: (seen) =>
       viewPart({ ...seen, direction: project.book.direction! }, ask),
     look: (seen) =>
