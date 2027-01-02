@@ -1,0 +1,234 @@
+{
+  "id": "world/canvas",
+  "title": "Painting on boards in the world",
+  "summary": "Boards, walls, easels, fences, cars to paint: one aims and draws with the mouse or a finger, everybody sees it at once. A palette with colours, brush sizes, a rubber, clearing, going back a step. Boards for all, or each for the one who takes it, kept with the player if wanted. Also for signs one fills in, colouring by a template (shown as a pale picture, the share that is right is counted), pictures to guess or to judge with core/judging or core/quiz. Server :Free(board) makes it free, :Take(player, board), :Lock(board, on), :Clear(board), :Rows(board) the picture as texts, :Set(board, rows), :Match(board) share of the template that is right, signals Drawn(player, board), Filled(player, board) when a template is done. Free drawing between players has to be declared in the questions about content that Roblox asks before publishing.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "camera/modes",
+    "core/kit",
+    "core/net",
+    "core/save",
+    "economy/prizes",
+    "ui/dock",
+    "ui/style",
+    "world/triggers"
+  ],
+  "config": {
+    "boards": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "The boards",
+      "items": {
+        "type": "object",
+        "description": "One board",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Direction its face looks in degrees, 0 to -z"
+          },
+          "wide": {
+            "type": "number",
+            "min": 1,
+            "max": 100,
+            "default": 10,
+            "description": "Studs wide"
+          },
+          "high": {
+            "type": "number",
+            "min": 1,
+            "max": 60,
+            "default": 7,
+            "description": "Studs high"
+          },
+          "up": {
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 2,
+            "description": "Studs from the ground to its lower edge"
+          },
+          "cells": {
+            "type": "integer",
+            "min": 4,
+            "max": 48,
+            "default": 32,
+            "description": "Fields from left to right"
+          },
+          "paper": {
+            "type": "color",
+            "default": "#f4f1e8",
+            "description": "Its colour"
+          },
+          "own": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only whoever took it draws on it"
+          },
+          "keep": {
+            "type": "boolean",
+            "default": false,
+            "description": "The picture of its owner is saved and comes back"
+          },
+          "template": {
+            "type": "list",
+            "maxItems": 48,
+            "default": [],
+            "description": "Rows of a picture to fill in, one sign for each field: the place of its colour in the palette as 0-9 a-v, a dot for nothing",
+            "items": {
+              "type": "string",
+              "maxLength": 48,
+              "description": "One row"
+            }
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes when the template is filled in",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "palette": {
+      "type": "list",
+      "maxItems": 32,
+      "default": [
+        "#20262d",
+        "#ffffff",
+        "#d9534f",
+        "#e8863a",
+        "#f2c744",
+        "#58b368",
+        "#3d8fd8",
+        "#7c5cc4",
+        "#e58ab5",
+        "#8a5a34"
+      ],
+      "description": "Colours",
+      "items": {
+        "type": "color",
+        "default": "#20262d",
+        "description": "One colour"
+      }
+    },
+    "sizes": {
+      "type": "list",
+      "maxItems": 4,
+      "default": [
+        1,
+        2,
+        4
+      ],
+      "description": "Brush sizes in fields",
+      "items": {
+        "type": "integer",
+        "min": 1,
+        "max": 8,
+        "default": 1,
+        "description": "One size"
+      }
+    },
+    "range": {
+      "type": "number",
+      "min": 4,
+      "max": 100,
+      "default": 18,
+      "description": "Studs from which one can draw"
+    },
+    "match": {
+      "type": "number",
+      "min": 0.1,
+      "max": 1,
+      "default": 0.92,
+      "description": "Share that has to be right for a template"
+    },
+    "take": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Draw",
+      "description": "Button at a board"
+    },
+    "done": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Done",
+      "description": "Button"
+    },
+    "undo": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Back",
+      "description": "Button"
+    },
+    "clear": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Clear",
+      "description": "Button"
+    },
+    "rubber": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Rubber",
+      "description": "Button"
+    },
+    "others": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "Somebody else draws here.",
+      "description": "At the board of somebody else"
+    },
+    "filled": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Picture finished",
+      "description": "Title when a template is done"
+    }
+  }
+}

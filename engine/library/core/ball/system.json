@@ -1,0 +1,337 @@
+{
+  "id": "core/ball",
+  "title": "Ball games",
+  "summary": "Football, basketball, handball, hockey, volleyball and own ball sports: a ball with real physics, two goals or hanging hoops (up), fair teams that are made when one walks onto the field, kick-off, clock, goals, assists, own goals, limit, results, prizes. kind kick: running takes the ball along, the button shoots, held longer it is harder. kind hold: one picks it up, throws it, and others can snatch it. Alone one may practise. Server :Hit(player, look, charge 0 to 1), :Reset(field), :Ball(field), :Goal(field, team), :Score(field), :In(player), signals Joined, Kicked, Snatched, Scored(player, field, team, own), Over(field, team, winners). Counts Goals, Assists, MatchesWon. With meta/ranks it counts for the rating.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/card",
+    "ui/results",
+    "ui/labels",
+    "ui/toolbar",
+    "ui/style",
+    "core/targets",
+    "economy/prizes",
+    "economy/rewards",
+    "player/motion",
+    "world/models"
+  ],
+  "config": {
+    "fields": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [],
+      "description": "Fields",
+      "items": {
+        "type": "object",
+        "description": "One field",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "middle": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "goalA": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots) of the first team"
+          },
+          "goalB": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots) of the second team"
+          },
+          "radius": {
+            "type": "number",
+            "min": 10,
+            "max": 500,
+            "default": 60,
+            "description": "The field around its middle"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["kick", "hold"],
+            "default": "kick",
+            "description": "With the foot or in the hands"
+          },
+          "wide": {
+            "type": "number",
+            "min": 1,
+            "max": 100,
+            "default": 16,
+            "description": "Goal"
+          },
+          "high": {
+            "type": "number",
+            "min": 0.5,
+            "max": 60,
+            "default": 8,
+            "description": "Goal"
+          },
+          "deep": {
+            "type": "number",
+            "min": 0.5,
+            "max": 30,
+            "default": 3,
+            "description": "Goal"
+          },
+          "up": {
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "description": "Above 0 it hangs as a hoop at this height"
+          },
+          "power": {
+            "type": "number",
+            "min": 10,
+            "max": 400,
+            "default": 95,
+            "description": "Studs a second of a full shot"
+          },
+          "lift": {
+            "type": "number",
+            "min": 0,
+            "max": 1.5,
+            "default": 0.35,
+            "description": "How steep it flies"
+          },
+          "size": {
+            "type": "number",
+            "min": 0.5,
+            "max": 30,
+            "default": 2.6,
+            "description": "Of the ball"
+          },
+          "bounce": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.6,
+            "description": "How it jumps"
+          },
+          "color": {
+            "type": "color",
+            "default": "#f4f4f4",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models instead of a plain ball"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size of that model"
+          },
+          "teams": {
+            "type": "list",
+            "maxItems": 2,
+            "default": [
+              {
+                "name": "Red"
+              },
+              {
+                "name": "Blue",
+                "color": "#3f8cff"
+              }
+            ],
+            "description": "Two teams",
+            "items": {
+              "type": "object",
+              "description": "One team",
+              "fields": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 30,
+                  "description": "Name for players"
+                },
+                "color": {
+                  "type": "color",
+                  "default": "#e2574c",
+                  "description": "Its colour"
+                }
+              }
+            }
+          },
+          "least": {
+            "type": "integer",
+            "min": 2,
+            "max": 40,
+            "default": 2,
+            "description": "Players a match needs"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 20,
+            "max": 3600,
+            "default": 180,
+            "description": "Length of a match"
+          },
+          "limit": {
+            "type": "integer",
+            "min": 1,
+            "max": 100,
+            "default": 5,
+            "description": "Goals that end it"
+          },
+          "each": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "For each goal",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "For each winner",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "charge": {
+      "type": "number",
+      "min": 0.1,
+      "max": 5,
+      "default": 0.9,
+      "description": "Seconds to the hardest shot"
+    },
+    "reach": {
+      "type": "number",
+      "min": 2,
+      "max": 30,
+      "default": 6,
+      "description": "How near one must be"
+    },
+    "safe": {
+      "type": "number",
+      "min": 0,
+      "max": 10,
+      "default": 1,
+      "description": "Seconds nobody can snatch it"
+    },
+    "lost": {
+      "type": "number",
+      "min": 5,
+      "max": 300,
+      "default": 20,
+      "description": "Nobody touches it: back to the middle"
+    },
+    "pause": {
+      "type": "number",
+      "min": 1,
+      "max": 120,
+      "default": 8,
+      "description": "Seconds after a match"
+    },
+    "button": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Shoot",
+      "description": "Button"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "shoe",
+      "description": "Picture of ui/icon"
+    },
+    "practice": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Practice until somebody comes",
+      "description": "Waiting for others"
+    },
+    "joined": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You play for",
+      "description": "Before the team"
+    },
+    "goal": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Goal!",
+      "description": "Title"
+    },
+    "wins": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "wins",
+      "description": "After the team"
+    },
+    "draw": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "A draw",
+      "description": "Title"
+    }
+  }
+}

@@ -15,7 +15,7 @@ const tool = z.object({
     .object({ required: z.array(z.string()).optional() })
     .passthrough(),
 });
-type Tool = z.infer<typeof tool>;
+export type Tool = z.infer<typeof tool>;
 const checkpoints = [
   "intro",
   "card",
@@ -191,13 +191,17 @@ export function validatePlan(data: unknown, tools: Tool[]) {
     throw Error("Missing distinct player routes");
   return run;
 }
-function connect() {
+export function connect(other?: [string, ...string[]]) {
   const mac = process.platform === "darwin";
-  if (!mac && process.platform !== "win32")
+  if (!other && !mac && process.platform !== "win32")
     throw Error("Studio requires macOS or Windows");
+  const [command, ...args] = other ??
+    (mac
+      ? ["/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP"]
+      : ["cmd.exe", "/c", "%LOCALAPPDATA%\\Roblox\\mcp.bat"]);
   const child = spawn(
-    mac ? "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP" : "cmd.exe",
-    mac ? [] : ["/c", "%LOCALAPPDATA%\\Roblox\\mcp.bat"],
+    command,
+    args,
     { stdio: ["pipe", "pipe", "ignore"] },
   );
   let serial = 0;

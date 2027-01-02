@@ -2,19 +2,22 @@
 
 @AGENTS.md
 
-Diese Datei wird in jeder Sitzung geladen: nur Regeln, Entscheidungen des Owners und Fallen, unter 25 KB halten. Ausführliche Fassung bis 23.12.2026: `git show 4eb4cd5:CLAUDE.md` (bei flachem Klon vorher `git fetch --unshallow`).
+Unter 25 KB halten. Langfassung in `git show 4eb4cd5:CLAUDE.md`.
 
 ## Hier weitermachen
-- **Plan:** `PLAN.md`. Pro Sitzung **eine** Etappe, nur deren Abschnitt lesen, Haken setzen. Vor der nächsten Etappe den Owner fragen. Reihenfolge 1 → 2 → 3 → 4 → 7, Studio (5) sofort, sobald ein PC da ist.
-- **Richtung (Owner, 23.12.):** KI-Entwicklerstudio. Claude entwirft, der Nutzer entscheidet, die Engine baut und prüft. Roblox besteht „aus Gedanken, Intelligenz und Design und dass den User gefällt“.
-- **Größte Lücke:** Noch kein Spiel wurde in Roblox Studio gesehen, kein bezahlter KI-Lauf, keine echten Dienste angeschlossen.
+- Zuerst `UEBERGABE.md` lesen. Branch `claude/loving-volta-3ku7o9`. `AUFTRAG.md` (28.12.) geparkt.
+- Danach `PLAN.md`. Eine Etappe je Sitzung, vor der nächsten Owner fragen (außer beim Auftrag). 1 → 2 → 3 → 4 → 7, Studio (5) sobald PC da.
+- **Owner (23.–31.12.)** Claude entwirft, Nutzer entscheidet, Engine baut und prüft. Nur den KI-Entwickler verbessern (`src/deliver.ts`). Spiele dienen als Belege, „Don't Wake The House“ bleibt geparkt. Nie aus Kundenbauten lernen.
+- Kreativität am Spiel messen (`src/imagine.ts`), keine Vorlagen, Punkte oder längeren Prompts als Lösung. Über Beispiele hinausdenken wie ein Profi-Studio (`src/overlooked.ts`). Annahmen als solche kennzeichnen.
+- **Erster Studio-Blick 1/10** „wie ein Spiel auf Steam“, „sieht so tot aus“. Vorrang hat `engine/research/essence.json` (Runden, Variation, eigene Figur, sofort lesbar, andere Spieler). Etwas wie „Doors“ erst nach seinem Ja.
+- **Stand** `build_route` baut Wege mit Aufgaben lokal, `judge_part.also` bündelt Sichtprüfungen. Emulator und Skript, in Studio ungesehen, Ersparnis ungemessen. `npm run starter` nur nach Ja.
 - **Nachschlagen:** Engine `engine/README.md`, Oberfläche `DESIGN.md` (vor jeder UI-Arbeit Pflicht), Produkt `PRODUCT.md`, Einrichtung `README.md`.
 - **Prüfen:** `npm run check:all` (oder `-- engine` / `-- site`). Fehlen Werkzeuge: `bash scripts/setup-tools.sh`.
 
 ## Arbeitsregeln
 - Budget **0 USD**. Kein API-Key vorhanden, nicht danach fragen, stattdessen `npm run desk`. Sparsam arbeiten, Agenten nur auf ausdrücklichen Wunsch des Owners.
 - Keine Kosten, Veröffentlichung, E-Mail oder Bestellung ohne Freigabe. Fragen, bevor vom Plan abgewichen wird.
-- Ehrlich berichten, in einfachem Deutsch: was geprüft ist, was nicht, was fehlt, was es gekostet hat. „Tests grün“ heißt nicht „Spiel ist gut“. Was niemand in Studio gesehen hat, heißt „ungesehen“.
+- Ehrlich berichten, in einfachem Deutsch: was geprüft ist, was nicht, was fehlt, was es gekostet hat. „Tests grün“ heißt nicht „gut“. Was niemand in Studio gesehen hat, heißt „ungesehen“.
 - Tests nie löschen, abschwächen oder still überspringen, um grün zu werden. Kein Force-Push.
 - Jede Etappe endet mit grünen Prüfungen samt `npm run build`, kurzem Eintrag hier, Commit, Push.
 - Secrets nur in Env-Variablen (Namen in `.env.example`), nie im Client, Code oder Log.
@@ -72,13 +75,20 @@ Jahrespreise sind feste runde Beträge, durch 12 teilbar, mindestens 16 % unter 
 - Horror bekommt keine Events, Codes, Ziele oder Pässe. Ruhige Spiele bekommen keine Events.
 - Läden wie in echten Hits: bunte Spiele mit hohen Karten, Horror dunkel und knapp, dazu ein Stand mit Verkäufer in der Welt. Jede Welt verkauft eigene Ware.
 - Räume als ganze Bereiche einrichten, nicht Möbel verstreuen (Owner: Krankenhaus wirkte leer und zufällig). Karten: kurze Wege, ruhiger Boden, Farbe bei Funden und Geräten, sehr große Dinge am Rand.
+- **Roblox ist kein Stil (Owner, 31.12.):** „You are confusing Roblox game design with Roblox geometry.“ Roblox steckt in Spielablauf, Mitspielern, Fortschritt, Animation, Gefühl, Tempo und Oberfläche, **nie** in Klötzen, Spielzeug-Formen, Plastik oder grellen Farben. Den Bildstil wählt `src/art.ts` für jede Idee eigen (11 Familien, `research/art.json`), getrennt vom Spielgefühl, Wünsche des Kunden zählen zuerst (`--looks`).
+- **Nichts ist kahl (Owner, 24.12.):** Karten waren „voll, aber trotzdem noch so leer“. Jedes Ding zeigt, wofür es da ist, keine kahlen Wände, kein einsames Gebäude (`src/plain.ts` lehnt ab). Bilder für den Owner mit `scripts/look.py`.
+- **Nichts Wichtiges bleibt Prototyp (Owner, 26.12.):** Was man lenkt, trägt oder benutzt, wird „komplett detailliert“ (`src/detail.ts`), der Rest bleibt absichtlich einfach.
+- **Figuren sind Roblox-Charaktere (Owner, 30.12.):** alle Menschen im Spiel, „nicht so kugelig überall“, auch die eigenen Hände. Nur Monster und Tiere dürfen anders aussehen.
+- **Auch bei Bewegung vorausdenken (Owner, 30.12.):** Die Ameise „trampelte“ nur. Vor dem Zeichnen steht im Bauplan unter `motion`, wie das Echte anfährt, dreht, bremst, trägt und scheitert, für jedes Ding. Beine laufen mit `world/gait` (stehende Füße rutschen nie), Räder drehen nach dem Weg. Alles mit Gliedern wird Glied für Glied geformt, `check-walk.luau` lehnt starre Körper ab.
+- **Einen Schritt vorausdenken (Owner, 30.12.):** Was probieren Spieler hier noch, was macht die echte Welt dann, wie warnt das Ding, wie fängt man es ab? Nie zufällig, nie als Strafe für nichts. Aufgaben brauchen Sinn, eine Entscheidung und ein Vorbild aus echten Spielen. Pflichtfelder `play` und `ahead` in `src/steps.ts`.
+- **Ideen müssen sofort einleuchten:** Titel und Icon sagen, was man tut und bekommt. „Das Sofa muss ans Meer“ kam nicht an.
 - Jede Benutzung bekommt eine Antwort, jede Ablehnung nennt den Grund. Die Klänge hat noch **niemand angehört**.
 
 **Prüfen**
 - Der nachgebaute Server hat keine echte Physik, Kollision oder Grafik, er ersetzt Studio nicht. Vorschaubilder heißen Geometrie- oder Blender-Vorschau, nie Studio-Screenshot. „Keine Befunde“ heißt nicht „schön“.
 - Reparaturen dürfen Erwartungen nicht ändern. Jedes Szenario muss ohne das geprüfte Modul scheitern. Geprüfte Fähigkeiten nicht von Hand ändern.
 - `RISEBRICK_TYPES` muss gesetzt sein, sonst werden viele Tests still übersprungen und Modell-Bauten brechen ab. `check:all` setzt es selbst.
-- Glatte Figuren (`world/skin`) brauchen im Spiel „Allow Mesh / Image APIs“. Große Karten haben bis rund 7.000 Teile, Leistung auf Handys ungemessen.
+- Glatte Figuren (`world/skin`) brauchen im Spiel „Allow Mesh / Image APIs“. Große Karten haben bis rund 12.000 Teile, Handy-Leistung ungemessen.
 - Test-Katalog (`npm run benchmark`): 50+ feste Aufgaben über alle Genres mit Abnahmekriterien, Quote wöchentlich messen.
 - Nachtschicht (`npm run night`): vielfältige Aufträge aus echten Charts, behalten was besteht, Gescheitertes ist in der nächsten Nacht zuerst dran. Kein Zeitplan aktiv.
 - Festes Budget pro Bau und Nacht, Tokens, Laufzeit und Reparaturen pro Lauf loggen. Die Credits im Worker sind Testwerte, keine Tarife.
@@ -100,16 +110,17 @@ Jahrespreise sind feste runde Beträge, durch 12 teilbar, mindestens 16 % unter 
 
 ## Website
 Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN.md`.
+- **UI-Finish (Owner, 2.1.2027, Testbranch):** Ursprüngliche Typografie und Buttons wiederhergestellt. Ruhige App-Flächen, Eingaben und Profil mit Initialen und Icons bleiben erhalten. Nur die separate Netlify-Testseite veröffentlichen; risebrick.com unverändert.
 
 **Entscheidungen des Owners**
-- „Soll einfach, schön, minimalistisch sein“, clean, smooth, wenig Text, nichts, das „nach KI“ aussieht. Trotzdem Wow und „krassen Roblox-Vibe“: Spiel-UI mit harten Unterkanten, Noppen, Ziegeln, durchgehend dunkler Hintergrund, Lime. Kein Roblox-Logo, keine Builder Sans, nichts, das nach offizieller Partnerschaft aussieht.
+- „Soll einfach, schön, minimalistisch sein“, clean, smooth, wenig Text, nichts, das „nach KI“ aussieht. Trotzdem Wow und „krassen Roblox-Vibe“: Spiel-UI mit harten Unterkanten, Noppen, Ziegeln, durchgehend dunkler Hintergrund, Lime. R-Logo überall, nicht im Hero. Kein Roblox-Logo, keine Builder Sans, nichts, das nach offizieller Partnerschaft aussieht.
 - Scroll-Reveals bleiben. Bestehendes Design nicht ungefragt umwerfen.
 - **Aufbau:** Hero → Trend-Ticker → „So funktioniert's“ (`#so-gehts`, 3 Bildkarten, `#themes`) → „Trend oder eigene Idee“ (`#modi`, ein Panel, zwei Hälften, „oder“) → Montags-Ansage (`#dashboard`) → Preise → FAQ → Warteliste → Footer.
 - **Hero:** Owner-Bild `public/hero-world.jpg` (Roblox-Logo wegretuschiert), Headline baut sich aus Blöcken von unten nach oben, darunter das kurze Wartelisten-Formular. Kein Eyebrow, kein Trend-Panel, kein Prompt-Fenster.
-- **Themes:** Die erste Welt baut sich beim Reinscrollen aus fallenden Blöcken, danach automatischer Wechsel. Jedes Render nur einmal pro Seite, immer als „Illustration“ markiert.
+- **Themes:** echte Roblox-Map live in 3D (`landing/world/`), „Bauen“ wechselt das Theme. Keine KI-Bilder, kein Minecraft-Look. Immer als „Illustration“ markiert.
 - **Montags-Ansage:** links Überschrift und 3 Schritte, rechts ein stehendes, realistisches Handy ohne Hersteller-Logo, mit „Beispiel“.
 - **Warteliste überall:** Hero, Leiste `WaitlistDock`, Abschnitt unten, Nav-Knopf „Warteliste beitreten“. „Anmelden“ ist aus Nav und Footer raus, bis es echte Konten gibt (`/login` existiert).
-- **Dashboard:** gleicher Spiel-Look. Menü Start / Bauen (Aus Trend bauen, Eigene Idee) / Verwalten (Meine Spiele, Abo), mobil Tab-Leiste unten. Zwei Wege-Karten in Schleife (Wechsel langsam, Pause kurz). Beispiele tippen sich selbst ins leere Feld, keine Vorschlags-Chips. Ein Eingabefeld im Composer-Stil, beim Bauen fällt die Welt Block für Block ins Bild. Die Zeit 8:42 ist Demo, nie echte Dauer.
+- **Dashboard:** gleicher Spiel-Look. Menü Start / Bauen (Aus Trend bauen, Eigene Idee) / Verwalten (Meine Spiele, Abo), mobil Tab-Leiste unten. Zwei Wege-Karten in Schleife (Wechsel langsam, Pause kurz). Beispiele tippen sich selbst ins leere Feld, keine Vorschlags-Chips. Gebaut wird auf einer 3D-Bühne ohne Kästen (`stage/`), Welt wächst mit. Die Zeit 8:42 ist Demo, nie echte Dauer.
 - Echte Spiele kommen später als eigene Sektion, zusammen mit echten Wachstumszahlen im Ticker.
 
 **Verworfen, nicht wiederbringen**
@@ -142,11 +153,25 @@ Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN
 - **Adressen (Owner: international, kein Deutsch):** Absender `hello@`, Antworten und Impressum `contact@`, Kunden `support@risebrick.com`. Kein noreply@. Empfang über Resend (MX `@` → `receive-euw1.forge.rmta.net`, Priorität 0), Inboxen nur `contact@` und `support@`, die dritte gehört einem anderen Projekt.
 - **Impressum und Datenschutz:** Angaben zentral in `lib/legal.ts`, nicht deployen, solange `legalComplete` false ist. Der Text beschreibt den echten Stand (keine Cookies, keine Analyse). Abschnitte zu Konto, Roblox und Zahlung erscheinen nur auf der verbundenen Seite. Vor dem Start rechtlich prüfen lassen, AGB kommen mit Stripe.
 
-## Stand (23.12.2026)
-- **Live:** risebrick.com mit Warteliste. **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
-- **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben, 190 von 500 echten Hauptspielen (38 %) planbar. Der Stil kommt aus Wortregeln, nicht aus Geschmack. Lernt fehlende Mechaniken über ein Modell (`engine/abilities/`). Alles nur lokal geprüft, 0 USD.
-- **Etappe 0 erledigt (23.12.):** diese Datei gekürzt, `PRODUCT.md` erneuert, Vorgaben aus `engine/HANDOFF.md` in `engine/README.md`, `npm run check:all`, `scripts/setup-tools.sh`.
-- **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. Fünf Ideen liegen in `engine/concepts/`, von Claude über `desk` geschrieben, kein bezahlter Lauf, kein Spiel gebaut. **Es fehlt das Urteil des Owners** (mindestens 4 von 5 „würde ich spielen“) und seine Wahl. Erst danach Etappe 2.
+## Stand (1.1.2027)
+- **Live (1.1.):** risebrick.com, Warteliste, `/en/skill`, Dashboard als Demo. Nur hochladen, was `scripts/live-site.sh` baut (sonst Konten online). **Fertig, nur gegen nachgebaute Dienste geprüft:** Konten, Bau-Aufträge, Stripe, Roblox-Login, Veröffentlichen, Scanner, Montags-Mail.
+- **Engine:** baut ohne Modell, was die Wortregeln verstehen: 24 von 60 Katalog-Aufgaben. Lernt fehlende Mechaniken über ein Modell.
+- **Etappe 1 gebaut (23.12.):** `npm run concepts` macht aus einer Idee drei Konzepte mit Prüfungen, Selbstkritik und Auswahl. **Es fehlt das Urteil des Owners** (4 von 5 „würde ich spielen“).
+- **Etappe 2 gebaut (24.12.):** Konzept → Bauplan von Claude mit Begründung und Zahlen → Karte → fehlende Fähigkeit → Prüfungen → Abgleich mit dem Konzept (`src/blueprint.ts`, `src/pace.ts`). Fehlt Kern oder Besonderes, gilt der Bau als nicht fertig.
+- **„Throw An Egg“ als Kundenauftrag (24.12.):** `engine/concepts/wurf-ei/spiele/egg-up/`, **ungesehen**. Kritik: „blank und eklig“, Treffer „komplett krass“ je nach Stärke, es muss **beim ersten Mal** sitzen.
+- **Darauf gebaut:** Vor dem Zeichnen sieht die KI Bilder echter Spiele, danach legt der Kritiker jedes eigene Bild daneben (`src/bar.ts`, `src/eyes.ts`, nur mit `RISEBRICK_EYES=1`). **Kritik des Owners, die auch für andere Spiele gilt, in `engine/research/verdicts.json` eintragen**, aber nur so weit, wie sie wirklich gilt: zu breit gemachte Einzelkritik hat uns zu Steam-Spielen geführt.
+- **„Build a Keyboard Castle“ (24.12.):** in `engine/concepts/tastatur/spiele/`. **Urteil: „Ja, das passt“**. Für jedes Spiel: nichts Ungefragtes erfinden, Wachstum muss dastehen, das Endziel ist riesig und begehbar, Upgrades innen **und** außen sichtbar.
+- **Brain:** `engine/research/techniques.json` hält 32 Regeln mit Quelle, `playbook.json` sagt je Tätigkeit, was sie gut macht, `market.json` die Zahlen von 31.000 Spielen (30.12., nur Zusammenhänge, keine Ursachen, neu messen mit `scripts/market.py`).
+- **Etappe 3 gebaut (24.12.):** Erst der Kern (`desk --core`), dann Ausbau um den freigegebenen Kern (`--on`), Wünsche in eigenen Worten mit `npm run change`: kleine Änderungsliste am fertigen Spiel, jede Änderung eine Version, „zurück“ geht immer, Gelobtes ist geschützt, „langweilig“ bekommt gemessene Gründe mit Vorschlägen. Fehlt auf der Website.
+- **Etappe 4 gebaut (24.12.):** Claude sieht sich fertige Spiele an und bessert nach (`npm run change -- <Spiel> --look`), Icon und Thumbnail kommen aus einem echten Moment des Spiels (`--cover`). **Es fehlt das Blind-Urteil des Owners:** fünf Paare in `engine/bilder/etappe-4/blind/` (Lösung in `loesung.json`, erst danach verraten), fertig ab 4 von 5.
+- **Etappe 7 begonnen (25.12.):** Der Owner hat keinen PC. Ein Test-Spieler spielt jedes Spiel zehn Minuten (`--play`, `src/stranger.ts`). Echte Fremde mit `docs/testbogen.md` brauchen Freigabe.
+- **Etappe 6, Figuren und Szenen (25.12.):** Die KI entwirft für jedes Spiel neu, wer darin lebt (`sculptor`) und wie die großen Momente laufen (`animator`), nur wo die Idee es braucht (`engine/src/cast.ts`). **Nie fertige Figuren, die in jedes Spiel kommen** (Owner). Braucht Blender (`bpy`).
+- **Horrorspiel „Don't Get Measured“ (25.12.):** in `engine/concepts/schneider/spiele/`. Videos zeigen immer das Spielen. **Es fehlt sein Urteil.**
+- **Ein Satz muss reichen (27.12.):** Fehler immer in der Engine beheben, nicht im Spiel.
+- **Credits (1.1.):** aus. 29 € → 20 € nur mit 450 Credits (`README.md` „Credits“), ein Versuch, nicht öffentlich. Blockierte Kunden: eigener Topf, steht auf 0.
+- **Bausteine (1.1.):** 173, **ungesehen**. Neue immer wie `npc/pets`.
+- **Vier Spiele aus je einem Satz (28. bis 30.12.):** in `engine/concepts/beweis/`, alle Kritiker „noch nicht“, geparkt. Menschen sind Roblox-Charaktere (`scripts/blocky.py`), Hände greifen zu (`player/hands`).
+- **Spiel-Labor (30.12.):** Drei Temperamente spielen jeden Bau, `src/fun.ts` misst, was **nicht** Spaß machen kann. Erkenntnisse in `research/lessons.json` (`npm run learn`). Davor wettet die KI (`src/bets.ts`), geändert wird nie die Wette.
 
 ## Offen beim Owner
-Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen (Foto drückt Lighthouse mobil auf rund 80), Remotion-Lizenz nur bei automatischem Rendern.
+Entscheidungen und Aufgaben stehen in `PLAN.md`, Kapitel 7 und 8. Dazu: Hero-Foto auf Handys behalten oder weglassen.

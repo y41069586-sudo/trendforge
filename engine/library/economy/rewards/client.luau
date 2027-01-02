@@ -8,6 +8,8 @@ function S:Init(cfg: any, ctx: any)
 	S.style = ctx.systems["ui/style"]
 	S.net = ctx.systems["core/net"]
 	S.icons = ctx.systems["ui/icon"]
+	-- Badges stand below the goals, so the edge of the screen keeps one button.
+	S.badges = ctx.systems["meta/badges"]
 	local hud = ctx.shared["ui/hud"]
 	S.short = if hud then hud.short else tostring
 end
@@ -27,6 +29,8 @@ local pictures: { [string]: string } = {
 	Runs = "crown",
 	Wins = "crown",
 	Minutes = "clock",
+	Secrets = "key",
+	Places = "scroll",
 }
 local function ready(): number
 	local n = if player:GetAttribute("GiftReady") == true then 1 else 0
@@ -131,6 +135,9 @@ local function fill(body: ScrollingFrame, window: any)
 			local bar = dock:Card(track, UDim2.fromScale(math.max(0.04, g.share), 1), S.style.colors.accent)
 			bar.Name = "Fill"
 		end
+	end
+	if S.badges then
+		S.badges:Fill(body, order)
 	end
 end
 function S:Start()

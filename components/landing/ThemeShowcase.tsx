@@ -1,296 +1,201 @@
 "use client";
 
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
+import { art } from "@/lib/config";
 import { localized } from "@/lib/language";
 import { useLanguage } from "@/lib/use-language";
-import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  BlockScene,
-  type BlockSceneTheme,
-} from "@/components/pipeline/BlockScene";
-import { buildTiles, lastTile as findLast, type Tile } from "@/components/blocks/tiles";
-import { art } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import type { World } from "./world/world";
 
-const THEMESByLanguage = localized((de): {
-  id: BlockSceneTheme;
-  label: string;
-  prompt: string;
-  src: string | null;
-}[] => ([
-  {
-    id: "space",
-    label: (de ? "Weltraum" : "Space"),
-    prompt: (de ? "Tycoon wie Platz 3, aber im Weltraum" : "A tycoon like the #3 trend, but in space"),
-    src: art.themeSpace,
-  },
-  {
-    id: "ocean",
-    label: (de ? "Unterwasser" : "Underwater"),
-    prompt: (de ? "Tycoon wie Platz 3, aber unter Wasser" : "A tycoon like the #3 trend, but underwater"),
-    src: art.themeOcean,
-  },
-  {
-    id: "jungle",
-    label: (de ? "Dschungel" : "Jungle"),
-    prompt: (de ? "Tycoon wie Platz 3, aber im Dschungel" : "A tycoon like the #3 trend, but in the jungle"),
-    src: art.themeJungle,
-  },
-]));
+const THEMESByLanguage = localized((de) => [
+  { id: "space", label: de ? "Weltraum" : "Space", prompt: de ? "Tycoon wie Platz 3, aber im Weltraum" : "A tycoon like the #3 trend, but in space", src: art.themeSpace },
+  { id: "ocean", label: de ? "Unterwasser" : "Underwater", prompt: de ? "Tycoon wie Platz 3, aber unter Wasser" : "A tycoon like the #3 trend, but underwater", src: art.themeOcean },
+  { id: "jungle", label: de ? "Dschungel" : "Jungle", prompt: de ? "Tycoon wie Platz 3, aber im Dschungel" : "A tycoon like the #3 trend, but in the jungle", src: art.themeJungle },
+]);
 
 /** Seconds per theme (build included) before the next one is built. */
-const DWELL = 8;
-/** The blocks start falling once the prompt is typed and "Bauen" is pressed. */
-const BUILD_START = 0.95;
+const DWELL = 9;
+/** On its own: first the sentence is typed and "Build" pressed. A click builds at once. */
+const TYPED = 950;
 
-/** Bottom row first, left to right, with a little jitter. */
-const dropDelay = (r: number, c: number, rows: number) =>
-  BUILD_START + (rows - 1 - r) * 0.075 + c * 0.022 + ((r * 7 + c * 13) % 5) * 0.012;
+const KEYS = [
+  { name: "Shop", color: "#4fd63c", path: "M3 4h2.6l2.2 10.2h9.6L20 7.4H7M9.4 19.2h.01M16.4 19.2h.01" },
+  { name: "Pets", color: "#38b6ff", path: "M12 11.6c-2.6 0-4.8 2.6-4.8 4.7 0 1.5 1.2 2.3 2.5 2.3.9 0 1.5-.4 2.3-.4s1.4.4 2.3.4c1.3 0 2.5-.8 2.5-2.3 0-2.1-2.2-4.7-4.8-4.7ZM5.2 11.2h.01M9.2 6.6h.01M14.8 6.6h.01M18.8 11.2h.01" },
+  { name: "Rebirth", color: "#ff5d9e", path: "M19 12a7 7 0 1 1-2.2-5.1M19 3.6v4h-4" },
+];
+
+/** The display of the game. It belongs to the picture, nothing in it can be pressed. */
+function Hud({ running }: { running: boolean }) {
+  const cash = useRef<HTMLSpanElement>(null);
+  const has = useRef(12480);
+  useEffect(() => {
+    if (!running) return;
+    const t = window.setInterval(() => {
+      has.current += 60 + Math.round(Math.random() * 9) * 10;
+      if (cash.current) cash.current.textContent = `$${has.current.toLocaleString("en-US")}`;
+    }, 700);
+    return () => clearInterval(t);
+  }, [running]);
+  return (
+    <div aria-hidden className="hud pointer-events-none absolute inset-0 select-none">
+      <div className="absolute top-3.5 left-3.5 grid justify-items-start gap-2.5 sm:top-6 sm:left-6 sm:gap-3">
+        {KEYS.map(({ name, color, path }) => (
+          <span key={name} className="hud-key flex h-9 items-center gap-1.5 pr-2.5 pl-1.5 text-[13px] sm:h-11 sm:gap-2 sm:pr-3.5 sm:pl-2.5 sm:text-[17px]" style={{ "--key": color } as React.CSSProperties}>
+            <svg viewBox="0 0 24 24" className="size-6 sm:size-7" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d={path} stroke="#0d0f14" strokeWidth={6.5} />
+              <path d={path} stroke="#fff" strokeWidth={2.8} />
+            </svg>
+            <b>{name}</b>
+          </span>
+        ))}
+      </div>
+      <b className="absolute top-4 right-4 text-[24px] text-[#7dff4a] tabular-nums sm:top-5 sm:right-7 sm:text-[36px]"><span ref={cash}>$12,480</span></b>
+    </div>
+  );
+}
 
 /**
- * One sentence, one world. The themes switch on their own (a loading bar in
- * the active tab, paused on hover/focus or off screen): the prompt types,
- * "Bauen" is pressed and the next world is built from blocks that drop into
- * place, bottom row first. The renders are illustrations, labelled so.
+ * One sentence, one world: a Roblox map that runs live in the page, seen from behind the own
+ * player (world/world.ts). "Build" makes the player jump on the button and the next theme runs
+ * over the map, while droppers, belt and buttons stay. Without WebGL or with reduced motion
+ * the same three maps change as plain pictures.
  */
 export function ThemeShowcase() {
   const locale = useLanguage();
   const de = locale === "de";
-  const THEMES = THEMESByLanguage[locale];
+  const themes = THEMESByLanguage[locale];
+  const calm = usePrefersReducedMotion();
   const [active, setActive] = useState(0);
-  /** The theme fully shown underneath; differs from `active` while building. */
-  const [shown, setShown] = useState(0);
-  const [build, setBuild] = useState<{ tiles: Tile[]; url: string } | null>(
-    null,
-  );
-  /** False until the first build: the prompt only types from then on. */
-  const [started, setStarted] = useState(false);
-  const activeRef = useRef(0);
-  /** First world is hidden after mount and built when the card scrolls in. */
-  const armed = useRef(false);
-  const firstSeen = useRef(false);
+  const [live, setLive] = useState(false);
+  const [plain, setPlain] = useState(false);
   const [visible, setVisible] = useState(false);
   const [hold, setHold] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const imgs = useRef<(HTMLImageElement | null)[]>([]);
-
-  /** Builds world i from blocks (waits for its image if needed). */
-  const startBuild = useCallback((i: number) => {
-    setStarted(true);
-    const img = imgs.current[i];
-    const el = box.current;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // No render or no motion: plain switch.
-    if (still || !img || !el) {
-      setBuild(null);
-      setShown(i);
-      return;
-    }
-    const run = () => {
-      if (activeRef.current !== i) return;
-      if (!img.naturalWidth) {
-        setBuild(null);
-        setShown(i);
-        return;
-      }
-      setBuild({ tiles: buildTiles(el, img, dropDelay), url: img.currentSrc || img.src });
-    };
-    if (img.complete && img.naturalWidth) run();
-    else {
-      img.addEventListener("load", run, { once: true });
-      img.addEventListener("error", run, { once: true });
-    }
-  }, []);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const world = useRef<World | null>(null);
+  const timer = useRef(0);
+  const at = useRef(0);
 
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        setVisible(e.isIntersecting);
-        if (!firstSeen.current) {
-          firstSeen.current = true;
-          // Below the fold on load: hide the first world, build it on entry.
-          if (
-            !e.isIntersecting &&
-            !matchMedia("(prefers-reduced-motion: reduce)").matches
-          ) {
-            armed.current = true;
-            setShown(-1);
-          }
-          return;
-        }
-        if (e.isIntersecting && armed.current) {
-          armed.current = false;
-          startBuild(activeRef.current);
-        }
-      },
-      // Start as soon as the card's top edge is well inside the screen,
-      // not when a third of the (tall) card is visible: that was too late.
-      { threshold: 0, rootMargin: "0px 0px -18% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [startBuild]);
+    if (!el || calm) return;
+    let gone = false;
+    let seen = false;
+    let started = false;
+    const start = () => {
+      if (!seen || started || !world.current) return;
+      started = true;
+      setLive(true);
+      world.current.show(at.current);
+    };
+    const load = async () => {
+      try {
+        const { createWorld } = await import("./world/world");
+        if (gone || !canvas.current) return;
+        const made = await createWorld(canvas.current, { de, onLost: () => setPlain(true) });
+        if (gone) return made.dispose();
+        world.current = made;
+        made.run(seen);
+        start();
+      } catch {
+        setPlain(true); // No WebGL here.
+      }
+    };
+    // Loaded well before it is needed. Building starts just before the window comes in from below, so
+    // the map grows while one scrolls. The clock for the next theme waits until it is in sight.
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      void load();
+    }, { rootMargin: "1800px 0px" });
+    const comes = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      world.current?.run(seen);
+      start();
+    }, { rootMargin: "0px 0px 45% 0px" });
+    const sight = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "0px 0px -30% 0px" });
+    near.observe(el);
+    comes.observe(el);
+    sight.observe(el);
+    return () => {
+      gone = true;
+      near.disconnect();
+      comes.disconnect();
+      sight.disconnect();
+      clearTimeout(timer.current);
+      world.current?.dispose();
+      world.current = null;
+    };
+  }, [calm, de]);
 
-  const go = (i: number) => {
+  const go = (i: number, wait: number) => {
     if (i === active) return;
-    armed.current = false;
-    activeRef.current = i;
+    at.current = i;
     setActive(i);
-    startBuild(i);
+    if (!world.current) return;
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => world.current?.show(i), wait);
   };
 
-  const lastTile = useMemo(() => (build ? findLast(build.tiles) : -1), [build]);
-
-  const theme = THEMES[active];
-  const building = build !== null && shown !== active;
-
+  const theme = themes[active];
+  const flat = plain || calm;
+  const moves = live && !flat;
   return (
-    <div
-      ref={root}
-      data-paused={!visible || hold ? "" : undefined}
-      onPointerEnter={() => setHold(true)}
-      onPointerLeave={() => setHold(false)}
-      onFocus={() => setHold(true)}
-      onBlur={() => setHold(false)}
-      className="card-game card-game-accent mx-auto max-w-5xl overflow-hidden !rounded-[24px] p-2.5 sm:p-3"
-    >
-      <div
-        ref={box}
-        className="relative aspect-[4/3] overflow-hidden rounded-[18px] bg-[#070a0d] sm:aspect-video"
-      >
-        {THEMES.map((t, i) => (
-          <div
-            key={t.id}
-            aria-hidden={i !== shown}
-            className={cn(
-              "absolute inset-0",
-              i === shown ? "opacity-100" : "opacity-0",
-            )}
-          >
-            {t.src ? (
-              <Image
-                ref={(el) => {
-                  imgs.current[i] = el;
-                }}
-                src={t.src}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 1000px, 100vw"
-                className="object-cover"
-              />
-            ) : (
-              <BlockScene theme={t.id} className="size-full" />
-            )}
-          </div>
-        ))}
-
-        {/* The new world, block by block (same image file, already cached) */}
-        {building && (
-          <div
-            key={active}
-            aria-hidden
-            className="absolute inset-0"
-            onAnimationEnd={(e) => {
-              if ((e.target as HTMLElement).dataset.last) {
-                setShown(active);
-                setBuild(null);
-              }
-            }}
-          >
-            {build.tiles.map((t, k) => (
-              <span
-                key={k}
-                data-last={k === lastTile ? "1" : undefined}
-                className="block-tile"
-                style={
-                  {
-                    left: t.x,
-                    top: t.y,
-                    width: t.w,
-                    height: t.h,
-                    backgroundImage: `url("${build.url}")`,
-                    backgroundSize: t.bgSize,
-                    backgroundPosition: t.bgPos,
-                    "--d": `${t.d}s`,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
-          </div>
+    <div ref={root} data-paused={!visible || hold ? "" : undefined} className="relative mx-auto max-w-[1400px] px-3 sm:px-6">
+      <div className="game-window relative h-[clamp(520px,142vw,640px)] overflow-hidden rounded-[22px] sm:h-[clamp(480px,min(56vw,100svh-296px),780px)] sm:rounded-[32px]">
+        {flat ? (
+          themes.map((t, i) => t.src && (
+            <Image key={t.id} src={t.src} alt="" fill sizes="(min-width: 1400px) 1352px, (min-width: 640px) 100vw, 1000px" className={cn("object-cover transition-opacity duration-700", i !== active && "opacity-0")} />
+          ))
+        ) : (
+          <canvas key={locale} ref={canvas} aria-hidden className="absolute inset-0 size-full cursor-grab touch-pan-y active:cursor-grabbing" />
         )}
-
-        <div
-          aria-hidden
-          className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent"
-        />
-        <span className="pill-glass absolute top-3 right-3 px-2.5 py-1 text-[12px] text-fg-2">
-          Illustration
-        </span>
-
-        {/* The sentence that builds it */}
-        <div className="tile-dark absolute inset-x-3 bottom-3 mx-auto flex max-w-xl items-center gap-2 !bg-[rgb(14_16_20/0.9)] py-1.5 pr-1.5 pl-5 sm:bottom-6">
-          <span className="min-w-0 flex-1 truncate text-[14px] text-fg sm:text-[15px]">
-            <span
-              key={theme.id}
-              className={cn("inline-block", started && "type-in")}
-            >
-              {theme.prompt}
-            </span>
-          </span>
-          <span
-            key={`b-${theme.id}`}
-            className={cn(
-              "btn-mini shrink-0 px-4 py-1.5 text-[13.5px]",
-              started && "press-in",
-            )}
-          >
-            {de ? "Bauen" : "Build"}
-          </span>
-        </div>
+        <Hud running={visible && !calm} />
       </div>
 
       <div
-        role="tablist"
-        aria-label="Theme"
-        className="mt-2.5 grid grid-cols-3 gap-2 sm:mt-3"
+        onPointerEnter={(e) => e.pointerType !== "touch" && setHold(true)}
+        onPointerLeave={() => setHold(false)}
+        onFocus={(e) => e.target.matches(":focus-visible") && setHold(true)}
+        onBlur={() => setHold(false)}
+        data-dock-clear
+        className="relative z-10 mx-auto -mt-[118px] w-full max-w-[660px] px-2 sm:-mt-[92px] sm:px-4"
       >
-        {THEMES.map((t, i) => {
-          const on = i === active;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => go(i)}
-              className={cn(
-                "text-display relative h-12 overflow-hidden rounded-[12px] text-[15px] font-extrabold",
-                on
-                  ? "btn-game bg-[linear-gradient(180deg,#b9ff70,#9cf242)] text-[#0a1404]"
-                  : "btn-game-dark border-[1.5px] border-white/10 bg-[linear-gradient(180deg,#20252c,#171a20)] text-muted hover:text-fg",
-              )}
-            >
-              {t.label}
-              {/* Loading bar: when it is full, the next world gets built */}
-              {on && (
-                <span
-                  aria-hidden
-                  className="absolute inset-x-3 bottom-[7px] h-[3px] overflow-hidden rounded-[2px] bg-[#0a1404]/15"
+        <div className="composer p-2.5 sm:p-3">
+          <div className="flex min-h-13 items-center gap-3 pl-3 sm:pl-4">
+            <p className="min-w-0 flex-1 text-[15.5px] leading-snug text-balance text-fg sm:text-[18px]">
+              <span key={theme.id} className={cn("inline-block", moves && "type-in")}>{theme.prompt}</span>
+            </p>
+            <span key={`b-${theme.id}`} aria-hidden className={cn("btn-mini shrink-0 px-5 py-2.5 text-[15px]", moves && "press-in")}>
+              {de ? "Bauen" : "Build"}
+            </span>
+          </div>
+          <div role="group" aria-label="Theme" className="mt-2.5 grid grid-cols-3 gap-1 rounded-[13px] bg-black/35 p-1">
+            {themes.map((t, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => go(i, 120)}
+                  className={cn("relative h-11 overflow-hidden rounded-[10px] text-[14px] font-semibold transition-colors sm:text-[15px]", on ? "bg-[#2a3038] text-white" : "text-muted hover:bg-white/5 hover:text-fg")}
                 >
-                  <span
-                    key={active}
-                    className="theme-timer block size-full bg-[#0a1404]/55"
-                    style={{ "--t": `${DWELL}s` } as React.CSSProperties}
-                    onAnimationEnd={() => go((active + 1) % THEMES.length)}
-                  />
-                </span>
-              )}
-            </button>
-          );
-        })}
+                  {t.label}
+                  {/* When it is full, the next world gets built */}
+                  {on && moves && (
+                    <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]">
+                      <span key={active} className="theme-timer block size-full bg-accent" style={{ "--t": `${DWELL}s` } as React.CSSProperties} onAnimationEnd={() => go((active + 1) % themes.length, TYPED)} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mt-3 text-center text-[13px] text-subtle">Illustration</p>
       </div>
     </div>
   );

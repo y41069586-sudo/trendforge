@@ -3,9 +3,9 @@
 import { useLanguage } from "@/lib/use-language";
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useState } from "react";
-import { BrickIcon } from "@/components/blocks/iso";
 import { Button } from "@/components/ui/Button";
 import { IconClose } from "@/components/ui/icons";
+import { LogoMark } from "@/components/ui/Logo";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
 import { onJoined, onWaitlistOpen, useJoined } from "@/lib/waitlist-ui";
 import { WaitlistQuick } from "./WaitlistQuick";
@@ -21,6 +21,8 @@ export function WaitlistDock() {
   const de = locale === "de";
   const [heroInView, setHeroInView] = useState(true);
   const [endInView, setEndInView] = useState(false);
+  /** The controls of a section lie where the bar would be. */
+  const [inTheWay, setInTheWay] = useState(false);
   const joined = useJoined();
   // Stay up for a moment after joining so the success message is readable.
   const [linger, setLinger] = useState(false);
@@ -52,11 +54,15 @@ export function WaitlistDock() {
       for (const e of entries) seen.set(e.target, e.isIntersecting);
       setEndInView([...seen.values()].some(Boolean));
     });
+    const clear = document.querySelector("[data-dock-clear]");
+    const clearIo = new IntersectionObserver(([e]) => setInTheWay(e.isIntersecting), { rootMargin: "-40% 0px 0px 0px" });
+    if (clear) clearIo.observe(clear);
     if (hero) heroIo.observe(hero);
     ends.forEach((el) => endIo.observe(el));
     return () => {
       heroIo.disconnect();
       endIo.disconnect();
+      clearIo.disconnect();
     };
   }, []);
 
@@ -91,7 +97,7 @@ export function WaitlistDock() {
   }, [expanded]);
 
   const show =
-    (!joined || linger) && (expanded || (!heroInView && !endInView && !dismissed));
+    (!joined || linger) && (expanded || (!heroInView && !endInView && !inTheWay && !dismissed));
 
   return (
     <AnimatePresence>
@@ -131,7 +137,7 @@ export function WaitlistDock() {
               </div>
             ) : (
               <div className="flex items-center gap-3 pl-1.5 sm:gap-4 sm:pl-2">
-                <BrickIcon className="hidden h-[18px] w-7 shrink-0 text-accent sm:block" />
+                <LogoMark className="hidden h-8 sm:block" />
                 <p className="min-w-0 flex-1 text-[14px] leading-snug text-fg-2">
                   <span className="text-display font-extrabold text-fg">
                     {de ? "Risebrick startet bald." : "Risebrick is launching soon."}

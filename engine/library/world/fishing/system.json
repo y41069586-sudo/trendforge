@@ -1,0 +1,357 @@
+{
+  "id": "world/fishing",
+  "title": "Casting a line and the fight with what bites",
+  "summary": "Fishing at any water, lava, hole in the ice, cloud or scrap heap: a rod in the hand, a cast, a wait, a bite one has to answer in time, then the fight: hold to pull, let go while it tears, or the line breaks. Strong ones tear harder and longer. Every place has its own fish by weight, size and hour, a better rod and luck bring rarer and heavier ones. What is caught gives prizes by its weight, the heaviest of each kind is kept in a book with what is still missing. Rods are bought. Also for magnets that pull up junk, butterfly nets, ghost catching. The server plays the fight, the device only tells whether one holds. Server :Cast(player), :Give(player, rod), :Book(player), :Luck through core/effects, prize kind rod, signals Bite(player, fish), Landed(player, fish, kilos, new), Lost(player, fish, why). Counts Caught. Attribute Fishing (wait, bite, fight).",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/dock",
+    "ui/shelf",
+    "ui/style",
+    "ui/toolbar",
+    "world/models"
+  ],
+  "config": {
+    "waters": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Where one can fish",
+      "items": {
+        "type": "object",
+        "description": "One water",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "radius": {
+            "type": "number",
+            "min": 3,
+            "max": 1000,
+            "default": 25,
+            "description": "Studs it reaches"
+          },
+          "high": {
+            "type": "number",
+            "min": -50,
+            "max": 100,
+            "default": 0,
+            "description": "Studs of its surface above the ground there"
+          },
+          "fish": {
+            "type": "string",
+            "maxLength": 400,
+            "default": "",
+            "description": "Keys of what lives there, with spaces between, empty for all"
+          }
+        }
+      }
+    },
+    "fish": {
+      "type": "list",
+      "maxItems": 80,
+      "default": [],
+      "description": "What can bite",
+      "items": {
+        "type": "object",
+        "description": "One fish",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "fish",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#6ea8ff",
+            "description": "Its colour"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "default": 10,
+            "description": "How often"
+          },
+          "small": {
+            "type": "number",
+            "min": 0.01,
+            "max": 1000000,
+            "default": 0.5,
+            "description": "Lightest in kilos"
+          },
+          "big": {
+            "type": "number",
+            "min": 0.01,
+            "max": 1000000,
+            "default": 3,
+            "description": "Heaviest in kilos"
+          },
+          "power": {
+            "type": "number",
+            "min": 0.1,
+            "max": 20,
+            "default": 1,
+            "description": "How hard it fights, 1 is usual"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [
+              {
+                "kind": "coins",
+                "amount": 10
+              }
+            ],
+            "description": "Prizes for one of its usual weight, a heavier one gives more",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rods": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Rods",
+      "items": {
+        "type": "object",
+        "description": "One rod",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "fish",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#b98a4e",
+            "description": "Its colour"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000000,
+            "default": 0,
+            "description": "Coins, 0 for one everybody has"
+          },
+          "power": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1000,
+            "default": 1,
+            "description": "How strong"
+          },
+          "luck": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1000,
+            "default": 1,
+            "description": "How much more often rare ones bite"
+          },
+          "quick": {
+            "type": "number",
+            "min": 0.1,
+            "max": 100,
+            "default": 1,
+            "description": "How much quicker something bites"
+          }
+        }
+      }
+    },
+    "wait": {
+      "type": "number",
+      "min": 0.5,
+      "max": 120,
+      "default": 6,
+      "description": "Seconds until a bite on average"
+    },
+    "answer": {
+      "type": "number",
+      "min": 0.3,
+      "max": 10,
+      "default": 1.6,
+      "description": "Seconds to answer a bite"
+    },
+    "fight": {
+      "type": "number",
+      "min": 1,
+      "max": 120,
+      "default": 7,
+      "description": "Seconds the fight with a usual one takes"
+    },
+    "cast": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Cast",
+      "description": "Button"
+    },
+    "hook": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Pull!",
+      "description": "What to do at a bite"
+    },
+    "hold": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Hold, let go when it tears",
+      "description": "What to do in the fight"
+    },
+    "nowhere": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "Go closer to the water.",
+      "description": "When there is no water"
+    },
+    "away": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "It got away.",
+      "description": "When it got away"
+    },
+    "snap": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "The line broke. Let go sooner.",
+      "description": "When the line broke"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Fishing",
+      "description": "Name of the window"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "fish",
+      "description": "Picture of ui/icon"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 26,
+      "description": "Place of its button"
+    },
+    "buy": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Buy",
+      "description": "Button"
+    },
+    "use": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Use",
+      "description": "Button"
+    },
+    "inUse": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "In use",
+      "description": "Button of the one in the hand"
+    },
+    "unknown": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "???",
+      "description": "Name of a fish nobody caught yet"
+    },
+    "best": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Heaviest",
+      "description": "Word for the heaviest"
+    },
+    "new": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "New catch",
+      "description": "Title for the first of its kind"
+    }
+  }
+}

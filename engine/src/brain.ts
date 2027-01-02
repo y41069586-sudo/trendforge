@@ -312,9 +312,22 @@ const plain = (s: string) =>
 const filler = new Set(
   plain(
     "a an and are as at be but by can do does for from game games get has have in into is it its like make me my no not of on or other players player roblox so something that the their them then they this to up want when where which who with without you your one two three over before after everybody everyone against end new big bigger biggest giant huge small tiny best cool epic funny crazy great beautiful " +
-      "aber alle alles als am an auch auf aus bau baue bauen bei bis da dabei damit dann das dass dem den der des die dies dieses dir doch durch ein eine einem einen einer eines er es etwas für gibt haben hat ich im in immer ist jeder jede kann kein keine kommt mach machen man mein mit muss müssen nach nicht noch oder ohne sein sich sie sind so soll spiel spiele spieler um und von vom war was wenn wer wie will wird wo zu zum zur viel viele ganz neue neuen neues gegen über unter zwischen eigene eigenen eigenes eigener andere anderen alles jeden zwei drei groß große großen großes größer klein kleine kleinen riesig riesige riesigen riesiger cool coole krass krasse lustig lustige schön schöne schönen",
+      "aber alle alles als am an auch auf aus bau baue bauen bei bis da dabei damit dann das dass dem den der des die dies dieses dir doch durch ein eine einem einen einer eines er es etwas für gibt haben hat ich im in immer ist jeder jede kann kein keine kommt mach machen man mein mit muss müssen nach nicht noch oder ohne sein sich sie sind so soll spiel spiele spieler um und von vom war was wenn wer wie will wird wo zu zum zur viel viele ganz neue neuen neues gegen über unter zwischen eigene eigenen eigenes eigener andere anderen alles jeden zwei drei groß große großen großes größer klein kleine kleinen riesig riesige riesigen riesiger cool coole krass krasse lustig lustige schön schöne schönen " +
+      // What people say while they think.
+      "some any kind sort stuff thing things like know don dont idk maybe just really very basically creative whatever anything people should would could please want wanna gonna lot lots more get gets getting " +
+      "mir dir mehr halt eben eigentlich vielleicht irgendwie irgendwas irgendein irgendeine richtig einfach generell allgemein sowas bisschen bekommt bekommen kriegt kriegen bitte gerne möchte hätte sollte könnte würde ding dinge sachen baut gebaut erfind erfinde desto umso immer mal nur sehr mega",
   ),
 );
+/** Said while thinking, means nothing and rules nothing out. */
+export const thinking =
+  /\b(?:keine ahnung|weiß (?:ich )?nicht|(?:i )?(?:don['’]?t|do not) know|no idea|not sure|und so(?: weiter)?|and so on|or something|oder so)\b/giu;
+/** Words for the same kind of game that share no letters. */
+const kin: Record<string, string> = {
+  empire: "tycoon",
+  imperium: "tycoon",
+  firma: "tycoon",
+  business: "tycoon",
+};
 /** Same word in another form, or the main word of a compound. */
 export function same(a: string, b: string) {
   if (a === b) return 1;
@@ -331,7 +344,9 @@ export function same(a: string, b: string) {
 export function terms(prompt: string) {
   const want: string[] = [],
     not: string[] = [];
-  for (const clause of prompt.split(/[.,;:!?\n]| and | und | but | aber /iu)) {
+  for (const clause of prompt
+    .replace(thinking, ", ")
+    .split(/[.,;:!?\n]| and | und | but | aber /iu)) {
     let off = 0;
     for (const w of plain(clause)) {
       if (
@@ -391,7 +406,7 @@ export function recall(
   const fits = (term: string) => {
     const near = new Map<string, number>();
     for (const w of vocabulary) {
-      const by = same(term, w);
+      const by = Math.max(same(term, w), kin[term] === w ? 0.8 : 0);
       if (by) near.set(w, by);
     }
     return docs.map((doc) => {
@@ -422,10 +437,12 @@ export function recall(
   const best = rows[0]?.score ?? 0;
   // One word out of a long sentence is no relation. Words no game ever used
   // count half, they may be what makes the idea new.
-  const whole = table.reduce(
-    (s, row, t) => s + rare[t] * (row.some((v) => v > 0.2) ? 1 : 0.5),
-    0,
-  );
+  // Whoever talks a lot says more small words, so the six that say most count.
+  const whole = table
+    .map((row, t) => rare[t] * (row.some((v) => v > 0.2) ? 1 : 0.5))
+    .sort((a, b) => b - a)
+    .slice(0, 6)
+    .reduce((s, by) => s + by, 0);
   if (!best || best < whole * 0.34) return [];
   return rows.filter((r) => r.score >= best * 0.45).slice(0, limit);
 }
@@ -457,14 +474,34 @@ export type Habits = ReturnType<typeof habits>;
 /** The system of the library that plays a part, where there is one. */
 const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   rounds: "core/state",
+  "secret-roles": "core/roles",
   teams: "core/contest",
+  duels: "core/duels",
+  waves: "combat/waves",
+  endings: "story/endings",
+  "skill-tree": "player/skilltree",
+  crafting: "economy/crafting",
+  helpers: "npc/workers",
+  stealing: "economy/bases",
+  "season-pass": "meta/season",
+  "npc-customers": "npc/guests",
+  ragdoll: "player/ragdoll",
+  destruction: "world/breakables",
+  customizing: "vehicle/tuning",
+  "avatar-items": "player/cosmetics",
+  emotes: "player/emotes",
+  sabotage: "core/troubles",
   quests: "story/objectives",
-  chapters: "story/objectives",
+  chapters: "story/chapters",
+  timer: "core/state",
+  spectating: "core/party",
   abilities: "player/abilities",
-  weapons: "player/combat",
+  weapons: "npc/foes",
+  classes: "npc/foes",
+  bosses: "npc/foes",
   inventory: "player/inventory",
   plot: "economy/tycoon",
-  pets: "economy/collection",
+  pets: "npc/pets",
   eggs: "economy/collection",
   rarities: "economy/collection",
   variants: "economy/collection",
@@ -480,15 +517,23 @@ const systemOf: Partial<Record<(typeof parts)[number], string>> = {
   codes: "economy/rewards",
   daily: "economy/rewards",
   events: "core/events",
+  "day-night": "world/cycle",
+  "random-rolls": "economy/rolls",
+  weather: "world/cycle",
   leaderboard: "meta/leaderboard",
+  badges: "meta/badges",
+  levels: "player/levels",
   checkpoints: "world/checkpoints",
-  "npc-enemies": "npc/agent",
+  "npc-enemies": "npc/foes",
   dialogue: "npc/dialogue",
   cutscenes: "camera/sequence",
   jumpscares: "fx/jumpscare",
   vehicles: "vehicle/garage",
   reviving: "player/health",
-  lobby: "core/party",
+  lobby: "core/departures",
+  building: "world/placing",
+  minigames: "core/minigames",
+  voting: "core/minigames",
 };
 /** Sentences the planner understands, for what players of a game do. */
 const sayOf: Partial<Record<(typeof doings)[number], string>> = {
@@ -505,16 +550,35 @@ const sayOf: Partial<Record<(typeof doings)[number], string>> = {
     "A refuge that players keep running to survive three minutes of storm",
   fish: "Players cast a line far out into the water and pull up creatures",
   launch: "Players throw a ball high into the sky and find animals",
+  explore: "Players explore a wild land and find its hidden secrets",
+  chase: "Players fetch coins out of a maze while a monster chases them",
 };
-export const saying = (act: (typeof doings)[number]) => sayOf[act];
+/** The same act can be two games: against each other, or against monsters. */
+const versus = (r: GameRecord) =>
+  r.parts.some((p) => p === "rounds" || p === "teams" || p === "duels");
+const monsters = (r: GameRecord) =>
+  r.parts.some((p) => p === "npc-enemies" || p === "bosses");
+/** Along a course it comes from behind, everywhere else through corridors. */
+const course = (r: GameRecord) =>
+  r.acts.includes("climb") || r.acts.includes("stride");
+export const saying = (act: (typeof doings)[number], r?: GameRecord) =>
+  act === "fight" && r && !versus(r)
+    ? "Players fight monsters and defeat the boss"
+    : act === "chase" && r && course(r)
+      ? "A giant chases the players along the course"
+      : sayOf[act];
 /** What an act has to come with, or the sentence would describe another game. */
 const only: Partial<
   Record<(typeof doings)[number], (r: GameRecord) => boolean>
 > = {
-  fight: (r) =>
-    r.parts.some((p) => p === "rounds" || p === "teams" || p === "duels"),
+  fight: (r) => versus(r) || monsters(r),
+  // Players who catch each other in rounds are another game.
+  chase: (r) => monsters(r) || (course(r) && !versus(r)),
   survive: (r) => !r.acts.some((a) => a === "hide" || a === "chase"),
   build: (r) => r.parts.some((p) => p === "plot" || p === "income"),
+  // Looking for the way out while something hunts you is another game.
+  explore: (r) =>
+    !r.acts.some((a) => ["hide", "chase", "story", "solve"].includes(a)),
 };
 /** What of a studied game the planner can play and what is still missing. */
 export function planOf(r: GameRecord) {
@@ -524,7 +588,13 @@ export function planOf(r: GameRecord) {
     // track alone does not make the town where people drive now and then.
     says:
       plays[0] === r.acts[0] && plays.length * 2 >= r.acts.length
-        ? plays.slice(0, 3).map((a) => sayOf[a]!)
+        ? plays
+            // What one fetches while being hunted lies in the maze.
+            .filter(
+              (a) => a !== "gather" || !plays.includes("chase") || course(r),
+            )
+            .slice(0, 3)
+            .map((a) => saying(a, r)!)
         : [],
     parts: r.parts.map((id) => ({ id, system: systemOf[id] })),
     missing: r.acts.filter((a) => !plays.includes(a)),

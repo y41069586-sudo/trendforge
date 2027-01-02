@@ -1,0 +1,148 @@
+{
+  "id": "player/cosmetics",
+  "title": "Looks one collects and wears",
+  "summary": "Looks without an advantage: trails, auras, titles over the head, hats, things on the back, the body or in the hand. Each is bought for coins, earned with a level or a counted goal, comes with a pass, or is found (found) and given by chests, seasons and events. One of each kind is worn, kept over rejoining and new bodies, seen by all. Server :Give(player, key), :Owns, :Wear, prize kind cosmetic, signal Got(player, key). player/outfit dresses a whole role instead.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/currency",
+    "economy/rewards",
+    "economy/prizes",
+    "fx/elements",
+    "ui/labels",
+    "ui/dock",
+    "ui/style",
+    "ui/icon"
+  ],
+  "config": {
+    "items": {
+      "type": "list",
+      "maxItems": 150,
+      "default": [],
+      "description": "Looks",
+      "items": {
+        "type": "object",
+        "description": "One look",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["trail", "aura", "title", "hat", "back", "body", "hand"],
+            "default": "trail",
+            "description": "What it is"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Picture of ui/icon, empty for one of its kind"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffd34d",
+            "description": "Its colour"
+          },
+          "color2": {
+            "type": "color",
+            "default": "#ff7bd5",
+            "description": "End of a trail"
+          },
+          "element": {
+            "type": "enum",
+            "values": [
+              "fire",
+              "ice",
+              "lightning",
+              "water",
+              "earth",
+              "wind",
+              "poison",
+              "light",
+              "dark",
+              "magic",
+              "slime",
+              "heart",
+              "confetti"
+            ],
+            "default": "magic",
+            "description": "Look of an aura"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models for hat, back, body and hand"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins"
+          },
+          "level": {
+            "type": "integer",
+            "min": 0,
+            "max": 100000,
+            "default": 0,
+            "description": "Level it needs"
+          },
+          "stat": {
+            "type": "string",
+            "maxLength": 30,
+            "default": "",
+            "description": "Counted thing it needs"
+          },
+          "goal": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "How many of it"
+          },
+          "goalText": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "How one gets it"
+          },
+          "pass": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "",
+            "description": "Key of a pass"
+          },
+          "found": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only from chests, seasons or custom code"
+          }
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Looks",
+      "description": "Name of the window"
+    }
+  }
+}

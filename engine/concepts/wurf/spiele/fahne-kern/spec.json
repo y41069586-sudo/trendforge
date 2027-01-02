@@ -1,0 +1,2254 @@
+{
+  "version": 3,
+  "world": {
+    "site": {
+      "step": 8,
+      "ground": {
+        "material": "Plastic",
+        "color": "5cc24c",
+        "checker": true
+      },
+      "surround": "hills",
+      "water": "2f8fb0",
+      "scatter": [
+        "Oak",
+        "Pine",
+        "Apple"
+      ],
+      "density": 4,
+      "routes": [],
+      "models": {
+        "Oak": [
+          "box|0,4.44,0|2.89,8.89,2.89|8a5a34|Plastic",
+          "box|0,0.67,0|4.44,1.33,1.78|7d5230|Plastic",
+          "box|0,0.56,0|1.78,1.11,4.44|7d5230|Plastic",
+          "box|2.67,7.11,0|3.78,1.22,1.22|8a5a34|Plastic|0,0,32",
+          "box|0,10.67,0|13.33,5.56,12.22|3c9f38|Plastic",
+          "box|-0.67,14.44,0.44|10.44,4.89,10|3fae3c|Plastic",
+          "box|0.44,18.22,-0.22|6.22,3.56,6|5ebb5b|Plastic",
+          "box|6,10,2.89|4.44,4,4.89|3fae3c|Plastic",
+          "box|-6.22,11.56,-2.67|4,3.78,4.44|52b650|Plastic"
+        ],
+        "Cloud": [
+          "box|0,0,0|30,8,16|ffffff|SmoothPlastic",
+          "box|-13,-1,2|16,6,12|ffffff|SmoothPlastic",
+          "box|13,-0.6,-1|18,6.4,12|ffffff|SmoothPlastic",
+          "box|3,6,0|16,6,11|ffffff|SmoothPlastic"
+        ],
+        "Flag": [
+          "round|0,0.7,0|3,1.4,3|4a505a|Metal",
+          "round|0,1.6,0|2.1,0.7,2.1|6a717c|Metal",
+          "round|0,4.8,0|0.55,7.4,0.55|8a5a36|Wood",
+          "ball|0,8.7,0|1,1,1|f1c24b|Metal",
+          "box|1.7,6.9,0|3.2,3,0.25|ff8a1f|Fabric|0,10,0",
+          "box|4.3,6.9,-0.25|2.4,2.8,0.25|ff8a1f|Fabric|0,-14,0",
+          "box|6.2,6.9,0.1|1.8,2.4,0.25|ff8a1f|Fabric|0,16,0",
+          "round|0,5.5,0|0.8,0.4,0.8|f1c24b|Metal"
+        ],
+        "Cow": [
+          "box|0,4.2,0.6|4.6,4.2,7|ffffff|Plastic",
+          "box|1.4,5,1.4|2.1,2.8,3|3a302c|SmoothPlastic",
+          "box|-1.5,4.2,-1.2|1.8,2.4,2.4|3a302c|SmoothPlastic",
+          "box|0,6.4,2.6|2,0.2,2.2|3a302c|SmoothPlastic",
+          "box|0,7.2,-4|4.2,3.8,3.8|ffffff|Plastic",
+          "box|1.2,8,-4.2|2.1,2.4,3.7|3a302c|SmoothPlastic",
+          "box|0,5.9,-6.2|3.6,1.8,1.2|ffa9b8|SmoothPlastic",
+          "box|-0.8,6,-6.85|0.5,0.6,0.2|a8485c|SmoothPlastic",
+          "box|0.8,6,-6.85|0.5,0.6,0.2|a8485c|SmoothPlastic",
+          "box|0,5.2,-6.85|1.8,0.35,0.2|7c2f35|SmoothPlastic",
+          "box|-1.15,8,-6|1.3,1.6,0.4|ffffff|SmoothPlastic",
+          "box|-1,7.9,-6.25|0.7,1,0.3|14181f|SmoothPlastic",
+          "box|-2.7,8,-3.8|1.6,0.9,0.7|ffa9b8|SmoothPlastic|0,0,14",
+          "box|-1.5,9.6,-3.8|0.6,1.4,0.6|f0dfb0|SmoothPlastic",
+          "box|1.15,8,-6|1.3,1.6,0.4|ffffff|SmoothPlastic",
+          "box|1,7.9,-6.25|0.7,1,0.3|14181f|SmoothPlastic",
+          "box|2.7,8,-3.8|1.6,0.9,0.7|ffa9b8|SmoothPlastic|0,0,-14",
+          "box|1.5,9.6,-3.8|0.6,1.4,0.6|f0dfb0|SmoothPlastic",
+          "box|-1.4,1.4,-1.8|1.5,2.4,1.5|ffffff|Plastic",
+          "box|-1.4,0.35,-1.8|1.6,0.7,1.6|3a302c|SmoothPlastic",
+          "box|-1.4,1.4,3|1.5,2.4,1.5|ffffff|Plastic",
+          "box|-1.4,0.35,3|1.6,0.7,1.6|3a302c|SmoothPlastic",
+          "box|1.4,1.4,-1.8|1.5,2.4,1.5|ffffff|Plastic",
+          "box|1.4,0.35,-1.8|1.6,0.7,1.6|3a302c|SmoothPlastic",
+          "box|1.4,1.4,3|1.5,2.4,1.5|ffffff|Plastic",
+          "box|1.4,0.35,3|1.6,0.7,1.6|3a302c|SmoothPlastic",
+          "box|0,2,2|2.2,0.8,2|ffa9b8|SmoothPlastic",
+          "box|0,5.1,-2.2|4.8,0.8,0.8|e8453c|SmoothPlastic",
+          "box|0,4.4,-2.7|1.2,1.2,0.8|ffd23f|SmoothPlastic",
+          "box|0,4.6,4.4|0.5,3,0.5|ffffff|SmoothPlastic",
+          "box|0,3,4.4|0.9,1,0.9|3a302c|SmoothPlastic"
+        ],
+        "Goat": [
+          "egg|0,3,0|2.8,2.8,5|d9cdb8|Fabric",
+          "egg|0,4.8,-2.8|1.7,2,2.4|efe6d4|SmoothPlastic",
+          "ball|0,4.2,-3.8|1.2,1,1.1|c9b79a|SmoothPlastic",
+          "round|0,3.2,-3.7|0.6,1.4,0.6|ffffff|Fabric",
+          "ball|-0.6,5.2,-3.6|0.6,0.7,0.4|ffd23f|SmoothPlastic",
+          "ball|0.6,5.2,-3.6|0.6,0.7,0.4|ffd23f|SmoothPlastic",
+          "ball|-0.6,5.2,-3.8|0.35,0.18,0.2|14181f|SmoothPlastic",
+          "ball|0.6,5.2,-3.8|0.35,0.18,0.2|14181f|SmoothPlastic",
+          "round|-0.6,6.4,-2.4|0.6,2,0.6|6b5a48|Slate|-24,0,0",
+          "round|0.6,6.4,-2.4|0.6,2,0.6|6b5a48|Slate|-24,0,0",
+          "round|-0.6,7.2,-1.5|0.5,1.8,0.5|6b5a48|Slate|-64,0,0",
+          "round|0.6,7.2,-1.5|0.5,1.8,0.5|6b5a48|Slate|-64,0,0",
+          "egg|-1.2,5,-2.4|1.2,0.4,0.7|c9b79a|SmoothPlastic|0,0,-18",
+          "egg|1.2,5,-2.4|1.2,0.4,0.7|c9b79a|SmoothPlastic|0,0,18",
+          "round|-0.8,0.95,-1.5|0.7,1.9,0.7|efe6d4|SmoothPlastic",
+          "round|-0.8,0.95,1.5|0.7,1.9,0.7|efe6d4|SmoothPlastic",
+          "round|0.8,0.95,-1.5|0.7,1.9,0.7|efe6d4|SmoothPlastic",
+          "round|0.8,0.95,1.5|0.7,1.9,0.7|efe6d4|SmoothPlastic",
+          "egg|0,4.2,2.5|0.7,1.4,0.6|ffffff|Fabric|30,0,0",
+          "round|0,3.9,-2.3|1.9,0.4,1.9|ff8a1f|Fabric"
+        ],
+        "Trampoline": [
+          "round|0,2,0|12,0.5,12|4a505a|Metal",
+          "round|0,2.2,0|10.6,0.3,10.6|5fb4e8|Fabric",
+          "round|0,2.4,0|6,0.1,6|9ed2ee|Fabric",
+          "round|0,2.5,0|2.4,0.1,2.4|f7f3e8|Fabric",
+          "round|5.4,1,0|0.6,2,0.6|4a505a|Metal",
+          "round|2.7,1,4.68|0.6,2,0.6|4a505a|Metal",
+          "round|-2.7,1,4.68|0.6,2,0.6|4a505a|Metal",
+          "round|-5.4,1,0|0.6,2,0.6|4a505a|Metal",
+          "round|-2.7,1,-4.68|0.6,2,0.6|4a505a|Metal",
+          "round|2.7,1,-4.68|0.6,2,0.6|4a505a|Metal",
+          "ball|5.78,2.1,1.17|1.2,1,1.2|ff8a1f|Fabric",
+          "ball|3.26,2.1,4.92|1.2,1,1.2|ff8a1f|Fabric",
+          "ball|-1.17,2.1,5.78|1.2,1,1.2|ff8a1f|Fabric",
+          "ball|-4.92,2.1,3.26|1.2,1,1.2|ff8a1f|Fabric",
+          "ball|-5.78,2.1,-1.17|1.2,1,1.2|ff8a1f|Fabric",
+          "ball|-3.26,2.1,-4.92|1.2,1,1.2|ff8a1f|Fabric",
+          "ball|1.17,2.1,-5.78|1.2,1,1.2|ff8a1f|Fabric",
+          "ball|4.92,2.1,-3.26|1.2,1,1.2|ff8a1f|Fabric"
+        ],
+        "Fan": [
+          "box|0,0.5,0.6|7,1,6|4a505a|Metal",
+          "round|-3.6,4,0.6|0.9,7,0.9|4a505a|Metal",
+          "round|3.6,4,0.6|0.9,7,0.9|4a505a|Metal",
+          "roundZ|0,7,1.6|3,3,4|ff8a1f|Metal",
+          "roundZ|0,7,0|12.4,12.4,0.5|e9edf0|Metal",
+          "roundZ|0,7,-0.35|11.4,11.4,0.3|9fb0bd|Metal",
+          "box|0,10,-0.8|2,5,0.3|ffffff|SmoothPlastic|0,18,0",
+          "box|2.85,7.93,-0.8|2,5,0.3|ffffff|SmoothPlastic|0,18,-72",
+          "box|1.76,4.57,-0.8|2,5,0.3|ffffff|SmoothPlastic|0,18,-144",
+          "box|-1.76,4.57,-0.8|2,5,0.3|ffffff|SmoothPlastic|0,18,-216",
+          "box|-2.85,7.93,-0.8|2,5,0.3|ffffff|SmoothPlastic|0,18,-288",
+          "ball|0,7,-1.1|2.2,2.2,1.4|ff8a1f|Metal",
+          "box|0,7,-1.7|0.25,12,0.2|c9d2d9|Metal|0,0,0",
+          "box|0,7,-1.7|0.25,12,0.2|c9d2d9|Metal|0,0,45",
+          "box|0,7,-1.7|0.25,12,0.2|c9d2d9|Metal|0,0,90",
+          "box|0,7,-1.7|0.25,12,0.2|c9d2d9|Metal|0,0,135",
+          "roundZ|-1.6,0.9,-2.6|0.8,0.8,0.5|ff5a4a|Neon",
+          "roundZ|0,0.9,-2.6|0.8,0.8,0.5|ffd23f|Neon",
+          "roundZ|1.6,0.9,-2.6|0.8,0.8,0.5|7fe08a|Neon"
+        ],
+        "Fountain": [
+          "round|0,1,0|11,2,11|a9a49a|Cobblestone",
+          "round|0,2.1,0|9.4,0.3,9.4|9ed2ee|Glass",
+          "round|0,3,0|2.6,4,2.6|f7f3e8|Marble",
+          "round|0,5,0|5.4,0.8,5.4|f7f3e8|Marble",
+          "round|0,10,0|1.6,10,1.6|bfe6f5|Glass",
+          "ball|0,15,0|4.6,3,4.6|dff3fb|Glass",
+          "egg|2.6,8,0|0.9,6,0.9|dff3fb|Glass|0,0,-20",
+          "egg|1.3,8,2.25|0.9,6,0.9|dff3fb|Glass|17,0,-10",
+          "egg|-1.3,8,2.25|0.9,6,0.9|dff3fb|Glass|17,0,10",
+          "egg|-2.6,8,0|0.9,6,0.9|dff3fb|Glass|0,0,20",
+          "egg|-1.3,8,-2.25|0.9,6,0.9|dff3fb|Glass|-17,0,10",
+          "egg|1.3,8,-2.25|0.9,6,0.9|dff3fb|Glass|-17,0,-10"
+        ],
+        "Ramp": [
+          "slope0|0,2.6,0|8,5.2,10|d9a066|WoodPlanks",
+          "box|-4,2.8,0|0.6,0.7,11.4|ff8a1f|Wood|-27,0,0",
+          "box|4,2.8,0|0.6,0.7,11.4|ff8a1f|Wood|-27,0,0",
+          "round|-3.8,3,4.9|0.7,6,0.7|5c3a22|Wood",
+          "round|3.8,3,4.9|0.7,6,0.7|5c3a22|Wood",
+          "box|0,3,-0.6|1.4,0.3,6|f7f3e8|SmoothPlastic|-27,0,0",
+          "ball|-3.8,6.4,4.9|1.1,1.1,1.1|f1c24b|Metal",
+          "ball|3.8,6.4,4.9|1.1,1.1,1.1|f1c24b|Metal"
+        ],
+        "Referee": [
+          "box|0,2.4,0.6|3.4,0.4,3.4|ff8a1f|Fabric",
+          "box|0,4.6,2.4|3.4,4.4,0.4|ff8a1f|Fabric|14,0,0",
+          "round|-1.8,1.4,0.6|0.4,4,0.4|8a5a36|Wood|32,0,0",
+          "round|-1.8,1.4,0.6|0.4,4,0.4|8a5a36|Wood|-32,0,0",
+          "round|1.8,1.4,0.6|0.4,4,0.4|8a5a36|Wood|32,0,0",
+          "round|1.8,1.4,0.6|0.4,4,0.4|8a5a36|Wood|-32,0,0",
+          "egg|0,3.8,1|2.9,3,2.4|2f3540|Fabric",
+          "box|0,4,-0.2|0.9,2,0.3|f7f3e8|Fabric",
+          "roundZ|-0.8,2.9,-1|1.1,1.1,3.2|3f4754|Fabric",
+          "roundZ|0.8,2.9,-1|1.1,1.1,3.2|3f4754|Fabric",
+          "round|-0.8,1.5,-2.6|1,2.8,1|3f4754|Fabric",
+          "round|0.8,1.5,-2.6|1,2.8,1|3f4754|Fabric",
+          "ball|-0.8,0.4,-3|1.2,0.8,1.8|1d2027|SmoothPlastic",
+          "ball|0.8,0.4,-3|1.2,0.8,1.8|1d2027|SmoothPlastic",
+          "ball|0.4,6.3,1|2.3,2.4,2.2|f0c49c|SmoothPlastic",
+          "ball|0.4,5.7,0.05|1.7,0.7,0.7|f7f3e8|Fabric",
+          "ball|0.4,6.2,-0.1|0.7,0.6,0.6|e2a37c|SmoothPlastic",
+          "box|-0.15,6.7,-0.02|0.6,0.14,0.2|5a4032|SmoothPlastic",
+          "box|0.95,6.7,-0.02|0.6,0.14,0.2|5a4032|SmoothPlastic",
+          "round|0.4,7.4,1|3.4,0.3,3.4|2f3540|Fabric",
+          "round|0.4,8.1,1|2.2,1.3,2.2|2f3540|Fabric",
+          "round|0.4,7.7,1|2.3,0.4,2.3|ff8a1f|Fabric",
+          "ball|-1.4,3.5,-0.4|1,1,1.4|f0c49c|SmoothPlastic",
+          "ball|1.4,3.5,-0.4|1,1,1.4|f0c49c|SmoothPlastic",
+          "ball|1.4,3.9,-0.9|0.8,0.8,0.4|f1c24b|Metal"
+        ],
+        "TentBig": [
+          "box|0,0.3,0|26,0.6,26|e2b77c|Plastic",
+          "box|-10,6,-12|4,12,0.8|e8453c|Plastic",
+          "box|-12,6,-10|0.8,12,4|e8453c|Plastic",
+          "box|-10,6,12|4,12,0.8|e8453c|Plastic",
+          "box|12,6,-10|0.8,12,4|e8453c|Plastic",
+          "box|-6,6,-12|4,12,0.8|ffffff|Plastic",
+          "box|-12,6,-6|0.8,12,4|ffffff|Plastic",
+          "box|-6,6,12|4,12,0.8|ffffff|Plastic",
+          "box|12,6,-6|0.8,12,4|ffffff|Plastic",
+          "box|-12,6,-2|0.8,12,4|e8453c|Plastic",
+          "box|-2,6,12|4,12,0.8|e8453c|Plastic",
+          "box|12,6,-2|0.8,12,4|e8453c|Plastic",
+          "box|-12,6,2|0.8,12,4|ffffff|Plastic",
+          "box|2,6,12|4,12,0.8|ffffff|Plastic",
+          "box|12,6,2|0.8,12,4|ffffff|Plastic",
+          "box|6,6,-12|4,12,0.8|e8453c|Plastic",
+          "box|-12,6,6|0.8,12,4|e8453c|Plastic",
+          "box|6,6,12|4,12,0.8|e8453c|Plastic",
+          "box|12,6,6|0.8,12,4|e8453c|Plastic",
+          "box|10,6,-12|4,12,0.8|ffffff|Plastic",
+          "box|-12,6,10|0.8,12,4|ffffff|Plastic",
+          "box|10,6,12|4,12,0.8|ffffff|Plastic",
+          "box|12,6,10|0.8,12,4|ffffff|Plastic",
+          "box|0,12.4,0|26.88,2.6,26.88|e8453c|Plastic",
+          "box|0,15,0|19.92,2.6,19.92|ffffff|Plastic",
+          "box|0,17.6,0|12.96,2.6,12.96|e8453c|Plastic",
+          "box|0,20.2,0|6,2.6,6|ffffff|Plastic",
+          "box|-11.76,10.6,-13.56|3.36,2,0.4|ffd23f|SmoothPlastic",
+          "box|-8.4,10.6,-13.56|3.36,2,0.4|e8453c|SmoothPlastic",
+          "box|-5.04,10.6,-13.56|3.36,2,0.4|ffd23f|SmoothPlastic",
+          "box|-1.68,10.6,-13.56|3.36,2,0.4|e8453c|SmoothPlastic",
+          "box|1.68,10.6,-13.56|3.36,2,0.4|ffd23f|SmoothPlastic",
+          "box|5.04,10.6,-13.56|3.36,2,0.4|e8453c|SmoothPlastic",
+          "box|8.4,10.6,-13.56|3.36,2,0.4|ffd23f|SmoothPlastic",
+          "box|11.76,10.6,-13.56|3.36,2,0.4|e8453c|SmoothPlastic",
+          "box|0,26,0|0.6,8,0.6|8a5a34|SmoothPlastic",
+          "box|1.8,28.4,0|3.4,1.8,0.3|ffd23f|SmoothPlastic",
+          "box|0,6,4.8|12,2.4,7.2|8a4b2a|Plastic",
+          "box|0,9,4.8|4,3.6,3|ff5d8f|SmoothPlastic",
+          "box|-6.48,6,-12.72|1.2,12,0.6|ffd23f|SmoothPlastic",
+          "box|6.48,6,-12.72|1.2,12,0.6|ffd23f|SmoothPlastic"
+        ],
+        "Wheel": [
+          "box|0,0.8,0|30,1.6,16|b98a58|Plastic",
+          "box|0,1.9,0|26,0.6,12|d8a86c|Plastic",
+          "box|-6.6,13.4,-5|1.8,27.4,1.8|ffffff|Plastic|0,0,-28",
+          "box|6.6,13.4,-5|1.8,27.4,1.8|ffffff|Plastic|0,0,28",
+          "box|-6.6,13.4,5|1.8,27.4,1.8|ffffff|Plastic|0,0,-28",
+          "box|6.6,13.4,5|1.8,27.4,1.8|ffffff|Plastic|0,0,28",
+          "box|0,11,-5|14,1.2,1.2|e8453c|SmoothPlastic",
+          "box|0,11,5|14,1.2,1.2|e8453c|SmoothPlastic",
+          "roundZ|0,25,0|4,4,12.6|ffd23f|SmoothPlastic",
+          "roundZ|0,25,0|2,2,13.4|e8453c|SmoothPlastic",
+          "box|3.71,43.63,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-11",
+          "box|10.56,40.8,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-34",
+          "box|15.8,35.56,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-56",
+          "box|18.63,28.71,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-79",
+          "box|18.63,21.29,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-101",
+          "box|15.8,14.44,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-124",
+          "box|10.56,9.2,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-146",
+          "box|3.71,6.37,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-169",
+          "box|-3.71,6.37,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-191",
+          "box|-10.56,9.2,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-214",
+          "box|-15.8,14.44,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-236",
+          "box|-18.63,21.29,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-259",
+          "box|-18.63,28.71,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-281",
+          "box|-15.8,35.56,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-304",
+          "box|-10.56,40.8,-2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-326",
+          "box|-3.71,43.63,-2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-349",
+          "box|3.71,43.63,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-11",
+          "box|10.56,40.8,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-34",
+          "box|15.8,35.56,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-56",
+          "box|18.63,28.71,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-79",
+          "box|18.63,21.29,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-101",
+          "box|15.8,14.44,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-124",
+          "box|10.56,9.2,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-146",
+          "box|3.71,6.37,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-169",
+          "box|-3.71,6.37,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-191",
+          "box|-10.56,9.2,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-214",
+          "box|-15.8,14.44,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-236",
+          "box|-18.63,21.29,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-259",
+          "box|-18.63,28.71,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-281",
+          "box|-15.8,35.56,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-304",
+          "box|-10.56,40.8,2.9|7.9,1.3,0.9|e8453c|SmoothPlastic|0,0,-326",
+          "box|-3.71,43.63,2.9|7.9,1.3,0.9|ffffff|SmoothPlastic|0,0,-349",
+          "box|0,25,-2.9|0.7,38,0.6|ffffff|SmoothPlastic",
+          "box|0,25,-2.9|0.7,38,0.6|ffffff|SmoothPlastic|0,0,45",
+          "box|0,25,-2.9|0.7,38,0.6|ffffff|SmoothPlastic|0,0,90",
+          "box|0,25,-2.9|0.7,38,0.6|ffffff|SmoothPlastic|0,0,135",
+          "box|0,25,2.9|0.7,38,0.6|ffffff|SmoothPlastic",
+          "box|0,25,2.9|0.7,38,0.6|ffffff|SmoothPlastic|0,0,45",
+          "box|0,25,2.9|0.7,38,0.6|ffffff|SmoothPlastic|0,0,90",
+          "box|0,25,2.9|0.7,38,0.6|ffffff|SmoothPlastic|0,0,135",
+          "roundZ|0,44,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "roundZ|13.44,38.44,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "roundZ|19,25,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "roundZ|13.44,11.56,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "roundZ|0,6,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "roundZ|-13.44,11.56,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "roundZ|-19,25,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "roundZ|-13.44,38.44,0|0.9,0.9,7|3a3f4b|SmoothPlastic",
+          "box|-10.5,3.4,-6.4|5,3.6,3.4|2f9bff|Plastic",
+          "box|-10.5,6.2,-6.4|5.8,0.6,4.2|ffffff|SmoothPlastic",
+          "box|-10.5,4.4,-8.15|3,1.4,0.3|8fdcff|SmoothPlastic"
+        ],
+        "Bunting": [
+          "box|-11,0.6,0|2.4,1.2,2.4|3a3f4b|SmoothPlastic",
+          "box|-11,6.5,0|0.8,13,0.8|ffffff|SmoothPlastic",
+          "box|-11,13.4,0|1.4,1.4,1.4|ffd23f|SmoothPlastic",
+          "box|11,0.6,0|2.4,1.2,2.4|3a3f4b|SmoothPlastic",
+          "box|11,6.5,0|0.8,13,0.8|ffffff|SmoothPlastic",
+          "box|11,13.4,0|1.4,1.4,1.4|ffd23f|SmoothPlastic",
+          "box|0,12.2,0|22,0.25,0.25|3a3f4b|SmoothPlastic",
+          "box|-9.6,11,0|1.9,2.2,0.25|e8453c|SmoothPlastic",
+          "box|-7.2,11,0|1.9,2.2,0.25|ffd23f|SmoothPlastic",
+          "box|-4.8,11,0|1.9,2.2,0.25|2f9bff|SmoothPlastic",
+          "box|-2.4,11,0|1.9,2.2,0.25|57c14a|SmoothPlastic",
+          "box|0,11,0|1.9,2.2,0.25|ff5d8f|SmoothPlastic",
+          "box|2.4,11,0|1.9,2.2,0.25|e8453c|SmoothPlastic",
+          "box|4.8,11,0|1.9,2.2,0.25|ffd23f|SmoothPlastic",
+          "box|7.2,11,0|1.9,2.2,0.25|2f9bff|SmoothPlastic",
+          "box|9.6,11,0|1.9,2.2,0.25|57c14a|SmoothPlastic"
+        ],
+        "Hedge": [
+          "box|0,1.6,0|16,3.2,3|2f9a3c|Plastic",
+          "box|-6,3.6,0.1|2.8,1.2,2.4|49b746|Plastic",
+          "box|-2.2,3.6,0.1|3.8,1.2,2.4|49b746|Plastic",
+          "box|1.6,3.6,0.1|2.8,1.2,2.4|49b746|Plastic",
+          "box|5.8,3.6,0.1|3.8,1.2,2.4|49b746|Plastic",
+          "box|-7,2.2,-1.6|0.9,0.9,0.4|ff5d8f|SmoothPlastic",
+          "box|-3.6,3,-1.6|0.9,0.9,0.4|ffffff|SmoothPlastic",
+          "box|0.4,2.2,-1.6|0.9,0.9,0.4|ff5d8f|SmoothPlastic",
+          "box|4.2,3,-1.6|0.9,0.9,0.4|ffffff|SmoothPlastic",
+          "box|7,2.2,-1.6|0.9,0.9,0.4|ff5d8f|SmoothPlastic"
+        ],
+        "Bench": [
+          "box|0,2,-1.1|8,0.4,0.9|c98a4b|SmoothPlastic",
+          "box|0,2,0|8,0.4,0.9|c98a4b|SmoothPlastic",
+          "box|0,2,1.1|8,0.4,0.9|c98a4b|SmoothPlastic",
+          "box|0,3.2,1.8|8,0.9,0.4|c98a4b|SmoothPlastic",
+          "box|0,4.4,1.8|8,0.9,0.4|c98a4b|SmoothPlastic",
+          "box|-3,0.9,0.1|0.7,1.8,3.2|3a3f4b|SmoothPlastic",
+          "box|-3,3.1,2.1|0.7,3.8,0.4|3a3f4b|SmoothPlastic",
+          "box|3,0.9,0.1|0.7,1.8,3.2|3a3f4b|SmoothPlastic",
+          "box|3,3.1,2.1|0.7,3.8,0.4|3a3f4b|SmoothPlastic"
+        ],
+        "Apple": [
+          "box|0,3.78,0|2.46,7.56,2.46|8a5a34|Plastic",
+          "box|0,0.57,0|3.78,1.13,1.51|7d5230|Plastic",
+          "box|0,0.47,0|1.51,0.94,3.78|7d5230|Plastic",
+          "box|2.27,6.04,0|3.21,1.04,1.04|8a5a34|Plastic|0,0,32",
+          "box|0,9.07,0|11.33,4.72,10.39|52af45|Plastic",
+          "box|-0.57,12.28,0.38|8.88,4.16,8.5|58c04b|Plastic",
+          "box|0.38,15.49,-0.19|5.29,3.02,5.1|73ca68|Plastic",
+          "box|5.1,8.5,2.46|3.78,3.4,4.16|58c04b|Plastic",
+          "box|-5.29,9.82,-2.27|3.4,3.21,3.78|69c65d|Plastic",
+          "box|-3.78,7.56,-5.48|1.32,1.32,1.32|f04438|SmoothPlastic",
+          "box|2.46,9.07,-5.48|1.32,1.32,1.32|f04438|SmoothPlastic",
+          "box|4.44,12.28,-3.78|1.32,1.32,1.32|f04438|SmoothPlastic",
+          "box|-2.83,12.66,-4.16|1.32,1.32,1.32|f04438|SmoothPlastic",
+          "box|5.95,9.44,4.16|1.32,1.32,1.32|f04438|SmoothPlastic",
+          "box|-5.86,8.5,2.83|1.32,1.32,1.32|f04438|SmoothPlastic"
+        ],
+        "Pine": [
+          "box|0,5.33,0|3.47,10.67,3.47|8a5a34|Plastic",
+          "box|0,0.8,0|5.33,1.6,2.13|7d5230|Plastic",
+          "box|0,0.67,0|2.13,1.33,5.33|7d5230|Plastic",
+          "box|0,5.87,0|14.67,3.73,14.67|2d8a45|Plastic",
+          "box|0,9.6,0|11.87,3.73,11.87|2f9a4c|Plastic|0,8,0",
+          "box|0,13.33,0|9.07,3.73,9.07|2d8a45|Plastic|0,16,0",
+          "box|0,17.07,0|6.27,3.73,6.27|2f9a4c|Plastic|0,24,0",
+          "box|0,20.8,0|3.47,3.73,3.47|2d8a45|Plastic|0,32,0"
+        ],
+        "Lamp": [
+          "box|0,0.6,0|2.4,1.2,2.4|3a3f4b|SmoothPlastic",
+          "box|0,6,0|0.8,10,0.8|3a3f4b|SmoothPlastic",
+          "box|0,9.4,0|3.4,0.4,0.4|3a3f4b|SmoothPlastic",
+          "box|0,11.2,0|2.4,0.5,2.4|3a3f4b|SmoothPlastic",
+          "box|0,12.5,0|1.9,2.2,1.9|ffe28a|Neon",
+          "box|0,13.9,0|2.8,0.7,2.8|3a3f4b|SmoothPlastic",
+          "box|0,14.5,0|1.2,0.6,1.2|3a3f4b|SmoothPlastic"
+        ],
+        "StandA": [
+          "box|0,13.8,-3.6|12,3,0.8|ac382f|SmoothPlastic",
+          "box|0,0.3,0.6|14,0.6,9|b98a58|Plastic",
+          "box|0,2.3,-3|13,3.6,2|e8453c|Plastic",
+          "box|0,4.3,-3.2|14,0.6,3.2|e2b77c|SmoothPlastic",
+          "box|0,5.4,4.7|13,9.8,0.7|c83e35|Plastic",
+          "box|0,6,3.6|11.6,0.5,1.8|e2b77c|SmoothPlastic",
+          "box|-6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|-6.6,3,1|0.6,4.8,7|e8453c|Plastic",
+          "box|-3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|6.6,3,1|0.6,4.8,7|e8453c|Plastic",
+          "box|3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|-6.6,11.2,-0.4|2.2,0.7,12|e8453c|Plastic|-14,0,0",
+          "box|-6.6,9.1,-6.3|2.2,1.5,0.5|e8453c|SmoothPlastic",
+          "box|-4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|-4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|-2.2,11.2,-0.4|2.2,0.7,12|e8453c|Plastic|-14,0,0",
+          "box|-2.2,9.1,-6.3|2.2,1.5,0.5|e8453c|SmoothPlastic",
+          "box|0,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|0,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|2.2,11.2,-0.4|2.2,0.7,12|e8453c|Plastic|-14,0,0",
+          "box|2.2,9.1,-6.3|2.2,1.5,0.5|e8453c|SmoothPlastic",
+          "box|4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|6.6,11.2,-0.4|2.2,0.7,12|e8453c|Plastic|-14,0,0",
+          "box|6.6,9.1,-6.3|2.2,1.5,0.5|e8453c|SmoothPlastic",
+          "box|-5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-5.4,5.8,-3.4|1,1,1|ffd23f|SmoothPlastic",
+          "box|-4.5,5.7,-2.8|0.9,0.9,0.9|ffdb65|SmoothPlastic",
+          "box|-5,7.1,3.5|1.4,1.7,1.2|ffd23f|SmoothPlastic",
+          "box|-2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-2.9,5.8,-3.4|1,1,1|2f9bff|SmoothPlastic",
+          "box|-2,5.7,-2.8|0.9,0.9,0.9|59afff|SmoothPlastic",
+          "box|-2.5,7.1,3.5|1.4,1.7,1.2|2f9bff|SmoothPlastic",
+          "box|0,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-0.4,5.8,-3.4|1,1,1|ff5d8f|SmoothPlastic",
+          "box|0.5,5.7,-2.8|0.9,0.9,0.9|ff7da5|SmoothPlastic",
+          "box|0,7.1,3.5|1.4,1.7,1.2|ff5d8f|SmoothPlastic",
+          "box|2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|2.1,5.8,-3.4|1,1,1|ffd23f|SmoothPlastic",
+          "box|3,5.7,-2.8|0.9,0.9,0.9|ffdb65|SmoothPlastic",
+          "box|2.5,7.1,3.5|1.4,1.7,1.2|ffd23f|SmoothPlastic",
+          "box|5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|4.6,5.8,-3.4|1,1,1|2f9bff|SmoothPlastic",
+          "box|5.5,5.7,-2.8|0.9,0.9,0.9|59afff|SmoothPlastic",
+          "box|5,7.1,3.5|1.4,1.7,1.2|2f9bff|SmoothPlastic",
+          "box|0,13.8,-3.4|12.8,3.8,0.6|ffd23f|SmoothPlastic",
+          "box|0,5.6,5.1|13.2,0.9,0.5|ffffff|SmoothPlastic",
+          "box|0,5.4,5.05|1,9.6,0.4|ffffff|SmoothPlastic",
+          "box|-3.4,8,5.1|3,3.4,0.4|ffd23f|SmoothPlastic"
+        ],
+        "StandB": [
+          "box|0,13.8,-3.6|12,3,0.8|2b74b7|SmoothPlastic",
+          "box|0,0.3,0.6|14,0.6,9|b98a58|Plastic",
+          "box|0,2.3,-3|13,3.6,2|2f9bff|Plastic",
+          "box|0,4.3,-3.2|14,0.6,3.2|e2b77c|SmoothPlastic",
+          "box|0,5.4,4.7|13,9.8,0.7|2d86d9|Plastic",
+          "box|0,6,3.6|11.6,0.5,1.8|e2b77c|SmoothPlastic",
+          "box|-6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|-6.6,3,1|0.6,4.8,7|2f9bff|Plastic",
+          "box|-3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|6.6,3,1|0.6,4.8,7|2f9bff|Plastic",
+          "box|3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|-6.6,11.2,-0.4|2.2,0.7,12|2f9bff|Plastic|-14,0,0",
+          "box|-6.6,9.1,-6.3|2.2,1.5,0.5|2f9bff|SmoothPlastic",
+          "box|-4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|-4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|-2.2,11.2,-0.4|2.2,0.7,12|2f9bff|Plastic|-14,0,0",
+          "box|-2.2,9.1,-6.3|2.2,1.5,0.5|2f9bff|SmoothPlastic",
+          "box|0,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|0,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|2.2,11.2,-0.4|2.2,0.7,12|2f9bff|Plastic|-14,0,0",
+          "box|2.2,9.1,-6.3|2.2,1.5,0.5|2f9bff|SmoothPlastic",
+          "box|4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|6.6,11.2,-0.4|2.2,0.7,12|2f9bff|Plastic|-14,0,0",
+          "box|6.6,9.1,-6.3|2.2,1.5,0.5|2f9bff|SmoothPlastic",
+          "box|-5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-5.4,5.8,-3.4|1,1,1|ff8a1f|SmoothPlastic",
+          "box|-4.5,5.7,-2.8|0.9,0.9,0.9|ffa14c|SmoothPlastic",
+          "box|-5,7.1,3.5|1.4,1.7,1.2|ff8a1f|SmoothPlastic",
+          "box|-2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-2.9,5.8,-3.4|1,1,1|57c14a|SmoothPlastic",
+          "box|-2,5.7,-2.8|0.9,0.9,0.9|79cd6e|SmoothPlastic",
+          "box|-2.5,7.1,3.5|1.4,1.7,1.2|57c14a|SmoothPlastic",
+          "box|0,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-0.4,5.8,-3.4|1,1,1|ff5d8f|SmoothPlastic",
+          "box|0.5,5.7,-2.8|0.9,0.9,0.9|ff7da5|SmoothPlastic",
+          "box|0,7.1,3.5|1.4,1.7,1.2|ff5d8f|SmoothPlastic",
+          "box|2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|2.1,5.8,-3.4|1,1,1|ff8a1f|SmoothPlastic",
+          "box|3,5.7,-2.8|0.9,0.9,0.9|ffa14c|SmoothPlastic",
+          "box|2.5,7.1,3.5|1.4,1.7,1.2|ff8a1f|SmoothPlastic",
+          "box|5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|4.6,5.8,-3.4|1,1,1|57c14a|SmoothPlastic",
+          "box|5.5,5.7,-2.8|0.9,0.9,0.9|79cd6e|SmoothPlastic",
+          "box|5,7.1,3.5|1.4,1.7,1.2|57c14a|SmoothPlastic",
+          "box|0,13.8,-3.4|12.8,3.8,0.6|ffd23f|SmoothPlastic",
+          "box|0,5.6,5.1|13.2,0.9,0.5|ffffff|SmoothPlastic",
+          "box|0,5.4,5.05|1,9.6,0.4|ffffff|SmoothPlastic",
+          "box|-3.4,8,5.1|3,3.4,0.4|ff8a1f|SmoothPlastic"
+        ],
+        "StandC": [
+          "box|0,13.8,-3.6|12,3,0.8|6e47b7|SmoothPlastic",
+          "box|0,0.3,0.6|14,0.6,9|b98a58|Plastic",
+          "box|0,2.3,-3|13,3.6,2|8f5bff|Plastic",
+          "box|0,4.3,-3.2|14,0.6,3.2|e2b77c|SmoothPlastic",
+          "box|0,5.4,4.7|13,9.8,0.7|7d50d9|Plastic",
+          "box|0,6,3.6|11.6,0.5,1.8|e2b77c|SmoothPlastic",
+          "box|-6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|-6.6,3,1|0.6,4.8,7|8f5bff|Plastic",
+          "box|-3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|6.6,3,1|0.6,4.8,7|8f5bff|Plastic",
+          "box|3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|-6.6,11.2,-0.4|2.2,0.7,12|8f5bff|Plastic|-14,0,0",
+          "box|-6.6,9.1,-6.3|2.2,1.5,0.5|8f5bff|SmoothPlastic",
+          "box|-4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|-4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|-2.2,11.2,-0.4|2.2,0.7,12|8f5bff|Plastic|-14,0,0",
+          "box|-2.2,9.1,-6.3|2.2,1.5,0.5|8f5bff|SmoothPlastic",
+          "box|0,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|0,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|2.2,11.2,-0.4|2.2,0.7,12|8f5bff|Plastic|-14,0,0",
+          "box|2.2,9.1,-6.3|2.2,1.5,0.5|8f5bff|SmoothPlastic",
+          "box|4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|6.6,11.2,-0.4|2.2,0.7,12|8f5bff|Plastic|-14,0,0",
+          "box|6.6,9.1,-6.3|2.2,1.5,0.5|8f5bff|SmoothPlastic",
+          "box|-5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-5.4,5.8,-3.4|1,1,1|e8453c|SmoothPlastic",
+          "box|-4.5,5.7,-2.8|0.9,0.9,0.9|ed6a63|SmoothPlastic",
+          "box|-5,7.1,3.5|1.4,1.7,1.2|e8453c|SmoothPlastic",
+          "box|-2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-2.9,5.8,-3.4|1,1,1|ffd23f|SmoothPlastic",
+          "box|-2,5.7,-2.8|0.9,0.9,0.9|ffdb65|SmoothPlastic",
+          "box|-2.5,7.1,3.5|1.4,1.7,1.2|ffd23f|SmoothPlastic",
+          "box|0,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-0.4,5.8,-3.4|1,1,1|37d0a8|SmoothPlastic",
+          "box|0.5,5.7,-2.8|0.9,0.9,0.9|5fd9b9|SmoothPlastic",
+          "box|0,7.1,3.5|1.4,1.7,1.2|37d0a8|SmoothPlastic",
+          "box|2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|2.1,5.8,-3.4|1,1,1|e8453c|SmoothPlastic",
+          "box|3,5.7,-2.8|0.9,0.9,0.9|ed6a63|SmoothPlastic",
+          "box|2.5,7.1,3.5|1.4,1.7,1.2|e8453c|SmoothPlastic",
+          "box|5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|4.6,5.8,-3.4|1,1,1|ffd23f|SmoothPlastic",
+          "box|5.5,5.7,-2.8|0.9,0.9,0.9|ffdb65|SmoothPlastic",
+          "box|5,7.1,3.5|1.4,1.7,1.2|ffd23f|SmoothPlastic",
+          "box|0,13.8,-3.4|12.8,3.8,0.6|ffd23f|SmoothPlastic",
+          "box|0,5.6,5.1|13.2,0.9,0.5|ffffff|SmoothPlastic",
+          "box|0,5.4,5.05|1,9.6,0.4|ffffff|SmoothPlastic",
+          "box|-3.4,8,5.1|3,3.4,0.4|e8453c|SmoothPlastic"
+        ],
+        "StandD": [
+          "box|0,13.8,-3.6|12,3,0.8|2b864f|SmoothPlastic",
+          "box|0,0.3,0.6|14,0.6,9|b98a58|Plastic",
+          "box|0,2.3,-3|13,3.6,2|2fb56a|Plastic",
+          "box|0,4.3,-3.2|14,0.6,3.2|e2b77c|SmoothPlastic",
+          "box|0,5.4,4.7|13,9.8,0.7|2d9c5b|Plastic",
+          "box|0,6,3.6|11.6,0.5,1.8|e2b77c|SmoothPlastic",
+          "box|-6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|-6.6,3,1|0.6,4.8,7|2fb56a|Plastic",
+          "box|-3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|6.4,5.9,-3.9|0.9,10.6,0.9|ffffff|SmoothPlastic",
+          "box|6.6,3,1|0.6,4.8,7|2fb56a|Plastic",
+          "box|3.2,2.3,-4.15|4.6,2.4,0.4|ffffff|SmoothPlastic",
+          "box|-6.6,11.2,-0.4|2.2,0.7,12|2fb56a|Plastic|-14,0,0",
+          "box|-6.6,9.1,-6.3|2.2,1.5,0.5|2fb56a|SmoothPlastic",
+          "box|-4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|-4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|-2.2,11.2,-0.4|2.2,0.7,12|2fb56a|Plastic|-14,0,0",
+          "box|-2.2,9.1,-6.3|2.2,1.5,0.5|2fb56a|SmoothPlastic",
+          "box|0,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|0,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|2.2,11.2,-0.4|2.2,0.7,12|2fb56a|Plastic|-14,0,0",
+          "box|2.2,9.1,-6.3|2.2,1.5,0.5|2fb56a|SmoothPlastic",
+          "box|4.4,11.2,-0.4|2.2,0.7,12|ffffff|Plastic|-14,0,0",
+          "box|4.4,9.1,-6.3|2.2,1.5,0.5|ffffff|SmoothPlastic",
+          "box|6.6,11.2,-0.4|2.2,0.7,12|2fb56a|Plastic|-14,0,0",
+          "box|6.6,9.1,-6.3|2.2,1.5,0.5|2fb56a|SmoothPlastic",
+          "box|-5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-5.4,5.8,-3.4|1,1,1|ffffff|SmoothPlastic",
+          "box|-4.5,5.7,-2.8|0.9,0.9,0.9|ffffff|SmoothPlastic",
+          "box|-5,7.1,3.5|1.4,1.7,1.2|ffffff|SmoothPlastic",
+          "box|-2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-2.9,5.8,-3.4|1,1,1|e8453c|SmoothPlastic",
+          "box|-2,5.7,-2.8|0.9,0.9,0.9|ed6a63|SmoothPlastic",
+          "box|-2.5,7.1,3.5|1.4,1.7,1.2|e8453c|SmoothPlastic",
+          "box|0,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|-0.4,5.8,-3.4|1,1,1|ff8a1f|SmoothPlastic",
+          "box|0.5,5.7,-2.8|0.9,0.9,0.9|ffa14c|SmoothPlastic",
+          "box|0,7.1,3.5|1.4,1.7,1.2|ff8a1f|SmoothPlastic",
+          "box|2.5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|2.1,5.8,-3.4|1,1,1|ffffff|SmoothPlastic",
+          "box|3,5.7,-2.8|0.9,0.9,0.9|ffffff|SmoothPlastic",
+          "box|2.5,7.1,3.5|1.4,1.7,1.2|ffffff|SmoothPlastic",
+          "box|5,5,-3.2|2.2,0.9,2.2|a8743f|SmoothPlastic",
+          "box|4.6,5.8,-3.4|1,1,1|e8453c|SmoothPlastic",
+          "box|5.5,5.7,-2.8|0.9,0.9,0.9|ed6a63|SmoothPlastic",
+          "box|5,7.1,3.5|1.4,1.7,1.2|e8453c|SmoothPlastic",
+          "box|0,13.8,-3.4|12.8,3.8,0.6|ffd23f|SmoothPlastic",
+          "box|0,5.6,5.1|13.2,0.9,0.5|ffffff|SmoothPlastic",
+          "box|0,5.4,5.05|1,9.6,0.4|ffffff|SmoothPlastic",
+          "box|-3.4,8,5.1|3,3.4,0.4|ffffff|SmoothPlastic"
+        ],
+        "ManA": [
+          "box|-0.5,1,0|0.96,2,1|3b5b92|SmoothPlastic",
+          "box|0.5,1,0|0.96,2,1|3b5b92|SmoothPlastic",
+          "box|0,3,0|2,2,1|2f9bff|SmoothPlastic",
+          "box|-1.5,3,0|0.96,2,0.96|2f9bff|SmoothPlastic",
+          "box|-1.5,2.3,0|1,0.62,1|f2c79b|SmoothPlastic",
+          "box|0,4.65,0|1.3,1.3,1.3|f2c79b|SmoothPlastic",
+          "box|0,5.25,0.08|1.5,0.5,1.5|5b3a22|SmoothPlastic",
+          "box|0,4.8,0.62|1.5,1,0.4|5b3a22|SmoothPlastic",
+          "box|-0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0,4.3,-0.63|0.6,0.12,0.1|14181f|SmoothPlastic",
+          "box|1.5,4,0|0.96,2,0.96|2f9bff|SmoothPlastic",
+          "box|1.5,4.7,0|1,0.62,1|f2c79b|SmoothPlastic"
+        ],
+        "ManB": [
+          "box|-0.5,1,0|0.96,2,1|3a3f4b|SmoothPlastic",
+          "box|0.5,1,0|0.96,2,1|3a3f4b|SmoothPlastic",
+          "box|0,3,0|2,2,1|ff8a1f|SmoothPlastic",
+          "box|-1.5,3,0|0.96,2,0.96|ff8a1f|SmoothPlastic",
+          "box|-1.5,2.3,0|1,0.62,1|a86a42|SmoothPlastic",
+          "box|0,4.65,0|1.3,1.3,1.3|a86a42|SmoothPlastic",
+          "box|0,5.25,0.08|1.5,0.5,1.5|221a16|SmoothPlastic",
+          "box|0,4.8,0.62|1.5,1,0.4|221a16|SmoothPlastic",
+          "box|-0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0,4.3,-0.63|0.6,0.12,0.1|14181f|SmoothPlastic",
+          "box|1.5,4,0|0.96,2,0.96|ff8a1f|SmoothPlastic",
+          "box|1.5,4.7,0|1,0.62,1|a86a42|SmoothPlastic"
+        ],
+        "ManC": [
+          "box|-0.5,1,0|0.96,2,1|6b4a2b|SmoothPlastic",
+          "box|0.5,1,0|0.96,2,1|6b4a2b|SmoothPlastic",
+          "box|0,3,0|2,2,1|57c14a|SmoothPlastic",
+          "box|-1.5,3,0|0.96,2,0.96|57c14a|SmoothPlastic",
+          "box|-1.5,2.3,0|1,0.62,1|f6d3b0|SmoothPlastic",
+          "box|0,4.65,0|1.3,1.3,1.3|f6d3b0|SmoothPlastic",
+          "box|0,5.25,0.08|1.5,0.5,1.5|e3a63a|SmoothPlastic",
+          "box|0,4.8,0.62|1.5,1,0.4|e3a63a|SmoothPlastic",
+          "box|-0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0,4.3,-0.63|0.6,0.12,0.1|14181f|SmoothPlastic",
+          "box|1.5,3,0|0.96,2,0.96|57c14a|SmoothPlastic",
+          "box|1.5,2.3,0|1,0.62,1|f6d3b0|SmoothPlastic",
+          "box|0,5.6,0|2.3,0.25,2.3|e2b75a|SmoothPlastic",
+          "box|0,6.1,0|1.5,1,1.5|e2b75a|SmoothPlastic"
+        ],
+        "ManD": [
+          "box|-0.5,1,0|0.96,2,1|ffffff|SmoothPlastic",
+          "box|0.5,1,0|0.96,2,1|ffffff|SmoothPlastic",
+          "box|0,3,0|2,2,1|ff5d8f|SmoothPlastic",
+          "box|-1.5,3,0|0.96,2,0.96|ff5d8f|SmoothPlastic",
+          "box|-1.5,2.3,0|1,0.62,1|c98a5c|SmoothPlastic",
+          "box|0,4.65,0|1.3,1.3,1.3|c98a5c|SmoothPlastic",
+          "box|0,5.25,0.08|1.5,0.5,1.5|3a2418|SmoothPlastic",
+          "box|0,4.8,0.62|1.5,1,0.4|3a2418|SmoothPlastic",
+          "box|-0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0.28,4.75,-0.63|0.2,0.34,0.1|14181f|SmoothPlastic",
+          "box|0,4.3,-0.63|0.6,0.12,0.1|14181f|SmoothPlastic",
+          "box|1.5,3,0|0.96,2,0.96|ff5d8f|SmoothPlastic",
+          "box|1.5,2.3,0|1,0.62,1|c98a5c|SmoothPlastic"
+        ],
+        "Cabins": [
+          "box|0,39.4,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|0,40.4,-2|5,1.9,0.6|e8453c|Plastic",
+          "box|0,40.4,2|5,1.9,0.6|e8453c|Plastic",
+          "box|0,40.1,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|0,40.1,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-2.2,41.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|2.2,41.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|0,44,0|5.6,0.7,5.2|e8453c|Plastic",
+          "box|0,44.6,0|3.4,0.6,3.2|ffffff|SmoothPlastic",
+          "box|13.44,33.84,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|13.44,34.84,-2|5,1.9,0.6|ffd23f|Plastic",
+          "box|13.44,34.84,2|5,1.9,0.6|ffd23f|Plastic",
+          "box|13.44,34.54,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|13.44,34.54,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|11.24,36.24,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|15.64,36.24,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|13.44,38.44,0|5.6,0.7,5.2|ffd23f|Plastic",
+          "box|13.44,39.04,0|3.4,0.6,3.2|ffffff|SmoothPlastic",
+          "box|19,20.4,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|19,21.4,-2|5,1.9,0.6|2f9bff|Plastic",
+          "box|19,21.4,2|5,1.9,0.6|2f9bff|Plastic",
+          "box|19,21.1,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|19,21.1,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|16.8,22.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|21.2,22.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|19,25,0|5.6,0.7,5.2|2f9bff|Plastic",
+          "box|19,25.6,0|3.4,0.6,3.2|ffffff|SmoothPlastic",
+          "box|13.44,6.96,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|13.44,7.96,-2|5,1.9,0.6|57c14a|Plastic",
+          "box|13.44,7.96,2|5,1.9,0.6|57c14a|Plastic",
+          "box|13.44,7.66,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|13.44,7.66,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|11.24,9.36,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|15.64,9.36,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|13.44,11.56,0|5.6,0.7,5.2|57c14a|Plastic",
+          "box|13.44,12.16,0|3.4,0.6,3.2|ffffff|SmoothPlastic",
+          "box|0,1.4,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|0,2.4,-2|5,1.9,0.6|ff5d8f|Plastic",
+          "box|0,2.4,2|5,1.9,0.6|ff5d8f|Plastic",
+          "box|0,2.1,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|0,2.1,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-2.2,3.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|2.2,3.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|0,6,0|5.6,0.7,5.2|ff5d8f|Plastic",
+          "box|0,6.6,0|3.4,0.6,3.2|ffffff|SmoothPlastic",
+          "box|-13.44,6.96,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|-13.44,7.96,-2|5,1.9,0.6|ff8a1f|Plastic",
+          "box|-13.44,7.96,2|5,1.9,0.6|ff8a1f|Plastic",
+          "box|-13.44,7.66,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-13.44,7.66,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-15.64,9.36,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|-11.24,9.36,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|-13.44,11.56,0|5.6,0.7,5.2|ff8a1f|Plastic",
+          "box|-13.44,12.16,0|3.4,0.6,3.2|ffffff|SmoothPlastic",
+          "box|-19,20.4,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|-19,21.4,-2|5,1.9,0.6|8f5bff|Plastic",
+          "box|-19,21.4,2|5,1.9,0.6|8f5bff|Plastic",
+          "box|-19,21.1,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-19,21.1,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-21.2,22.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|-16.8,22.8,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|-19,25,0|5.6,0.7,5.2|8f5bff|Plastic",
+          "box|-19,25.6,0|3.4,0.6,3.2|ffffff|SmoothPlastic",
+          "box|-13.44,33.84,0|5,0.6,4.6|3a3f4b|SmoothPlastic",
+          "box|-13.44,34.84,-2|5,1.9,0.6|37d0a8|Plastic",
+          "box|-13.44,34.84,2|5,1.9,0.6|37d0a8|Plastic",
+          "box|-13.44,34.54,1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-13.44,34.54,-1.1|4.2,0.5,1.4|e2b77c|SmoothPlastic",
+          "box|-15.64,36.24,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|-11.24,36.24,0|0.4,4.6,0.4|ffffff|SmoothPlastic",
+          "box|-13.44,38.44,0|5.6,0.7,5.2|37d0a8|Plastic",
+          "box|-13.44,39.04,0|3.4,0.6,3.2|ffffff|SmoothPlastic"
+        ],
+        "Bear": [
+          "box|0,5.72,0|7.8,7.8,6.24|c98a4b|Plastic",
+          "box|0,13,0|7.28,6.76,6.24|c98a4b|Plastic",
+          "box|-3.12,16.9,0|2.6,2.6,2.08|c98a4b|SmoothPlastic",
+          "box|-5.2,6.76,-1.04|2.86,5.2,3.38|c98a4b|SmoothPlastic",
+          "box|-2.6,1.82,-2.34|3.38,3.64,5.72|c98a4b|SmoothPlastic",
+          "box|-1.82,14.04,-3.25|1.3,1.56,0.52|14181f|SmoothPlastic",
+          "box|3.12,16.9,0|2.6,2.6,2.08|c98a4b|SmoothPlastic",
+          "box|5.2,6.76,-1.04|2.86,5.2,3.38|c98a4b|SmoothPlastic",
+          "box|2.6,1.82,-2.34|3.38,3.64,5.72|c98a4b|SmoothPlastic",
+          "box|1.82,14.04,-3.25|1.3,1.56,0.52|14181f|SmoothPlastic",
+          "box|0,11.96,-3.51|3.38,2.34,1.3|fff0cf|SmoothPlastic",
+          "box|0,12.48,-4.29|1.3,0.78,0.52|14181f|SmoothPlastic",
+          "box|0,5.98,-3.25|4.68,4.94,0.78|fff0cf|SmoothPlastic"
+        ],
+        "BearPink": [
+          "box|0,3.3,0|4.5,4.5,3.6|ff5d8f|Plastic",
+          "box|0,7.5,0|4.2,3.9,3.6|ff5d8f|Plastic",
+          "box|-1.8,9.75,0|1.5,1.5,1.2|ff5d8f|SmoothPlastic",
+          "box|-3,3.9,-0.6|1.65,3,1.95|ff5d8f|SmoothPlastic",
+          "box|-1.5,1.05,-1.35|1.95,2.1,3.3|ff5d8f|SmoothPlastic",
+          "box|-1.05,8.1,-1.87|0.75,0.9,0.3|14181f|SmoothPlastic",
+          "box|1.8,9.75,0|1.5,1.5,1.2|ff5d8f|SmoothPlastic",
+          "box|3,3.9,-0.6|1.65,3,1.95|ff5d8f|SmoothPlastic",
+          "box|1.5,1.05,-1.35|1.95,2.1,3.3|ff5d8f|SmoothPlastic",
+          "box|1.05,8.1,-1.87|0.75,0.9,0.3|14181f|SmoothPlastic",
+          "box|0,6.9,-2.03|1.95,1.35,0.75|fff0cf|SmoothPlastic",
+          "box|0,7.2,-2.47|0.75,0.45,0.3|14181f|SmoothPlastic",
+          "box|0,3.45,-1.87|2.7,2.85,0.45|fff0cf|SmoothPlastic"
+        ],
+        "Balloons": [
+          "box|0,0.6,0|1.6,1.2,1.6|3a3f4b|SmoothPlastic",
+          "egg|-1.6,10,0|2.6,3.1,2.6|e8453c|SmoothPlastic",
+          "box|-0.8,5,0|0.12,8,0.12|ffffff|SmoothPlastic|0,0,9",
+          "egg|1.4,11.5,0.6|2.6,3.1,2.6|ffd23f|SmoothPlastic",
+          "box|0.7,5.75,0.3|0.12,9.5,0.12|ffffff|SmoothPlastic|2,0,-8",
+          "egg|0,13.6,-0.6|2.6,3.1,2.6|2f9bff|SmoothPlastic",
+          "box|0,6.8,-0.3|0.12,11.6,0.12|ffffff|SmoothPlastic|-2,0,0",
+          "egg|-1,12.2,1.6|2.6,3.1,2.6|57c14a|SmoothPlastic",
+          "box|-0.5,6.1,0.8|0.12,10.2,0.12|ffffff|SmoothPlastic|6,0,5",
+          "egg|1.8,9.2,-1.4|2.6,3.1,2.6|ff5d8f|SmoothPlastic",
+          "box|0.9,4.6,-0.7|0.12,7.2,0.12|ffffff|SmoothPlastic|-6,0,-10"
+        ],
+        "Crates": [
+          "box|0,1.6,0|3.2,3.2,3.2|c98a4b|Plastic",
+          "box|3.1,1.2,0.6|2.4,2.4,2.4|b5763c|Plastic|0,14,0",
+          "box|0.6,4.2,0.2|2.2,2,2.2|d9a066|Plastic|0,-18,0",
+          "box|-1.2,1.6,-1.65|0.5,3.3,0.2|8a5a34|SmoothPlastic",
+          "box|1.2,1.6,-1.65|0.5,3.3,0.2|8a5a34|SmoothPlastic",
+          "box|0.6,5.5,0.2|1.6,0.8,1.6|e8453c|SmoothPlastic"
+        ],
+        "Plaza": [
+          "box|0,0.08,0|40,0.16,34|e6d3a8|Plastic",
+          "box|0,0.13,0|30,0.2,24|f3e4c0|Plastic",
+          "box|0,0.2,0|12,0.24,12|ff8a1f|Plastic",
+          "box|0,0.26,0|8,0.26,8|fff0cf|Plastic"
+        ],
+        "Fountain2": [
+          "box|0,1.2,0|14,2.4,14|cfc8ba|Plastic",
+          "box|0,2.3,0|12,0.5,12|4cc3ff|SmoothPlastic",
+          "box|0,3.4,0|4,4,4|cfc8ba|Plastic",
+          "box|0,5.6,0|7,1,7|e4ded2|Plastic",
+          "box|0,6.3,0|6,0.5,6|4cc3ff|SmoothPlastic",
+          "box|0,8,0|2.4,3.4,2.4|cfc8ba|Plastic",
+          "box|0,10.2,0|3.4,1.2,3.4|ffd23f|SmoothPlastic",
+          "box|-3.4,4.2,0|0.7,3.6,0.7|bdeeff|SmoothPlastic",
+          "box|3.4,4.2,0|0.7,3.6,0.7|bdeeff|SmoothPlastic",
+          "box|0,4.2,-3.4|0.7,3.6,0.7|bdeeff|SmoothPlastic",
+          "box|0,4.2,3.4|0.7,3.6,0.7|bdeeff|SmoothPlastic"
+        ],
+        "Kart": [
+          "box|0,2.6,0|7,2.6,4|ff5d8f|Plastic",
+          "box|0,4.2,0|7.6,0.6,4.6|ffffff|SmoothPlastic",
+          "roundZ|-2.4,1.1,-2|2.2,2.2,0.6|3a3f4b|SmoothPlastic",
+          "roundZ|-2.4,1.1,2|2.2,2.2,0.6|3a3f4b|SmoothPlastic",
+          "roundZ|2.4,1.1,-2|2.2,2.2,0.6|3a3f4b|SmoothPlastic",
+          "roundZ|2.4,1.1,2|2.2,2.2,0.6|3a3f4b|SmoothPlastic",
+          "box|-3,6.8,1.6|0.4,5,0.4|ffffff|SmoothPlastic",
+          "box|3,6.8,1.6|0.4,5,0.4|ffffff|SmoothPlastic",
+          "box|-3.6,9.4,0.4|1.8,0.6,6|ff5d8f|Plastic|-10,0,0",
+          "box|-1.8,9.4,0.4|1.8,0.6,6|ffffff|Plastic|-10,0,0",
+          "box|0,9.4,0.4|1.8,0.6,6|ff5d8f|Plastic|-10,0,0",
+          "box|1.8,9.4,0.4|1.8,0.6,6|ffffff|Plastic|-10,0,0",
+          "box|3.6,9.4,0.4|1.8,0.6,6|ff5d8f|Plastic|-10,0,0",
+          "box|-1.6,5.2,-0.4|1.4,1.5,1.4|fff0cf|SmoothPlastic",
+          "box|-1.6,6.6,-0.4|1.8,1.6,1.8|ffb3d0|SmoothPlastic",
+          "box|1,5.2,-0.4|1.4,1.5,1.4|fff0cf|SmoothPlastic",
+          "box|1,6.6,-0.4|1.8,1.6,1.8|9be4ff|SmoothPlastic"
+        ],
+        "CourseFlag": [
+          "round|0,0.7,0|3,1.4,3|4a505a|Metal",
+          "round|0,4.8,0|0.55,7.4,0.55|8a5a36|Wood",
+          "ball|0,8.7,0|1,1,1|f1c24b|Metal",
+          "box|1.8,6.9,0|3.4,3,0.25|ff8a1f|Fabric|0,10,0",
+          "box|4.6,6.9,-0.2|2.6,2.8,0.25|ff8a1f|Fabric|0,-14,0"
+        ],
+        "CourseNet": [
+          "round|-4,4.5,0|0.8,9,0.8|8a5a36|Wood",
+          "round|4,4.5,0|0.8,9,0.8|8a5a36|Wood",
+          "roundX|0,8.8,0|8.6,0.6,0.6|8a5a36|Wood",
+          "box|0,6.6,0.4|8,0.3,0.3|f7f3e8|Fabric",
+          "box|0,4.6,0.8|8,0.3,0.3|f7f3e8|Fabric",
+          "box|0,2.6,0.4|8,0.3,0.3|f7f3e8|Fabric",
+          "box|-2,4.7,0.6|0.3,8,0.3|f7f3e8|Fabric",
+          "box|0,4.7,0.6|0.3,8,0.3|f7f3e8|Fabric",
+          "box|2,4.7,0.6|0.3,8,0.3|f7f3e8|Fabric"
+        ],
+        "CourseSpring": [
+          "round|0,0.4,0|8,0.8,8|4a505a|Metal",
+          "round|0,1.1,0|5,0.4,5|c9d2d9|Metal",
+          "round|0,1.7,0|5,0.4,5|c9d2d9|Metal",
+          "round|0,2.4,0|9,0.6,9|ff8a1f|SmoothPlastic",
+          "round|0,2.8,0|5,0.2,5|f7f3e8|SmoothPlastic"
+        ],
+        "CourseBlower": [
+          "box|0,0.5,0|6,1,5|4a505a|Metal",
+          "round|0,3,0|1,5,1|4a505a|Metal",
+          "roundZ|0,6.6,0|8,8,2|c9d2d9|Metal",
+          "roundZ|0,6.6,-1.1|6.8,6.8,0.3|4a505a|Metal",
+          "box|0,6.6,-1.4|6,1.2,0.3|f7f3e8|SmoothPlastic|0,0,30",
+          "box|0,6.6,-1.4|6,1.2,0.3|f7f3e8|SmoothPlastic|0,0,120",
+          "ball|0,6.6,-1.6|1.6,1.6,1|ff8a1f|Metal"
+        ]
+      },
+      "sky": [
+        {
+          "model": "Cloud",
+          "at": [
+            -10,
+            70,
+            -30
+          ],
+          "turn": -50,
+          "scale": 1.2
+        },
+        {
+          "model": "Cloud",
+          "at": [
+            6,
+            86,
+            -36
+          ],
+          "turn": 30,
+          "scale": 1.6
+        },
+        {
+          "model": "Cloud",
+          "at": [
+            22,
+            74,
+            -32
+          ],
+          "turn": 110,
+          "scale": 1.3
+        },
+        {
+          "model": "Cloud",
+          "at": [
+            36,
+            90,
+            -38
+          ],
+          "turn": 180,
+          "scale": 1.7
+        },
+        {
+          "model": "Cloud",
+          "at": [
+            50,
+            72,
+            -30
+          ],
+          "turn": 250,
+          "scale": 1.1
+        }
+      ]
+    },
+    "seed": 17,
+    "spawn": "Start",
+    "facing": 1,
+    "patrol": [],
+    "rooms": [
+      {
+        "id": "Start",
+        "sign": "Kirmes",
+        "x": 0,
+        "z": 0,
+        "kind": "yard",
+        "area": {
+          "role": "start",
+          "width": 96,
+          "depth": 72,
+          "height": 0,
+          "color": "5cc24c",
+          "material": "Plastic",
+          "border": "none",
+          "turn": 0,
+          "structure": "none",
+          "scale": 1,
+          "count": 5,
+          "set": [
+            {
+              "model": "Plaza",
+              "at": [
+                0,
+                2
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Wheel",
+              "at": [
+                23,
+                -24
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Cabins",
+              "at": [
+                23,
+                -24
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "TentBig",
+              "at": [
+                -30,
+                -20
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Fountain2",
+              "at": [
+                -13,
+                -27
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 0.7
+            },
+            {
+              "model": "StandA",
+              "at": [
+                -38,
+                12
+              ],
+              "y": 0,
+              "turn": 90,
+              "scale": 1,
+              "sign": "DOSENWERFEN"
+            },
+            {
+              "model": "StandB",
+              "at": [
+                -24,
+                28
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1,
+              "sign": "ZUCKERWATTE"
+            },
+            {
+              "model": "StandC",
+              "at": [
+                -7,
+                28
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1,
+              "sign": "FAHNEN"
+            },
+            {
+              "model": "StandD",
+              "at": [
+                10,
+                28
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1,
+              "sign": "LOSE"
+            },
+            {
+              "model": "Bear",
+              "at": [
+                -38,
+                30
+              ],
+              "y": 0,
+              "turn": -30,
+              "scale": 0.8
+            },
+            {
+              "model": "BearPink",
+              "at": [
+                22,
+                29
+              ],
+              "y": 0,
+              "turn": 10,
+              "scale": 0.8
+            },
+            {
+              "model": "Kart",
+              "at": [
+                35,
+                26
+              ],
+              "y": 0,
+              "turn": 10,
+              "scale": 1
+            },
+            {
+              "model": "Balloons",
+              "at": [
+                26,
+                18
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Balloons",
+              "at": [
+                -28,
+                -4
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Lamp",
+              "at": [
+                -16,
+                21
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Lamp",
+              "at": [
+                20,
+                21
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Lamp",
+              "at": [
+                -18,
+                -10
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Bench",
+              "at": [
+                -13,
+                -14
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 1
+            },
+            {
+              "model": "Bench",
+              "at": [
+                -21,
+                -10
+              ],
+              "y": 0,
+              "turn": 30,
+              "scale": 1
+            },
+            {
+              "model": "Bunting",
+              "at": [
+                -15.5,
+                16.5
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 0.8
+            },
+            {
+              "model": "Bunting",
+              "at": [
+                3.5,
+                16.5
+              ],
+              "y": 0,
+              "turn": 0,
+              "scale": 0.8
+            },
+            {
+              "model": "Crates",
+              "at": [
+                44,
+                -10
+              ],
+              "y": 0,
+              "turn": 20,
+              "scale": 1
+            },
+            {
+              "model": "Crates",
+              "at": [
+                -44,
+                28
+              ],
+              "y": 0,
+              "turn": -30,
+              "scale": 1
+            },
+            {
+              "model": "ManA",
+              "at": [
+                -21,
+                20
+              ],
+              "y": 0,
+              "turn": 190,
+              "scale": 1
+            },
+            {
+              "model": "ManD",
+              "at": [
+                -9,
+                20
+              ],
+              "y": 0,
+              "turn": 160,
+              "scale": 1
+            },
+            {
+              "model": "ManB",
+              "at": [
+                12,
+                20
+              ],
+              "y": 0,
+              "turn": 200,
+              "scale": 1
+            },
+            {
+              "model": "ManC",
+              "at": [
+                10,
+                -13
+              ],
+              "y": 0,
+              "turn": 200,
+              "scale": 1
+            },
+            {
+              "model": "ManA",
+              "at": [
+                14,
+                -14
+              ],
+              "y": 0,
+              "turn": 160,
+              "scale": 1
+            },
+            {
+              "model": "ManD",
+              "at": [
+                -30,
+                8
+              ],
+              "y": 0,
+              "turn": 80,
+              "scale": 1
+            },
+            {
+              "model": "Apple",
+              "at": [
+                44,
+                -30
+              ],
+              "y": 0,
+              "turn": 20,
+              "scale": 0.9
+            },
+            {
+              "model": "Oak",
+              "at": [
+                -44,
+                -32
+              ],
+              "y": 0,
+              "turn": 10,
+              "scale": 0.8
+            }
+          ]
+        },
+        "light": 2,
+        "dressing": {
+          "purpose": "Kirmes",
+          "emptyReason": "Drawn completely for this concept",
+          "items": []
+        },
+        "hide": false
+      },
+      {
+        "id": "Wiese",
+        "x": 17,
+        "z": 0,
+        "kind": "yard",
+        "area": {
+          "role": "scenery",
+          "width": 160,
+          "depth": 56,
+          "height": 0,
+          "color": "6fd05c",
+          "material": "Plastic",
+          "border": "none",
+          "turn": 0,
+          "structure": "none",
+          "scale": 1,
+          "count": 5,
+          "set": [
+            {
+              "model": "Hedge",
+              "at": [
+                -66,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                -49.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                -33,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                -16.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                16.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                33,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                49.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                66,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            }
+          ]
+        },
+        "light": 2,
+        "dressing": {
+          "purpose": "Wiese",
+          "emptyReason": "Drawn completely for this concept",
+          "items": []
+        },
+        "hide": false
+      },
+      {
+        "id": "Wiesenende",
+        "x": 38,
+        "z": 0,
+        "kind": "yard",
+        "area": {
+          "role": "scenery",
+          "width": 160,
+          "depth": 56,
+          "height": 0,
+          "color": "6fd05c",
+          "material": "Plastic",
+          "border": "none",
+          "turn": 0,
+          "structure": "none",
+          "scale": 1,
+          "count": 5,
+          "set": [
+            {
+              "model": "Hedge",
+              "at": [
+                -66,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                -49.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                -33,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                -16.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                16.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                33,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                49.5,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            },
+            {
+              "model": "Hedge",
+              "at": [
+                66,
+                -25.4
+              ],
+              "y": 0,
+              "turn": 180,
+              "scale": 1
+            }
+          ]
+        },
+        "light": 2,
+        "dressing": {
+          "purpose": "Wiesenende",
+          "emptyReason": "Drawn completely for this concept",
+          "items": []
+        },
+        "hide": false
+      }
+    ],
+    "links": []
+  },
+  "assets": [],
+  "multiplayer": {
+    "min": 2,
+    "max": 8,
+    "cutscenes": "individual",
+    "progress": "individual",
+    "death": "checkpoint"
+  },
+  "story": [],
+  "tests": [
+    {
+      "metric": "scenariosPassed",
+      "op": "gte",
+      "value": 6
+    }
+  ],
+  "meta": {
+    "title": "Hier war ich",
+    "pitch": "Wirf deine Fahne so weit du kannst, und wo sie steckt, darfst du den anderen eine Gemeinheit in die Flugbahn bauen.",
+    "genres": [
+      "party",
+      "rivals"
+    ],
+    "theme": "Fahnenwerfen auf einer Dorfwiese voller Gemeinheiten",
+    "source": {
+      "kind": "prompt",
+      "prompt": "Ein Wurfspiel, bei dem man etwas ganz weit wirft. Lustig und mit anderen Spielern."
+    }
+  },
+  "design": {
+    "coreLoop": "Ausholen, den Winkel treffen, loslassen. Wo die Fahne steckt, stellt man eine von drei Gemeinheiten hin, und alle müssen beim nächsten Wurf daran vorbei.",
+    "progression": [
+      "Der erste Wurf über die leere Wiese",
+      "Nach zehn Würfen steht die Bahn voller Hindernisse",
+      "Neue Farben für die Fahne und ein eigener Geist bei der Bestweite",
+      "Nächste Woche drei andere Hindernisse, die alten stehen im Museum"
+    ],
+    "storyBeats": [],
+    "sessionMinutes": 15
+  },
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "vivid",
+        "brightness": 1.15,
+        "fog": 0.15,
+        "tint": "#fffaf0"
+      }
+    },
+    {
+      "id": "world/triggers",
+      "config": {}
+    },
+    {
+      "id": "world/models",
+      "config": {}
+    },
+    {
+      "id": "player/motion",
+      "config": {}
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "voice": "toy",
+        "mood": "bright",
+        "music": 0.35,
+        "camera": 0.6
+      }
+    },
+    {
+      "id": "core/save",
+      "config": {}
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "accent": "#ff8a1f"
+      }
+    },
+    {
+      "id": "ui/style",
+      "config": {
+        "title": "Merriweather",
+        "body": "Merriweather",
+        "panel": "#211c17",
+        "ink": "#fafaf9",
+        "soft": "#c5c5b5",
+        "accent": "#ff8a1f",
+        "second": "#8cc152",
+        "edge": "#ff8a1f",
+        "corner": 5,
+        "outline": 1,
+        "lettering": 0,
+        "solid": 0.88,
+        "motion": 0.35,
+        "caps": false,
+        "presence": "normal",
+        "depth": 4,
+        "gloss": 0.45,
+        "variety": 0.3,
+        "frame": "bar",
+        "catalog": "shelf",
+        "surface": "studs"
+      }
+    },
+    {
+      "id": "world/studs",
+      "config": {}
+    }
+  ],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "custom": [
+    {
+      "name": "CourseRules",
+      "side": "shared",
+      "purpose": "Computes the flight over a course with obstacles the same way everywhere.",
+      "source": "--!strict\n-- Flight of a thrown thing over a straight course full of obstacles, seen from\n-- the side: x along the course, y up. No services, so every side agrees.\nlocal M = {}\nexport type Thing = { x: number, effect: string }\nexport type Hit = { t: number, i: number }\nexport type Path = { points: { { number } }, hits: { Hit }, x: number, y: number, time: number, eaten: number? }\n\nM.gravity = 60\nM.back = 34\n-- How far to both sides and how high an obstacle reaches.\nM.zones = {\n\tcatch = { 4.5, 9 },\n\tbounce = { 6, 3 },\n\tblow = { 11, 48 },\n\tkick = { 4, 8 },\n\tlift = { 5, 34 },\n\tboost = { 5, 9 },\n} :: { [string]: { number } }\n\n-- The arm swings from flat to steep and back. Who waits throws with full power.\nfunction M.angle(seconds: number, swing: number): number\n\treturn 45 - 33 * math.cos(seconds / swing * math.pi * 2)\nend\nfunction M.power(seconds: number, swing: number): number\n\treturn math.clamp(seconds / (swing * 0.23), 0.3, 1)\nend\nfunction M.speed(reach: number): number\n\treturn math.sqrt(reach * M.gravity)\nend\n\nfunction M.fly(angle: number, speed: number, things: { Thing }, length: number, skip: string?): Path\n\tlocal a = math.rad(angle)\n\tlocal vx, vy = math.cos(a) * speed, math.sin(a) * speed\n\tlocal x, y, t = 0, 4, 0\n\tlocal dt = 1 / 60\n\tlocal points: { { number } } = { { x, y } }\n\tlocal hits: { Hit } = {}\n\tlocal used: { [number]: number } = {}\n\tlocal eaten: number? = nil\n\tlocal n = 0\n\twhile t < 14 and not eaten do\n\t\tlocal air = 0\n\t\tfor i, thing in things do\n\t\t\tlocal zone = M.zones[thing.effect]\n\t\t\tif thing.effect == skip or not zone or math.abs(x - thing.x) > zone[1] or y > zone[2] then\n\t\t\t\tcontinue\n\t\t\tend\n\t\t\tlocal before = used[i] or 0\n\t\t\tif thing.effect == \"blow\" then\n\t\t\t\tvx -= 125 * dt\n\t\t\telseif thing.effect == \"lift\" then\n\t\t\t\tair += 130\n\t\t\telseif thing.effect == \"catch\" then\n\t\t\t\teaten = i\n\t\t\telseif thing.effect == \"bounce\" then\n\t\t\t\tif vy >= 0 or before >= 3 then\n\t\t\t\t\tcontinue\n\t\t\t\tend\n\t\t\t\tvy = math.clamp(-vy * 0.86, 38, 78)\n\t\t\t\tvx *= 1.06\n\t\t\t\tbefore += 1\n\t\t\telseif before == 0 then\n\t\t\t\tbefore = 1\n\t\t\t\tif thing.effect == \"kick\" then\n\t\t\t\t\tvx = -vx * 0.7\n\t\t\t\t\tvy = 42\n\t\t\t\telse\n\t\t\t\t\tvx = math.abs(vx) * 0.9 + 6\n\t\t\t\t\tvy = 40\n\t\t\t\tend\n\t\t\telse\n\t\t\t\tcontinue\n\t\t\tend\n\t\t\tif (used[i] or -1) < before then\n\t\t\t\ttable.insert(hits, { t = t, i = i })\n\t\t\t\tused[i] = before\n\t\t\tend\n\t\tend\n\t\tif eaten then\n\t\t\tbreak\n\t\tend\n\t\tvy += (air - M.gravity) * dt\n\t\tx += vx * dt\n\t\ty += vy * dt\n\t\tt += dt\n\t\tn += 1\n\t\tif x > length or x < -M.back then\n\t\t\tx = math.clamp(x, -M.back, length)\n\t\t\tvx = 0\n\t\tend\n\t\tif n % 6 == 0 then\n\t\t\ttable.insert(points, { x, math.max(0, y) })\n\t\tend\n\t\tif y <= 0 then\n\t\t\tbreak\n\t\tend\n\tend\n\ty = if eaten then math.min(y, 5) else 0\n\ttable.insert(points, { x, y })\n\treturn { points = points, hits = hits, x = x, y = y, time = t, eaten = eaten }\nend\n\n-- Where on the path, and which way it goes there.\nfunction M.at(points: { { number } }, t: number, time: number): (number, number, number, number)\n\tlocal last = #points\n\tlocal s = t / 0.1 + 1\n\tlocal i = math.clamp(math.floor(s), 1, math.max(1, last - 1))\n\tlocal a, b = points[i], points[math.min(last, i + 1)]\n\tlocal k = s - i\n\tif i == last - 1 then\n\t\t-- The last piece is shorter than the others.\n\t\tk = (t - (i - 1) * 0.1) / math.max(0.01, time - (i - 1) * 0.1)\n\tend\n\tk = math.clamp(k, 0, 1)\n\treturn a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, b[1] - a[1], b[2] - a[2]\nend\nfunction M.write(points: { { number } }): string\n\tlocal out = {}\n\tfor i, p in points do\n\t\tout[i] = string.format(\"%.1f,%.1f\", p[1], p[2])\n\tend\n\treturn table.concat(out, \";\")\nend\nfunction M.read(text: string): { { number } }\n\tlocal points = {}\n\tfor x, y in text:gmatch(\"(-?[%d%.]+),(-?[%d%.]+)\") do\n\t\ttable.insert(points, { tonumber(x) or 0, tonumber(y) or 0 })\n\tend\n\treturn points\nend\n-- The first free place at or behind x, so obstacles never stand in each other.\nfunction M.free(x: number, things: { Thing }, first: number, length: number): number\n\tx = math.clamp(x, first, length - 6)\n\tfor _ = 1, #things + 1 do\n\t\tlocal near = false\n\t\tfor _, thing in things do\n\t\t\tif math.abs(thing.x - x) < 9 then\n\t\t\t\tx = thing.x + 9\n\t\t\t\tnear = true\n\t\t\tend\n\t\tend\n\t\tif not near then\n\t\t\tbreak\n\t\tend\n\tend\n\treturn x\nend\n-- Which obstacles this week brings. The others rest in the museum.\nfunction M.week(week: number, count: number, shown: number): { number }\n\tlocal set = {}\n\tfor i = 1, math.min(count, shown) do\n\t\tset[i] = (week * shown + i - 1) % count + 1\n\tend\n\treturn set\nend\nfunction M.rank(throws: number, unlocks: { number }): number\n\tlocal n = 0\n\tfor _, need in unlocks do\n\t\tif throws >= need then\n\t\t\tn += 1\n\t\tend\n\tend\n\tlocal last, before = unlocks[#unlocks], unlocks[#unlocks - 1] or 0\n\tif last and throws > last then\n\t\tn += (throws - last) // math.max(1, last - before)\n\tend\n\treturn n\nend\nreturn M\n",
+      "config": {
+        "item": "Flag",
+        "course": "Wiese",
+        "line": 26,
+        "length": 310,
+        "reach": 160,
+        "swing": 2.6,
+        "shown": 1,
+        "things": [
+          "Cow",
+          "Trampoline",
+          "Fan",
+          "Goat",
+          "Fountain",
+          "Ramp"
+        ],
+        "effects": [
+          "catch",
+          "bounce",
+          "blow",
+          "kick",
+          "lift",
+          "boost"
+        ],
+        "labels": [
+          "Kuh",
+          "Trampolin",
+          "Ventilator",
+          "Ziege",
+          "Springbrunnen",
+          "Schanze"
+        ],
+        "most": 8,
+        "round": 420,
+        "days": 7,
+        "unlocks": [
+          3,
+          10,
+          25,
+          50,
+          80,
+          110,
+          140
+        ],
+        "keeper": "Referee",
+        "museum": "",
+        "lead": 1,
+        "say": [
+          "Ausholen",
+          "Loslassen!",
+          "m",
+          "Wirf deine Fahne weiter als alle anderen",
+          "Rekord: %d m von %s",
+          "Noch steht kein Rekord",
+          "Erst werfen, dann bauen",
+          "Deine Fahne fliegt noch",
+          "%s von %s",
+          "%s von %s hat den Rekord von %s gefressen",
+          "Such dir eine Karte aus und stell sie hin",
+          "Unter null! Der Schiedsrichter ist wach",
+          "%s gewinnt mit %d m, die Wiese wird gemäht",
+          "Neue Farbe für deine Fahne",
+          "zZz",
+          "Museum der alten Gemeinheiten"
+        ]
+      }
+    },
+    {
+      "name": "CourseThrow",
+      "side": "server",
+      "purpose": "Lets everybody throw over one course and build one obstacle after each throw.",
+      "source": "--!strict\n-- Everybody throws over the same course. Where a throw lands its owner may build\n-- one obstacle, and from then on it stands in the way of everybody.\nlocal Players = game:GetService(\"Players\")\nlocal S = {} :: any\n\nlocal FIRST = 16\nlocal RANGE = 13\nlocal GIVE_UP = 12\nlocal WAKE = 6\ntype Built = { x: number, effect: string, kind: number, owner: Player, model: Model }\ntype Aim = { at: number, depth: number }\nlocal folder: Folder\nlocal built: { Built } = {}\nlocal aims: { [Player]: Aim } = {}\nlocal flying: { [Player]: boolean } = {}\nlocal spots: { [Player]: number } = {}\nlocal flags: { [Player]: { last: Model?, best: Model? } } = {}\nlocal rounds: { [Player]: number } = {}\nlocal record, holder = 0, \"\"\nlocal ends = 0\nlocal woke = 0\n\nlocal function clock(): number\n\treturn workspace:GetServerTimeNow()\nend\nlocal function text(i: number, ...: any): string\n\tlocal line = tostring(S.say[i] or \"\")\n\treturn if select(\"#\", ...) == 0 then line else string.format(line, ...)\nend\nlocal function meters(x: number): number\n\treturn math.floor(x * S.shown + 0.5)\nend\nlocal function count(p: Player, name: string)\n\tp:SetAttribute(name, (tonumber(p:GetAttribute(name)) or 0) + 1)\nend\nlocal function rootOf(p: Player): BasePart?\n\tlocal root = p.Character and p.Character:FindFirstChild(\"HumanoidRootPart\")\n\treturn if root and root:IsA(\"BasePart\") then root else nil\nend\nlocal function refuse(p: Player, reason: string, line: string)\n\tp:SetAttribute(\"ThrowReason\", reason)\n\tcount(p, \"ThrowDenied\")\n\tS.feel:Cue(p, \"deny\", { text = line })\nend\n\n-- A place on the course. Depth goes away from the camera.\nlocal function place(x: number, y: number, depth: number): Vector3\n\treturn S.origin + S.ahead * x + S.away * depth + Vector3.new(0, y, 0)\nend\nlocal function facing(at: Vector3, to: Vector3): CFrame\n\treturn CFrame.lookAt(at, at + to)\nend\n-- The heavy end goes first.\nlocal function pose(x: number, y: number, vx: number, vy: number, depth: number): CFrame\n\treturn facing(place(x, y, depth), S.away) * CFrame.Angles(0, 0, math.atan2(vx, -vy))\nend\nlocal function sign(parent: Instance, line: string, high: number, wide: number): TextLabel\n\tlocal board = Instance.new(\"BillboardGui\")\n\tboard.Name = \"Sign\"\n\tboard.Size = UDim2.fromScale(wide, wide * 0.24)\n\tboard.StudsOffsetWorldSpace = Vector3.new(0, high, 0)\n\tboard.MaxDistance = 260\n\tboard.LightInfluence = 0\n\tlocal label = Instance.new(\"TextLabel\")\n\tlabel.Size = UDim2.fromScale(1, 1)\n\tlabel.BackgroundTransparency = 1\n\tlabel.TextScaled = true\n\tlabel.Text = line\n\tS.style:Sign(label)\n\tlabel.Parent = board\n\tboard.Parent = parent\n\treturn label\nend\nlocal function ghostly(model: Model)\n\tfor _, part in model:GetDescendants() do\n\t\tif part:IsA(\"BasePart\") and part.Transparency < 1 then\n\t\t\tpart.Transparency = 0.6\n\t\tend\n\tend\nend\n-- The own item, its cloth in the colour somebody has thrown for.\nlocal function item(p: Player): Model\n\tlocal model: Model = S.models:Make(S.item, { loose = true })\n\tlocal rank = tonumber(p:GetAttribute(\"Rank\")) or 0\n\tfor _, part in model:GetDescendants() do\n\t\tif part:IsA(\"BasePart\") then\n\t\t\tpart.CanCollide = false\n\t\t\tpart.CanQuery = false\n\t\t\tpart.CanTouch = false\n\t\t\tif rank > 0 and part.Material == Enum.Material.Fabric then\n\t\t\t\tpart.Color = Color3.fromHSV((0.08 + rank * 0.19) % 1, 0.72, 1)\n\t\t\tend\n\t\tend\n\tend\n\t-- The face of the thrower on the cloth.\n\tlocal board = Instance.new(\"BillboardGui\")\n\tboard.Size = UDim2.fromScale(3.4, 3.4)\n\tboard.StudsOffsetWorldSpace = Vector3.new(0, 8.4, 0)\n\tboard.MaxDistance = 160\n\tlocal face = Instance.new(\"ImageLabel\")\n\tface.Size = UDim2.fromScale(1, 1)\n\tface.BackgroundTransparency = 1\n\tface.Image = `rbxthumb://type=AvatarHeadShot&id={p.UserId}&w=150&h=150`\n\tface.Parent = board\n\tboard.Parent = model.PrimaryPart\n\treturn model\nend\nlocal function planted(p: Player, x: number, ghost: boolean): Model\n\tlocal model = item(p)\n\tmodel.Name = (if ghost then \"Ghost\" else \"Flag\") .. p.UserId\n\tmodel:PivotTo(facing(place(x, 0, if ghost then 5 else 2), S.away) * CFrame.Angles(0, 0, -0.12))\n\tsign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5, 13)\n\tif ghost then\n\t\tghostly(model)\n\tend\n\tmodel.Parent = folder\n\treturn model\nend\nlocal function objective()\n\tS.root:SetAttribute(\"Record\", meters(record))\n\tif S.lead then\n\t\tS.root:SetAttribute(\"Objective\", text(4))\n\t\tS.root:SetAttribute(\"Hint\", if holder == \"\" then text(6) else text(5, meters(record), holder))\n\tend\nend\nlocal function board(line: string)\n\tif S.measure then\n\t\tS.measure.Text = line\n\t\tS.root:SetAttribute(\"Board\", line)\n\t\twoke = clock()\n\tend\nend\nlocal function standing(): { any }\n\tlocal list = {}\n\tfor i, thing in built do\n\t\tlist[i] = { x = thing.x, effect = thing.effect }\n\tend\n\treturn list\nend\n\nlocal function remove(i: number)\n\tlocal old = table.remove(built, i)\n\tif old then\n\t\told.model:Destroy()\n\tend\n\tS.root:SetAttribute(\"Things\", #built)\nend\nfunction S:Build(p: Player, card: number)\n\tlocal x = spots[p]\n\tif not x then\n\t\treturn refuse(p, \"Throw first\", text(7))\n\tend\n\tlocal kind = S.set[card]\n\tif not kind then\n\t\treturn\n\tend\n\tspots[p] = nil\n\tp:SetAttribute(\"CanBuild\", nil)\n\tif #built >= S.most then\n\t\tremove(1)\n\tend\n\tx = S.rules.free(x, standing(), FIRST, S.length)\n\tlocal model: Model = S.models:Make(S.things[kind], {})\n\tmodel.Name = \"Thing\"\n\tmodel:PivotTo(facing(place(x, 0, 0), -S.ahead))\n\tlocal handle = model:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif handle then\n\t\tsign(handle, text(9, S.labels[kind], p.DisplayName), 9, 12)\n\tend\n\tmodel.Parent = folder\n\ttable.insert(built, { x = x, effect = S.effects[kind], kind = kind, owner = p, model = model })\n\tS.root:SetAttribute(\"Things\", #built)\n\tp:SetAttribute(\"BuiltAt\", meters(x))\n\tcount(p, \"Built\")\n\tS.motion:Play(p, \"drop\")\n\tS.feel:Cue(\"all\", \"open\", { at = place(x, 3, 0) })\nend\n\nlocal function reward(p: Player)\n\tlocal throws = (tonumber(p:GetAttribute(\"Throws\")) or 0) + 1\n\tp:SetAttribute(\"Throws\", throws)\n\tlocal rank = S.rules.rank(throws, S.unlocks)\n\tif rank > (tonumber(p:GetAttribute(\"Rank\")) or 0) then\n\t\tp:SetAttribute(\"Rank\", rank)\n\t\tS.feel:Cue(p, \"reward\", { text = text(14) })\n\tend\nend\nlocal function landed(p: Player, path: any, free: number, model: Model)\n\tlocal x = path.x\n\tlocal best = tonumber(p:GetAttribute(\"BestAt\"))\n\tp:SetAttribute(\"LastThrow\", meters(x))\n\trounds[p] = math.max(rounds[p] or -math.huge, x)\n\tboard(`{p.DisplayName}: {meters(x)} {text(3)}`)\n\tlocal eater: Built? = if path.eaten then built[path.eaten] else nil\n\tif eater then\n\t\tcount(eater.owner, \"Victims\")\n\t\tlocal lost = best and free > best\n\t\tif lost or free > record then\n\t\t\tcount(p, \"RecordEaten\")\n\t\t\tS.feel:Cue(\"all\", \"fail\", {\n\t\t\t\tat = place(x, 4, 0),\n\t\t\t\ttext = text(10, S.labels[eater.kind], eater.owner.DisplayName, p.DisplayName),\n\t\t\t})\n\t\t\tS.motion:Play(eater.owner, \"cheer\")\n\t\telse\n\t\t\tS.feel:Cue(p, \"fail\", { at = place(x, 4, 0) })\n\t\tend\n\telseif x < 0 then\n\t\tcount(p, \"Below\")\n\t\tS.feel:Cue(\"all\", \"fail\", { at = place(x, 2, 0), text = text(12) })\n\telse\n\t\tS.feel:Cue(p, if best and x > best then \"finish\" else \"gate\", { at = place(x, 1, 0) })\n\tend\n\tlocal mine = flags[p]\n\tif not mine then\n\t\t-- Left while it was in the air.\n\t\tmodel:Destroy()\n\t\treturn\n\tend\n\tif mine.last then\n\t\tmine.last:Destroy()\n\tend\n\tsign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5, 13)\n\tmine.last = model\n\tif not best or x > best then\n\t\tp:SetAttribute(\"BestAt\", x)\n\t\tp:SetAttribute(\"BestThrow\", meters(x))\n\t\tif mine.best then\n\t\t\tmine.best:Destroy()\n\t\tend\n\t\tmine.best = planted(p, x, true)\n\tend\n\tif x > record then\n\t\trecord, holder = x, p.DisplayName\n\t\tobjective()\n\tend\n\treward(p)\n\tS.save:Update(p, function(d: any): boolean\n\t\tlocal old = d.course or {}\n\t\td.course = {\n\t\t\tbest = math.max(old.best or x, x),\n\t\t\tthrows = (old.throws or 0) + 1,\n\t\t}\n\t\treturn true\n\tend)\n\tspots[p] = x\n\tp:SetAttribute(\"CanBuild\", true)\n\tS.feel:Cue(p, \"collect\", { text = text(11) })\nend\nlocal function let(p: Player, aim: Aim)\n\tlocal held = clock() - aim.at\n\tlocal angle = S.rules.angle(held, S.swing)\n\tlocal speed = S.rules.speed(S.reach) * S.rules.power(held, S.swing)\n\tlocal things = standing()\n\tlocal path = S.rules.fly(angle, speed, things, S.length)\n\t-- What it would have been without anything that eats.\n\tlocal free = if path.eaten then S.rules.fly(angle, speed, things, S.length, \"catch\").x else path.x\n\tlocal model = item(p)\n\tmodel.Name = \"Flying\" .. p.UserId\n\tmodel:SetAttribute(\"Path\", S.rules.write(path.points))\n\tmodel:SetAttribute(\"Time\", path.time)\n\tmodel:SetAttribute(\"Depth\", aim.depth)\n\tmodel:SetAttribute(\"Owner\", p.UserId)\n\tmodel:SetAttribute(\"Start\", clock())\n\tmodel:PivotTo(pose(0, 4, 1, 1, aim.depth))\n\tmodel.Parent = folder\n\tS.motion:Play(p, \"throw\")\n\tS.feel:Cue(p, \"step\")\n\t-- Obstacles are looked up now, they may be gone when it lands.\n\tlocal owners = table.clone(built)\n\tlocal start = clock()\n\tlocal next = 1\n\twhile clock() - start < path.time do\n\t\tlocal t = clock() - start\n\t\twhile path.hits[next] and path.hits[next].t <= t do\n\t\t\tlocal thing = owners[path.hits[next].i]\n\t\t\tif thing.owner ~= p then\n\t\t\t\tcount(thing.owner, \"Pranks\")\n\t\t\tend\n\t\t\tS.feel:Cue(\"all\", if thing.effect == \"blow\" then \"alert\" else \"open\", { at = place(thing.x, 4, 0) })\n\t\t\tnext += 1\n\t\tend\n\t\tlocal x, y, vx, vy = S.rules.at(path.points, t, path.time)\n\t\tmodel:PivotTo(pose(x, y, vx, vy, aim.depth))\n\t\ttask.wait(0.1)\n\tend\n\tmodel.Name = \"Flag\" .. p.UserId\n\tmodel:SetAttribute(\"Path\", nil)\n\tmodel:PivotTo(facing(place(path.x, path.y, 0), S.away) * CFrame.Angles(0, 0, if path.eaten then 1.35 else 0.24))\n\t-- Stuck in the ground it trembles for a moment.\n\tlocal still = model:GetPivot()\n\tfor i = 1, if path.eaten then 0 else 8 do\n\t\tmodel:PivotTo(still * CFrame.Angles(0, 0, math.sin(i * 2.2) * 0.22 * (1 - i / 9)))\n\t\ttask.wait(0.06)\n\tend\n\tmodel:PivotTo(still)\n\tflying[p] = nil\n\tif path.eaten then\n\t\t-- The list may have moved on since the throw.\n\t\tlocal at = table.find(built, owners[path.eaten])\n\t\tpath.eaten = at\n\tend\n\tif p.Parent then\n\t\tlanded(p, path, free, model)\n\telse\n\t\tmodel:Destroy()\n\tend\nend\nlocal function drop(p: Player)\n\tif aims[p] then\n\t\taims[p] = nil\n\t\tp:SetAttribute(\"Aiming\", nil)\n\t\tS.motion:Stop(p)\n\tend\nend\nfunction S:Press(p: Player)\n\tlocal aim = aims[p]\n\tif flying[p] then\n\t\treturn refuse(p, \"Still flying\", text(8))\n\telseif aim then\n\t\taims[p] = nil\n\t\tflying[p] = true\n\t\tp:SetAttribute(\"Aiming\", nil)\n\t\ttask.spawn(let, p, aim)\n\t\treturn\n\tend\n\tlocal root = rootOf(p)\n\tif not root then\n\t\treturn\n\tend\n\tlocal depth = math.clamp((root.Position - S.origin):Dot(S.away), -4, 4)\n\taims[p] = { at = clock(), depth = depth }\n\tp:SetAttribute(\"Aiming\", clock())\n\tS.motion:Play(p, \"windup\")\n\tS.feel:Cue(p, \"tick\", { text = text(2) })\nend\n\nlocal function finish()\n\tlocal winner: Player?, best = nil, -math.huge\n\tfor p, x in rounds do\n\t\tif x > best and p.Parent then\n\t\t\twinner, best = p, x\n\t\tend\n\tend\n\tif winner then\n\t\tcount(winner, \"RoundsWon\")\n\t\tS.motion:Play(winner, \"cheer\")\n\t\tS.feel:Cue(\"all\", \"finish\", { text = text(13, winner.DisplayName, meters(best)) })\n\tend\n\ttable.clear(rounds)\n\twhile #built > 0 do\n\t\tremove(1)\n\tend\n\tends = clock() + S.round\n\tS.root:SetAttribute(\"RoundEnds\", ends)\nend\n\nlocal function pad(name: string, at: Vector3, size: Vector3, color: Color3): Part\n\tlocal part = Instance.new(\"Part\")\n\tpart.Name = name\n\tpart.Anchored = true\n\tpart.CanCollide = false\n\tpart.CanTouch = false\n\tpart.Size = size\n\tpart.Color = color\n\tpart.Material = Enum.Material.SmoothPlastic\n\tpart.CFrame = facing(at, S.away)\n\tpart.Parent = folder\n\treturn part\nend\nlocal function area(id: string): Vector3\n\tlocal model = S.map:WaitForChild(id)\n\treturn ((model:FindFirstChild(\"Waypoint\") or model:FindFirstChild(\"Floor\")) :: BasePart).Position\nend\n\nfunction S:Init(cfg: any, ctx: any)\n\tS.rules = ctx.shared[\"custom/CourseRules\"]\n\tS.zones = ctx.systems[\"world/triggers\"]\n\tS.models = ctx.systems[\"world/models\"]\n\tS.motion = ctx.systems[\"player/motion\"]\n\tS.feel = ctx.systems[\"fx/feel\"]\n\tS.style = ctx.systems[\"ui/style\"]\n\tS.save = ctx.systems[\"core/save\"]\n\tS.root = game:GetService(\"ReplicatedStorage\"):WaitForChild(\"Trendforge\")\n\tS.map = workspace:WaitForChild(\"Map\")\n\tfor key, value in cfg do\n\t\tS[key] = value\n\tend\n\tS.lead = cfg.lead == 1\n\tlocal home = area(ctx.world.spawn)\n\t-- The course goes to the named area, on other maps to the farthest one.\n\tlocal to = home + Vector3.new(0, 0, 1)\n\tif cfg.course ~= \"\" then\n\t\tto = area(cfg.course)\n\telse\n\t\tfor _, room in ctx.world.rooms do\n\t\t\tlocal at = area(room.id)\n\t\t\tif ((at - home) * Vector3.new(1, 0, 1)).Magnitude > ((to - home) * Vector3.new(1, 0, 1)).Magnitude then\n\t\t\t\tto = at\n\t\t\tend\n\t\tend\n\tend\n\tS.ahead = ((to - home) * Vector3.new(1, 0, 1)).Unit\n\tS.away = Vector3.new(0, 1, 0):Cross(S.ahead)\n\tS.origin = home + S.ahead * cfg.line\n\tS.museumAt = if cfg.museum ~= \"\" then area(cfg.museum) else nil\n\tS.save.Ready:Connect(function(p: Player)\n\t\tlocal old = (S.save:Get(p) or {}).course\n\t\tif not old then\n\t\t\treturn\n\t\tend\n\t\tp:SetAttribute(\"Throws\", math.max(old.throws, tonumber(p:GetAttribute(\"Throws\")) or 0))\n\t\tp:SetAttribute(\"Rank\", S.rules.rank(old.throws, S.unlocks))\n\t\tif old.best and old.best > (tonumber(p:GetAttribute(\"BestAt\")) or -math.huge) then\n\t\t\tp:SetAttribute(\"BestAt\", old.best)\n\t\t\tp:SetAttribute(\"BestThrow\", meters(old.best))\n\t\t\t-- The best throw of other days stands there until it is beaten.\n\t\t\tlocal mine = flags[p]\n\t\t\tif mine and folder then\n\t\t\t\tif mine.best then\n\t\t\t\t\tmine.best:Destroy()\n\t\t\t\tend\n\t\t\t\tmine.best = planted(p, old.best, true)\n\t\t\tend\n\t\tend\n\tend)\nend\nfunction S:Start()\n\tfolder = Instance.new(\"Folder\")\n\tfolder.Name = \"ThrowCourse\"\n\tfolder:SetAttribute(\"Origin\", S.origin)\n\tfolder:SetAttribute(\"Ahead\", S.ahead)\n\tfolder:SetAttribute(\"Away\", S.away)\n\tfolder.Parent = workspace\n\tlocal function join(p: Player)\n\t\tflags[p] = flags[p] or {}\n\tend\n\tPlayers.PlayerAdded:Connect(join)\n\tfor _, p in Players:GetPlayers() do\n\t\tjoin(p)\n\tend\n\tPlayers.PlayerRemoving:Connect(function(p)\n\t\tdrop(p)\n\t\tlocal mine = flags[p]\n\t\tif mine and mine.last then\n\t\t\tmine.last:Destroy()\n\t\tend\n\t\tif mine and mine.best then\n\t\t\tmine.best:Destroy()\n\t\tend\n\t\tflags[p], rounds[p], spots[p], flying[p] = nil, nil, nil, nil\n\tend)\n\n\tlocal white = Color3.fromRGB(247, 243, 232)\n\tlocal line = pad(\"ThrowMark\", place(0, 0.45, 0), Vector3.new(2, 0.3, 14), white)\n\tlocal throw = S.zones:Prompt(line, text(1), function(p: Player)\n\t\tS:Press(p)\n\tend, RANGE, 0)\n\tthrow.RequiresLineOfSight = false\n\t-- Marks every fifty units, like chalk on grass.\n\tlocal step = 50 / S.shown\n\tfor i = 1, math.floor(S.length / step) do\n\t\tlocal mark = pad(\"Mark\" .. i, place(i * step, 0.35, 0), Vector3.new(1, 0.2, 16), white)\n\t\tsign(mark, `{i * 50} {text(3)}`, 2.4, 9)\n\tend\n\n\tS.set = S.rules.week(math.floor(os.time() / 86400 / S.days), #S.things, 3)\n\tlocal keys = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three }\n\tlocal pads = { Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonB }\n\tfor i, kind in S.set do\n\t\tlocal at = place((i - 2) * 7 - 2, 0, 9)\n\t\tlocal card = pad(\"Card\" .. i, at + Vector3.new(0, 3.2, 0), Vector3.new(5.6, 6.4, 0.5), white)\n\t\tlocal shown: Model = S.models:Make(S.things[kind], { scale = 0.34 })\n\t\tshown.Name = \"Shown\" .. i\n\t\tshown:PivotTo(facing(at + Vector3.new(0, 1.3, 0) - S.away * 1.4, -S.ahead - S.away))\n\t\tshown.Parent = folder\n\t\tsign(card, S.labels[kind], 4.4, 6.4)\n\t\tlocal prompt = S.zones:Prompt(card, S.labels[kind], function(p: Player)\n\t\t\tS:Build(p, i)\n\t\tend, RANGE + 4, 0)\n\t\tprompt.RequiresLineOfSight = false\n\t\tprompt.KeyboardKeyCode = keys[i]\n\t\tprompt.GamepadKeyCode = pads[i]\n\tend\n\tif S.museumAt then\n\t\tlocal n = 0\n\t\tfor kind, name in S.things do\n\t\t\tif not table.find(S.set, kind) then\n\t\t\t\tn += 1\n\t\t\t\tlocal at = S.museumAt + S.ahead * ((n - 2) * 13)\n\t\t\t\tlocal stand = pad(\"Stand\" .. n, at + Vector3.new(0, 0.7, 0), Vector3.new(10, 1.4, 10), white)\n\t\t\t\tlocal old: Model = S.models:Make(name, { scale = 0.8 })\n\t\t\t\told.Name = \"Old\" .. n\n\t\t\t\told:PivotTo(facing(at + Vector3.new(0, 1.4, 0), -S.ahead - S.away))\n\t\t\t\told.Parent = folder\n\t\t\t\tsign(stand, S.labels[kind], 10, 9)\n\t\t\tend\n\t\tend\n\t\tsign(pad(\"MuseumSign\", S.museumAt + Vector3.new(0, 0.2, 0), Vector3.new(1, 0.1, 1), white), text(16), 15, 16)\n\tend\n\tif S.keeper ~= \"\" then\n\t\tlocal model: Model = S.models:Make(S.keeper, {})\n\t\tmodel.Name = \"Keeper\"\n\t\tmodel:PivotTo(facing(place(-15, 0, 7), S.ahead - S.away))\n\t\tmodel.Parent = folder\n\tend\n\tS.measure = sign(pad(\"Measure\", place(-15, 0.1, 7), Vector3.new(1, 0.1, 1), white), text(15), 11, 13)\n\tS.root:SetAttribute(\"Things\", 0)\n\tobjective()\n\tends = clock() + S.round\n\tS.root:SetAttribute(\"RoundEnds\", ends)\n\twhile true do\n\t\ttask.wait(0.5)\n\t\tfor p, aim in aims do\n\t\t\tlocal root = rootOf(p)\n\t\t\tif not root or clock() - aim.at > GIVE_UP or (root.Position - S.origin).Magnitude > RANGE + 6 then\n\t\t\t\tdrop(p)\n\t\t\tend\n\t\tend\n\t\tif woke > 0 and clock() - woke > WAKE then\n\t\t\twoke = 0\n\t\t\tS.measure.Text = text(15)\n\t\tend\n\t\tif clock() >= ends and next(flying) == nil then\n\t\t\tfinish()\n\t\tend\n\tend\nend\nreturn S\n",
+      "config": {
+        "item": "Flag",
+        "course": "Wiese",
+        "line": 26,
+        "length": 310,
+        "reach": 160,
+        "swing": 2.6,
+        "shown": 1,
+        "things": [
+          "Cow",
+          "Trampoline",
+          "Fan",
+          "Goat",
+          "Fountain",
+          "Ramp"
+        ],
+        "effects": [
+          "catch",
+          "bounce",
+          "blow",
+          "kick",
+          "lift",
+          "boost"
+        ],
+        "labels": [
+          "Kuh",
+          "Trampolin",
+          "Ventilator",
+          "Ziege",
+          "Springbrunnen",
+          "Schanze"
+        ],
+        "most": 8,
+        "round": 420,
+        "days": 7,
+        "unlocks": [
+          3,
+          10,
+          25,
+          50,
+          80,
+          110,
+          140
+        ],
+        "keeper": "Referee",
+        "museum": "",
+        "lead": 1,
+        "say": [
+          "Ausholen",
+          "Loslassen!",
+          "m",
+          "Wirf deine Fahne weiter als alle anderen",
+          "Rekord: %d m von %s",
+          "Noch steht kein Rekord",
+          "Erst werfen, dann bauen",
+          "Deine Fahne fliegt noch",
+          "%s von %s",
+          "%s von %s hat den Rekord von %s gefressen",
+          "Such dir eine Karte aus und stell sie hin",
+          "Unter null! Der Schiedsrichter ist wach",
+          "%s gewinnt mit %d m, die Wiese wird gemäht",
+          "Neue Farbe für deine Fahne",
+          "zZz",
+          "Museum der alten Gemeinheiten"
+        ]
+      }
+    },
+    {
+      "name": "CourseView",
+      "side": "client",
+      "purpose": "Shows the course from the side, the swinging arm and the flight.",
+      "source": "--!strict\n-- The course from the side like a tapestry: camera, swinging arm and smooth\n-- flight. The server alone decides where a throw ends.\nlocal Players = game:GetService(\"Players\")\nlocal player: Player\nlocal S = {} :: any\nlocal FAR = 64\nlocal arrow: BillboardGui\nlocal needle: Frame\nlocal dots: { Frame } = {}\nlocal focus: Vector3? = nil\nlocal stay = 0\nlocal active = false\n\nlocal function clock(): number\n\treturn workspace:GetServerTimeNow()\nend\nlocal function gauge()\n\tarrow = Instance.new(\"BillboardGui\")\n\tarrow.Name = \"ThrowArrow\"\n\tarrow.Size = UDim2.fromScale(26, 26)\n\tarrow.AlwaysOnTop = true\n\tarrow.LightInfluence = 0\n\tarrow.ResetOnSpawn = false\n\tarrow.Enabled = false\n\tlocal function bar(size: UDim2, color: Color3): Frame\n\t\tlocal frame = Instance.new(\"Frame\")\n\t\tframe.AnchorPoint = Vector2.new(0.5, 0.5)\n\t\tframe.Size = size\n\t\tframe.BackgroundColor3 = color\n\t\tframe.BorderSizePixel = 0\n\t\tlocal corner = Instance.new(\"UICorner\")\n\t\tcorner.CornerRadius = UDim.new(1, 0)\n\t\tcorner.Parent = frame\n\t\tframe.Parent = arrow\n\t\treturn frame\n\tend\n\tfor i = 1, 9 do\n\t\tlocal a = math.rad(12 + (i - 1) * 8.25)\n\t\tlocal dot = bar(UDim2.fromScale(0.03, 0.03), Color3.new(1, 1, 1))\n\t\tdot.Position = UDim2.fromScale(0.5 + math.cos(a) * 0.45, 0.5 - math.sin(a) * 0.45)\n\t\tdots[i] = dot\n\tend\n\tneedle = bar(UDim2.fromScale(0.3, 0.045), Color3.fromRGB(255, 138, 31))\n\tarrow.Parent = player:WaitForChild(\"PlayerGui\")\nend\nlocal function aim(root: BasePart)\n\tlocal began = player:GetAttribute(\"Aiming\") :: number?\n\tarrow.Enabled = began ~= nil\n\tif not began then\n\t\treturn\n\tend\n\tarrow.Adornee = root\n\tlocal t = math.max(0, clock() - began)\n\tlocal angle = S.rules.angle(t, S.swing)\n\tlocal long = 0.14 + 0.26 * S.rules.power(t, S.swing)\n\tlocal a = math.rad(angle)\n\tneedle.Size = UDim2.fromScale(long, 0.045)\n\tneedle.Position = UDim2.fromScale(0.5 + math.cos(a) * (long / 2 + 0.05), 0.5 - math.sin(a) * (long / 2 + 0.05))\n\tneedle.Rotation = -angle\n\tfor i, dot in dots do\n\t\tdot.BackgroundTransparency = if math.abs(12 + (i - 1) * 8.25 - angle) < 6 then 0 else 0.55\n\tend\nend\nlocal function flights(folder: Instance, origin: Vector3, ahead: Vector3, away: Vector3): Vector3?\n\tlocal mine: Vector3? = nil\n\tfor _, model in folder:GetChildren() do\n\t\tlocal path = model:GetAttribute(\"Path\") :: string?\n\t\tif not path or not model:IsA(\"Model\") then\n\t\t\tcontinue\n\t\tend\n\t\tlocal points = S.paths[model]\n\t\tif not points then\n\t\t\tpoints = S.rules.read(path)\n\t\t\tS.paths[model] = points\n\t\tend\n\t\tlocal time = (model:GetAttribute(\"Time\") :: number?) or 1\n\t\tlocal t = math.clamp(clock() - ((model:GetAttribute(\"Start\") :: number?) or clock()), 0, time)\n\t\tlocal x, y, vx, vy = S.rules.at(points, t, time)\n\t\tlocal depth = (model:GetAttribute(\"Depth\") :: number?) or 0\n\t\tlocal at = origin + ahead * x + away * depth + Vector3.new(0, y, 0)\n\t\tmodel:PivotTo(CFrame.lookAt(at, at + away) * CFrame.Angles(0, 0, math.atan2(vx, -vy)))\n\t\tif model:GetAttribute(\"Owner\") == player.UserId then\n\t\t\tmine = at\n\t\tend\n\tend\n\treturn mine\nend\nlocal function frame(dt: number)\n\tlocal folder = workspace:FindFirstChild(\"ThrowCourse\")\n\tlocal camera = workspace.CurrentCamera\n\tlocal root = player.Character and player.Character:FindFirstChild(\"HumanoidRootPart\")\n\tif not folder or not camera or not root or not root:IsA(\"BasePart\") then\n\t\treturn\n\tend\n\tlocal origin = folder:GetAttribute(\"Origin\") :: Vector3?\n\tlocal ahead = folder:GetAttribute(\"Ahead\") :: Vector3?\n\tlocal away = folder:GetAttribute(\"Away\") :: Vector3?\n\tif not origin or not ahead or not away then\n\t\treturn\n\tend\n\taim(root)\n\tlocal mine = flights(folder, origin, ahead, away)\n\tif S.scene and S.scene:IsPlaying() then\n\t\treturn\n\tend\n\tlocal off = root.Position - origin\n\tlocal along = off:Dot(ahead)\n\tlocal inside = along > -48 and along < S.length + 30 and math.abs(off:Dot(away)) < 26\n\tif not inside and not mine then\n\t\tif active then\n\t\t\tactive = false\n\t\t\tfocus = nil\n\t\t\tcamera.CameraType = Enum.CameraType.Custom\n\t\tend\n\t\treturn\n\tend\n\tactive = true\n\tif mine then\n\t\tstay = clock() + 1.6\n\t\tS.seen = mine\n\tend\n\tlocal to = if clock() < stay and S.seen then S.seen else root.Position\n\tlocal flat = origin + ahead * (to - origin):Dot(ahead) + Vector3.new(0, math.clamp(to.Y - origin.Y, 0, 60) * 0.7 + 9, 0)\n\tlocal now = if focus then focus:Lerp(flat, 1 - math.exp(-dt * (if mine then 9 else 4))) else flat\n\tfocus = now\n\tcamera.CameraType = Enum.CameraType.Scriptable\n\tcamera.FieldOfView = 46\n\tcamera.CFrame = CFrame.lookAt(now - away * FAR + Vector3.new(0, 6, 0), now)\nend\nlocal function cards()\n\tlocal folder = workspace:FindFirstChild(\"ThrowCourse\")\n\tif not folder then\n\t\treturn\n\tend\n\t-- Three keys light up only for whoever may build.\n\tlocal may = player:GetAttribute(\"CanBuild\") == true\n\tfor i = 1, 3 do\n\t\tlocal card = folder:FindFirstChild(\"Card\" .. i)\n\t\tlocal prompt = card and card:FindFirstChildOfClass(\"ProximityPrompt\")\n\t\tif card and card:IsA(\"BasePart\") and prompt then\n\t\t\tprompt.Enabled = may\n\t\t\tcard.Material = if may then Enum.Material.Neon else Enum.Material.SmoothPlastic\n\t\t\tcard.Transparency = if may then 0 else 0.35\n\t\tend\n\tend\nend\n\nfunction S:Init(cfg: any, ctx: any)\n\tplayer = Players.LocalPlayer\n\tS.rules = ctx.shared[\"custom/CourseRules\"]\n\tS.scene = ctx.systems[\"camera/sequence\"]\n\tS.swing, S.length = cfg.swing, cfg.length\n\tS.paths = setmetatable({}, { __mode = \"k\" })\nend\nfunction S:Start()\n\tgauge()\n\tgame:GetService(\"RunService\").RenderStepped:Connect(frame)\n\twhile true do\n\t\ttask.wait(0.2)\n\t\tcards()\n\tend\nend\nreturn S\n",
+      "config": {
+        "item": "Flag",
+        "course": "Wiese",
+        "line": 26,
+        "length": 310,
+        "reach": 160,
+        "swing": 2.6,
+        "shown": 1,
+        "things": [
+          "Cow",
+          "Trampoline",
+          "Fan",
+          "Goat",
+          "Fountain",
+          "Ramp"
+        ],
+        "effects": [
+          "catch",
+          "bounce",
+          "blow",
+          "kick",
+          "lift",
+          "boost"
+        ],
+        "labels": [
+          "Kuh",
+          "Trampolin",
+          "Ventilator",
+          "Ziege",
+          "Springbrunnen",
+          "Schanze"
+        ],
+        "most": 8,
+        "round": 420,
+        "days": 7,
+        "unlocks": [
+          3,
+          10,
+          25,
+          50,
+          80,
+          110,
+          140
+        ],
+        "keeper": "Referee",
+        "museum": "",
+        "lead": 1,
+        "say": [
+          "Ausholen",
+          "Loslassen!",
+          "m",
+          "Wirf deine Fahne weiter als alle anderen",
+          "Rekord: %d m von %s",
+          "Noch steht kein Rekord",
+          "Erst werfen, dann bauen",
+          "Deine Fahne fliegt noch",
+          "%s von %s",
+          "%s von %s hat den Rekord von %s gefressen",
+          "Such dir eine Karte aus und stell sie hin",
+          "Unter null! Der Schiedsrichter ist wach",
+          "%s gewinnt mit %d m, die Wiese wird gemäht",
+          "Neue Farbe für deine Fahne",
+          "zZz",
+          "Museum der alten Gemeinheiten"
+        ]
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "A well aimed throw goes far and stays where it lands",
+      "covers": "CourseThrow",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Ann"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "LastThrow",
+          "op": "min",
+          "value": 130
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "BestThrow",
+          "op": "min",
+          "value": 130
+        },
+        {
+          "do": "expect",
+          "attribute": "Record",
+          "op": "min",
+          "value": 130
+        }
+      ]
+    },
+    {
+      "name": "An obstacle of somebody else eats a record",
+      "covers": "CourseThrow",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Ann"
+        },
+        {
+          "do": "join",
+          "who": "Ben"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.5
+        },
+        {
+          "do": "use",
+          "who": "Ben",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.1
+        },
+        {
+          "do": "use",
+          "who": "Ben",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "expect",
+          "who": "Ben",
+          "attribute": "LastThrow",
+          "op": "max",
+          "value": 120
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/Card1"
+        },
+        {
+          "do": "use",
+          "who": "Ben",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ben",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "expect",
+          "who": "Ben",
+          "attribute": "RecordEaten",
+          "op": "is",
+          "value": 1
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "Victims",
+          "op": "is",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "One card after every throw and none before",
+      "covers": "CourseThrow",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Ann"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/Card2"
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "ThrowReason",
+          "op": "is",
+          "value": "Throw first"
+        },
+        {
+          "do": "expect",
+          "attribute": "Things",
+          "op": "is",
+          "value": 0
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/Card2"
+        },
+        {
+          "do": "expect",
+          "attribute": "Things",
+          "op": "is",
+          "value": 1
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/Card1"
+        },
+        {
+          "do": "expect",
+          "attribute": "Things",
+          "op": "is",
+          "value": 1
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "ThrowDenied",
+          "op": "is",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "A throw lands on the own obstacle and gets farther",
+      "covers": "CourseThrow",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Ann"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "LastThrow",
+          "op": "max",
+          "value": 175
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/Card2"
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 7
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "LastThrow",
+          "op": "min",
+          "value": 200
+        }
+      ]
+    },
+    {
+      "name": "Blown back behind the line it counts below zero",
+      "covers": "CourseThrow",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Ann"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.1
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "LastThrow",
+          "op": "max",
+          "value": 60
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/Card2"
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 1.05
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 4.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/Card3"
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.1
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 5
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "LastThrow",
+          "op": "max",
+          "value": -1
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "Below",
+          "op": "is",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "Nobody throws again while the own one flies",
+      "covers": "CourseThrow",
+      "steps": [
+        {
+          "do": "join",
+          "who": "Ann"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.5
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "wait",
+          "seconds": 0.4
+        },
+        {
+          "do": "use",
+          "who": "Ann",
+          "at": "Workspace/ThrowCourse/ThrowMark"
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "ThrowReason",
+          "op": "is",
+          "value": "Still flying"
+        },
+        {
+          "do": "wait",
+          "seconds": 4
+        },
+        {
+          "do": "expect",
+          "who": "Ann",
+          "attribute": "Throws",
+          "op": "is",
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

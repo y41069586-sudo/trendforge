@@ -1,0 +1,88 @@
+{
+  "id": "audio/voice",
+  "title": "Voices with subtitles",
+  "summary": "Characters speak: a narrator, a radio, a boss, a shopkeeper. Uses the text-to-speech of Roblox (AudioTextToSpeech, free, no uploads) with a filter per speaker and always shows subtitles with the name. Until a voice is loaded, or where it fails, soft tones follow the words. Server :Say(player, list or \"all\", speaker, text, now?) returns the seconds it takes, now stops everybody else, :Ready(players, lines) fetches lines before they are needed, :Hush(players). Client :Say(speaker, text, now?). Scenes speak with the cue say. A line has at most 300 letters, short ones sound better. Roblox allows 1 + 6 times the players requests per minute in the whole game, so nobody should talk all the time. Nobody has heard these voices yet.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "ui/style"],
+  "config": {
+    "spoken": {
+      "type": "boolean",
+      "default": true,
+      "description": "Real voices. false shows subtitles with soft tones only"
+    },
+    "translate": {
+      "type": "boolean",
+      "default": false,
+      "description": "Roblox translates the voice into the language of the player. Only useful when the texts of the game are translated too"
+    },
+    "patience": {
+      "type": "number",
+      "min": 0,
+      "max": 3,
+      "default": 0.8,
+      "description": "Seconds a line waits for its voice"
+    },
+    "speakers": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Who speaks in this game",
+      "items": {
+        "type": "object",
+        "description": "One speaker",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Short name for lines and scenes"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 28,
+            "default": "",
+            "description": "Name above the subtitle, empty for none"
+          },
+          "voice": {
+            "type": "integer",
+            "min": 1,
+            "max": 999,
+            "default": 4,
+            "description": "Voice of Roblox: 1 British man, 2 British woman, 3 and 5 US men, 4 and 6 US women, 7 Australian man, 8 Australian woman, 9 and 10 retro machine, 11 host, 201 German man, 202 German woman. The voice has to fit the language of the texts"
+          },
+          "pitch": {
+            "type": "number",
+            "min": -12,
+            "max": 12,
+            "default": 0,
+            "description": "Half tones higher or lower"
+          },
+          "speed": {
+            "type": "number",
+            "min": 0.5,
+            "max": 2,
+            "default": 1,
+            "description": "How fast somebody talks"
+          },
+          "volume": {
+            "type": "number",
+            "min": 0.1,
+            "max": 3,
+            "default": 1,
+            "description": "How loud"
+          },
+          "sound": {
+            "type": "enum",
+            "values": ["plain", "speaker", "phone", "whisper"],
+            "default": "plain",
+            "description": "How it reaches the ear: speaker is an old loudspeaker in a hall, phone a telephone or radio, whisper close and hollow"
+          },
+          "color": {
+            "type": "color",
+            "default": "#e8d9b0",
+            "description": "Colour of the name"
+          }
+        }
+      }
+    }
+  }
+}

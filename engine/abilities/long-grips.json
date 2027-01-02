@@ -1,0 +1,613 @@
+{
+ "ability": {
+  "id": "long-grips",
+  "title": "Work that takes one long grip",
+  "say": "Hold on to push something heavy, pull a long lever down notch by notch or take a thing off its hook without a sound. More hands make it faster, letting go too early gives you away.",
+  "words": [
+   "push the cart",
+   "push the car",
+   "push the wagon",
+   "push a heavy",
+   "pull the lever",
+   "throw the switch",
+   "steal the key",
+   "take the key from",
+   "schiebt den wagen",
+   "wagen schieben",
+   "wagen anschieb",
+   "hebel zieh",
+   "hebel umleg",
+   "schlüssel stehl",
+   "schlüssel vom gürtel"
+  ],
+  "answers": [],
+  "needs": [],
+  "systems": [
+   {
+    "id": "world/triggers",
+    "config": {}
+   },
+   {
+    "id": "world/touch",
+    "config": {}
+   },
+   {
+    "id": "world/models",
+    "config": {}
+   },
+   {
+    "id": "fx/feel",
+    "config": {}
+   },
+   {
+    "id": "player/motion",
+    "config": {}
+   },
+   {
+    "id": "core/signal",
+    "config": {}
+   }
+  ],
+  "models": {
+   "KeyRing": [
+    "box|0,0.62,0|0.12,0.12,0.32|8a6d33|Metal|0,0,0",
+    "box|0,0.56,0.27|0.12,0.12,0.32|8a6d33|Metal|25.7,0,0",
+    "box|0,0.39,0.48|0.12,0.12,0.32|8a6d33|Metal|51.4,0,0",
+    "box|0,0.14,0.6|0.12,0.12,0.32|8a6d33|Metal|77.1,0,0",
+    "box|0,-0.14,0.6|0.12,0.12,0.32|8a6d33|Metal|102.9,0,0",
+    "box|0,-0.39,0.48|0.12,0.12,0.32|8a6d33|Metal|128.6,0,0",
+    "box|0,-0.56,0.27|0.12,0.12,0.32|8a6d33|Metal|154.3,0,0",
+    "box|0,-0.62,0|0.12,0.12,0.32|8a6d33|Metal|180,0,0",
+    "box|0,-0.56,-0.27|0.12,0.12,0.32|8a6d33|Metal|205.7,0,0",
+    "box|0,-0.39,-0.48|0.12,0.12,0.32|8a6d33|Metal|231.4,0,0",
+    "box|0,-0.14,-0.6|0.12,0.12,0.32|8a6d33|Metal|257.1,0,0",
+    "box|0,0.14,-0.6|0.12,0.12,0.32|8a6d33|Metal|282.9,0,0",
+    "box|0,0.39,-0.48|0.12,0.12,0.32|8a6d33|Metal|308.6,0,0",
+    "box|0,0.56,-0.27|0.12,0.12,0.32|8a6d33|Metal|334.3,0,0",
+    "roundX|0.07,-0.29,0.61|0.07,0.36,0.36|9a9fa3|Metal|-0.2,0,-0.4",
+    "box|0.06,-1.05,0.61|0.08,1.19,0.1|9a9fa3|Metal|-0.2,0,-0.4",
+    "box|0.06,-1.6,0.75|0.08,0.24,0.2|9a9fa3|Metal|-0.2,0,-0.4",
+    "roundX|0.01,-0.42,0.53|0.07,0.36,0.36|8a6d33|Metal|11.4,0,-6.8",
+    "box|-0.06,-1.02,0.41|0.08,0.89,0.1|8a6d33|Metal|11.4,0,-6.8",
+    "box|-0.11,-1.43,0.46|0.08,0.24,0.2|8a6d33|Metal|11.4,0,-6.8",
+    "roundX|-0.17,-0.55,0.52|0.07,0.36,0.36|6f6a5e|Metal|-6.4,0,-5",
+    "box|-0.23,-1.25,0.59|0.08,1.07,0.1|6f6a5e|Metal|-6.4,0,-5",
+    "box|-0.27,-1.72,0.78|0.08,0.24,0.2|6f6a5e|Metal|-6.4,0,-5",
+    "roundX|-0.09,-0.66,0.41|0.07,0.36,0.36|7a4a32|Metal|-6.2,0,8.6",
+    "box|0.03,-1.4,0.49|0.08,1.17,0.1|7a4a32|Metal|-6.2,0,8.6",
+    "box|0.11,-1.91,0.68|0.08,0.24,0.2|7a4a32|Metal|-6.2,0,8.6",
+    "roundX|-0.05,-0.73,0.26|0.07,0.36,0.36|9a9fa3|Metal|5.1,0,9.2",
+    "box|0.03,-1.25,0.21|0.08,0.71,0.1|9a9fa3|Metal|5.1,0,9.2",
+    "box|0.08,-1.56,0.31|0.08,0.24,0.2|9a9fa3|Metal|5.1,0,9.2",
+    "roundX|-0.01,-0.78,0.17|0.07,0.36,0.36|8a6d33|Metal|-11.6,0,-2.2",
+    "box|-0.03,-1.3,0.28|0.08,0.72,0.1|8a6d33|Metal|-11.6,0,-2.2",
+    "box|-0.04,-1.58,0.47|0.08,0.24,0.2|8a6d33|Metal|-11.6,0,-2.2",
+    "roundX|-0.15,-0.8,0.01|0.07,0.36,0.36|6f6a5e|Metal|-8.2,0,-0.5",
+    "box|-0.16,-1.45,0.11|0.08,0.98,0.1|6f6a5e|Metal|-8.2,0,-0.5",
+    "box|-0.16,-1.87,0.3|0.08,0.24,0.2|6f6a5e|Metal|-8.2,0,-0.5",
+    "roundX|-0.05,-0.78,-0.19|0.07,0.36,0.36|7a4a32|Metal|11,0,4.4",
+    "box|-0.01,-1.41,-0.31|0.08,0.95,0.1|7a4a32|Metal|11,0,4.4",
+    "box|0.03,-1.84,-0.26|0.08,0.24,0.2|7a4a32|Metal|11,0,4.4",
+    "roundX|0.12,-0.72,-0.34|0.07,0.36,0.36|9a9fa3|Metal|15.8,0,0.4",
+    "box|0.12,-1.34,-0.51|0.08,0.95,0.1|9a9fa3|Metal|15.8,0,0.4",
+    "box|0.12,-1.78,-0.5|0.08,0.24,0.2|9a9fa3|Metal|15.8,0,0.4",
+    "roundX|-0.15,-0.64,-0.45|0.07,0.36,0.36|8a6d33|Metal|12.6,0,-9.7",
+    "box|-0.27,-1.35,-0.61|0.08,1.14,0.1|8a6d33|Metal|12.6,0,-9.7",
+    "box|-0.36,-1.88,-0.59|0.08,0.24,0.2|8a6d33|Metal|12.6,0,-9.7",
+    "roundX|0.08,-0.53,-0.53|0.07,0.36,0.36|6f6a5e|Metal|6.7,0,2.3",
+    "box|0.1,-1.12,-0.6|0.08,0.84,0.1|6f6a5e|Metal|6.7,0,2.3",
+    "box|0.12,-1.5,-0.51|0.08,0.24,0.2|6f6a5e|Metal|6.7,0,2.3",
+    "roundX|0.11,-0.41,-0.56|0.07,0.36,0.36|7a4a32|Metal|-4.8,0,3.6",
+    "box|0.14,-0.93,-0.52|0.08,0.71,0.1|7a4a32|Metal|-4.8,0,3.6",
+    "box|0.16,-1.22,-0.36|0.08,0.24,0.2|7a4a32|Metal|-4.8,0,3.6",
+    "roundX|0.06,-0.26,-0.56|0.07,0.36,0.36|9a9fa3|Metal|-15.9,0,1.1",
+    "box|0.07,-0.79,-0.41|0.08,0.77,0.1|9a9fa3|Metal|-15.9,0,1.1",
+    "box|0.08,-1.08,-0.2|0.08,0.24,0.2|9a9fa3|Metal|-15.9,0,1.1",
+    "box|0,0.8,0|0.2,0.4,0.3|3a2a1c|Fabric"
+   ],
+   "HandCart": [
+    "box|0,1.5,0|3.4,0.3,4.6|77614a|WoodPlanks",
+    "box|-1.6,2.3,0|0.25,1.5,4.6|5d452d|WoodPlanks",
+    "box|1.6,2.3,0|0.25,1.5,4.6|5d452d|WoodPlanks",
+    "box|0,2.3,-2.25|3.4,1.5,0.25|5d452d|WoodPlanks",
+    "roundX|-1.85,0.8,-1.4|0.35,1.6,1.6|4b4a45|Wood",
+    "roundX|-1.85,0.8,1.4|0.35,1.6,1.6|4b4a45|Wood",
+    "roundX|1.85,0.8,-1.4|0.35,1.6,1.6|4b4a45|Wood",
+    "roundX|1.85,0.8,1.4|0.35,1.6,1.6|4b4a45|Wood",
+    "roundX|-1.85,0.8,-1.4|0.45,0.5,0.5|8a6d33|Metal",
+    "roundX|-1.85,0.8,1.4|0.45,0.5,0.5|8a6d33|Metal",
+    "roundX|1.85,0.8,-1.4|0.45,0.5,0.5|8a6d33|Metal",
+    "roundX|1.85,0.8,1.4|0.45,0.5,0.5|8a6d33|Metal",
+    "roundX|0,3.2,2.5|3.4,0.25,0.25|a63a2e|Wood",
+    "box|-1.4,2.6,2.4|0.2,1.4,0.2|5a5f62|Metal",
+    "box|1.4,2.6,2.4|0.2,1.4,0.2|5a5f62|Metal",
+    "box|-0.5,2.5,-0.8|1.6,1.6,1.8|8a7254|WoodPlanks|0,12,0",
+    "round|0.8,2.4,1|1.2,1.5,1.2|6d7276|Metal"
+   ],
+   "MainLever": [
+    "box|0,3.1,0|0.42,6.2,0.34|6d7276|Metal",
+    "box|0,1.6,0|0.6,1.6,0.5|4a4f52|Metal",
+    "round|0,6.6,0|0.62,2,0.62|a63a2e|Wood",
+    "ball|0,7.75,0|0.76,0.6,0.76|8a6d33|Metal",
+    "round|0,5.6,0|0.76,0.2,0.76|8a6d33|Metal",
+    "roundX|0,0,0|1.2,1.6,1.6|4a4f52|Metal",
+    "roundX|0,0,0|1.4,0.7,0.7|8a6d33|Metal",
+    "box|0,4.2,-0.2|0.24,2,0.1|cdbf9c|SmoothPlastic",
+    "box|0.45,2.4,0|0.3,0.9,0.2|8a6d33|Metal",
+    "box|-0.45,2.4,0|0.3,0.9,0.2|8a6d33|Metal"
+   ],
+   "MusicSlide": [
+    "box|0,0,0|0.34,0.5,0.3|a63a2e|Wood",
+    "box|0,0,-0.18|0.4,0.16,0.12|d9a08f|SmoothPlastic",
+    "box|0,0,0.18|0.12,0.2,0.3|5a5f62|Metal",
+    "roundX|-0.2,0,0|0.08,0.3,0.24|8a6d33|Metal",
+    "roundX|0.2,0,0|0.08,0.3,0.24|8a6d33|Metal",
+    "box|0,-0.3,0|0.26,0.1,0.24|7c2a20|SmoothPlastic"
+   ],
+   "OrganCrank": [
+    "roundZ|0,0,0|0.5,0.5,0.5|8a6d33|Metal",
+    "box|0,-0.6,-0.2|0.22,1.4,0.2|5a5f62|Metal",
+    "roundZ|0,-1.2,-0.7|0.4,0.4,1|a63a2e|Wood",
+    "roundZ|0,-1.2,-1.25|0.5,0.5,0.14|8a6d33|Metal"
+   ]
+  },
+  "areas": [],
+  "tune": {
+   "jobs": {
+    "value": [
+     "Hook;quiet;5;KeyRing;;0;Take the ring",
+     "Cart;push;14;HandCart;CartEnd;55;Push",
+     "Lever;lever;6;MainLever;;130;Pull down",
+     "Slider;call;0;MusicSlide;;120;Turn the music up",
+     "Crank;turn;0;OrganCrank;;0;Turn the crank"
+    ],
+    "says": "One job per text, parts split by ;: spot, kind (push, lever, quiet, call, turn), seconds for one pair of hands, model, second spot of a push, studs one hears it, words on the button. A pushed model has its nose at -z, a lever its pivot at the middle of the ground."
+   },
+   "back": {
+    "value": 2.5,
+    "says": "Studs a pushed thing rolls back at most when nobody holds it"
+   },
+   "stir": {
+    "value": 4,
+    "says": "Seconds the figure stirs after a clink"
+   },
+   "say": {
+    "value": [
+     "It clinked. Hold still",
+     "It rolls back",
+     "Notch %d of 3",
+     "%d pairs of hands"
+    ],
+    "says": "Clink, rolling back, notch, more hands"
+   },
+   "glow": {
+    "value": "ffb648",
+    "says": "Colour of the small light and the bar, six hex digits"
+   }
+  },
+  "modules": [
+   {
+    "name": "GripRules",
+    "side": "shared",
+    "purpose": "Reads a job, counts hands, notches and where things rest",
+    "source": "--!strict\n-- Rules of work that takes a long grip: how far it is, notches, hands, noise.\nlocal M = {}\nexport type Job = { spot: string, kind: string, seconds: number, model: string, to: string, heard: number, label: string }\nlocal kinds = { \"push\", \"lever\", \"quiet\", \"call\", \"turn\" }\n\nfunction M.read(text: string): Job?\n\tlocal part = string.split(text, \";\")\n\tlocal seconds, heard = tonumber(part[3]), tonumber(part[6])\n\tif #part < 7 or not seconds or not heard or not table.find(kinds, part[2]) then\n\t\treturn nil\n\tend\n\treturn {\n\t\tspot = part[1],\n\t\tkind = part[2],\n\t\tseconds = math.max(1, seconds),\n\t\tmodel = part[4],\n\t\tto = part[5],\n\t\theard = heard,\n\t\tlabel = part[7],\n\t}\nend\n-- What has an end. Music and pastimes go on as long as somebody holds them.\nfunction M.ends(kind: string): boolean\n\treturn kind ~= \"call\" and kind ~= \"turn\"\nend\n-- Every pair of hands counts in full.\nfunction M.step(share: number, hands: number, dt: number, seconds: number): number\n\treturn math.min(1, share + dt * hands / seconds)\nend\n-- A lever stays in its last notch.\nfunction M.notch(share: number): number\n\treturn math.floor(share * 3 + 0.001)\nend\n-- Where something rests that nobody holds: a push rolls back a little from the\n-- farthest it came, a lever falls into its notch, everything else starts over.\nfunction M.rest(kind: string, share: number, best: number, back: number, way: number, from: number?): number\n\tif kind == \"push\" then\n\t\t-- However short a try was, half of what it gained stays.\n\t\treturn math.max(0, ((from or 0) + best) / 2, best - back / math.max(1, way))\n\telseif kind == \"lever\" then\n\t\treturn M.notch(share) / 3\n\tend\n\treturn 0\nend\n-- Heavy things start slowly and never move quite evenly.\nfunction M.sway(clock: number, share: number): number\n\treturn math.sin(clock * 5.2) * 0.35 + math.sin(clock * 2.1 + share * 9) * 0.65\nend\nreturn M\n",
+    "checks": [
+     {
+      "kind": "call",
+      "method": "step",
+      "args": [
+       0,
+       2,
+       1,
+       10
+      ],
+      "expected": 0.2
+     },
+     {
+      "kind": "call",
+      "method": "notch",
+      "args": [
+       0.7
+      ],
+      "expected": 2
+     },
+     {
+      "kind": "call",
+      "method": "rest",
+      "args": [
+       "lever",
+       0.7,
+       0.7,
+       2,
+       20
+      ],
+      "expected": 0.6666666666666666
+     },
+     {
+      "kind": "call",
+      "method": "rest",
+      "args": [
+       "push",
+       0.5,
+       0.5,
+       2,
+       20
+      ],
+      "expected": 0.4
+     },
+     {
+      "kind": "call",
+      "method": "rest",
+      "args": [
+       "quiet",
+       0.5,
+       0.5,
+       2,
+       20
+      ],
+      "expected": 0
+     },
+     {
+      "kind": "call",
+      "method": "ends",
+      "args": [
+       "call"
+      ],
+      "expected": false
+     },
+     {
+      "kind": "call",
+      "method": "rest",
+      "args": [
+       "push",
+       0.5,
+       0.5,
+       2,
+       20,
+       0.4375
+      ],
+      "expected": 0.46875
+     }
+    ]
+   },
+   {
+    "name": "LongGrips",
+    "side": "server",
+    "purpose": "Counts hands, moves what is pushed, makes the noise and says when it is done",
+    "source": "--!strict\n-- Work one does by holding on. The server counts hands, moves what is pushed\n-- and says when it is done, the client only shows it.\nlocal Players = game:GetService(\"Players\")\nlocal S = {} :: any\n\nlocal TICK = 0.1\nlocal NEAR = 9\n-- Seconds one grip lasts at most, then the hands need a new one.\nlocal BREATH = 6\n-- Seconds between two noises while something moves.\nlocal SOUND = 0.5\n\ntype Job = {\n\trule: any,\n\tbase: CFrame,\n\tto: CFrame?,\n\tway: number,\n\toff: number,\n\tpart: BasePart,\n\tblock: BasePart?,\n\tprompt: ProximityPrompt,\n\thands: { [Player]: number },\n\tshare: number,\n\tfrom: number,\n\tbest: number,\n\tnotch: number,\n\tdone: boolean,\n\tcalm: number,\n\ttold: number,\n\tmost: number,\n}\nlocal jobs: { Job } = {}\nlocal folder: Folder\nlocal clinks, finished = 0, 0\n\nlocal function clock(): number\n\treturn os.clock()\nend\nlocal function text(i: number, ...: any): string\n\tlocal line = tostring(S.say[i] or \"\")\n\treturn if select(\"#\", ...) == 0 then line else string.format(line, ...)\nend\nlocal function bodyOf(p: Player): BasePart?\n\tlocal character = p.Character\n\tlocal human = character and character:FindFirstChildOfClass(\"Humanoid\")\n\tlocal root = character and character:FindFirstChild(\"HumanoidRootPart\")\n\tif human and human.Health > 0 and root and root:IsA(\"BasePart\") then\n\t\treturn root\n\tend\n\treturn nil\nend\nlocal function hidden(p: Player): boolean\n\treturn S.hiding ~= nil and S.hiding:Hidden(p) == true\nend\nlocal function count(j: Job): number\n\tlocal n = 0\n\tfor _ in j.hands do\n\t\tn += 1\n\tend\n\treturn n\nend\nlocal function place(j: Job): CFrame\n\tlocal to = j.to\n\tif not to then\n\t\treturn j.base\n\tend\n\treturn j.base:Lerp(to, j.share)\nend\n-- What everybody sees of it.\nlocal function show(j: Job)\n\tj.part:SetAttribute(\"Share\", math.floor(j.share * 1000 + 0.5) / 1000)\n\tj.part:SetAttribute(\"Hands\", count(j))\n\tj.part:SetAttribute(\"Done\", j.done)\n\tj.part:SetAttribute(\"Calm\", clock() >= j.calm)\n\tif j.to then\n\t\t-- The grip rides along at the back of the thing.\n\t\tlocal at = place(j)\n\t\tj.part.CFrame = at * CFrame.new(0, 3, j.off)\n\t\tlocal block = j.block\n\t\tif block then\n\t\t\tblock.CFrame = at * CFrame.new(0, block.Size.Y / 2, 0)\n\t\tend\n\tend\nend\nlocal function noise(j: Job, reach: number)\n\tS.root:SetAttribute(\"GripHeard\", reach)\n\tj.part:SetAttribute(\"Heard\", reach)\n\tif S.beast and reach > 0 then\n\t\tS.beast:Noise(j.part.Position, reach)\n\tend\nend\nlocal function letGo(j: Job, p: Player)\n\tif not j.hands[p] then\n\t\treturn\n\tend\n\tj.hands[p] = nil\n\tp:SetAttribute(\"Gripping\", nil)\n\tS.motion:Stop(p)\n\tif j.done or count(j) > 0 then\n\t\tshow(j)\n\t\treturn\n\tend\n\tif j.rule.kind == \"quiet\" then\n\t\t-- Half a theft makes a noise.\n\t\tj.share, j.best = 0, 0\n\t\tj.calm = clock() + S.stir\n\t\tclinks += 1\n\t\tS.root:SetAttribute(\"Clinks\", clinks)\n\t\tS.feel:Cue(p, \"deny\", { at = j.part.Position, text = text(1) })\n\telseif j.rule.kind == \"push\" and j.share > 0.02 then\n\t\tS.feel:Cue(p, \"step\", { at = j.part.Position, text = text(2) })\n\tend\n\tshow(j)\nend\nlocal function finish(j: Job)\n\tj.done, j.share = true, 1\n\tj.prompt.Enabled = false\n\tlocal list = {}\n\tfor p in j.hands do\n\t\ttable.insert(list, p)\n\tend\n\tfor _, p in list do\n\t\tletGo(j, p)\n\t\tp:SetAttribute(\"GripsDone\", ((p:GetAttribute(\"GripsDone\") :: number?) or 0) + 1)\n\tend\n\tfinished += 1\n\tS.root:SetAttribute(\"Finished\", finished)\n\tS.root:SetAttribute(\"FinishedLast\", j.rule.spot)\n\tshow(j)\n\tS.feel:Cue(\"all\", if j.rule.kind == \"quiet\" then \"collect\" else \"open\", { at = j.part.Position })\n\tnoise(j, j.rule.heard)\n\tS.Done:Fire(j.rule.spot)\nend\n-- The way back for a new group: nothing is done yet, or everything before it is.\nlocal function set(j: Job, done: boolean)\n\tlocal list = {}\n\tfor p in j.hands do\n\t\ttable.insert(list, p)\n\tend\n\tfor _, p in list do\n\t\tj.hands[p] = nil\n\t\tp:SetAttribute(\"Gripping\", nil)\n\t\tS.motion:Stop(p)\n\tend\n\tj.done, j.share, j.from, j.best, j.notch, j.calm = done, if done then 1 else 0, 0, 0, 0, 0\n\tj.prompt.Enabled = not done\n\tshow(j)\nend\nlocal function grab(j: Job, p: Player)\n\tif j.done or hidden(p) or not bodyOf(p) then\n\t\treturn\n\tend\n\tif clock() < j.calm then\n\t\tp:SetAttribute(\"GripReason\", \"stirs\")\n\t\tS.feel:Cue(p, \"deny\", { text = text(1) })\n\t\treturn\n\tend\n\tif j.part:GetAttribute(\"Waits\") then\n\t\tp:SetAttribute(\"GripReason\", \"later\")\n\t\tS.feel:Cue(p, \"deny\", { text = tostring(p:GetAttribute(\"Objective\") or \"\") })\n\t\treturn\n\tend\n\tif next(j.hands) and (j.rule.kind == \"quiet\" or j.rule.kind == \"turn\" or j.rule.kind == \"call\") then\n\t\tp:SetAttribute(\"GripReason\", \"taken\")\n\t\tS.feel:Cue(p, \"deny\", { text = \"\" })\n\t\treturn\n\tend\n\tif not next(j.hands) then\n\t\tj.from = j.share\n\tend\n\tj.hands[p] = clock()\n\tp:SetAttribute(\"Gripping\", j.rule.kind)\n\tS.motion:Play(p, if j.rule.kind == \"push\" then \"push\" elseif j.rule.kind == \"lever\" then \"haul\" else \"reach\", true)\n\tlocal n = count(j)\n\tif n > j.most then\n\t\tj.most = n\n\t\tS.root:SetAttribute(\"HandsMost\", n)\n\t\tif n > 1 then\n\t\t\tS.feel:Cue(\"all\", \"step\", { at = j.part.Position, text = text(4, n) })\n\t\tend\n\tend\n\tshow(j)\nend\nlocal function run(j: Job, dt: number)\n\tfor p, since in j.hands do\n\t\tlocal root = bodyOf(p)\n\t\tlocal far = root and (root.Position - j.part.Position).Magnitude or math.huge\n\t\t-- A push takes whoever holds on along, everybody else has to stay.\n\t\tif j.to and root and far < NEAR * 3 and far > 4 then\n\t\t\tlocal at = j.part.CFrame * CFrame.new(0, 0, 1.6)\n\t\t\tlocal flat = Vector3.new(at.X, root.Position.Y, at.Z)\n\t\t\tif (flat - root.Position).Magnitude > 2.4 and p.Character then\n\t\t\t\tp.Character:PivotTo(root.CFrame:Lerp(CFrame.new(flat) * root.CFrame.Rotation, 0.25))\n\t\t\tend\n\t\telseif far > NEAR + 3 then\n\t\t\tletGo(j, p)\n\t\tend\n\t\tif j.hands[p] and (p.Parent ~= Players or hidden(p) or clock() - since > BREATH + 2 and j.rule.kind ~= \"quiet\") then\n\t\t\tletGo(j, p)\n\t\tend\n\tend\n\tif j.done then\n\t\treturn\n\tend\n\tlocal n = count(j)\n\tlocal rule = j.rule\n\tif n > 0 and S.rules.ends(rule.kind) then\n\t\tj.share = S.rules.step(j.share, n, dt, rule.seconds)\n\t\tj.best = j.share\n\telseif n == 0 and rule.kind ~= \"quiet\" then\n\t\tlocal rest = S.rules.rest(rule.kind, j.share, j.best, S.back, j.way, j.from)\n\t\tif j.share > rest then\n\t\t\tj.share = math.max(rest, j.share - dt * 0.25)\n\t\tend\n\tend\n\tif rule.kind == \"lever\" then\n\t\tlocal notch = S.rules.notch(j.share)\n\t\tif notch > j.notch and notch < 3 then\n\t\t\tS.feel:Cue(\"all\", \"step\", { at = j.part.Position, text = text(3, notch) })\n\t\t\tnoise(j, rule.heard * notch / 3)\n\t\tend\n\t\tj.notch = notch\n\tend\n\tj.told -= dt\n\tif n > 0 and j.told <= 0 and rule.kind ~= \"lever\" and rule.kind ~= \"quiet\" then\n\t\tj.told = SOUND\n\t\tnoise(j, rule.heard)\n\tend\n\tif j.share >= 1 and S.rules.ends(rule.kind) then\n\t\tfinish(j)\n\t\treturn\n\tend\n\tshow(j)\nend\n\n-- Building it ----------------------------------------------------------------\nlocal function spot(name: string, i: number): (CFrame, boolean)\n\tlocal at = S.house and S.house:Spot(name)\n\tif at then\n\t\treturn at * CFrame.new(0, -3, 0), true\n\tend\n\tlocal map = workspace:FindFirstChild(\"Map\")\n\tlocal part = map and map:FindFirstChild(\"Spot_\" .. name, true)\n\tif part and part:IsA(\"BasePart\") then\n\t\treturn part.CFrame * CFrame.new(0, -3, 0), true\n\tend\n\t-- A map that was not drawn for it: side by side where people arrive.\n\tlocal spawn = workspace:FindFirstChild(\"SpawnLocation\")\n\tlocal origin = if spawn and spawn:IsA(\"BasePart\") then CFrame.new(spawn.Position + Vector3.new(0, spawn.Size.Y / 2, 0)) else CFrame.new()\n\treturn origin * CFrame.new((i - 1) * 9 - 14, 0, -16), false\nend\nlocal function extents(name: string): Vector3\n\tlocal model = S.models:Make(name, {}) :: Model\n\tlocal low: Vector3, high: Vector3 = Vector3.one * math.huge, Vector3.one * -math.huge\n\tlocal at = model:GetPivot().Position\n\tfor _, part in model:GetDescendants() do\n\t\tif part:IsA(\"BasePart\") then\n\t\t\tlocal half = part.Size / 2\n\t\t\tlow, high = low:Min(part.Position - at - half), high:Max(part.Position - at + half)\n\t\tend\n\tend\n\tmodel:Destroy()\n\treturn (high :: Vector3) - (low :: Vector3)\nend\nlocal function mark(name: string, at: CFrame, size: Vector3): BasePart\n\tlocal part = Instance.new(\"Part\")\n\tpart.Name = name\n\tpart.Size = size\n\tpart.Transparency = 1\n\tpart.Anchored = true\n\tpart.CanCollide, part.CanTouch, part.CanQuery = false, false, false\n\tpart.CFrame = at\n\tpart.Parent = folder\n\treturn part\nend\nlocal function build(i: number, rule: any)\n\tlocal base, own = spot(rule.spot, i)\n\tlocal to: CFrame? = nil\n\tlocal way, off = 1, 0\n\tlocal block: BasePart? = nil\n\tif rule.kind == \"push\" then\n\t\tlocal size = extents(rule.model)\n\t\tlocal goal, there = spot(rule.to, i)\n\t\tif not own or not there then\n\t\t\tgoal = base * CFrame.new(0, 0, -18)\n\t\tend\n\t\tlocal from = Vector3.new(base.X, goal.Y, base.Z)\n\t\tlocal face = CFrame.lookAt(from, goal.Position)\n\t\toff = size.Z / 2 + 0.4\n\t\t-- The spot is where the hands are, the thing stands in front of it.\n\t\tbase = face * CFrame.new(0, 0, -off)\n\t\tto = face.Rotation + goal.Position\n\t\tway = math.max(1, (goal.Position - base.Position).Magnitude)\n\t\tblock = mark(\"GripBlock\" .. i, base, Vector3.new(math.max(1, size.X - 0.6), math.max(1, size.Y - 0.4), math.max(1, size.Z - 0.6)))\n\t\t;(block :: BasePart).CanCollide = true\n\tend\n\tlocal part = mark(\"Grip\" .. i, if to then base * CFrame.new(0, 3, off) else base, Vector3.new(1.4, 1.4, 1.4))\n\tpart:SetAttribute(\"Kind\", rule.kind)\n\tpart:SetAttribute(\"Model\", rule.model)\n\tpart:SetAttribute(\"Spot\", rule.spot)\n\tpart:SetAttribute(\"Off\", off)\n\tlocal long = if rule.kind == \"quiet\" then rule.seconds + 0.6 else BREATH\n\tlocal prompt = S.zones:Prompt(part, rule.label, function() end, NEAR, long) :: ProximityPrompt\n\tprompt.RequiresLineOfSight = false\n\t-- Every player sees it move by themselves, here it only says what the button means.\n\tlocal thing = S.models:Make(rule.model, {}) :: Model\n\tthing.Name = \"HeldGrip\" .. i\n\tthing:PivotTo(base)\n\tthing.Parent = folder\n\tS.touch:Hold(prompt, thing, part.Position)\n\tlocal j: Job = {\n\t\trule = rule,\n\t\tbase = base,\n\t\tto = to,\n\t\tway = way,\n\t\toff = off,\n\t\tpart = part,\n\t\tblock = block,\n\t\tprompt = prompt,\n\t\thands = {},\n\t\tshare = 0,\n\t\tfrom = 0,\n\t\tbest = 0,\n\t\tnotch = 0,\n\t\tdone = false,\n\t\tcalm = 0,\n\t\ttold = 0,\n\t\tmost = 0,\n\t}\n\tprompt.PromptButtonHoldBegan:Connect(function(p)\n\t\tif prompt.Enabled and S.zones:Near(p, part, NEAR + 2) then\n\t\t\tgrab(j, p)\n\t\tend\n\tend)\n\tprompt.PromptButtonHoldEnded:Connect(function(p)\n\t\tletGo(j, p)\n\tend)\n\tprompt.Triggered:Connect(function(p)\n\t\tletGo(j, p)\n\tend)\n\tPlayers.PlayerRemoving:Connect(function(p)\n\t\tletGo(j, p)\n\tend)\n\ttable.insert(jobs, j)\n\tshow(j)\nend\n-- With a story each job waits for its place in it.\nlocal function follow(chapter: number, step: number)\n\tlocal asked: { [string]: number } = {}\n\tfor c, one in S.story.cfg.chapters do\n\t\tfor k, s in one.steps do\n\t\t\tif s.kind == \"wait\" and s.system == \"custom/LongGrips\" then\n\t\t\t\tasked[s.only] = c * 100 + k\n\t\t\tend\n\t\tend\n\tend\n\tlocal now = chapter * 100 + step\n\tfor _, j in jobs do\n\t\tlocal at = asked[j.rule.spot]\n\t\tif at then\n\t\t\tif step == 1 or (at < now) ~= j.done then\n\t\t\t\tif not (at >= now and j.done and step > 1) then\n\t\t\t\t\tset(j, at < now)\n\t\t\t\tend\n\t\t\tend\n\t\t\tj.part:SetAttribute(\"Waits\", if at > now then true else nil)\n\t\t\t-- What nobody sees yet has no button either.\n\t\t\tif j.rule.kind == \"quiet\" then\n\t\t\t\tj.prompt.Enabled = at <= now and not j.done\n\t\t\tend\n\t\tend\n\tend\nend\n\nfunction S:Init(cfg: any, ctx: any)\n\tS.rules = ctx.shared[\"custom/GripRules\"]\n\tS.feel = ctx.systems[\"fx/feel\"]\n\tS.zones = ctx.systems[\"world/triggers\"]\n\tS.touch = ctx.systems[\"world/touch\"]\n\tS.models = ctx.systems[\"world/models\"]\n\tS.motion = ctx.systems[\"player/motion\"]\n\tS.house = ctx.systems[\"world/building\"]\n\tS.hiding = ctx.systems[\"world/hiding\"]\n\tS.beast = ctx.systems[\"npc/stalker\"]\n\tS.story = ctx.systems[\"story/chapters\"]\n\tS.Done = ctx.shared[\"core/signal\"].new()\n\tS.root = game:GetService(\"ReplicatedStorage\"):WaitForChild(\"Trendforge\")\n\tS.lines, S.back, S.stir, S.say = cfg.jobs, cfg.back, cfg.stir, cfg.say\n\tfolder = Instance.new(\"Folder\")\n\tfolder.Name = \"LongGrips\"\n\tfolder.Parent = workspace\nend\nfunction S:Start()\n\tfor i, line in S.lines do\n\t\tlocal rule = S.rules.read(line)\n\t\tassert(rule, \"A job is spot;kind;seconds;model;second spot;studs heard;label, not \" .. line)\n\t\tbuild(i, rule)\n\tend\n\tS.root:SetAttribute(\"Clinks\", 0)\n\tS.root:SetAttribute(\"Finished\", 0)\n\tS.root:SetAttribute(\"HandsMost\", 0)\n\tif S.story then\n\t\tS.story.Began:Connect(follow)\n\tend\n\tlocal last = clock()\n\twhile true do\n\t\ttask.wait(TICK)\n\t\tlocal now = clock()\n\t\tlocal dt = math.min(0.25, now - last)\n\t\tlast = now\n\t\tfor _, j in jobs do\n\t\t\trun(j, dt)\n\t\tend\n\tend\nend\nreturn S\n"
+   },
+   {
+    "name": "GripView",
+    "side": "client",
+    "purpose": "Shows the thing on its way, notches, slider, crank and the bar",
+    "source": "--!strict\n-- Shows what hands work on: the thing on its way, the lever and its notches, the\n-- ring that comes off its hook, a slider, a crank, and how far it is.\nlocal Players = game:GetService(\"Players\")\nlocal player: Player\nlocal S = {} :: any\n\nlocal SEEN = 200\nlocal TUNE = { 0, 7, 4, 7, 2, 7, 4, 7, 5, 9, 7, 9, 4, 2, 0, -5 }\n\ntype Job = {\n\tpart: BasePart,\n\tkind: string,\n\tmodel: Model,\n\thome: CFrame,\n\tshare: number,\n\tturn: number,\n\tnote: number,\n\ttold: number,\n\tkick: number,\n\tnotch: number,\n\tgone: number,\n\tdone: boolean,\n\tpilot: PointLight?,\n}\nlocal jobs: { Job } = {}\nlocal gauge: any\n\nlocal function clock(): number\n\treturn os.clock()\nend\nlocal function build(part: BasePart)\n\tlocal kind = tostring(part:GetAttribute(\"Kind\"))\n\tlocal model = S.folder:WaitForChild(\"Held\" .. part.Name) :: Model\n\t-- One small light says where hands are needed.\n\tlocal pilot: PointLight? = nil\n\tif kind ~= \"quiet\" then\n\t\tpilot = Instance.new(\"PointLight\");\n\t\t(pilot :: PointLight).Name = \"Pilot\";\n\t\t(pilot :: PointLight).Color = S.glow;\n\t\t(pilot :: PointLight).Range, (pilot :: PointLight).Brightness = 14, 1.5;\n\t\t(pilot :: PointLight).Parent = part\n\tend\n\ttable.insert(jobs, {\n\t\tpart = part,\n\t\tkind = kind,\n\t\tmodel = model,\n\t\thome = model:GetPivot(),\n\t\tshare = 0,\n\t\tturn = 0,\n\t\tnote = 0,\n\t\ttold = 0,\n\t\tkick = 0,\n\t\tnotch = 0,\n\t\tgone = 0,\n\t\tdone = false,\n\t\tpilot = pilot,\n\t})\nend\nlocal function board()\n\tlocal gui = Instance.new(\"BillboardGui\")\n\tgui.Name = \"GripBar\"\n\tgui.Size = UDim2.fromOffset(190, 14)\n\tgui.StudsOffset = Vector3.new(0, 2.2, 0)\n\tgui.AlwaysOnTop = true\n\tgui.LightInfluence = 0\n\tgui.ResetOnSpawn = false\n\tgui.Enabled = false\n\tlocal back = Instance.new(\"Frame\")\n\tback.Size = UDim2.new(1, 0, 0, 10)\n\tback.BackgroundColor3 = Color3.fromHex(\"15161a\")\n\tback.BackgroundTransparency = 0.25\n\tback.BorderSizePixel = 0\n\tback.Parent = gui\n\tlocal fill = Instance.new(\"Frame\")\n\tfill.Name = \"Fill\"\n\tfill.Size = UDim2.fromScale(0, 1)\n\tfill.BackgroundColor3 = S.glow\n\tfill.BorderSizePixel = 0\n\tfill.Parent = back\n\tfor i = 1, 2 do\n\t\tlocal line = Instance.new(\"Frame\")\n\t\tline.Name = \"Notch\" .. i\n\t\tline.Size = UDim2.new(0, 2, 1, 0)\n\t\tline.Position = UDim2.fromScale(i / 3, 0)\n\t\tline.BackgroundColor3 = Color3.fromHex(\"15161a\")\n\t\tline.BorderSizePixel = 0\n\t\tline.ZIndex = 3\n\t\tline.Parent = back\n\tend\n\tgui.Parent = player:WaitForChild(\"PlayerGui\")\n\tgauge = { gui = gui, back = back, fill = fill }\nend\nlocal function tone(j: Job, dt: number)\n\tj.told -= dt\n\tif j.told > 0 then\n\t\treturn\n\tend\n\tlocal at = j.part.Position\n\tif j.kind == \"push\" then\n\t\tj.told = 0.34\n\t\tS.feel:Press(at, { kind = \"soft\", volume = 0.55, pitch = 0.42, body = \"thud\" })\n\telseif j.kind == \"lever\" then\n\t\tj.told = 0.5\n\t\tS.feel:Press(at, { kind = \"click\", volume = 0.4, pitch = 0.5 })\n\telseif j.kind == \"quiet\" then\n\t\tj.told = 0.7 - j.share * 0.35\n\t\tS.feel:Press(at, { kind = \"click\", volume = 0.12 + j.share * 0.1, pitch = 1.9 + j.share * 0.4 })\n\telse\n\t\tj.told = 0.24\n\t\tj.note = j.note % #TUNE + 1\n\t\tlocal loud = if j.kind == \"call\" then 0.6 else 0.35\n\t\tS.feel:Tone(TUNE[j.note] - 5 + (j.note % 3 - 1) * 0.1, loud, at)\n\t\tif j.note % 4 == 1 then\n\t\t\tS.feel:Tone(TUNE[j.note] - 17, loud * 0.8, at)\n\t\tend\n\tend\nend\nlocal function fade(model: Model, on: boolean)\n\tfor _, part in model:GetDescendants() do\n\t\tif part:IsA(\"BasePart\") then\n\t\t\tpart.LocalTransparencyModifier = if on then 0 else 1\n\t\tend\n\tend\nend\nlocal function move(j: Job, dt: number, eye: Vector3): boolean\n\tlocal part = j.part\n\tlocal want = (part:GetAttribute(\"Share\") :: number?) or 0\n\tlocal hands = (part:GetAttribute(\"Hands\") :: number?) or 0\n\tlocal done = part:GetAttribute(\"Done\") == true\n\tlocal waits = part:GetAttribute(\"Waits\") == true\n\tif j.pilot then\n\t\tj.pilot.Enabled = not done and not waits\n\tend\n\tif (part.Position - eye).Magnitude > SEEN then\n\t\treturn false\n\tend\n\tj.share += (want - j.share) * math.min(1, dt * 8)\n\tj.kick = math.max(0, j.kick - dt * 4)\n\tif hands > 0 then\n\t\ttone(j, dt)\n\tend\n\tlocal sway = S.rules.sway(clock(), j.share)\n\tif j.kind == \"push\" then\n\t\t-- The part rides at its back, a held thing shudders.\n\t\tlocal off = (part:GetAttribute(\"Off\") :: number?) or 0\n\t\tlocal goal = part.CFrame * CFrame.new(0, -3, -off)\n\t\tlocal at = j.model:GetPivot():Lerp(goal, math.min(1, dt * 8))\n\t\tj.model:PivotTo(at * CFrame.Angles(0, 0, if hands > 0 then sway * 0.004 else 0))\n\telseif j.kind == \"lever\" then\n\t\tlocal notch = S.rules.notch(want)\n\t\tif notch > j.notch then\n\t\t\tj.kick = 1\n\t\t\tS.feel:Press(part.Position, { kind = \"click\", volume = 1, pitch = 0.32, body = \"thud\" })\n\t\tend\n\t\tj.notch = notch\n\t\t-- It hangs back at first and comes towards whoever pulls.\n\t\tlocal angle = math.rad(28 - j.share * 96) - j.kick * 0.05 + (if hands > 0 then sway * 0.006 else 0)\n\t\tj.model:PivotTo(j.home * CFrame.Angles(angle, 0, 0))\n\telseif j.kind == \"quiet\" then\n\t\tif done and not j.done then\n\t\t\tj.gone = clock()\n\t\tend\n\t\t-- It lifts off its hook, bit by bit, then it is gone in somebody's hand.\n\t\tlocal lift = j.share * 0.7\n\t\tlocal swing = if hands > 0 then sway * 0.05 elseif part:GetAttribute(\"Calm\") == false then math.sin(clock() * 22) * 0.24 else math.sin(clock() * 1.6) * 0.05\n\t\tj.model:PivotTo(j.home * CFrame.new(0, lift, 0) * CFrame.Angles(swing, 0, swing * 0.6))\n\t\tfade(j.model, not waits and (not done or clock() - j.gone < 0.35))\n\telseif j.kind == \"call\" then\n\t\tj.turn += ((if hands > 0 then 1 else 0) - j.turn) * math.min(1, dt * 5)\n\t\tj.model:PivotTo(j.home * CFrame.new(-0.8 + j.turn * 1.6, 0, 0))\n\telse\n\t\tif hands > 0 then\n\t\t\tj.turn += dt * 4.4\n\t\tend\n\t\tj.model:PivotTo(j.home * CFrame.Angles(0, 0, j.turn))\n\tend\n\tj.done = done\n\treturn hands > 0 and S.rules.ends(j.kind)\nend\nlocal function frame(dt: number)\n\tlocal camera = workspace.CurrentCamera\n\tif not camera then\n\t\treturn\n\tend\n\tlocal eye = camera.CFrame.Position\n\tlocal mine: Job? = nil\n\tfor _, j in jobs do\n\t\tlocal busy = move(j, math.min(dt, 0.1), eye)\n\t\tif busy and (j.part.Position - eye).Magnitude < 14 then\n\t\t\tmine = j\n\t\tend\n\tend\n\tgauge.gui.Enabled = mine ~= nil\n\tif mine then\n\t\tgauge.gui.Adornee = mine.part\n\t\tgauge.fill.Size = UDim2.fromScale(mine.share, 1)\n\t\tfor i = 1, 2 do\n\t\t\tlocal line = gauge.back:FindFirstChild(\"Notch\" .. i)\n\t\t\tif line and line:IsA(\"Frame\") then\n\t\t\t\tline.Visible = mine.kind == \"lever\"\n\t\t\tend\n\t\tend\n\tend\nend\n\nfunction S:Init(cfg: any, ctx: any)\n\tplayer = Players.LocalPlayer\n\tS.rules = ctx.shared[\"custom/GripRules\"]\n\tS.feel = ctx.systems[\"fx/feel\"]\n\tS.models = ctx.systems[\"world/models\"]\n\tS.glow = Color3.fromHex(cfg.glow or \"ffb648\")\nend\nfunction S:Start()\n\tS.folder = workspace:WaitForChild(\"LongGrips\")\n\tboard()\n\tS.folder:WaitForChild(\"Grip1\")\n\ttask.wait(0.2)\n\tfor _, part in S.folder:GetChildren() do\n\t\tif part:IsA(\"BasePart\") and part.Name:match(\"^Grip%d\") then\n\t\t\tbuild(part)\n\t\tend\n\tend\n\tgame:GetService(\"RunService\").RenderStepped:Connect(frame)\nend\nreturn S\n"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Two push twice as fast",
+    "covers": "LongGrips",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip2",
+      "seconds": 5
+     },
+     {
+      "do": "expect",
+      "at": "Workspace/LongGrips/Grip2",
+      "attribute": "Share",
+      "op": "min",
+      "value": 0.2
+     },
+     {
+      "do": "expect",
+      "at": "Workspace/LongGrips/Grip2",
+      "attribute": "Share",
+      "op": "max",
+      "value": 0.75
+     },
+     {
+      "do": "expect",
+      "attribute": "GripHeard",
+      "op": "min",
+      "value": 40
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip2",
+      "seconds": 5.5
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "Workspace/LongGrips/Grip2",
+      "seconds": 5.5
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "at": "Workspace/LongGrips/Grip2",
+      "attribute": "Share",
+      "op": "is",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "A lever goes down notch by notch",
+    "covers": "LongGrips",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 0
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip3",
+      "seconds": 4
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 0
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "at": "Workspace/LongGrips/Grip3",
+      "attribute": "Share",
+      "op": "min",
+      "value": 0.3
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip3",
+      "seconds": 5.5
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "attribute": "GripHeard",
+      "op": "is",
+      "value": 130
+     }
+    ]
+   },
+   {
+    "name": "Letting go early makes it clink",
+    "covers": "LongGrips",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "attribute": "Clinks",
+      "op": "is",
+      "value": 0
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip1",
+      "seconds": 2
+     },
+     {
+      "do": "expect",
+      "attribute": "Clinks",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 0
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip1",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "GripReason",
+      "op": "is",
+      "value": "stirs"
+     },
+     {
+      "do": "wait",
+      "seconds": 4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip1",
+      "seconds": 5.4
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "attribute": "Clinks",
+      "op": "is",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "Alone and with breaks it gets done",
+    "covers": "LongGrips",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 1
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 0
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip2",
+      "seconds": 5.5
+     },
+     {
+      "do": "wait",
+      "seconds": 4
+     },
+     {
+      "do": "expect",
+      "at": "Workspace/LongGrips/Grip2",
+      "attribute": "Share",
+      "op": "min",
+      "value": 0.2
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip2",
+      "seconds": 5.5
+     },
+     {
+      "do": "wait",
+      "seconds": 4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip2",
+      "seconds": 5.5
+     },
+     {
+      "do": "wait",
+      "seconds": 4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/LongGrips/Grip2",
+      "seconds": 5.5
+     },
+     {
+      "do": "expect",
+      "attribute": "Finished",
+      "op": "is",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ "proof": {
+  "build": "ein-horrorspiel-in-einem-alten-freizeitpar-495d164d-d995-42ce-b756-1396d3fc809b",
+  "asked": "Things one works on by holding on, at named spots. Each has a kind. push: a heavy thing stands at its spot, whoever holds its grip leans in and it rolls towards its second spot, every further pair of hands makes it as much faster, without hands it rolls back an arm's length and stops, it is heard while it moves. lever: a long lever goes down through three notches, each one clacks and stays, after the last one it is heard very far. quiet: something is taken off a hook next to a figure that does not notice, one grip from beginning to end. Letting go early makes it clink: the figure stirs for some seconds, nobody can take hold until it is calm, then it starts from the beginning. call: as long as somebody holds it, it makes noise at its place for the hunter and nothing else, it never ends. turn: a small crank that goes round and plays a tune as long as somebody holds it, a pastime. Whoever holds on bends the body and stretches the arms, everybody sees how far it is. The grip is let go when the player runs away, hides or falls. When something is done it fires Done with its spot, stays done and answers with its own sound. If the game has a hunter it hears the noise, without one everything still works.",
+  "attempts": 3,
+  "date": "2026-12-29T23:44:13.920Z",
+  "games": [
+   {
+    "prompt": "Letzte Runde",
+    "gates": [
+     "selene",
+     "luau-lsp",
+     "rojo",
+     "place",
+     "entry",
+     "custom",
+     "rules",
+     "boot",
+     "client",
+     "start",
+     "touch",
+     "site",
+     "scape",
+     "lobby",
+     "wiser",
+     "story",
+     "scenario"
+    ],
+    "scenarios": 7
+   },
+   {
+    "prompt": "Throw an egg as far as possible and bring home the monsters it finds in a neon city.",
+    "gates": [
+     "selene",
+     "luau-lsp",
+     "rojo",
+     "place",
+     "entry",
+     "custom",
+     "rules",
+     "boot",
+     "client",
+     "start",
+     "touch",
+     "site",
+     "extras",
+     "scenario"
+    ],
+    "scenarios": 4
+   }
+  ],
+  "status": "Passed every local check in two games. Not seen in Roblox Studio."
+ }
+}

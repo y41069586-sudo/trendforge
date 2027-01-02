@@ -1,0 +1,23 @@
+{
+  "id": "vehicle/controls",
+  "title": "Keys, switches and knobs",
+  "summary": "Controls people can touch on a panel of the world: a cockpit, a bridge, a driver's cab, a control room, a machine. Client only. :Make(parent, at, row, pressed) builds one from a few parts at a CFrame whose front looks at the person and returns {Set(state), row}. row = {kind, name, wide, tall, color, tip}. Kinds: key (square, two lines, the lower one glows), guard (a key under a clear red cover, the first press opens it), toggle (a metal switch that snaps up and down), knob (its right half turns it up, its left half down, the mouse wheel does both), master (a fat lever with a coloured grip). state = {on, says, tone, turned, off}. Under the mouse a control lights up and says what it is, a press moves it and clicks. :Test(seconds) lights every lamp. The names, places and what a press does belong to whoever uses it.",
+  "genres": ["any"],
+  "dependsOn": ["ui/style"],
+  "config": {
+    "reach": {
+      "type": "number",
+      "min": 4,
+      "max": 32,
+      "default": 12,
+      "description": "Studs from which a hand gets to a control"
+    },
+    "volume": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "description": "How loud a press clicks"
+    }
+  }
+}

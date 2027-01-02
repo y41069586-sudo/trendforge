@@ -1,0 +1,895 @@
+{
+ "theme": "A dead fairground at night that wakes up lamp by lamp and calls its watchman",
+ "genres": [
+  "horror",
+  "stealth"
+ ],
+ "loop": "Grab a heavy crank and turn it faster and faster, row after row of bulbs comes on, hear the keys change direction, let go, slip into the nearest booth, hold still until the keys fade, and turn on.",
+ "progression": [
+  "Wake the carousel and the little wheel while he comes to every row",
+  "Call him to Mara's record and take the key from his belt",
+  "Push the first car to the lift, throw the main switch and get in",
+  "A new night: he has learned where people hide, and the lost things tell who Mara was"
+ ],
+ "sessionMinutes": 15,
+ "feedback": {
+  "body": "The whole body leans into the crank, it goes hard at first and then swings, in the hiding place the figure crouches still.",
+  "sound": "The crank creaks once per quarter turn, an out of tune organ gets up to pitch with the speed, his keys ring with every step he takes.",
+  "camera": "First person, the view sways with every turn and holds its breath in the hiding place behind a narrow gap.",
+  "numbers": "A row of bulbs comes on with every one and a half turns, below the crank stands how many rows burn and from how far he hears it."
+ },
+ "decisions": [
+  {
+   "what": "The crank is held, not clicked",
+   "choice": "Holding the button gives the crank swing. Speed is light and noise at once: twice as fast is four times as far to hear.",
+   "because": "So one decides every second how greedy to be. That decision is the game.",
+   "serves": [
+    "core",
+    "skill"
+   ]
+  },
+  {
+   "what": "Noise brings him exactly here",
+   "choice": "Every machine tells the watchman where it stands as far as it is heard. He walks there, looks around and stops in front of the places to hide.",
+   "because": "One has to make noise to get out, and noise brings him to where one stands.",
+   "serves": [
+    "special",
+    "core"
+   ]
+  },
+  {
+   "what": "Light stays",
+   "choice": "Every row that burns stays lit after letting go, and warms the square around it. Being caught puts out two rows, never all.",
+   "because": "Work is visible from everywhere and never lost completely.",
+   "serves": [
+    "fresh1",
+    "core"
+   ]
+  },
+  {
+   "what": "A clock for whoever is alone",
+   "choice": "Two alarm clocks lie on the counters. Set down anywhere they ring after twelve seconds and call him there.",
+   "because": "The surprise of the concept, and nobody needs friends for it.",
+   "serves": [
+    "special",
+    "skill"
+   ]
+  },
+  {
+   "what": "His keys",
+   "choice": "He walks a fixed round past seven places and his keys ring with every step, from where he is. They get faster when he comes.",
+   "because": "Whoever listens knows from which alley he comes, that is what one learns.",
+   "serves": [
+    "skill",
+    "hero"
+   ]
+  },
+  {
+   "what": "A yard under the sky one can hide in",
+   "choice": "One fenced square of 128 by 112 studs with paths between booths, four places to hide, never more than 14 steps from a crank.",
+   "because": "Hiding has to be in reach before he hunts for the first time.",
+   "serves": [
+    "core",
+    "place"
+   ]
+  },
+  {
+   "what": "First person",
+   "choice": "View from the eyes, the crank in the hands, his lantern between the booths.",
+   "because": "The concept wants to hold its breath, and that works only from the inside.",
+   "serves": [
+    "camera"
+   ]
+  },
+  {
+   "what": "Only two kinds of light",
+   "choice": "Cold moon over everything, warm bulbs only where somebody turned. His lantern is the only thing that moves.",
+   "because": "Every warm lamp then means: I did that.",
+   "serves": [
+    "light",
+    "place"
+   ]
+  },
+  {
+   "what": "A night with an end",
+   "choice": "Eight cards in three chapters: the yard, the dodgem hall, the coaster. Every one follows from the one before, about fifteen minutes.",
+   "because": "The concept ends in the first car. The story is saved by chapter, so a night goes on tomorrow.",
+   "serves": [
+    "wish4",
+    "start",
+    "tomorrow",
+    "wish1"
+   ]
+  },
+  {
+   "what": "Every ride stays alight",
+   "choice": "Carousel, wheel, hall and platform keep their warm bulbs in #ffb648 on red paint #a63a2e under a moon of #2b3a55. From the coaster one looks back on what one woke.",
+   "because": "The lit way is safer to walk and one is seen better on it.",
+   "serves": [
+    "fresh2",
+    "colours",
+    "light"
+   ]
+  },
+  {
+   "what": "He goes where it is loud",
+   "choice": "His round grows with the park: seven places in the yard, three in the hall, three at the coaster. Crank, clock, music, car and switch pull him off it.",
+   "because": "The customer asked for somebody who walks his round and comes to noise.",
+   "serves": [
+    "wish2",
+    "hero",
+    "special",
+    "fresh3"
+   ]
+  },
+  {
+   "what": "The music is the friend",
+   "choice": "A slider at the outside wall of the hall plays music as long as somebody holds it. He goes there, the others turn the cranks.",
+   "because": "Friends help by being loud somewhere else, that is what the concept promises.",
+   "serves": [
+    "wish5",
+    "social",
+    "special"
+   ]
+  },
+  {
+   "what": "Meeting at the gate",
+   "choice": "A forecourt with three lit ticket lanes. Whoever is alone goes in after three seconds, friends call each other from the telephone and turn the barrel organ until all are there.",
+   "because": "The customer wants it alone or with four. Turning a crank while waiting already teaches the hands of the game.",
+   "serves": [
+    "wish1",
+    "social",
+    "core"
+   ]
+  },
+  {
+   "what": "One stands next to him",
+   "choice": "He listens to her record and does not move. One takes the ring from his belt with one long grip, letting go early makes it clink.",
+   "because": "After a night of running away the most frightening thing is to go up to him.",
+   "serves": [
+    "wish3",
+    "hero",
+    "surprise"
+   ]
+  },
+  {
+   "what": "Work for the whole body",
+   "choice": "The car is pushed along the rails by hand, the main switch goes down in three notches. Two people are twice as quick.",
+   "because": "The way out has to be earned and everybody has a hand in it.",
+   "serves": [
+    "fresh4",
+    "social",
+    "wish4"
+   ]
+  },
+  {
+   "what": "What he waits for",
+   "choice": "Four things to read and her voice on a record tell who Mara was. Whoever found all of them hears her whole call at the end.",
+   "because": "It answers why he listens and is a reason to come back.",
+   "serves": [
+    "week",
+    "hero"
+   ]
+  }
+ ],
+ "ground": {
+  "from": "own",
+  "draw": "Forecourt: role start, own place in front of the park, where groups meet. The old main gate with two crooked ticket towers and the name in lit bulbs above it, behind it the dark wheel against the moon. Three ticket lanes with two lamps each lead up to the gate, spots Lane1, Lane2, Lane3, brighter than everything else. Telephone booth, spot Phone, a barrel organ one can turn while waiting, spot Organ, a board with lost things, bus sign and benches. The approved yard Square stays. Its fence opens at the right edge (+x) at z 20: pieces there make room for a crooked gate with a fallen chain, spot HallGate in front of it. Behind the gate a boardwalk runs to the front of the dodgem hall with one pale lamp over its door. Beside the gate, at the fence, a post with a loudspeaker horn and a slider, spot MusicSlider. Dodgems: role building, own place, to the right of the yard. Rooms: Mirrors, a passage with tall tarnished mirrors in gilded frames, spot HallIn. Hall, 56 by 48, 14 high, a steel floor with a low rail round it, dead dodgem cars in red, blue and cream, some pushed into a heap, bare cables under the ceiling. At the far end the glass box as the hero of the hall, two steps up: record player on the counter, microphone, sliders, a chair with a cardigan over it, one small warm lamp. Workshop beside the hall with two ways in: a car on trestles, a bench, rubber hoops. Back, a yard under the open sky behind it, spot BackWay. Doors HallDoor (Mirrors to Hall), BackDoor (Hall to Back). Hiding places: a tarpaulin shed, a ticket kiosk, a costume cupboard, a tool locker. Spots Record, Listen in front of the box, KeyRing at his hip beside Listen, Cardigan, HallA, HallB. Coaster: role building under the open sky, own place. Room Station: planks, a crooked roof on posts, benches, a height board, turnstiles, the rail with one small red car with two round headlamps, and to the left the wooden lift hill up to the moon and over the top, the landmark. Room Shed with one wall of white fuses, the main switch as long as an arm and a yellow lamp. Fence and forest go on around everything. Hiding places: a crate behind the bench, a tool locker, a ticket kiosk. Spots Platform, CarPush at the back of the car, LiftFoot where it ends up, Switch, Seat, Track, FarEnd, PlatformA, LastPage, Photograph. Traces: a torn ticket roll, one glove on the rail, an oil can, chalk marks that count nights.",
+  "serves": [
+   "place",
+   "hero",
+   "light",
+   "wish4"
+  ]
+ },
+ "systems": [
+  {
+   "id": "world/building",
+   "config": {},
+   "serves": [
+    "place",
+    "core"
+   ]
+  },
+  {
+   "id": "world/hiding",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "npc/stalker",
+   "config": {
+    "kind": {
+     "name": "The Watchman",
+     "model": "Watchman",
+     "limbs": "",
+     "scale": 1
+    },
+    "walk": 8,
+    "run": 17,
+    "sight": 40,
+    "hearing": 1,
+    "reach": 5,
+    "warn": 1.3,
+    "patience": 4,
+    "grace": 8,
+    "flicker": true,
+    "carries": "keys",
+    "round": [
+     "Round1",
+     "Round2",
+     "Round3",
+     "Round4",
+     "Round5",
+     "Round6",
+     "Round7",
+     "HallA",
+     "HallB",
+     "HallC",
+     "PlatformA",
+     "PlatformB",
+     "FarEnd"
+    ],
+    "heard": 110,
+    "loud": 0.45
+   },
+   "serves": [
+    "hero",
+    "special",
+    "skill"
+   ]
+  },
+  {
+   "id": "fx/feel",
+   "config": {
+    "voice": "dread",
+    "mood": "tense",
+    "camera": 0.8,
+    "music": 0,
+    "effects": 0.8
+   },
+   "serves": [
+    "core",
+    "mood"
+   ]
+  },
+  {
+   "id": "fx/dread",
+   "config": {},
+   "serves": [
+    "mood"
+   ]
+  },
+  {
+   "id": "fx/jumpscare",
+   "config": {},
+   "serves": [
+    "mood"
+   ]
+  },
+  {
+   "id": "ui/hud",
+   "config": {
+    "accent": "#ffb648"
+   },
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "ui/notify",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "player/abilities",
+   "config": {
+    "capacity": 300,
+    "speed": 22
+   },
+   "serves": [
+    "skill"
+   ]
+  },
+  {
+   "id": "world/atmosphere",
+   "config": {
+    "preset": "horror",
+    "brightness": 1.15,
+    "fog": 0.3,
+    "tint": "#dfe6f5",
+    "air": "#2b3a55"
+   },
+   "serves": [
+    "light",
+    "mood"
+   ]
+  },
+  {
+   "id": "story/chapters",
+   "config": {
+    "view": "first",
+    "strikes": 3,
+    "strikeText": [
+     "He puts your lights out",
+     "He knows your face now",
+     "He holds you by the sleeve"
+    ],
+    "caughtScene": "",
+    "freeText": "Pull free",
+    "heldText": "He holds your sleeve. A friend can pull you free.",
+    "holdSeconds": 25,
+    "lostTitle": "Two o'clock",
+    "lostText": "He has led everybody out again. The rides you woke still burn.",
+    "help": 20,
+    "glint": "#ffb648",
+    "paper": "#e2cfa4",
+    "ink": "#2a1a12",
+    "chapters": [
+     {
+      "title": "The closed park",
+      "text": "One last ride. The gate fell shut behind you and he walks his round.",
+      "model": "Watchman",
+      "seconds": 5,
+      "area": "Square",
+      "spot": "Start",
+      "on": [],
+      "steps": [
+       {
+        "kind": "wait",
+        "text": "Turn the crank. Let go before he comes",
+        "hint": "Every row of bulbs is heard further away",
+        "spots": [
+         "CarouselCrank"
+        ],
+        "system": "custom/HandMachines",
+        "signal": "Done",
+        "only": "Carousel",
+        "creature": "roam",
+        "creatureAt": [
+         "Round4"
+        ],
+        "scene": "UnderTheTarp",
+        "stage": "Start",
+        "guide": 20,
+        "after": [
+         "Emil: ...Mara?"
+        ]
+       },
+       {
+        "kind": "wait",
+        "text": "Wake the little wheel too. Use the clock",
+        "hint": "The clock on the counter rings where you set it down",
+        "spots": [
+         "WheelCrank"
+        ],
+        "system": "custom/HandMachines",
+        "signal": "Done",
+        "only": "Wheel",
+        "creature": "keep",
+        "guide": 20
+       },
+       {
+        "kind": "reach",
+        "text": "Through the side gate, to the dodgem hall",
+        "hint": "The chain on the gate has fallen",
+        "spots": [
+         "HallGate"
+        ],
+        "range": 6,
+        "creature": "roam",
+        "creatureAt": [
+         "Round2"
+        ],
+        "scene": "ChainFalls",
+        "stage": "HallGate",
+        "guide": 10
+       }
+      ],
+      "finds": [
+       {
+        "spot": "NightBook",
+        "model": "RoundBook",
+        "title": "Round book, 1962",
+        "text": "02:00 Power off, as every night. Organ very loud today. Did not hear Mara say good night. Will ask her in the morning. E."
+       }
+      ]
+     },
+     {
+      "title": "The dodgem hall",
+      "text": "Behind the glass somebody used to play the music and say: one more round.",
+      "model": "RecordPlayer",
+      "seconds": 5,
+      "area": "Dodgems",
+      "spot": "HallIn",
+      "on": [
+       "Hall"
+      ],
+      "steps": [
+       {
+        "kind": "use",
+        "text": "Play Mara's record. Hers is the voice he listens for",
+        "hint": "In the glass box, where the red lamp burns",
+        "spots": [
+         "Record"
+        ],
+        "label": "Play",
+        "thing": "Mara's record",
+        "hold": 1.4,
+        "creature": "away",
+        "after": [
+         "Mara: One more round, dear guests. Only one."
+        ],
+        "close": "HeListens",
+        "closeStage": "Listen",
+        "guide": 20
+       },
+       {
+        "kind": "wait",
+        "text": "He only hears Mara now. Take the key from his belt",
+        "hint": "Hold on until the ring comes off. Do not let go early",
+        "spots": [
+         "KeyRing"
+        ],
+        "system": "custom/LongGrips",
+        "signal": "Done",
+        "only": "KeyRing",
+        "creature": "still",
+        "creatureAt": [
+         "Listen"
+        ],
+        "say": [
+         "Mara: One, two, three. Emil always counts along."
+        ],
+        "guide": 20,
+        "back": "HallIn"
+       },
+       {
+        "kind": "reach",
+        "text": "Out through the back, to the coaster",
+        "hint": "The lit yard behind the hall leads to the platform",
+        "spots": [
+         "BackWay"
+        ],
+        "range": 7,
+        "creature": "away",
+        "unlocks": [
+         "BackDoor"
+        ],
+        "opens": [
+         "BackDoor"
+        ],
+        "on": [
+         "Track"
+        ],
+        "say": [
+         "Emil: Where are you? Say it again."
+        ],
+        "guide": 10
+       }
+      ],
+      "finds": [
+       {
+        "spot": "Cardigan",
+        "model": "Cardigan",
+        "title": "A cardigan",
+        "text": "In the pocket a ticket for the last ride, never torn off. On the back: Emil, fetch me when the organ stops. M."
+       }
+      ]
+     },
+     {
+      "title": "The last round",
+      "text": "The rails have rusted since the night he switched off the power.",
+      "model": "CoasterCar",
+      "seconds": 5,
+      "area": "Coaster",
+      "spot": "Platform",
+      "on": [
+       "Track"
+      ],
+      "steps": [
+       {
+        "kind": "wait",
+        "text": "Unlock the chain, push the car to the lift",
+        "hint": "Hands on the back of the car. Two push twice as fast",
+        "spots": [
+         "CarPush"
+        ],
+        "system": "custom/LongGrips",
+        "signal": "Done",
+        "only": "CarPush",
+        "creature": "away",
+        "guide": 20
+       },
+       {
+        "kind": "wait",
+        "text": "Throw the main switch. All the lights, all the noise",
+        "hint": "In the shed at the end of the platform",
+        "spots": [
+         "Switch"
+        ],
+        "system": "custom/LongGrips",
+        "signal": "Done",
+        "only": "Switch",
+        "creature": "roam",
+        "creatureAt": [
+         "FarEnd"
+        ],
+        "guide": 20,
+        "close": "ParkBurns",
+        "closeStage": "Switch"
+       },
+       {
+        "kind": "reach",
+        "text": "Into the car! Let Mara call him one last time",
+        "hint": "Run. He is coming",
+        "spots": [
+         "Seat"
+        ],
+        "range": 6,
+        "together": true,
+        "creature": "hunt",
+        "creatureAt": [
+         "FarEnd"
+        ],
+        "guide": 0,
+        "back": "Switch"
+       }
+      ],
+      "finds": [
+       {
+        "spot": "LastPage",
+        "model": "RoundBook",
+        "title": "Last page",
+        "text": "She was in the car when I switched off. The organ was so loud. I never heard her call. If the car ever runs again, I will hear it. E."
+       },
+       {
+        "spot": "Photograph",
+        "model": "Photograph",
+        "title": "A photograph",
+        "text": "A tall young man with a ring of keys, and beside him a woman at a microphone, laughing. Summer 1961."
+       }
+      ]
+     }
+    ],
+    "win": {
+     "scene": "LastRound",
+     "stage": "Track",
+     "sky": "dawn",
+     "secret": "HerCall",
+     "secretStage": "Track",
+     "title": "One more round",
+     "text": "He put the lantern down. In the morning the gate stood open."
+    }
+   },
+   "serves": [
+    "start",
+    "wish4",
+    "fresh4",
+    "today"
+   ]
+  },
+  {
+   "id": "core/departures",
+   "config": {
+    "places": [
+     {
+      "spot": "Lane1",
+      "name": "LANE 1"
+     },
+     {
+      "spot": "Lane2",
+      "name": "LANE 2"
+     },
+     {
+      "spot": "Lane3",
+      "name": "LANE 3"
+     }
+    ],
+    "reach": 4,
+    "most": 4,
+    "seconds": 20,
+    "invite": "Phone",
+    "inviteText": "Call friends",
+    "inviteMessage": "One last ride. Who comes along?",
+    "goText": "Go in",
+    "emptyText": "Step in",
+    "waitText": "Stay here, the gate opens in a moment",
+    "busyText": "A group is inside",
+    "boardHeight": 8.4,
+    "glow": "f3e3b8",
+    "card": "One last round",
+    "cardText": "The gate falls shut behind you."
+   },
+   "serves": [
+    "wish1",
+    "social"
+   ]
+  },
+  {
+   "id": "fx/scenes",
+   "config": {},
+   "serves": [
+    "start",
+    "fresh4",
+    "surprise"
+   ]
+  },
+  {
+   "id": "ui/menu",
+   "config": {},
+   "serves": [
+    "start"
+   ]
+  },
+  {
+   "id": "core/save",
+   "config": {},
+   "serves": [
+    "tomorrow"
+   ]
+  },
+  {
+   "id": "audio/voice",
+   "config": {
+    "speakers": [
+     {
+      "key": "Mara",
+      "name": "Mara",
+      "voice": 2,
+      "pitch": 1,
+      "speed": 0.92,
+      "sound": "speaker",
+      "color": "#ffb648"
+     },
+     {
+      "key": "Emil",
+      "name": "The watchman",
+      "voice": 1,
+      "pitch": -4,
+      "speed": 0.72,
+      "sound": "whisper",
+      "color": "#c9b8a0"
+     }
+    ]
+   },
+   "serves": [
+    "hero",
+    "week"
+   ]
+  },
+  {
+   "id": "ui/loading",
+   "config": {},
+   "serves": [
+    "place"
+   ]
+  },
+  {
+   "id": "world/lamps",
+   "config": {},
+   "serves": [
+    "light"
+   ]
+  }
+ ],
+ "style": {},
+ "extras": [],
+ "monetization": {
+  "gamePasses": [],
+  "products": []
+ },
+ "use": [
+  {
+   "id": "hand-machines",
+   "tune": {
+    "machines": [
+     "Carousel;Chain carousel;8;SwingTop;13;17;wheel",
+     "Wheel;Little wheel;6;WheelTurn;9;12;wheel"
+    ],
+    "loud": [
+     62,
+     3
+    ],
+    "swing": [
+     0.55,
+     1.4,
+     1.5
+    ],
+    "lose": 2,
+    "home": "Booth",
+    "clocks": [
+     "ClockA",
+     "ClockB"
+    ],
+    "delay": [
+     12,
+     9,
+     130
+    ],
+    "rest": 26,
+    "lead": 1,
+    "say": [
+     "Turn",
+     "Take the clock",
+     "Set it down",
+     "Turn the crank. Let go before he comes",
+     "He hears you from %d studs",
+     "He heard that. Hide!",
+     "%d of %d rows burn",
+     "%s is alive again",
+     "Caught. He put the lights out again",
+     "He is gone. Go on",
+     "The clock rings in %d",
+     "The park remembers. Next night",
+     "Somebody turns already"
+    ],
+    "rows": [
+     8,
+     14
+    ]
+   },
+   "serves": [
+    "core",
+    "special",
+    "skill",
+    "fresh1"
+   ]
+  },
+  {
+   "id": "long-grips",
+   "tune": {
+    "jobs": [
+     "KeyRing;quiet;5;KeyRing;;0;Take the ring",
+     "CarPush;push;14;CoasterCar;LiftFoot;55;Push",
+     "Switch;lever;6;MainLever;;130;Pull down",
+     "MusicSlider;call;0;MusicSlide;;120;Turn the music up",
+     "Organ;turn;0;OrganCrank;;0;Turn the organ"
+    ],
+    "back": 2.5,
+    "stir": 4,
+    "say": [
+     "It clinked. Hold still",
+     "It rolls back",
+     "Notch %d of 3",
+     "%d pairs of hands"
+    ]
+   },
+   "serves": [
+    "wish4",
+    "wish5",
+    "social",
+    "wish3"
+   ]
+  }
+ ],
+ "missing": [],
+ "numbers": {
+  "unit": "rows",
+  "repeat": 40,
+  "minutes": 15,
+  "slow": {
+   "progress": 3,
+   "coins": 0
+  },
+  "fast": {
+   "progress": 7,
+   "coins": 0
+  },
+  "why": "A new player turns about four seconds, hides for thirty and gets three rows. A practised group turns at two machines while a clock rings and gets seven.",
+  "goals": [
+   {
+    "what": "Rows of a machine",
+    "by": "progress",
+    "values": [
+     8,
+     14
+    ],
+    "again": false,
+    "gives": "The chain carousel turns and plays, then the little wheel",
+    "in": "hand-machines.rows"
+   },
+   {
+    "what": "Turns until the next row",
+    "by": "repeats",
+    "values": [
+     1.5
+    ],
+    "again": true,
+    "gives": "Another row of bulbs",
+    "in": "hand-machines.swing"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "step": "Wake the carousel",
+   "by": [
+    "hand-machines",
+    "npc/stalker",
+    "story/chapters"
+   ]
+  },
+  {
+   "step": "Wake the little wheel",
+   "by": [
+    "hand-machines",
+    "story/chapters",
+    "world/hiding"
+   ]
+  },
+  {
+   "step": "Slip into the hall",
+   "by": [
+    "story/chapters",
+    "world/building",
+    "fx/scenes"
+   ]
+  },
+  {
+   "step": "Play Mara's waltz",
+   "by": [
+    "story/chapters",
+    "fx/scenes",
+    "audio/voice"
+   ]
+  },
+  {
+   "step": "Take the key",
+   "by": [
+    "long-grips",
+    "npc/stalker"
+   ]
+  },
+  {
+   "step": "Push the first car",
+   "by": [
+    "long-grips",
+    "story/chapters"
+   ]
+  },
+  {
+   "step": "Throw the main switch",
+   "by": [
+    "long-grips",
+    "fx/scenes"
+   ]
+  },
+  {
+   "step": "The last round",
+   "by": [
+    "story/chapters",
+    "fx/scenes",
+    "npc/stalker"
+   ]
+  }
+ ],
+ "scenarios": [],
+ "proof": [
+  {
+   "point": "core",
+   "scenario": "First seconds"
+  },
+  {
+   "point": "special",
+   "scenario": "Fast is loud and brings him here"
+  },
+  {
+   "point": "skill",
+   "scenario": "A clock calls him away"
+  },
+  {
+   "point": "social",
+   "scenario": "Two push twice as fast"
+  },
+  {
+   "point": "wish3",
+   "scenario": "Letting go early makes it clink"
+  }
+ ],
+ "open": []
+}

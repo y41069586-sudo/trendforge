@@ -1,0 +1,168 @@
+{
+  "id": "economy/crafting",
+  "title": "Recipes and workbenches",
+  "summary": "Makes things out of things: cooking, forging, potions, building parts, mixing. Recipes take items of player/inventory and coins and give any prize of economy/prizes, at once or after a time that also runs while the player is away. Stations at spots open the list of their recipes; without a station a recipe works anywhere. The window shows what one has and what is missing. Server :Make(player, key), :Collect(player, key), signal Made(player, key).",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/currency",
+    "economy/prizes",
+    "player/inventory",
+    "world/triggers",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "recipes": {
+      "type": "list",
+      "maxItems": 120,
+      "default": [],
+      "description": "Recipes",
+      "items": {
+        "type": "object",
+        "description": "One recipe",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Picture of ui/icon, empty for that of the prize"
+          },
+          "station": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "Key of the station, empty for anywhere"
+          },
+          "needs": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Parts",
+            "items": {
+              "type": "object",
+              "description": "One part",
+              "fields": {
+                "item": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Item of the bag"
+                },
+                "amount": {
+                  "type": "integer",
+                  "min": 1,
+                  "max": 100000,
+                  "default": 1,
+                  "description": "How many"
+                }
+              }
+            }
+          },
+          "coins": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins"
+          },
+          "seconds": {
+            "type": "integer",
+            "min": 0,
+            "max": 604800,
+            "default": 0,
+            "description": "How long it takes"
+          },
+          "gives": {
+            "type": "object",
+            "description": "What comes out",
+            "fields": {
+              "kind": {
+                "type": "string",
+                "maxLength": 20,
+                "default": "coins",
+                "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 40,
+                "default": "",
+                "description": "Its key, empty for coins and points"
+              },
+              "amount": {
+                "type": "number",
+                "min": 0,
+                "max": 1000000000,
+                "default": 1,
+                "description": "How much, seconds for an effect"
+              }
+            }
+          }
+        }
+      }
+    },
+    "stations": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Stations",
+      "items": {
+        "type": "object",
+        "description": "One station",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.2,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "Make",
+            "description": "Word at it"
+          }
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Crafting",
+      "description": "Name of the window"
+    }
+  }
+}

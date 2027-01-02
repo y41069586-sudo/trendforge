@@ -55,7 +55,9 @@ export function BillingView({
   const [target, setTarget] = useState<PlanDefinition | null>(null);
   const [billing, setBilling] = useState<Billing>("year");
   const close = () => setTarget(null);
-  const yearly = billing === "year";
+  // A plan that is only paid by the month has nothing to switch.
+  const both = plans.every((p) => p.price_yearly_eur !== null);
+  const yearly = both && billing === "year";
   const pile = current && PILES[current.id];
 
   return (
@@ -122,9 +124,9 @@ export function BillingView({
             <h2 className="text-display text-[1.6rem] font-black text-fg">
               {de ? "Plan" : current ? "Switch" : "Choose"} <span className="text-accent">{de ? (current ? "wechseln" : "wählen") : current ? "plans" : "a plan"}</span>
             </h2>
-            <p className="mt-1 text-[14px] text-muted">{de ? "Jährlich zahlen und" : "Pay yearly and save"} {YEARLY_DISCOUNT_PERCENT}{de ? " % sparen. Nur für Entwickler ab 18." : "%. For developers aged 18 and up."}</p>
+            <p className="mt-1 text-[14px] text-muted">{both ? (de ? `Jährlich zahlen und ${YEARLY_DISCOUNT_PERCENT} % sparen. ` : `Pay yearly and save ${YEARLY_DISCOUNT_PERCENT}%. `) : ""}{de ? "Nur für Entwickler ab 18." : "For developers aged 18 and up."}</p>
           </div>
-          <BillingSwitch value={billing} onChange={setBilling} />
+          {both && <BillingSwitch value={billing} onChange={setBilling} />}
         </div>
         <RevealGroup className="grid items-stretch gap-5 lg:grid-cols-3" stagger={0.08}>
           {plans.map((p) => {
@@ -170,7 +172,7 @@ export function BillingView({
         </RevealGroup>
       </section>
 
-      <CheckoutDialog plan={target} billing={billing} onClose={close} live={live} />
+      <CheckoutDialog plan={target} billing={yearly ? "year" : "month"} onClose={close} live={live} />
     </div>
   );
 }

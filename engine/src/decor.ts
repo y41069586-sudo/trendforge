@@ -395,6 +395,17 @@ const shapes: Record<
       );
     },
   },
+  /** A small light with a tail, for souls and spirits. */
+  wisp: {
+    color: "9fe8ff",
+    build(t, c) {
+      t.part("ball", [0, 1.6, 0], [2, 2, 2], c, undefined, "Neon");
+      t.egg([0.1, 2.9, 0], [1.2, 1.7, 1.2], pale(c, 0.3), [0, 0, -14]);
+      t.egg([0.35, 3.9, 0], [0.6, 1.2, 0.6], pale(c, 0.55), [0, 0, -30]);
+      for (const x of [-0.38, 0.38])
+        t.egg([x, 1.75, -0.92], [0.3, 0.5, 0.24], "24324a");
+    },
+  },
   star: {
     color: "ffd84f",
     build(t, c) {
@@ -545,11 +556,12 @@ const words: [RegExp, string, string, string?][] = [
   [/tränke?|potions?|flaschen?|bottles?|elixi\w*/, "potions", "potion"],
   [/sterne?\b|\bstars?\b/, "stars", "star"],
   [/münzen?|\bcoins?\b/, "old coins", "coin"],
+  [/seelen?\b|\bsouls?\b|geisterlichter|spirits?\b/, "souls", "wisp"],
   [/müll|trash|garbage|rubbish|litter|abfall/, "trash", "trash"],
   [/federn?|feathers?/, "feathers", "feather"],
 ];
 const stop =
-  /^(?:and|und|then|to|um|zu|in|im|into|on|auf|from|aus|von|for|für|with|mit|while|at|bei|am|before|around|under|across|inside|through|near|or|oder|as|bis|until|that|die|which|between|along|during|all|alle)$/;
+  /^(?:and|und|then|to|um|zu|in|im|into|on|auf|from|out|aus|von|for|für|with|mit|while|at|bei|am|before|around|under|across|inside|through|near|or|oder|as|bis|until|that|die|which|between|along|during|all|alle)$/;
 const skip =
   /^(?:the|a|an|your|their|our|some|many|more|as|much|different|various|lots|of|den|dem|der|das|ein|eine|einen|viele|mehr|möglichst|verschiedene|einige|\d+)$/;
 const vague =
@@ -565,7 +577,7 @@ export function readGoods(
   };
   const t = text.normalize("NFKC").toLowerCase();
   for (const m of t.matchAll(
-    /(?<![\p{L}])(collect|gather|harvest|scavenge|dig up|pick up|mine|catch|sammle|sammelt|sammeln|ernte|erntet)(?:ing)?\s+([^,.;:!?()"“”]+)/gu,
+    /(?<![\p{L}])(collect|gather|harvest|scavenge|dig up|pick up|fetch|mine|catch|sammle|sammelt|sammeln|ernte|erntet|hole|holt|holen)(?:ing)?\s+([^,.;:!?()"“”]+)/gu,
   )) {
     const list = m[2].trim().split(/\s+/);
     const end = list.findIndex((w) => stop.test(w));
@@ -574,7 +586,7 @@ export function readGoods(
       .slice(-3);
     if (!phrase.length || phrase.some((w) => vague.test(w))) continue;
     const name = phrase.join(" ");
-    const german = /^(?:sammel|sammle|ernte)/.test(m[1]);
+    const german = /^(?:sammel|sammle|ernte|hole?)/.test(m[1]);
     const known = found(phrase.at(-1)!) ?? found(name);
     // A German word becomes the English name of the same thing on screen.
     if (known) return german ? known : { ...known, name: name.slice(0, 26) };

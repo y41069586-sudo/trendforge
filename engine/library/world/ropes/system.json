@@ -1,0 +1,121 @@
+{
+  "id": "world/ropes",
+  "title": "Ropes, lines and chains",
+  "summary": "Ropes one holds on to: swing (hangs, steering gives the push, jumping off carries on), zip (slides from one end to the other), climb (up and down). And ropes that tie players together: server :Tie(player, other, length), :Chain(players, length), or together for all in the server, so nobody can run away from the others and a fall pulls. Server :Add(key, kind, from, to, length, speed), :Grab(player, key), :LetGo(player), signals Grabbed, Left(player, key). Attributes Rope, TiedTo.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "player/motion",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "ropes": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Ropes",
+      "items": {
+        "type": "object",
+        "description": "One rope",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["swing", "zip", "climb"],
+            "default": "swing",
+            "description": "What it is for"
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of a spot of an area (area.spots), for zip"
+          },
+          "high": {
+            "type": "number",
+            "min": 0,
+            "max": 2000,
+            "default": 24,
+            "description": "Height of its beginning over the spot"
+          },
+          "low": {
+            "type": "number",
+            "min": 0,
+            "max": 2000,
+            "default": 6,
+            "description": "Height of its end, for zip"
+          },
+          "length": {
+            "type": "number",
+            "min": 3,
+            "max": 500,
+            "default": 16,
+            "description": "How long it hangs"
+          },
+          "speed": {
+            "type": "number",
+            "min": 1,
+            "max": 300,
+            "default": 45,
+            "description": "Studs a second on a line, or climbing"
+          }
+        }
+      }
+    },
+    "together": {
+      "type": "boolean",
+      "default": false,
+      "description": "All players are tied in one chain"
+    },
+    "chain": {
+      "type": "number",
+      "min": 4,
+      "max": 200,
+      "default": 16,
+      "description": "Length between two"
+    },
+    "thick": {
+      "type": "number",
+      "min": 0.1,
+      "max": 2,
+      "default": 0.3,
+      "description": "Thickness"
+    },
+    "color": {
+      "type": "color",
+      "default": "#a07a4a",
+      "description": "Its colour"
+    },
+    "reach": {
+      "type": "number",
+      "min": 3,
+      "max": 40,
+      "default": 9,
+      "description": "How near one must be"
+    },
+    "grab": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Hold on",
+      "description": "Word"
+    },
+    "climb": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Climb",
+      "description": "Word"
+    }
+  }
+}

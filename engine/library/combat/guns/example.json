@@ -1,0 +1,36 @@
+{
+  "config": {
+    "guns": [
+      {
+        "key": "Rapid",
+        "name": "Rapid blaster",
+        "model": "Blaster",
+        "start": true,
+        "damage": 8,
+        "rate": 8,
+        "auto": true,
+        "mag": 30
+      },
+      {
+        "key": "Boom",
+        "name": "Boom tube",
+        "model": "Blaster",
+        "damage": 60,
+        "rate": 1,
+        "mag": 2,
+        "speed": 120,
+        "drop": 5,
+        "splash": 10,
+        "push": 50,
+        "element": "fire",
+        "range": 300
+      }
+    ]
+  },
+  "models": {
+    "Blaster": [
+      "box|0,0,0|0.4,0.6,2.4|3b4252|Metal",
+      "box|0,-0.6,0.6|0.35,0.9,0.5|2b303b|Metal"
+    ]
+  }
+}

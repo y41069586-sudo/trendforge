@@ -1,7 +1,7 @@
 {
   "id": "core/save",
   "title": "Profile leases",
-  "summary": "Server only. Register :Migrate(fromVersion, pureFunction) in Init. Wait for Ready(player) or check :Get(player) for a detached profile. :Update(player, pureMutator) edits a copy and queues autosave. :Commit(player, pureMutator) persists before returning true. Return false to cancel. Never yield in mutators. Handle false (busy, closing or unavailable), Lost(player) on lease loss. Store only game state.",
+  "summary": "Server only. Register :Migrate(fromVersion, pureFunction) in Init. Wait for Ready(player) or check :Get(player) for a detached profile. :Update(player, pureMutator) edits a copy and queues autosave. :Commit(player, pureMutator) persists before returning true. Return false to cancel. Never yield in mutators. Handle false (busy, closing or unavailable), Lost(player) on lease loss. Store only game state. For what several players own together, like a club: :Shared(key, mutator) changes one record in one go and returns it or nil, :Look(key) reads it, :Rank(list, key, score) and :Top(list, count) keep the best. They yield. Never put names or ids of players into it.",
   "genres": [
     "any"
   ],

@@ -9,6 +9,8 @@ import { tooClose } from "@/lib/backend/similar";
 import { mechanicPrompt } from "@/lib/backend/worker";
 import { accessToken, disconnect, robloxOpen, settleUpload, uploadPlace } from "@/lib/roblox/cloud";
 import { fetchGameDetails } from "@/lib/roblox/endpoints";
+import { longestIdea } from "@/lib/config";
+import type { Fault, TalkAnswer } from "@/lib/types";
 
 /** Codes raised by the database, in words. */
 const reasons: Record<string, [en: string, de: string]> = {
@@ -20,6 +22,15 @@ const reasons: Record<string, [en: string, de: string]> = {
   not_granted: ["Roblox didn’t allow this. Connect Roblox again and tick this game.", "Roblox hat das nicht erlaubt. Verbinde Roblox neu und wähle dieses Spiel aus."],
   no_slot: ["All game slots of your plan are taken. Pause a game first.", "Alle Plätze deines Plans sind belegt. Pausiere zuerst ein Spiel."],
   busy: ["Something is already being uploaded to this game. Wait a moment.", "Auf dieses Spiel wird gerade schon etwas hochgeladen. Warte kurz."],
+  payment_disputed: ["One of your payments is being disputed. Building opens again when that is settled.", "Eine deiner Zahlungen wird gerade angefochten. Sobald das geklärt ist, kannst du wieder bauen."],
+  credits_unconfirmed: ["Choose how many credits this build may use.", "Wähle, wie viele Credits dieser Bau nutzen darf."],
+  credits_too_few: ["That is less than a build needs. Allow a few more credits.", "Das ist weniger, als ein Bau braucht. Erlaube ein paar Credits mehr."],
+  credits_too_many: ["That is more than one build may use.", "Das ist mehr, als ein Bau nutzen darf."],
+  credits_short: ["You don’t have that many credits left.", "So viele Credits hast du nicht mehr."],
+  blocked_by_us: [
+    "Builds of yours failed because of us, and that used up what we may spend on your month. Your credits are still there. On the Subscription page you choose what happens with them.",
+    "Bauten von dir sind an uns gescheitert, und damit ist aufgebraucht, was wir in deinem Monat ausgeben dürfen. Deine Credits sind noch da. Unter Abo wählst du, was damit passiert.",
+  ],
   limit_undecided: ["Building is not open for your plan yet.", "Für deinen Plan ist das Bauen noch nicht freigeschaltet."],
 };
 const say = (code: string, de: boolean) => (reasons[code] ?? ["That didn’t work. Please try again.", "Das hat nicht geklappt. Bitte versuch es noch einmal."])[de ? 1 : 0];
@@ -35,11 +46,11 @@ export async function look(input: { idea: string; universe?: number }): Promise<
   }
 }
 
-export async function requestBuild(input: { key: string; text: string; title: string; mechanic?: string; de: boolean }): Promise<{ id?: string; error?: string }> {
+export async function requestBuild(input: { key: string; text: string; title: string; mechanic?: string; update?: string; build?: string; credits?: number; de: boolean }): Promise<{ id?: string; error?: string }> {
   const { de } = input;
   const fail = (code: string) => ({ error: say(code, de) });
   if (!connected || typeof input.text !== "string" || typeof input.key !== "string") return fail("");
-  let prompt = input.text.trim().slice(0, 3000);
+  let prompt = input.text.trim().slice(0, longestIdea);
   let mechanic: string | null = null;
   if (input.mechanic && UUID.test(input.mechanic)) mechanic = input.mechanic;
   else if (input.mechanic) {
@@ -48,17 +59,43 @@ export async function requestBuild(input: { key: string; text: string; title: st
     prompt = mechanicPrompt(known.core_loop, prompt);
   }
   try {
-    const id = await rpc<string>(await userClient(), "request_generation", {
+    const db = await userClient();
+    // A change to a game of this customer. The row policy shows nobody else's.
+    let from: string | null = null;
+    if (input.update && UUID.test(input.update)) {
+      const { data } = await db.from("user_games").select("generation_id").eq("id", input.update).maybeSingle();
+      from = (data?.generation_id as string | null) ?? null;
+    }
+    // Going on with a build of theirs. Without a new wish it is the same order again.
+    if (input.build && UUID.test(input.build)) {
+      const { data } = await db.from("generations").select("id, prompt, mechanic_id").eq("id", input.build).maybeSingle();
+      if (!data) return fail("not_ready");
+      from = data.id as string;
+      prompt ||= data.prompt as string;
+    }
+    // Said before they wait for a build that would be stopped at once. The limit itself is in open_call.
+    const fault = await rpc<Fault | null>(db, "my_fault");
+    if (fault?.blocked && Number(input.credits) > fault.usable) return fail("blocked_by_us");
+    const id = await rpc<string>(db, "request_generation", {
       p_key: input.key,
       p_prompt: prompt,
       p_theme: String(input.title).slice(0, 80) || "Roblox",
       p_mechanic: mechanic,
+      p_based_on: from,
+      // The most this may cost them. The database takes nothing without a number.
+      p_credits: Number.isSafeInteger(input.credits) ? input.credits : null,
     });
     revalidatePath("/[lang]/dashboard", "layout");
     return { id };
   } catch (e) {
     return fail((e as Error).message);
   }
+}
+
+/** What the customer answered while the build waits. False when that round is over. */
+export async function answerBuild(id: string, round: number, answer: TalkAnswer): Promise<boolean> {
+  if (!connected || !UUID.test(id) || !Number.isSafeInteger(round)) return false;
+  return rpc<boolean>(await userClient(), "answer_build", { p_id: id, p_round: round, p_answer: answer });
 }
 
 export async function cancelBuild(id: string) {

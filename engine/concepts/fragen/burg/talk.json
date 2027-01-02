@@ -1,0 +1,240 @@
+{
+ "idea": "Eine Burg bauen und gegen Monster verteidigen.",
+ "language": "de",
+ "answers": {},
+ "findings": {
+  "kind": {
+   "name": "Building by day, standing on the own wall by night",
+   "what": "By day one sets stones, gates and towers by hand, at dusk the horn sounds, one stands on the wall oneself, pours, throws, repairs, and in the morning sees where they broke through.",
+   "feeling": "proud and tense",
+   "games": [
+    "d",
+    "f",
+    "a"
+   ],
+   "fits": "Both halves of the sentence get their own time."
+  },
+  "others": [
+   {
+    "name": "A castle that is one great machine",
+    "what": "One builds paths of traps, flaps and rolling stones, lets the monsters in on purpose and watches whether the chain works.",
+    "feeling": "gleeful tinkering",
+    "games": [
+     "b",
+     "e"
+    ],
+    "fits": "Defending becomes a matter of invention."
+   },
+   {
+    "name": "The last tower of a caravan",
+    "what": "The castle travels on a huge beast, each evening it halts somewhere else and one rebuilds it out of what lies there.",
+    "feeling": "adventurous",
+    "games": [
+     "c",
+     "a"
+    ],
+    "fits": "Building again and again without boredom."
+   }
+  ],
+  "because": "Building and defending are named with equal weight, and standing oneself on what one built is what none of them does fully.",
+  "must": [
+   "Quiet building time and loud attack alternate, and one sees the change in the sky",
+   "After the attack one sees where they got in and knows what to build",
+   "One thing in the middle has to be protected",
+   "One recognises an enemy from far and knows what it can do",
+   "Walls consist of parts one places oneself",
+   "Friends have work while it attacks: repair, throw, help up"
+  ],
+  "never": [
+   "Building by placing figures which do everything alone",
+   "Waves which only get longer",
+   "Loss of everything built because of one bad night"
+  ],
+  "chance": [
+   "The monsters want something and react to the castle: they climb where it is low, dig where it is soft",
+   "One can walk inside: kitchen, hall and stairs of the castle help in the fight",
+   "Damage stays as scars and becomes history of the castle"
+  ],
+  "reports": [
+   {
+    "minute": "By day one walks out and gathers",
+    "hands": "Gather, carry home, build",
+    "rule": "At night something comes",
+    "feeling": "A fire in the dark with something watching",
+    "light": "Dark round about, the camp lit",
+    "back": "Another plan each time"
+   },
+   {
+    "hands": "Place units beside the path, upgrade",
+    "rule": "A circle shows how far they reach",
+    "feeling": "Does my line still hold",
+    "camera": "From above on the map",
+    "round": "30 to 45 waves",
+    "back": "One sees who broke through"
+   },
+   {
+    "minute": "Stand at the source of metal and pick it up",
+    "hands": "Wrap the one important thing in blocks",
+    "rule": "If the one thing falls there is no return",
+    "feeling": "Every match has a turning point",
+    "light": "Bright over clouds",
+    "friends": "A team guards one thing"
+   },
+   {
+    "minute": "A picture of the enemy with one sentence",
+    "hands": "Search, bring home, place walls before the time is over",
+    "rule": "How far out before dark",
+    "light": "Camp lit in the night",
+    "friends": "They get back up those who fell",
+    "back": "The base becomes visibly better"
+   },
+   {
+    "minute": "Three tasks say it all",
+    "hands": "Put up gates and walls",
+    "rule": "Every wall answers the last robbery",
+    "feeling": "What is precious is seen from far",
+    "light": "Bright yard",
+    "back": "The base is never finished"
+   },
+   {
+    "hands": "Place blocks in the quiet time",
+    "rule": "See where they get in",
+    "feeling": "Does my house really keep them out",
+    "light": "Open field",
+    "friends": "They build together",
+    "back": "The house is saved"
+   }
+  ],
+  "bright": 0.6,
+  "open": [
+   "Roblox search",
+   "Roblox pages",
+   "a: badges",
+   "a: shop",
+   "a: wiki",
+   "e: badges",
+   "e: shop",
+   "e: wiki",
+   "f: badges",
+   "f: shop",
+   "f: wiki",
+   "f: makers",
+   "c: badges",
+   "c: shop",
+   "c: wiki",
+   "b: badges",
+   "b: shop",
+   "b: wiki",
+   "d: badges",
+   "d: shop",
+   "d: wiki",
+   "d: makers"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "monster",
+    "ask": "Was wollen die Monster von deiner Burg?",
+    "why": "Danach richtet sich, was du beschützen musst",
+    "from": {
+     "list": "must",
+     "n": 3
+    },
+    "own": "Sie wollen nur mitfeiern",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Das Feuer in der Mitte ausmachen",
+      "say": "Die Monster wollen das große Feuer in der Mitte löschen",
+      "changed": "Solange es brennt, seid ihr sicher, danach wird es dunkel"
+     },
+     {
+      "id": "o2",
+      "label": "Meine Tiere stehlen",
+      "say": "Die Monster wollen die Tiere aus dem Stall stehlen",
+      "changed": "Du hörst sie blöken und läufst zur richtigen Mauer"
+     }
+    ]
+   },
+   {
+    "id": "nacht",
+    "ask": "Was machst du, wenn sie kommen?",
+    "why": "Bauen ist die eine Hälfte, das hier die andere",
+    "from": {
+     "list": "kind",
+     "n": 1
+    },
+    "own": "Ich verstecke mich im Turm",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Selbst auf der Mauer stehen und werfen",
+      "say": "Man steht nachts selbst auf der Mauer und wirft Steine und Kessel",
+      "changed": "Jede Zinne, die du gebaut hast, gibt dir Deckung"
+     },
+     {
+      "id": "o2",
+      "label": "Fallen auslösen, die ich gebaut habe",
+      "say": "Man löst nachts gebaute Fallen im richtigen Moment aus",
+      "changed": "Klappen, rollende Fässer und Gräben arbeiten zusammen"
+     },
+     {
+      "id": "o3",
+      "label": "Hinuntergehen und kämpfen",
+      "say": "Man geht durchs Tor hinaus und kämpft selbst",
+      "changed": "Die Burg ist dein Rückweg, wenn es zu viele werden"
+     }
+    ]
+   },
+   {
+    "id": "bauen",
+    "ask": "Wie willst du bauen?",
+    "why": "Davon hängt ab, wie die Burg am Ende aussieht",
+    "from": {
+     "list": "must",
+     "n": 5
+    },
+    "own": "Wie mit Holzklötzen",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Stein für Stein, ganz frei",
+      "say": "Man baut die Burg Stein für Stein ganz frei",
+      "changed": "Jeder Turm ist anders, und Lücken rächen sich"
+     },
+     {
+      "id": "o2",
+      "label": "Mit fertigen Türmen und Toren",
+      "say": "Man setzt die Burg aus fertigen Türmen, Mauern und Toren zusammen",
+      "changed": "Es geht schnell und sieht immer nach Burg aus"
+     }
+    ]
+   },
+   {
+    "id": "kaputt",
+    "ask": "Was bleibt, wenn eine Mauer fällt?",
+    "why": "Verlieren soll nicht alles wegnehmen",
+    "from": {
+     "list": "never",
+     "n": 3
+    },
+    "own": "Ein Monster zieht ein",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Die Narben bleiben, ich flicke sie",
+      "say": "Gefallene Mauern lassen Narben zurück, die man flickt",
+      "changed": "Deine Burg erzählt, wo sie einmal durchkamen"
+     },
+     {
+      "id": "o2",
+      "label": "Am Morgen steht sie wieder",
+      "say": "Am Morgen steht die Mauer wieder, nur Vorräte fehlen",
+      "changed": "Du kannst jeden Tag etwas Neues ausprobieren"
+     }
+    ]
+   }
+  ]
+ }
+}

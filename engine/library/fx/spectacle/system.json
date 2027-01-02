@@ -1,0 +1,11 @@
+{
+  "id": "fx/spectacle",
+  "title": "Impacts and reveals by strength",
+  "summary": "Shows how special something is. Five strengths from the odds of a find or its tier: a puff and a few scraps of paper for the usual, craters, cracks that glow, pillars of light, lightning, a sky that turns black and a hole of light behind the rarest. Client :Grade(odds, tier) gives 1 to 5, :Impact(parent, ground, color, grade, tones) for anything that hits the ground, :Charge(parent, at, color, grade, seconds) builds up, :Burst(parent, at, color, grade, odds) lets go with rays, paper, fireworks and a number that counts up, :Clear() ends it, :Shaken() is the offset for a camera of your own. Server and client :Wait(grade) and :Hold(grade) are the seconds a scene gets longer. Launches use it by themselves. Chests, bosses, wins and pulls can use it too. Quieter with reduced motion.",
+  "genres": ["any"],
+  "dependsOn": ["ui/style"],
+  "config": {
+    "force": { "type": "number", "min": 0.3, "max": 1.5, "default": 1, "description": "How much of everything, 1 for loud bright games, less for calm ones" },
+    "words": { "type": "list", "maxItems": 5, "default": ["", "NICE FIND!", "SUPER RARE!", "UNREAL!", "ONE OF A KIND!"], "description": "Shout for each strength, empty for none", "items": { "type": "string", "maxLength": 24, "description": "Shout" } }
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "id": "audio/scape",
+  "title": "The sound of this world",
+  "summary": "Plays the sounds that were made for this game (src/sounds.ts writes them, the owner listens and allows the upload): a ground for every place that changes when one walks in, steps for every floor, doors, sounds that come out of things of the map, danger far away and close, own sounds instead of the notes of fx/feel, own sounds for the signals of any system, and a moment of silence before danger. Everything comes from where it happens. Until a sound is uploaded its place stays as it was. Client :Play(key, position?), :Has(key). Used by fx/feel and fx/dread, a custom system rather fires a signal and is named in signals.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/baked",
+    "world/building"
+  ],
+  "config": {
+    "grounds": {
+      "type": "list",
+      "maxItems": 16,
+      "default": [],
+      "description": "What one hears where nothing happens",
+      "items": {
+        "type": "object",
+        "description": "One place",
+        "fields": {
+          "area": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Area or room of the map, empty for everywhere else"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the sound in the list of this game"
+          },
+          "loud": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "0 to 1"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Steps by floor",
+      "items": {
+        "type": "object",
+        "description": "One kind of floor",
+        "fields": {
+          "materials": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Materials it is for, empty for all others",
+            "items": {
+              "type": "string",
+              "maxLength": 30,
+              "default": "",
+              "description": "Material"
+            }
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the sound in the list of this game"
+          },
+          "loud": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "0 to 1"
+          }
+        }
+      }
+    },
+    "doors": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Doors",
+      "items": {
+        "type": "object",
+        "description": "One sound",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Kind of door, empty for all"
+          },
+          "open": {
+            "type": "boolean",
+            "default": true,
+            "description": "When it opens or when it shuts"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the sound in the list of this game"
+          },
+          "loud": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "0 to 1"
+          }
+        }
+      }
+    },
+    "things": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Sounds out of things of the map",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Spot of the map it comes from"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the sound in the list of this game"
+          },
+          "loud": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "0 to 1"
+          },
+          "reach": {
+            "type": "number",
+            "min": 8,
+            "max": 400,
+            "default": 60,
+            "description": "Studs one hears it"
+          }
+        }
+      }
+    },
+    "cues": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Own sounds instead of the notes of fx/feel",
+      "items": {
+        "type": "object",
+        "description": "One cue",
+        "fields": {
+          "cue": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the cue"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the sound in the list of this game"
+          },
+          "loud": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "0 to 1"
+          }
+        }
+      }
+    },
+    "signals": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Sounds for what another system reports",
+      "items": {
+        "type": "object",
+        "description": "One signal",
+        "fields": {
+          "system": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "",
+            "description": "System, custom/Name for an own one"
+          },
+          "signal": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the signal"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of the sound in the list of this game"
+          },
+          "loud": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "0 to 1"
+          },
+          "reach": {
+            "type": "number",
+            "min": 8,
+            "max": 600,
+            "default": 120,
+            "description": "Studs one hears it when it has a place"
+          }
+        }
+      }
+    },
+    "far": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Danger that is somewhere"
+    },
+    "near": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Danger that is close"
+    },
+    "hush": {
+      "type": "number",
+      "min": 0,
+      "max": 6,
+      "default": 1.2,
+      "description": "Seconds everything else falls silent when danger has noticed somebody, 0 never"
+    },
+    "stride": {
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 5.2,
+      "description": "Studs of one step"
+    }
+  }
+}

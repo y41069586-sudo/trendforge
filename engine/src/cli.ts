@@ -20,10 +20,17 @@ import {
   typeGate,
   type GateResult,
 } from "./gates.ts";
+import { unvetted } from "./outside.ts";
+import { openEyes } from "./eyes.ts";
+import { playerView } from "./player-view.ts";
 import { parseSpec } from "./spec.ts";
 
 const ENGINE_DIR = fileURLToPath(new URL("../", import.meta.url));
 
+const papers = (): GateResult => {
+  const wrong = unvetted();
+  return { gate: "papers", ok: !wrong.length, findings: wrong };
+};
 function report(gates: GateResult[]): boolean {
   let ok = true;
   for (const gate of gates) {
@@ -34,12 +41,13 @@ function report(gates: GateResult[]): boolean {
   return ok;
 }
 
-function main(argv: string[]): number {
+async function main(argv: string[]): Promise<number> {
   const [command, specPath, ...rest] = argv;
   if (command === "check-library") {
     const tests = libraryTestGate(specPath);
     const ok = report([
       libraryLintGate(),
+      papers(),
       ...(process.env.RISEBRICK_TYPES
         ? [typeGate(ENGINE_DIR, "library", "runtime")]
         : []),
@@ -66,8 +74,16 @@ function main(argv: string[]): number {
   console.log(`Systeme (Ladereihenfolge): ${result.order.join(" → ")}`);
 
   const ok = report(runGates(result));
-  if (ok) console.log(`Place: ${result.placeFile}`);
+  if (ok) {
+    console.log(`Place: ${result.placeFile}`);
+    if (spec.world) {
+      await openEyes();
+      const view = await playerView(outDir, spec);
+      console.log(view.says.de);
+      if (view.picture) console.log(`Bild: ${view.picture}`);
+    }
+  }
   return ok ? 0 : 1;
 }
 
-process.exitCode = main(process.argv.slice(2));
+process.exitCode = await main(process.argv.slice(2));

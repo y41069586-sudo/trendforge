@@ -1,0 +1,102 @@
+{
+  "id": "combat/streaks",
+  "title": "Knockouts, helpers and rows",
+  "summary": "Counts who beat whom for arenas and shooters: knockouts, falls, helpers, rows of wins with names over the head, a bounty for ending a long row, coins and a list of the last results in the corner. Works on everything that falls through core/targets, with enemies also on those. Attributes KOs, Falls, Helps, Streak on players, KOs for economy/rewards. Server :Streak(player), :Reset(player or nil) for a new round, signal Reached(player, name, streak).",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/targets",
+    "core/effects",
+    "economy/currency",
+    "ui/style",
+    "ui/labels"
+  ],
+  "config": {
+    "pay": {
+      "type": "integer",
+      "min": 0,
+      "max": 100000,
+      "default": 10,
+      "description": "Coins for a win"
+    },
+    "help": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "description": "Share for helpers"
+    },
+    "bounty": {
+      "type": "integer",
+      "min": 0,
+      "max": 100000,
+      "default": 10,
+      "description": "More coins for each win in a row that is ended"
+    },
+    "enemies": {
+      "type": "boolean",
+      "default": false,
+      "description": "Beaten enemies count too"
+    },
+    "feed": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the last results"
+    },
+    "beat": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "beat",
+      "description": "Word between two names"
+    },
+    "fell": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "fell",
+      "description": "Word after one name"
+    },
+    "names": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Rows with a name",
+      "items": {
+        "type": "object",
+        "description": "A name for a row",
+        "fields": {
+          "at": {
+            "type": "integer",
+            "min": 2,
+            "max": 1000,
+            "description": "Wins in a row"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name"
+          },
+          "tone": {
+            "type": "color",
+            "default": "#ffcc33",
+            "description": "Colour"
+          },
+          "coins": {
+            "type": "integer",
+            "min": 0,
+            "max": 100000,
+            "default": 0,
+            "description": "Extra coins"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Effect of core/effects it causes, or empty"
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
       permanent: false,
     }));
   },
+  // The stage paints the icon of an original onto its bricks. That needs a picture from our own address.
+  images: { remotePatterns: [{ protocol: "https", hostname: "tr.rbxcdn.com" }], imageSizes: [48, 256] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

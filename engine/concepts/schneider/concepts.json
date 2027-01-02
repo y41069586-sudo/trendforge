@@ -1,0 +1,836 @@
+{
+ "idea": "Bau mir ein komplettes Horrorspiel mit Story. Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary. Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen. Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt. Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das. Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt, und Plätze, wo man sich versteckt. Man muss alles durchspielen können, bis man gewinnt.",
+ "wish": {
+  "said": [
+   "Bau mir ein komplettes Horrorspiel mit Story. Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary. Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen. Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt. Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das. Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt, und Plätze, wo man sich versteckt. Man muss alles durchspielen können, bis man gewinnt."
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "badges 92%",
+    "npc-enemies 91%",
+    "jumpscares 72%",
+    "lobby 68%",
+    "reviving 66%",
+    "events 61%",
+    "inventory 58%",
+    "quests 54%",
+    "chapters 52%",
+    "dialogue 45%",
+    "cutscenes 40%",
+    "gifts 37%",
+    "timer 36%",
+    "weapons 36%"
+   ],
+   "games": [
+    {
+     "because": [
+      "scary",
+      "spielern",
+      "versteckt",
+      "jumpscares",
+      "durchspielen"
+     ],
+     "pitch": "Up to five friends sit down in an old cinema, and the film pulls them into a night at a schoolmate's house where a child's imaginary playmate turns out to be real.",
+     "hook": "A harmless evening anybody knows from childhood slowly goes wrong, so the first scare hits hard. People return because each film is a new closed story of its own in the same frame.",
+     "lessons": [
+      "Open with ordinary chores in a homely place, because players only fear losing something that felt safe first.",
+      "Wrap different stories in one neutral frame such as a cinema, because new episodes can then change place and rules without breaking the world.",
+      "Show the threat standing still behind a friendly person before it moves, because the player's own eyes do the scaring and no loud sound is needed.",
+      "Name optional tips after things of the setting and in many sizes, because supporting the maker then reads as play and not as begging."
+     ],
+     "loop": [
+      "Read one short task at the top of the screen, for example search the bathroom",
+      "Walk through dim rooms of one house and look closely at furniture and small objects",
+      "Meet a person from the house who talks at arm's length with subtitles",
+      "Hide while a voice counts up and something else joins the game",
+      "Live until morning and pick the next film"
+     ],
+     "start": "Page text only: players arrive in an old cinema hall, sit down and the lights go out before a story begins. No frame shows the hall in play.",
+     "special": [
+      "A cinema as a frame: every story is a film, so a new setting never has to fit the last one",
+      "A children's game with a counting voice becomes the threat, and players know its rules already",
+      "The monster stands calmly behind the talking child, half a head taller, before it ever attacks"
+     ],
+     "progress": "By story, not by power: a fixed order of small tasks through one night, a badge for entering the hall and one for reaching the morning. Growth comes from new stories the maker adds.",
+     "social": "One to five players walk the same story together. Paid scares can hit one player or the whole server, which turns friends into pranksters.",
+     "map": "An entrance hall with a wide red carpet staircase is the anchor. Kitchen, corridor, bathroom and bedrooms open from it, so a task that only names a room is enough to find the way. Doors stay open and show the next room.",
+     "look": "Real furniture with carved wood, louvre doors, radiator and tea set, but blocky toy like people. Hall is bright by day and nearly black by night, so the same rooms tell the hour. Faces fill half the screen in talks. Few colours: white walls, brown wood, dark red carpet, one pink animal suit.",
+     "screen": "One handwritten line at the top names the task, with a counter such as 0/1. Subtitles with the speaker's name sit low in the middle. The only button is a small scare offer in the lower left corner.",
+     "shop": null,
+     "sells": "Nothing makes the night easier. Money goes into pranks, 9 for one scare and 39 for everybody, a slap for 249, and eight tips from 5 to 10000 that are named like cinema tickets, so giving feels like part of the theme.",
+     "unknown": [
+      "how the cinema hall looks in play",
+      "what happens after getting caught",
+      "how long one story takes",
+      "how the newer second story plays"
+     ]
+    },
+    {
+     "because": [
+      "geht",
+      "scary",
+      "jumpscares",
+      "versteckt",
+      "monster"
+     ],
+     "pitch": "Players are round coloured apes that walk on their knuckles through an abandoned yellow lab, collect junk for a small shop and flee from bigger, torn apes that each hunt by their own rule.",
+     "hook": "The clumsy ape body is funny, the big red one in the corridor is not. That change between fooling around with voices and sudden panic makes clips, and learning the rule of each monster brings people back.",
+     "lessons": [
+      "Give every enemy exactly one rule for noticing you, because then players share knowledge, and mixing two enemies makes a new puzzle.",
+      "Paint the line between safe and dangerous on the floor: people gather there, dare each other and decide themselves when it starts.",
+      "Let monsters have the same outline as players in another colour and torn, so every figure at the end of a corridor costs a second of doubt.",
+      "Keep the bag small: players have to walk back again and again, and each way back is the tense part."
+     ],
+     "loop": [
+      "Leave the safe part over the marked line into the corridors",
+      "Pick up scrap, the bag holds only a few pieces",
+      "Listen, look and stay quiet, because each monster reacts to something else",
+      "Run back to the safe zone or get caught in a close up",
+      "Sell the scrap at the counter, buy gear and go in deeper"
+     ],
+     "start": null,
+     "special": [
+      "Each monster has one rule: one hears steps, one moves only when you look away, one drains the lamps, one sits inside walls",
+      "The border between danger and safety is painted on the floor in red and blue dashes",
+      "Players can take over the role of a monster with its ability, for example turning invisible",
+      "A lockdown can start in the lab, buyers may trigger it at once"
+     ],
+     "progress": "Scrap becomes coins, coins become gear. Three small jobs a day from the shopkeeper and a hunt for 20 hidden pieces of a costume give goals. No levels seen.",
+     "social": "Up to 20 in one lab with microphone, names are written on the chest. Groups sit together in the corner and dare each other. One loud voice can also give everybody away.",
+     "map": "Low, almost empty rooms with many openings and no doors, corners every few steps, so you never see far. Safe zone with counter in grey concrete, danger in yellow: colour alone tells where you are. A few boxes and a ladder are landmarks.",
+     "look": "Very few things: one wall pattern, one floor, white ceiling lights. All interest lies in the figures with long arms, speckled fur in one loud colour and a pale face. Monsters use the same body but red, torn and with glowing eyes, so you doubt for a second who is coming. Third video is an edit, ignored.",
+     "screen": "Nearly nothing: a small striped tag at the left edge with collected pieces 1/3, one slot at the bottom, coins as a small number at the lower right. No map and no life bar, so the ears and eyes have to work.",
+     "shop": "Long concrete counter with a pink ape in an orange traffic cone behind it, shelves at the back, paper garland and small ornaments on top. Two prompts one above the other: talk and open shop. The window that follows was not seen.",
+     "sells": "Starter pack for 19 Robux, then convenience: double bag 199, radar 299, faster 129, double coins 499. For 35 to 99 you raise the monster chance or start the lockdown, a joke at the cost of all.",
+     "unknown": [
+      "Contents and prices of the coin shop",
+      "How somebody becomes a monster",
+      "Whether there is a real way out as an ending",
+      "What is lost when caught"
+     ]
+    },
+    {
+     "because": [
+      "geschichte",
+      "jumpscares",
+      "monster",
+      "versteckt",
+      "spielern"
+     ],
+     "pitch": "You visit a friend who behaves oddly, follow small errands through his flat, and learn chapter by chapter that he is not human and eats his guests.",
+     "hook": "Known video personalities appear as friends, victims or monsters, so fans click and those people film it themselves. New chapters continue one mystery, and a survival mode gives something to replay between them.",
+     "lessons": [
+      "Begin in a place everybody knows and with small chores. Only when the normal is set can one wrong detail frighten.",
+      "Show one short goal at a time and hide everything else. Players keep looking at the room, where the scares happen.",
+      "Hide rewards behind useless playful acts, like petting an animal. People then explore every corner and tell others what they found.",
+      "Give a story game a second mode with short rounds. It keeps players busy in the weeks until the next chapter."
+     ],
+     "loop": [
+      "Read one short instruction at the top, such as fetching batteries upstairs",
+      "Walk through ordinary rooms, open shelves and talk to friends",
+      "Notice what is wrong until the host changes shape",
+      "Run or hide until the chapter moves on",
+      "Replay in survival mode for coins, some as the monster"
+     ],
+     "start": null,
+     "special": [
+      "Video discs hidden in the flat can be played on the television and tell the backstory",
+      "Silly things such as petting a dog, throwing baskets or switching on the television each give a badge",
+      "One hidden chapter is a chain of 50 doors",
+      "In survival mode a player can become the monster, and a pass doubles the chance"
+     ],
+     "progress": "Three numbered chapters and a hidden one, each with a completion badge and one for a fast run. The survival mode has several maps, counts days and pays coins, doubled from Friday to Sunday.",
+     "social": "Up to 20 on a server. Friends walk the story together, and in survival one hunts the rest. A paid loudspeaker and a joke sound are toys for groups.",
+     "map": "Few plain rooms that players know from real life, joined by corridors with closed doors. The gym is one open floor with black pillars, a stair up and a basketball hoop. A lift opens onto a red corridor and marks the change from normal to wrong.",
+     "look": "Rooms have realistic light, carpet and polished stone, while people and monsters are carved from stacked thin slabs, stepped like stairs. That mismatch is funny and creepy at once. A monster fills a doorway, twice the width of a person. Red light appears only when things go wrong.",
+     "screen": "One white sentence on a grey strip at the top is the goal. Speech sits at the bottom centre with a square portrait and the name. In survival mode a coin count is top right. Two small item slots, a tiny dot as crosshair, no other buttons.",
+     "shop": null,
+     "sells": "Relief at the moment of failure: revive 19, get the lost day back 39, reveal the hidden items 79. Lasting passes from 79 to 499 give an extra heart, better odds of being the monster or toys to annoy friends.",
+     "unknown": [
+      "The first minute of the first chapter",
+      "How hiding works",
+      "How a survival round ends",
+      "What coins buy"
+     ]
+    },
+    {
+     "because": [
+      "ins",
+      "scary",
+      "monster",
+      "freunde",
+      "horrorspiel"
+     ],
+     "pitch": "Cross flooded tiled halls on small platforms with friends while something in the water hunts whoever falls in or makes a noise there.",
+     "hook": "A rule everybody gets in two words: keep out of the water. A missed jump is not just a reset, it calls the creature, and friends can pull you out or shove you in.",
+     "lessons": [
+      "State the danger as one short ban everybody understands. Players teach each other the rule by shouting it, no tutorial needed.",
+      "Make a mistake start a rescue, not a restart. The seconds between error and loss are where friends act and laughter happens.",
+      "Fear can work in a bright, empty place. With three pale colours and mist, one dark moving shape is enough to alarm.",
+      "Give tools that distract instead of kill. The threat stays strong for the whole game and small items stay useful."
+     ]
+    },
+    {
+     "because": [
+      "stimme",
+      "scary",
+      "freunde",
+      "monster",
+      "horrorspiel"
+     ],
+     "pitch": "A group rides a lift down thirty floors and grabs enough loot on each one, while something among them looks and sounds exactly like a friend.",
+     "hook": "Your own friends become the scare: every person who walks back to the lift could be the copy. The next floor is only one filled bar away, so the group keeps saying one more.",
+     "lessons": [
+      "Turn the thing players trust most into the danger. Suspicion among friends creates new stories every round without any new content.",
+      "Give each trip one shared number to fill. A single bar tells a loud group what to do and when they may leave.",
+      "Build one small bright room as home and make it move. Return, sale and progress in one place save explanations and menus.",
+      "Show price and weight on every object before it is picked up, so a full bag becomes a decision and not a surprise."
+     ]
+    },
+    {
+     "because": [
+      "scary",
+      "story",
+      "jumpscares",
+      "geschichte",
+      "freunde"
+     ],
+     "pitch": "A story in chapters where a sugar sweet pony world goes wrong: you follow a friend through snow, trains and factories while a smiling pink pony keeps coming very close.",
+     "hook": "Fans of cute ponies and fans of horror both click: the smile is too wide and too near. New chapters, ten hidden secrets per episode and a badge for every way to fail make them play each one several times.",
+     "lessons": [
+      "Show the danger in bright, friendly rooms too. If only dark places were dangerous, players could relax everywhere else.",
+      "Give each kind of failure its own reward. People then try to lose on purpose and see all the work that went into it.",
+      "Change the way of moving in every scene. A few minutes each on foot, cart and sled feel like more game than one long walk.",
+      "Lead by a figure that walks ahead and one short sentence. Eyes stay in the world and nobody needs an arrow."
+     ]
+    }
+   ]
+  }
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Don't Get Measured",
+    "pitch": "Ihr seid die Nachtschicht in einem leeren Kaufhaus, und sein alter Schneider nimmt bei jedem Maß: Dreimal gemessen, und ihr steht als Schaufensterpuppe da.",
+    "audience": "Zwei bis vier Freunde mit Kopfhörern, die abends zusammen erschrecken und danach lachen wollen",
+    "mood": "scary",
+    "act": "story",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 45,
+     "action": "Einem roten Faden durch dunkle Abteilungen folgen, eine Aufgabe mit den Händen erledigen und beim Klang des Maßbands in den nächsten Schrank springen.",
+     "feels": "Das Ratschen des Maßbands kommt immer vor ihm. Jeder hört es, jeder weiß, was es heißt, und sucht mit den Augen schon den Schrank.",
+     "skill": "Wer geübt ist, hört an der Lautstärke, wie weit er weg ist, arbeitet bis zum letzten Moment weiter und kennt zu jeder Aufgabe den nächsten Schrank."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Regen im Lieferhof bei Nacht. Drei Lieferwagen stehen mit offenen Hecktüren da, über jedem steht 0/4."
+     },
+     {
+      "at": 6,
+      "what": "Du steigst in einen Wagen, deine Freunde steigen dazu, einer drückt auf Losfahren."
+     },
+     {
+      "at": 14,
+      "what": "Schwarzer Bildschirm: Eine Nadel zieht einen roten Faden quer durchs Bild, dahinter steht jemand sehr Dünnes."
+     },
+     {
+      "at": 22,
+      "what": "Ihr steht vor dem Kaufhaus. Ein Lautsprecher knackt, Ada sagt: Kommt rein, bevor die Tür es sich anders überlegt."
+     }
+    ],
+    "special": "Der dünne Schneider bringt dich nicht um, er nimmt Maß, und beim dritten Mal passt der Anzug und deine Freunde müssen dich losschneiden.",
+    "surprise": "Zwischen vierzig Schaufensterpuppen steht eine, die zu groß ist. Einer geht hin und liest das Preisschild, da steht sein eigener Name, und die Puppe beugt sich langsam herunter.",
+    "back": {
+     "today": "Jedes Kapitel endet mit einer offenen Frage: Woher kennt Ada das Haus, und warum sagt sie einmal genau seinen Satz?",
+     "tomorrow": "Euer Kapitel ist gespeichert. Ihr steigt morgen in denselben Wagen und beginnt genau dort.",
+     "week": "Zwölf Zettel erzählen, was 1974 geschah. Wer alle hat, sieht ein anderes Ende, das man nur mit Freunden wirklich absucht."
+    },
+    "social": "Wer dreimal gemessen wurde, steht fest und kann nur noch rufen. Ein Freund schneidet ihn los und macht dabei Lärm, den der Schneider hört.",
+    "look": {
+     "place": "Das Kaufhaus Hemlock & Daughter von 1974 kurz vor dem Abriss: Haupthalle mit Treppe, Herrenabteilung, Spielwaren, Umkleiden und unterm Dach das Atelier.",
+     "light": "Fast schwarz, einzelne warme Lampen, kaltes Straßenlicht durch die Schaufenster",
+     "colours": [
+      {
+       "name": "Fadenrot",
+       "hex": "#b3202c"
+      },
+      {
+       "name": "Maßbandgelb",
+       "hex": "#d9b13b"
+      },
+      {
+       "name": "Nachtgrün",
+       "hex": "#1f2a28"
+      }
+     ],
+     "hero": "Mr. Hemlock: viereinhalb Meter hoch, dünn wie eine Kleiderstange, Arme bis zum Boden, Scheren als Finger, ein Leinengesicht mit langer Naht.",
+     "icon": "Hemlock beugt sich durch einen dunklen Türrahmen, das gelbe Maßband spannt sich aus seiner Hand bis zum Betrachter."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Kurze Aufgaben oben im Bild führen durch ein Haus, das man langsam kennenlernt.",
+      "Man versteckt sich in Möbeln, wenn der Verfolger kommt."
+     ],
+     "fresh": [
+      "Gefangen werden heißt gemessen werden: Schultern, Arme, Länge, danach passt der Anzug.",
+      "Festgenähte Freunde schneidet man los, und das Geräusch lockt ihn an.",
+      "Das Maßband verrät ihn: Man hört es ratschen, bevor man ihn sieht.",
+      "Er ahmt die Stimme nach, der man bis dahin vertraut hat, und man muss sie an einem Satz erkennen."
+     ]
+    },
+    "risk": {
+     "what": "Wenn er zu oft kommt, nervt er, und wenn er zu selten kommt, ist es nur ein dunkles Haus.",
+     "test": "Nur das Erdgeschoss mit Sicherungen, ihm und zwei Schränken spielen lassen und zählen, wie oft jemand laut wird."
+    },
+    "engine": {
+     "has": [
+      "story/chapters",
+      "core/departures",
+      "ui/loading",
+      "audio/voice",
+      "npc/stalker",
+      "world/building",
+      "world/hiding",
+      "fx/scenes",
+      "world/atmosphere",
+      "core/save"
+     ],
+     "write": []
+    },
+    "wishes": [
+     {
+      "wish": "ein komplettes Horrorspiel mit Story",
+      "how": "Drei Kapitel und ein Ende: Erdgeschoss, Obergeschoss, Atelier. Es geht um Ada, die ihren Vater endlich loslassen will."
+     },
+     {
+      "wish": "Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary",
+      "how": "Mr. Hemlock, der Schneider ohne Gesicht, viereinhalb Meter hoch und so dünn wie eine Kleiderstange."
+     },
+     {
+      "wish": "Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen",
+      "how": "Ein Lieferhof im Regen. Man steigt in einen Lieferwagen, eine Telefonzelle lädt Freunde ein."
+     },
+     {
+      "wish": "Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt",
+      "how": "Eine Nadel zieht einen roten Faden durchs Schwarze, dahinter steht sein Schatten, dazu ein Satz zum Kapitel."
+     },
+     {
+      "wish": "Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das",
+      "how": "Ada spricht über die Kaufhauslautsprecher, jeder Satz steht als Untertitel da, die Aufgabe bleibt oben im Bild."
+     },
+     {
+      "wish": "Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt",
+      "how": "Vier Szenen an den Wendepunkten, darunter sein erster Auftritt, dazu wenige Schrecken, keiner zweimal gleich."
+     },
+     {
+      "wish": "Plätze, wo man sich versteckt",
+      "how": "Kleiderschränke, Umkleiden und Spielzeugkisten. In jedem Raum, in dem er jagt, stehen mindestens zwei."
+     },
+     {
+      "wish": "Man muss alles durchspielen können, bis man gewinnt",
+      "how": "Etwa 20 Minuten bis zum Morgen. Wer erwischt wird, beginnt den Schritt neu, nicht das Kapitel."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Keep The Light Turning",
+    "pitch": "Ihr haltet einen Leuchtturm am Laufen, und solange das Licht jemanden trifft, der im Watt steht, kommt er nicht näher.",
+    "audience": "Freundesgruppen, die sich gern Kommandos zurufen und unter Druck lachen",
+    "mood": "scary",
+    "act": "defend",
+    "camera": "behind",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 30,
+     "action": "Einer dreht den Scheinwerfer auf die dünne Gestalt im Watt, die anderen schleppen Öl, kurbeln und flicken die Leitung.",
+     "feels": "Sobald der Strahl ihn trifft, friert er mitten im Schritt ein. Dreht man weg, steht er zehn Schritte näher.",
+     "skill": "Geübte schwenken im Takt und holen genau dann Öl, wenn der Strahl gerade vorbei ist."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein Steg in der Nacht, drei Ruderboote mit je vier Plätzen."
+     },
+     {
+      "at": 7,
+      "what": "Ihr sitzt im Boot, ein Funkgerät rauscht, der alte Wärter spricht."
+     },
+     {
+      "at": 18,
+      "what": "Der Turm springt an, der Strahl läuft übers Watt und trifft etwas Hohes, Dünnes."
+     },
+     {
+      "at": 26,
+      "what": "Beim nächsten Umlauf steht es viel näher."
+     }
+    ],
+    "special": "Der dünne Mann im Watt bewegt sich nur, wenn unser Licht woanders ist, also hat immer einer zu früh gedreht.",
+    "surprise": "Das Licht fällt aus. Drei Sekunden schwarz. Dann geht es an, und er steht hinter der Scheibe, das Gesicht auf Höhe des obersten Stocks.",
+    "back": {
+     "today": "Nach jeder Nacht erzählt der Wärter ein Stück mehr davon, wer im Watt steht.",
+     "tomorrow": "Die nächste Nacht bringt Nebel, und der Strahl reicht nur noch halb so weit.",
+     "week": "Fünf Nächte bis zum Morgen, an dem das Meer zurückkommt."
+    },
+    "social": "Vier Handgriffe laufen gleichzeitig, keiner schafft sie allein. Wer trödelt, hört es sofort von den anderen.",
+    "look": {
+     "place": "Ein einzelner Leuchtturm auf einem Felsen, ringsum kilometerweit nasses Watt mit Pfählen und Wracks.",
+     "light": "Schwarze Nacht, ein einziger weißer Strahl",
+     "colours": [
+      {
+       "name": "Signalweiß",
+       "hex": "#f2efe0"
+      },
+      {
+       "name": "Rostrot",
+       "hex": "#8f3b2a"
+      },
+      {
+       "name": "Wattblau",
+       "hex": "#22303a"
+      }
+     ],
+     "hero": "Der Pfahlmann, so hoch wie der dritte Stock, dünn wie die Pfähle im Watt, zwischen denen er steht.",
+     "icon": "Ein Lichtstrahl trifft zwischen vielen Pfählen einen, der Arme hat."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Etwas rückt nur vor, wenn niemand hinschaut."
+     ],
+     "fresh": [
+      "Das Hinsehen ist eine Maschine, die vier Leute am Laufen halten.",
+      "Er tarnt sich zwischen Pfählen, die genauso aussehen."
+     ]
+    },
+    "risk": {
+     "what": "Alles spielt an einem Ort, nach zwei Nächten könnte es sich wiederholen.",
+     "test": "Eine Nacht mit vier Leuten spielen und fragen, ob sie die zweite wollen."
+    },
+    "engine": {
+     "has": [
+      "story/chapters",
+      "core/departures",
+      "ui/loading",
+      "audio/voice",
+      "fx/scenes",
+      "world/atmosphere"
+     ],
+     "write": [
+      {
+       "what": "Ein drehbarer Lichtstrahl, der eine Figur anhält, solange er sie trifft",
+       "size": "large"
+      },
+      {
+       "what": "Handgriffe an Maschinen, die mit der Zeit nachlassen",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "ein komplettes Horrorspiel mit Story",
+      "how": "Fünf Nächte in einem Leuchtturm mit einem Ende am Morgen."
+     },
+     {
+      "wish": "Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary",
+      "how": "Der Pfahlmann, dünn wie ein Pfahl und so hoch wie der dritte Stock."
+     },
+     {
+      "wish": "Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen",
+      "how": "Ein Steg mit Ruderbooten, eine Glocke lädt Freunde ein."
+     },
+     {
+      "wish": "Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt",
+      "how": "Ein Boot fährt durchs Schwarze, ein Strahl zieht über das Bild."
+     },
+     {
+      "wish": "Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das",
+      "how": "Der alte Wärter spricht über Funk, mit Untertiteln."
+     },
+     {
+      "wish": "Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt",
+      "how": "Das Licht geht aus und wieder an, dazu Szenen zu Beginn jeder Nacht."
+     },
+     {
+      "wish": "Plätze, wo man sich versteckt",
+      "how": "Unter der Treppe und im Ölfass, wenn er im Turm ist."
+     },
+     {
+      "wish": "Man muss alles durchspielen können, bis man gewinnt",
+      "how": "Wer die fünfte Nacht hält, sieht das Meer zurückkommen und gewinnt."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Last Train Stands Still",
+    "pitch": "Ein Nachtzug bleibt im Tunnel stehen, und durch die Wagen geht ein Schaffner, der so lang ist, dass er sich in jedem Abteil zusammenfalten muss.",
+    "audience": "Freunde, die sich gern gegenseitig vorschicken und im Dunkeln flüstern",
+    "mood": "scary",
+    "act": "explore",
+    "camera": "shoulder",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 40,
+     "action": "Von Wagen zu Wagen gehen, Abteile öffnen, etwas Brauchbares holen und sich hinlegen, sobald seine Zange klickt.",
+     "feels": "Der Gang ist so eng, dass man ihm nie ausweichen kann. Es bleibt nur das nächste Abteil.",
+     "skill": "Geübte zählen die Klicks: Drei bedeuten, dass er im Nachbarwagen ist."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein leerer Bahnsteig um 1:12 Uhr. Ein Zug steht mit offenen Türen, über jeder steht 0/4."
+     },
+     {
+      "at": 8,
+      "what": "Ihr steigt ein, der Zug fährt an, das Licht geht Wagen für Wagen aus."
+     },
+     {
+      "at": 20,
+      "what": "Notbremse. Die Lokführerin meldet sich über den Lautsprecher und bittet um Hilfe."
+     },
+     {
+      "at": 28,
+      "what": "Am Ende des Gangs klappt jemand seine Beine auseinander."
+     }
+    ],
+    "special": "Der Schaffner ist so lang, dass er den ganzen Gang ausfüllt, also gibt es an ihm kein Vorbei.",
+    "surprise": "Man legt sich unter die Bank. Sein Gesicht kommt seitlich herunter, liest die Fahrkarte und geht weiter, weil sie gültig ist.",
+    "back": {
+     "today": "Jeder Wagen gehört in ein anderes Jahrzehnt und erzählt, wer nie ausgestiegen ist.",
+     "tomorrow": "Der Zug steht morgen im selben Wagen, in dem ihr ausgestiegen seid.",
+     "week": "Neun Wagen bis zur Lok und zum Tageslicht."
+    },
+    "social": "Es passt immer nur einer in jedes Abteil, also trennt sich die Gruppe genau dann, wenn sie es nicht will.",
+    "look": {
+     "place": "Ein Nachtzug mit neun Wagen im Tunnel, vom Speisewagen bis zum Postwagen.",
+     "light": "Rote Notlampen, dazwischen Schwärze",
+     "colours": [
+      {
+       "name": "Notrot",
+       "hex": "#a3241f"
+      },
+      {
+       "name": "Messing",
+       "hex": "#b08d45"
+      },
+      {
+       "name": "Tunnelgrau",
+       "hex": "#23262b"
+      }
+     ],
+     "hero": "Der Schaffner, dreimal gefaltet und dünn wie eine Haltestange, mit einer Zange statt einer Hand.",
+     "icon": "Ein langer Arm in Uniform reicht durch den ganzen Gang und hält eine Zange vors Gesicht."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man versteckt sich vor jemandem, der durch die Räume geht."
+     ],
+     "fresh": [
+      "Der Ort ist eine einzige Linie, der Verfolger füllt sie aus.",
+      "Mit gültiger Fahrkarte lässt er einen in Ruhe, aber jede gilt nur für einen Wagen."
+     ]
+    },
+    "risk": {
+     "what": "Ein gerader Zug wiederholt sich schnell, jeder Wagen braucht eine eigene Aufgabe.",
+     "test": "Drei Wagen bauen und fragen, ob jemand den vierten sehen will."
+    },
+    "engine": {
+     "has": [
+      "story/chapters",
+      "core/departures",
+      "ui/loading",
+      "audio/voice",
+      "npc/stalker",
+      "world/building",
+      "world/hiding"
+     ],
+     "write": [
+      {
+       "what": "Fahrkarten, die den Verfolger für einen Bereich besänftigen",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "ein komplettes Horrorspiel mit Story",
+      "how": "Neun Wagen, ein Ende am Tageslicht."
+     },
+     {
+      "wish": "Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary",
+      "how": "Der Schaffner, dünn wie eine Haltestange und dreimal gefaltet."
+     },
+     {
+      "wish": "Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen",
+      "how": "Ein Bahnsteig mit Zug, ein Fahrkartenautomat lädt Freunde ein."
+     },
+     {
+      "wish": "Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt",
+      "how": "Tunnellichter ziehen durchs Schwarze, dazu eine Durchsage."
+     },
+     {
+      "wish": "Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das",
+      "how": "Die Lokführerin spricht über Lautsprecher, mit Untertiteln."
+     },
+     {
+      "wish": "Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt",
+      "how": "Szenen beim Halt und beim ersten Blick auf ihn, dazu Hände aus Abteilen."
+     },
+     {
+      "wish": "Plätze, wo man sich versteckt",
+      "how": "Unter Bänken, in Gepäcknetzen und Kofferwagen."
+     },
+     {
+      "wish": "Man muss alles durchspielen können, bis man gewinnt",
+      "how": "Wer die Lok erreicht und anfährt, sieht das Tageslicht und gewinnt."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Lieferwagen mit 0/4 versteht jeder sofort. Der Name sagt, was droht: nicht gemessen werden."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Das Maßband warnt vor ihm, also hört man selbst auf zu reden. Das trägt, solange er nicht dauernd kommt."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Eine Geschichte ist nach einem Abend vorbei. Zettel und das andere Ende holen nur einen Teil zurück."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Kaufhaus, Puppen, roter Faden und gelbes Band gehören zusammen, nichts steht zufällig da."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Es wird nichts verkauft. Das ist sauber, bringt aber auch kein Geld."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Der Moment mit dem eigenen Namen am Preisschild wird gefilmt, und als Puppe dazustehen ist zum Lachen."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Licht drauf, er steht still, Licht weg, er ist näher. Das braucht keinen Satz."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Das Schwenken ist von selbst spannend, die anderen drei schleppen allerdings nur."
+     },
+     {
+      "point": "return",
+      "verdict": "weak",
+      "because": "Alles passiert an einem Ort, nach zwei Nächten kennt man jeden Handgriff."
+     },
+     {
+      "point": "look",
+      "verdict": "ok",
+      "because": "Ein Turm im Watt ist ein starkes Bild, aber es gibt kaum etwas zu entdecken."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Es wird nichts verkauft, das passt zur Stimmung."
+     },
+     {
+      "point": "share",
+      "verdict": "ok",
+      "because": "Das Gesicht am Fenster ist gut, danach kommt wenig Neues zum Zeigen."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Nobody Moves",
+    "pitch": "Ihr sitzt an einem langen Esstisch und spielt Familie, während am Kopfende jemand sehr Dünnes prüft, wer hier nicht hingehört.",
+    "audience": "Leute, die im Voicechat gut lügen und sich schlecht das Lachen verkneifen können",
+    "mood": "scary",
+    "act": "act",
+    "camera": "fixed",
+    "together": "secret-roles",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 20,
+     "action": "Am Tisch dieselbe Bewegung machen wie die Puppenfamilie, und heimlich unter dem Tisch etwas Verbotenes greifen, wenn er wegschaut.",
+     "feels": "Stillsitzen, während jemand mit einem viel zu langen Hals sich über deine Schulter beugt, ist kaum auszuhalten.",
+     "skill": "Geübte merken sich die Reihenfolge der Bewegungen und nutzen den einen Moment, in dem er sich die Lippen tupft."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein Flur mit vier Mänteln an Haken. Wer einen anzieht, gehört zur Familie."
+     },
+     {
+      "at": 8,
+      "what": "Die Tür geht auf, ein gedeckter Tisch, fünf Puppen und vier freie Stühle."
+     },
+     {
+      "at": 15,
+      "what": "Eine Durchsage aus dem Kinderzimmer flüstert: Heb die Gabel, wenn sie die Gabel heben."
+     },
+     {
+      "at": 24,
+      "what": "Am Kopfende faltet sich jemand auseinander, bis sein Kopf die Lampe berührt."
+     }
+    ],
+    "special": "Wir mussten beim Abendessen so tun, als wären wir Puppen, und der dünne Onkel hat bei jedem am Hals gerochen.",
+    "surprise": "Einer verschluckt sich vor Lachen. Alle Puppen drehen gleichzeitig den Kopf zu ihm.",
+    "back": {
+     "today": "Jeder Gang bringt eine neue Tischregel, die alten gelten weiter.",
+     "tomorrow": "Morgen gibt es Frühstück, und einer von euch sitzt schon als Puppe da.",
+     "week": "Sieben Mahlzeiten erzählen, was mit der Familie geschah."
+    },
+    "social": "Man sieht sich über den Tisch in die Augen und darf nicht lachen. Einer kann die Aufmerksamkeit auf sich ziehen, damit der andere greifen kann.",
+    "look": {
+     "place": "Ein einziges Esszimmer mit langem Tisch, das sich mit jeder Mahlzeit verändert.",
+     "light": "Kerzen, dahinter Dunkelheit",
+     "colours": [
+      {
+       "name": "Kerzengelb",
+       "hex": "#e8b45a"
+      },
+      {
+       "name": "Weinrot",
+       "hex": "#5e1524"
+      },
+      {
+       "name": "Porzellan",
+       "hex": "#e6e0d4"
+      }
+     ],
+     "hero": "Der Onkel, dessen Hals und Finger so lang sind, dass er jeden am Tisch vom Stuhl aus erreicht.",
+     "icon": "Ein langer Hals beugt sich über einen gedeckten Tisch, ein Spieler starrt starr geradeaus."
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man versteckt sich, indem man sich wie die Umgebung verhält."
+     ],
+     "fresh": [
+      "Das ganze Spiel findet im Sitzen an einem Tisch statt.",
+      "Die Tischregeln werden mehr, keine fällt weg."
+     ]
+    },
+    "risk": {
+     "what": "Allein ohne Freunde am Tisch fehlt das Lachen, das es besonders macht.",
+     "test": "Eine Mahlzeit einmal allein und einmal zu viert spielen."
+    },
+    "engine": {
+     "has": [
+      "story/chapters",
+      "core/departures",
+      "ui/loading",
+      "audio/voice",
+      "fx/scenes"
+     ],
+     "write": [
+      {
+       "what": "Bewegungen am Tisch, die im richtigen Moment nachgemacht werden",
+       "size": "medium"
+      },
+      {
+       "what": "Ein Aufseher, der Abweichungen bemerkt",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "ein komplettes Horrorspiel mit Story",
+      "how": "Sieben Mahlzeiten mit einem Ende, an dem man den Tisch verlassen darf."
+     },
+     {
+      "wish": "Ein bestimmter Charakter jagt uns, er ist richtig länglich, dünn und scary",
+      "how": "Der Onkel, unfassbar lang und dünn, sitzt am Kopfende."
+     },
+     {
+      "wish": "Am Anfang ist eine Lobby, da geht man in etwas rein und kann Freunde einladen, die dann zusammen mit ins Spiel kommen",
+      "how": "Ein Flur mit Mänteln, wer einen anzieht, geht mit, ein Telefon lädt ein."
+     },
+     {
+      "wish": "Dann kommt ein Loading Screen, alles im Horrorstil. Dann wird man irgendwo hingebracht und die ganze Geschichte beginnt",
+      "how": "Ein Teller dreht sich im Schwarzen, dazu die Speisekarte."
+     },
+     {
+      "wish": "Eine Stimme spricht mit den Spielern, mit Untertiteln, und gibt ihnen Aufgaben: geh dahin, mach das",
+      "how": "Ein Kind flüstert die Regeln durchs Lüftungsgitter, mit Untertiteln."
+     },
+     {
+      "wish": "Es gibt Jumpscares, Cutscenes, auch wenn das Monster kommt",
+      "how": "Zwischen den Gängen Szenen, und Köpfe, die sich plötzlich drehen."
+     },
+     {
+      "wish": "Plätze, wo man sich versteckt",
+      "how": "Unter dem Tisch, solange die Decke hängt."
+     },
+     {
+      "wish": "Man muss alles durchspielen können, bis man gewinnt",
+      "how": "Wer alle Mahlzeiten sitzen bleibt, steht am Ende auf und geht."
+     }
+    ]
+   },
+   "because": "Der Kunde beschreibt ein Spiel, in dem man irgendwo hingebracht wird, herumgeht, Aufgaben löst und sich versteckt. Hier sitzt man an einem Tisch, und allein funktioniert es gar nicht.",
+   "replaced": true
+  }
+ ],
+ "refused": [
+  [
+   "Concept 1: look.hero: Too big: expected string to have <=180 characters",
+   "Concept 2: wishes: nothing says what happens to these words of the customer: zusammen, ins, kommen, irgendwo, hingebracht, ganze, geschichte, beginnt, geh, dahin",
+   "Concept 2: mood: the customer asked for something scary",
+   "Concept 3: wishes: nothing says what happens to these words of the customer: zusammen, ins, kommen, irgendwo, hingebracht, ganze, geschichte, beginnt, geh, dahin",
+   "Concept 3: mood: the customer asked for something scary"
+  ]
+ ]
+}

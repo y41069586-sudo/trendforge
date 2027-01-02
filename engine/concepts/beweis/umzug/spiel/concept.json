@@ -1,0 +1,145 @@
+{
+ "title": "Catch My Couch!",
+ "pitch": "Du rollst mit dem Laster eine steile Straße hinunter, fängst Sofas, die Leute vom Balkon werfen, und bringst den wackelnden Turm heil nach unten.",
+ "audience": "Freunde, die sich auslachen wollen, wenn beim anderen das Klavier vom Laster kippt",
+ "mood": "playful",
+ "act": "drive",
+ "camera": "behind",
+ "together": "rivals",
+ "players": {
+  "min": 1,
+  "max": 8
+ },
+ "core": {
+  "seconds": 6,
+  "action": "Den Laster unter den Schatten eines fallenden Möbelstücks lenken, den Aufprall abfangen und danach gegen die Neigung des Stapels steuern, bevor die nächste Kurve kommt",
+  "feels": "Ein Sofa knallt hinten auf, der Laster geht in die Knie, der Turm lehnt sich langsam zur Seite, und mit einem kleinen Schlenker steht er wieder gerade",
+  "skill": "Schwere Stücke früh und mittig fangen, leichte zuletzt, und den Laster schon vor der Kurve in die Gegenrichtung legen"
+ },
+ "start": [
+  {
+   "at": 0,
+   "what": "Du sitzt schon am Steuer, der Laster rollt an, vor dir fällt die Straße zwischen bunten Häusern steil ab"
+  },
+  {
+   "at": 4,
+   "what": "Eine Frau auf dem ersten Balkon winkt und schiebt einen Sessel über das Geländer, auf der Straße wächst sein Schatten"
+  },
+  {
+   "at": 7,
+   "what": "Der Sessel landet mit einem Rums auf der Ladefläche und federt zweimal nach"
+  },
+  {
+   "at": 12,
+   "what": "In der ersten Kurve lehnt sich der Sessel sichtbar nach außen, Gegenlenken holt ihn zurück"
+  },
+  {
+   "at": 20,
+   "what": "Zwei Schatten zugleich: links ein Stuhl, rechts eine Badewanne, man schafft nur einen"
+  }
+ ],
+ "special": "Die Leute werfen dir ihre Möbel vom Balkon auf den fahrenden Laster, und dein Turm wackelt den ganzen Berg hinunter.",
+ "surprise": "Kurz vor dem Ziel schiebt jemand ein Klavier vom Dach. Es landet ganz oben auf dem Turm, alles neigt sich, der Fahrer lenkt dagegen, und das Klavier spielt bei jedem Wackeln einen Ton",
+ "back": {
+  "today": "Noch eine Fahrt, weil das letzte Klavier in der Haarnadelkurve abgegangen ist",
+  "tomorrow": "Im eigenen Haus unten steht erst das Wohnzimmer, das Bad ist noch leer",
+  "week": "Der obere Teil des Berges öffnet sich, mit höheren Häusern und schwereren Sachen"
+ },
+ "social": "Alle rollen nebeneinander los, sehen die Türme der anderen schwanken und fangen einander das gute Sofa weg",
+ "look": {
+  "place": "Eine steile Altstadtstraße mit Kurven, hohe bunte Häuser mit Balkonen und Wäscheleinen, unten ein Platz mit Meer dahinter",
+  "light": "Später Nachmittag, warme Sonne von der Seite, klare lange Schatten auf hellem Pflaster",
+  "colours": [
+   {
+    "name": "Laster-Gelb",
+    "hex": "#ffc21a"
+   },
+   {
+    "name": "Haus-Koralle",
+    "hex": "#ff6f59"
+   },
+   {
+    "name": "Meer-Blau",
+    "hex": "#2a9fd6"
+   }
+  ],
+  "hero": "Ein kleiner runder gelber Umzugslaster mit offener Ladefläche und einem viel zu hohen Möbelturm",
+  "icon": "Der gelbe Laster von hinten in der Kurve, ein Turm aus Sofa, Wanne und Klavier kippt, vom Balkon fliegt ein Stuhl"
+ },
+ "sale": {
+  "items": [
+   {
+    "what": "Farben, Hupen und Aufkleber für den Laster",
+    "gives": "cosmetic"
+   }
+  ],
+  "fair": "Nur Aussehen, kein gekaufter Laster hält den Turm besser fest"
+ },
+ "distance": {
+  "taken": [
+   "Bergab fahren in kurzen Runden mit Sicht von hinten",
+   "Bezahlt wird, was am Ziel ankommt"
+  ],
+  "fresh": [
+   "Beladen wird während der Fahrt, von oben, aus fremden Wohnungen",
+   "Der Turm ist Stück für Stück selbst gefangen und kippt so, wie er gewachsen ist",
+   "Was ankommt, steht danach im eigenen Haus am Ende der Straße"
+  ]
+ },
+ "risk": {
+  "what": "Das Kippen des Turms könnte zufällig wirken, dann fühlt sich jeder Verlust ungerecht an",
+  "test": "Eine gerade Straße mit einer Kurve und drei Möbeln: Wer dagegen lenkt, behält alles, wer es lässt, verliert das oberste Stück"
+ },
+ "engine": {
+  "has": [
+   "core/net",
+   "core/state",
+   "economy/currency",
+   "core/save",
+   "fx/feel",
+   "ui/hud",
+   "ui/style",
+   "ui/dock",
+   "world/atmosphere",
+   "world/models",
+   "meta/leaderboard",
+   "player/motion"
+  ],
+  "write": [
+   {
+    "what": "Laster rollt auf einer Straße bergab, lenkbar, für alle zugleich, ohne die Physik von Roblox",
+    "size": "medium"
+   },
+   {
+    "what": "Ein Stapel, der sich in Kurven neigt, vorher warnt und Stück für Stück abwirft",
+    "size": "medium"
+   },
+   {
+    "what": "Würfe von Balkonen mit Schatten, Fangen und Zerbrechen",
+    "size": "medium"
+   },
+   {
+    "what": "Ein Haus je Spieler, in das angekommene Möbel gestellt werden",
+    "size": "small"
+   }
+  ]
+ },
+ "wishes": [
+  {
+   "wish": "Du stapelst Möbel auf einen Laster und fährst einen steilen Berg hinunter, ohne dass etwas herunterfällt.",
+   "how": "Der Turm wächst während der Fahrt, jedes Stück bleibt liegen, wo es gelandet ist, und jede Kurve neigt ihn"
+  },
+  {
+   "wish": "Die Leute werfen ihre Möbel vom Balkon, und ich fahre den Laster darunter und fange sie auf.",
+   "how": "Menschen stehen auf den Balkonen, winken und schieben ihr Stück über das Geländer, der Schatten zeigt die Stelle"
+  },
+  {
+   "wish": "Was herunterfällt, zerbricht und ist weg, bezahlt wird nur, was unten heil ankommt.",
+   "how": "Am Boden zerspringt es in Bretter und Federn, unten zählt nur, was noch auf dem Laster steht"
+  },
+  {
+   "wish": "Jeder hat seinen eigenen Laster, und wir fahren zur gleichen Zeit den Berg hinunter und vergleichen, wer mehr heil nach unten bringt.",
+   "how": "Bis zu acht Laster rollen gleichzeitig los, am Ziel stehen alle Türme nebeneinander"
+  }
+ ]
+}

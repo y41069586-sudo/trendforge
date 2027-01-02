@@ -1,0 +1,17 @@
+--!strict
+local M = require("./shared")
+return function(t: any)
+	t.test("two carry a heavy thing faster than one", function()
+		t.expect(M.pace(6, 1)).toBeCloseTo(0.4)
+		t.expect(M.pace(6, 2)).toBeCloseTo(0.7)
+		t.expect(M.pace(99, 1)).toBe(0.2)
+	end)
+	t.test("heavy things fly less far", function()
+		t.expect(M.throw(Vector3.new(0, -5, -1), 60, 4).Magnitude < M.throw(Vector3.new(0, 0, -1), 60, 1).Magnitude).toBe(true)
+	end)
+	t.test("a goal takes what it says", function()
+		t.expect(M.takes({ takes = "box,log" }, "log")).toBe(true)
+		t.expect(M.takes({ takes = "box,log" }, "lo")).toBe(false)
+		t.expect(M.takes({ takes = "" }, "x")).toBe(true)
+	end)
+end

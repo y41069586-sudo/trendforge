@@ -1,0 +1,66 @@
+{
+  "about": "Plans to calculate with, never what a customer is told. Nothing here is a live price. Every number may be changed, a changed plan gets a new version. All money in millionths of a euro, all shares in millionths.",
+  "tariffs": [
+    {
+      "id": "starter-450",
+      "version": 1,
+      "from": "2027-01-01",
+      "price": 29000000,
+      "salesTax": 0,
+      "feeShare": 22000,
+      "feeFixed": 250000,
+      "variable": 1500000,
+      "purchaseTax": 190000,
+      "credits": 450,
+      "perCredit": 10000,
+      "reserve": 1000000,
+      "firstBuild": 350,
+      "keep": 20000000,
+      "usd": { "eurPer": 950000, "buffer": 50000 },
+      "assumed": [
+        "fees: 1.5 % and 0.25 EUR for a European card, 0.7 % for the subscription, together 0.888 EUR",
+        "variable: hosting, a share of free requests and support, not measured",
+        "purchaseTax: for somebody who pays no sales tax and gets none back, to be confirmed by a tax adviser",
+        "usd: a fixed rate with a buffer, not today's"
+      ]
+    },
+    {
+      "id": "starter-750",
+      "version": 1,
+      "from": "2027-01-01",
+      "price": 29000000,
+      "salesTax": 0,
+      "feeShare": 22000,
+      "feeFixed": 250000,
+      "variable": 1500000,
+      "purchaseTax": 190000,
+      "credits": 750,
+      "perCredit": 10000,
+      "reserve": 1000000,
+      "firstBuild": 600,
+      "keep": 20000000,
+      "usd": { "eurPer": 950000, "buffer": 50000 },
+      "assumed": ["the same as starter-450, to see what more credits cost us"]
+    },
+    {
+      "id": "starter-450-vat",
+      "version": 1,
+      "from": "2027-01-01",
+      "price": 29000000,
+      "salesTax": 190000,
+      "feeShare": 22000,
+      "feeFixed": 250000,
+      "variable": 1500000,
+      "purchaseTax": 0,
+      "credits": 450,
+      "perCredit": 10000,
+      "reserve": 1000000,
+      "firstBuild": 350,
+      "keep": 20000000,
+      "usd": { "eurPer": 950000, "buffer": 50000 },
+      "assumed": [
+        "ordinary sales tax inside the price, tax on purchases given back"
+      ]
+    }
+  ]
+}

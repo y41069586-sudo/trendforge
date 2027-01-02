@@ -19,7 +19,7 @@ import {
   sample,
   away,
 } from "./site.ts";
-import { CustomModule, Scenario, type GameSpec } from "./spec.ts";
+import { CustomModule, Scenario, Tuned, type GameSpec } from "./spec.ts";
 import { World } from "./world.ts";
 
 /**
@@ -98,8 +98,18 @@ export const Ability = z.strictObject({
     .describe(
       "Only together with economy/collection in systems, for games without creatures: the engine designs four kinds per zone, from common to legendary, zone 1 cheapest. The config kinds is filled in for you.",
     ),
+  /** What a designer may turn without touching the code. */
+  tune: z
+    .record(
+      z.string().regex(/^[a-z][A-Za-z0-9]{1,30}$/),
+      z.strictObject({ value: Tuned, says: z.string().min(5).max(300) }),
+    )
+    .default({})
+    .describe(
+      "Values that decide how it plays: times, distances, prices, names of models. Every module reads them in Init as cfg.key. value is what works in any game, a concept may set its own.",
+    ),
   modules: z
-    .array(CustomModule.omit({ isolated: true }))
+    .array(CustomModule.omit({ isolated: true, config: true }))
     .min(1)
     .max(4),
   scenarios: z.array(Scenario).min(1).max(8),
@@ -143,6 +153,26 @@ export function keepAbility(folder: string, ability: Ability, proof: Proof) {
     JSON.stringify({ ability, proof }, null, 1) + "\n",
     { flag: "wx" },
   );
+}
+
+const Kept = z.array(
+  z.object({ ability: Ability, proof: z.custom<Proof>((v) => !!v) }),
+);
+export type Kept = z.infer<typeof Kept>;
+/** What a game learned itself, so it can be taken to another machine. */
+export function learnedOf(folder: string, ids: string[]): Kept {
+  return ids.flatMap((id) => {
+    const file = join(folder, id + ".json");
+    return existsSync(file)
+      ? [JSON.parse(readFileSync(file, "utf8")) as Kept[number]]
+      : [];
+  });
+}
+/** Whoever builds on a game knows what it learned, here or elsewhere. */
+export function bringAbilities(folder: string, brought: unknown) {
+  const there = new Set(loadAbilities(folder).map((a) => a.id));
+  for (const { ability, proof } of Kept.parse(brought ?? []))
+    if (!there.has(ability.id)) keepAbility(folder, ability, proof);
 }
 
 const plain = (s: string) =>
@@ -277,8 +307,18 @@ function make(
 }
 
 /** Puts an ability into a planned game. Throws what does not fit. */
-export function install(spec: Draft, ability: Ability) {
+export function install(
+  spec: Draft,
+  ability: Ability,
+  numbers: Record<string, Tuned> = {},
+) {
   const a = structuredClone(ability);
+  const strange = Object.keys(numbers).filter((k) => !a.tune[k]);
+  if (strange.length)
+    throw Error(`${a.id} has no ${strange.join(", ")} in tune`);
+  const config = Object.fromEntries(
+    Object.entries(a.tune).map(([k, t]) => [k, numbers[k] ?? t.value]),
+  );
   const has = (id: string) => spec.systems.some((s) => s.id === id);
   const lacks = a.needs.filter((id) => !has(id));
   if (lacks.length)
@@ -289,9 +329,24 @@ export function install(spec: Draft, ability: Ability) {
     let world = World.parse(spec.world);
     const site = world.site;
     if (!site) throw Error(`${a.id} needs an open world`);
-    const clash = Object.keys(a.models).find((k) => site.models?.[k]);
-    if (clash) throw Error(`Model name ${clash} is taken`);
-    let models = { ...site.models, ...a.models };
+    // A map around an approved core already has them, sometimes worked over.
+    const names = Object.keys(a.models);
+    const there = names.filter((k) => site.models?.[k]);
+    const clash = there.find(
+      (k) => JSON.stringify(site.models?.[k]) !== JSON.stringify(a.models[k]),
+    );
+    if (clash && !(names.length > 2 && there.length === names.length))
+      throw Error(`Model name ${clash} is taken`);
+    let models = { ...a.models, ...site.models };
+    // A map that was drawn for this ability already has its places.
+    a.areas = a.areas.filter(
+      (area) =>
+        !Array.from({ length: area.copies }, (_, i) =>
+          area.copies > 1 ? area.id + (i + 1) : area.id,
+        ).every((id) =>
+          world.rooms.some((r) => r.id === id && r.area?.role === area.role),
+        ),
+    );
     if (a.creatures) {
       const use = a.systems.find((s) => s.id === "economy/collection");
       if (!use || has("economy/collection"))
@@ -326,6 +381,11 @@ export function install(spec: Draft, ability: Ability) {
   const names = new Set((spec.custom ?? []).map((m) => m.name));
   for (const m of a.modules)
     if (names.has(m.name)) throw Error(`Module name ${m.name} is taken`);
-  spec.custom = [...(spec.custom ?? []), ...a.modules];
+  spec.custom = [
+    ...(spec.custom ?? []),
+    ...a.modules.map((m) =>
+      Object.keys(config).length ? { ...m, config } : m,
+    ),
+  ];
   spec.scenarios = [...(spec.scenarios ?? []), ...a.scenarios];
 }

@@ -139,3 +139,12 @@ export const IconClock = ({ className }: P) => (
     <path d="M8 5v3.2l2 1.3" />
   </Svg>
 );
+
+
+export const IconChevronDown = ({ className }: P) => (
+  <Svg className={className}><path d="m4.5 6.2 3.5 3.6 3.5-3.6" /></Svg>
+);
+
+export const IconLogOut = ({ className }: P) => (
+  <Svg className={className}><path d="M7 3H3.5v10H7M7 8h6m-2.5-2.5L13 8l-2.5 2.5" /></Svg>
+);

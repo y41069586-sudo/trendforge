@@ -1,0 +1,12 @@
+{
+  "id": "fx/dread",
+  "title": "Feeling danger before seeing it",
+  "summary": "Red edges on the side danger comes from and a heartbeat that gets faster. Client :Near(position, dread, hunted) every frame, dread 0 to 1, the closest danger wins, and it fades on its own when nobody calls. Used by npc/hunter and npc/giant.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "fx/feel"
+  ],
+  "config": {}
+}

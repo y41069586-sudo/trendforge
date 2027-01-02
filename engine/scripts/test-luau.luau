@@ -19,6 +19,9 @@ local serde = require("@lune/serde")
 -- are pure Luau plus `task`, so this is all they need.
 local env = getfenv(0)
 env.task = require("@lune/task")
+-- Rules about places and turns calculate with these three, they need no service.
+local values = require("@lune/roblox") :: any
+env.Vector3, env.Vector2, env.CFrame = values.Vector3, values.Vector2, values.CFrame
 
 local filter = process.args[1]
 local root = "library"

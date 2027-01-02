@@ -1,0 +1,17 @@
+{
+  "config": {
+    "names": [
+      {
+        "at": 3,
+        "text": "On fire",
+        "coins": 25,
+        "effect": "haste"
+      },
+      {
+        "at": 5,
+        "text": "Unstoppable",
+        "tone": "#ff5544"
+      }
+    ]
+  }
+}

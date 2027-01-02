@@ -1,0 +1,238 @@
+{
+ "idea": "Ein Gruselspiel über ein verlassenes Dorf, man soll rausfinden was passiert ist.",
+ "language": "de",
+ "answers": {},
+ "findings": {
+  "kind": {
+   "name": "Put the last evening of a village together",
+   "what": "One goes from house to house, puts found things back into place, sees for a moment what happened there, and pins the hours to a board until the last evening is complete.",
+   "feeling": "sad and uneasy curiosity",
+   "games": [
+    "c",
+    "e",
+    "f"
+   ],
+   "fits": "Finding out what happened is the wish, so the clue itself is the action."
+  },
+  "others": [
+   {
+    "name": "Ask those who are still there",
+    "what": "At night the former people of the village stand in their doors, one may ask each three things, one of them lies, and at dawn one has to name whom to trust.",
+    "feeling": "being lied to",
+    "games": [
+     "f",
+     "d"
+    ],
+    "fits": "The village is empty by day and tells its story at night."
+   },
+   {
+    "name": "A search party that gets smaller",
+    "what": "A group searches for a missing friend with lamps and radios, the voices on the radio change, and one finds the village through sounds.",
+    "feeling": "getting lost together",
+    "games": [
+     "b",
+     "a"
+    ],
+    "fits": "An empty village gets a reason for coming at all."
+   }
+  ],
+  "because": "The customer wants to find out what happened. In this kind every grip is a piece of the answer, and nobody has to flee all the time.",
+  "must": [
+   "Clues lie in things people used every day, a set table, a letter, a toy",
+   "A journal or card holds what one knows and what is still open",
+   "One sound announces the danger before anybody sees it",
+   "Little is shown, the head does the rest",
+   "A question at the end of every part",
+   "Everybody finds something else and has to tell it"
+  ],
+  "never": [
+   "A story that is only told in long texts",
+   "An end which leaves nothing open for a second time",
+   "A single hunter in every place, so nobody dares to look closely"
+  ],
+  "chance": [
+   "One sees the village as it once was for a moment, when a thing is put back in its place",
+   "The conclusion is ones own: one names who did it, and the end follows from that",
+   "The bell of the church strikes and each time one house has light again"
+  ],
+  "reports": [
+   {
+    "hands": "Read one short task, look closely at a thing",
+    "rule": "Hide until the count is over",
+    "feeling": "A harmless evening slowly goes wrong",
+    "sound": "A voice counts while one hides",
+    "light": "Bright rooms turn nearly black",
+    "camera": "Through the eyes",
+    "friends": "All go through the same story",
+    "back": "Another closed story in the same frame"
+   },
+   {
+    "hands": "Search rooms, carry only one thing at a time",
+    "rule": "Run, crouch or place a trap when it comes near",
+    "feeling": "Funny and scary at once",
+    "round": "Ten minutes per chapter",
+    "friends": "They call out where something lies",
+    "back": "Every map ends with a question"
+   },
+   {
+    "hands": "Read a plain task, walk through the dark to do it",
+    "rule": "A curfew, and silence is an answer too",
+    "feeling": "It hides nearly everything and the mind does the rest",
+    "light": "Nearly all of the picture is black",
+    "back": "Codes and hidden papers to solve together"
+   },
+   {
+    "minute": "The parents say they will be late, leave, and a card names the first job",
+    "hands": "Read the card, do it, look out of the window",
+    "rule": "Hide until he loses track",
+    "feeling": "He simply stands outside the window",
+    "friends": "Up to four go through it",
+    "back": "Four endings and hidden objects"
+   },
+   {
+    "minute": "A path of lanterns to a house with all windows lit",
+    "hands": "Family chores, then clues in dark rooms",
+    "rule": "Hide when the bells come",
+    "feeling": "The cosiest evening turns against the family",
+    "sound": "Bells announce it",
+    "trouble": "Nobody plays it a second time alone"
+   },
+   {
+    "hands": "Set up devices, ask questions, note reactions",
+    "rule": "Clues exclude possibilities until one is left",
+    "feeling": "A detective puzzle in which the suspect strikes back",
+    "friends": "One watches, one asks, one holds the light",
+    "back": "The answer is open every time"
+   }
+  ],
+  "bright": 0.33,
+  "open": [
+   "Roblox search",
+   "Roblox pages",
+   "a: badges",
+   "a: shop",
+   "a: wiki",
+   "d: badges",
+   "d: shop",
+   "d: wiki",
+   "e: badges",
+   "e: shop",
+   "e: wiki",
+   "f: badges",
+   "f: shop",
+   "f: wiki",
+   "b: badges",
+   "b: shop",
+   "b: wiki",
+   "c: badges",
+   "c: shop",
+   "c: wiki"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "wer",
+    "ask": "Warum kommst du in das Dorf?",
+    "why": "Der Grund bestimmt, was du als Erstes suchst",
+    "from": {
+     "list": "must",
+     "n": 1
+    },
+    "own": "Ich habe mich verfahren",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Meine Oma hat hier gewohnt",
+      "say": "Die Großmutter hat früher in diesem Dorf gewohnt",
+      "changed": "Du hast ihren Schlüssel und ein Foto, das nicht stimmt"
+     },
+     {
+      "id": "o2",
+      "label": "Ich soll nur die alte Leitung reparieren",
+      "say": "Man soll in dem Dorf nur eine alte Stromleitung reparieren",
+      "changed": "Mit jedem Haus, das Licht bekommt, siehst du mehr"
+     }
+    ]
+   },
+   {
+    "id": "finden",
+    "ask": "Wie findest du heraus, was passiert ist?",
+    "why": "Das ist die Handlung, die du dauernd machst",
+    "from": {
+     "list": "chance",
+     "n": 1
+    },
+    "own": "Ich frage die Tiere",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Dinge zurück an ihren Platz stellen",
+      "say": "Man stellt gefundene Dinge zurück und sieht kurz, was dort geschah",
+      "changed": "Ein Stuhl am richtigen Tisch zeigt dir für Sekunden den Abend"
+     },
+     {
+      "id": "o2",
+      "label": "Alte Tonbänder und Fotos zusammensetzen",
+      "say": "Man setzt alte Tonbänder und Fotos richtig zusammen",
+      "changed": "Du hörst Stimmen und ordnest sie den Häusern zu"
+     },
+     {
+      "id": "o3",
+      "label": "Die Toten fragen, aber einer lügt",
+      "say": "Nachts fragt man die früheren Bewohner, einer davon lügt",
+      "changed": "Du schreibst mit und findest den Widerspruch"
+     }
+    ]
+   },
+   {
+    "id": "gefahr",
+    "ask": "Ist da noch jemand?",
+    "why": "Suchen und Fliehen beißen sich, deshalb wähle, was stärker ist",
+    "from": {
+     "list": "never",
+     "n": 3
+    },
+    "own": "Nur der Nebel",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Ja, und wenn die Glocke läutet, muss ich weg",
+      "say": "Wenn die Glocke läutet, geht jemand durchs Dorf, und man versteckt sich",
+      "changed": "Du hast zwischen zwei Schlägen Zeit zum Suchen"
+     },
+     {
+      "id": "o2",
+      "label": "Vielleicht, ich sehe nur Spuren",
+      "say": "Man sieht nie jemanden, nur frische Spuren",
+      "changed": "Eine Tasse ist noch warm, eine Tür war eben zu"
+     }
+    ]
+   },
+   {
+    "id": "schluss",
+    "ask": "Wie soll es ausgehen?",
+    "why": "Das Ende ist der Grund, bis dahin weiterzuspielen",
+    "from": {
+     "list": "chance",
+     "n": 2
+    },
+    "own": "Ich bleibe für immer dort",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Ich entscheide, wer schuld war",
+      "say": "Am Ende sagt man selbst, wer schuld war, und davon hängt das Ende ab",
+      "changed": "Drei Enden, und du kannst dich irren"
+     },
+     {
+      "id": "o2",
+      "label": "Es gibt eine Wahrheit, und die sitzt",
+      "say": "Es gibt eine einzige Wahrheit, die alles umdreht",
+      "changed": "Beim zweiten Mal siehst du die Hinweise, die du übersehen hast"
+     }
+    ]
+   }
+  ]
+ }
+}

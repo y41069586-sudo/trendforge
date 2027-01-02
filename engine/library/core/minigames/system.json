@@ -1,0 +1,162 @@
+{
+  "id": "core/minigames",
+  "title": "Minigames in turn, with voting",
+  "summary": "Players vote for the next short game, are taken to its place, play, see who won and vote again. For party shows, obstacle shows, last one standing, disasters, colour floors, tag rounds, build battles. It knows five ways to win: last (the last one standing, alone against the clock), survive (everybody still in when the clock ends), points, first (who gets there first), goal (everybody who gets there). It does the votes, never the same game twice in a row, the ring of players in the arena, falling and dying, whoever comes late or leaves, equal results, prizes, the way back and the cards on the screen. Each game itself is code that hangs in with server :Add(key, { begin = function(players), step = function(dt, players), finish = function(winners) }) and says :Out(player), :Score(player, n) or :Done(player). Clean up in finish what begin put there. Also :Stop(winners), :Playing(), :Phase(), :Game(). Signals Began(key, players), Ended(key, winners), Fell(player). Attributes InGame and Points on players. It owns the round clock. Not together with core/state or core/survive.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/net", "ui/style", "ui/icon"],
+  "config": {
+    "minimum": {
+      "type": "integer",
+      "min": 1,
+      "max": 10,
+      "default": 1,
+      "description": "Players it takes to begin. 1 lets somebody play alone, with their own best as the goal"
+    },
+    "vote": {
+      "type": "number",
+      "min": 4,
+      "max": 40,
+      "default": 12,
+      "description": "Seconds to vote, shorter once everybody has"
+    },
+    "ready": {
+      "type": "number",
+      "min": 2,
+      "max": 20,
+      "default": 5,
+      "description": "Seconds to read the rule"
+    },
+    "results": {
+      "type": "number",
+      "min": 3,
+      "max": 20,
+      "default": 7,
+      "description": "Seconds for the winners"
+    },
+    "choices": {
+      "type": "integer",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "description": "Games to choose from"
+    },
+    "prize": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 0,
+      "description": "Coins for winners"
+    },
+    "consolation": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 0,
+      "description": "Coins for everybody else who played"
+    },
+    "voteTitle": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Vote for the next game",
+      "description": "Heading of the vote"
+    },
+    "games": {
+      "type": "list",
+      "maxItems": 30,
+      "description": "The games. Each one needs a rule one understands in a second",
+      "items": {
+        "type": "object",
+        "description": "One short game",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Short name for code"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 28,
+            "description": "Name on its card"
+          },
+          "rule": {
+            "type": "string",
+            "maxLength": 90,
+            "description": "What to do, in one short sentence"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Picture of ui/icon"
+          },
+          "win": {
+            "type": "enum",
+            "values": ["last", "survive", "points", "first", "goal"],
+            "default": "last",
+            "description": "How one wins"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 10,
+            "max": 600,
+            "default": 60,
+            "description": "How long it takes at most"
+          },
+          "least": {
+            "type": "integer",
+            "min": 1,
+            "max": 10,
+            "default": 1,
+            "description": "Players it needs"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 30,
+            "default": "",
+            "description": "Spot of the map in the middle of its arena, empty when it is played where everybody stands"
+          },
+          "ring": {
+            "type": "number",
+            "min": 5,
+            "max": 80,
+            "default": 16,
+            "description": "How far from the middle they stand at most"
+          },
+          "falls": {
+            "type": "number",
+            "min": 0,
+            "max": 500,
+            "default": 0,
+            "description": "Studs under the spot where one has fallen: out in last and survive, back to the start in the others. 0 when nobody can fall"
+          }
+        }
+      },
+      "default": [
+        {
+          "key": "floor",
+          "title": "Falling floor",
+          "rule": "Stay on the floor. The last one wins",
+          "icon": "",
+          "win": "last",
+          "seconds": 60,
+          "least": 1,
+          "spot": "",
+          "ring": 16,
+          "falls": 0
+        },
+        {
+          "key": "collect",
+          "title": "Grab them",
+          "rule": "Collect more than everybody else",
+          "icon": "gem",
+          "win": "points",
+          "seconds": 45,
+          "least": 1,
+          "spot": "",
+          "ring": 16,
+          "falls": 0
+        }
+      ]
+    }
+  }
+}

@@ -38,10 +38,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-p,
-li,
-figcaption {
-  text-wrap: pretty;
+@layer base {
+  p,
+  li,
+  figcaption {
+    text-wrap: pretty;
+  }
 }
 
 ::selection {
@@ -297,14 +299,25 @@ html.lenis body {
     border-color: rgb(166 255 77 / 0.6);
     box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35), 0 0 0 4px rgb(166 255 77 / 0.1);
   }
-  /* Composer: the field holds its own action bar; focus lights the whole box. */
-  .composer:focus-within {
-    border-color: rgb(166 255 77 / 0.6);
-    box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35), 0 0 0 4px rgb(166 255 77 / 0.1);
+  /* Composer: the one field of a page, a solid slab that lights up at its edge. */
+  .composer {
+    border-radius: 22px;
+    background: #16191e;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.09),
+      inset 0 1px 0 rgb(255 255 255 / 0.09),
+      0 30px 60px -24px rgb(0 0 0 / 0.9);
+    transition: box-shadow 200ms ease-out;
+  }
+  .composer:has(:focus-visible) {
+    box-shadow:
+      inset 0 0 0 1.5px rgb(166 255 77 / 0.75),
+      0 0 0 5px rgb(166 255 77 / 0.1),
+      0 30px 60px -24px rgb(0 0 0 / 0.9);
   }
   .composer-invalid,
   .composer-invalid:focus-within {
-    border-color: rgb(255 92 108 / 0.55);
+    box-shadow: inset 0 0 0 1.5px rgb(255 92 108 / 0.7);
   }
 
   /* Dashboard backdrop: the landing's baseplate, fainter and fading out
@@ -933,19 +946,22 @@ html.lenis body {
 
 /* ---------- Theme showcase (transform/opacity only) ---------- */
 
-/* The next world is built from blocks that drop into place, bottom row first. */
-@keyframes block-drop {
-  from { opacity: 0; transform: translate3d(0, -30px, 0) scale(0.9); }
-  to { opacity: 1; transform: none; }
+/* The window the live map runs in: a thick hard edge below like every game
+   button here, and the display of the game on top of it. */
+.game-window {
+  background: #0c0e12;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.14), 0 7px 0 1.5px #23272e, 0 50px 90px -40px rgb(0 0 0 / 0.9);
+  isolation: isolate;
 }
-.block-tile {
-  position: absolute;
-  background-repeat: no-repeat;
-  box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.22),
-    inset 0 -2px 0 rgb(0 0 0 / 0.3);
-  animation: block-drop 0.5s var(--ease-out-expo) var(--d, 0s) both;
+.hud { font-family: var(--font-display); }
+.hud b { font-weight: 900; -webkit-text-stroke: 0.26em #0d0f14; paint-order: stroke fill; stroke-linejoin: round; }
+.hud-key {
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--key), #fff 22%), var(--key) 48%, color-mix(in srgb, var(--key), #000 14%));
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.32), 0 0 0 2.5px #0d0f14, 0 5px 0 1.5px #0d0f14;
 }
+
 /* Build stage (dashboard): the world fades in when the theme changes, the
    checks of "Wird neu" tick one after another, the done badge pops. */
 @keyframes stage-in {
@@ -985,7 +1001,7 @@ html.lenis body {
 
 
 @media (prefers-reduced-motion: reduce) {
-  .block-tile, .theme-timer, .type-in, .press-in, .stage-in, .ask-in, .stage-settle, .tick-in { animation: none; }
+  .theme-timer, .type-in, .press-in, .stage-in, .ask-in, .stage-settle, .tick-in { animation: none; }
 }
 
 /* Monday message: the notification arrives once the phone is in view. */
@@ -994,3 +1010,57 @@ html.lenis body {
   [data-inview] .notif-in { animation-delay: 0.45s; }
 }
 
+/* Quieter panels and inputs on signed-in and auth surfaces. */
+.app-ui .card-game, .app-ui .tile-dark {
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: #111317;
+  box-shadow: none;
+}
+.app-ui .card-game {
+  border-radius: 12px;
+}
+.app-ui .tile-dark {
+  border-radius: 9px;
+}
+.app-ui .card-game-hover:hover {
+  border-color: rgb(255 255 255 / 0.2);
+  box-shadow: none;
+  transform: none;
+}
+.app-ui .card-game-accent {
+  border-color: rgb(166 255 77 / 0.32);
+}
+.app-ui .card-game-accent:hover {
+  border-color: rgb(166 255 77 / 0.58);
+  box-shadow: none;
+}
+.app-ui .input-game {
+  border-radius: 8px;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  background: #0c0e11;
+  box-shadow: none;
+}
+.app-ui .input-game:focus {
+  border-color: rgb(166 255 77 / 0.66);
+  box-shadow: 0 0 0 3px rgb(166 255 77 / 0.1);
+}
+.app-ui .composer {
+  border-radius: 14px;
+  background: #13161a;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.app-ui .composer:has(:focus-visible) {
+  box-shadow: inset 0 0 0 1px rgb(166 255 77 / 0.7),
+    0 0 0 3px rgb(166 255 77 / 0.09);
+}
+.app-ui .composer-invalid, .app-ui .composer-invalid:focus-within,
+.app-ui .composer-invalid:has(:focus-visible) {
+  box-shadow: inset 0 0 0 1px rgb(255 92 108 / 0.7);
+}
+.app-ui :is(button, a):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-ui .card-game-hover { transition: none; }
+}

@@ -105,18 +105,6 @@ export function BlockFigure({ body = "#a6ff4d", size = 30, className }: { body?:
   );
 }
 
-/** Flat 2×1 brick with two studs, used as an inline icon. */
-export function BrickIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 22 14" className={cn("h-3.5 w-[22px]", className)} aria-hidden>
-      <rect x="3" y="0.5" width="6" height="3.5" rx="0.6" fill="currentColor" opacity="0.85" />
-      <rect x="13" y="0.5" width="6" height="3.5" rx="0.6" fill="currentColor" opacity="0.85" />
-      <rect x="0.5" y="4" width="21" height="9.5" rx="1.2" fill="currentColor" />
-      <rect x="0.5" y="11" width="21" height="2.5" rx="1" fill="#000" opacity="0.25" />
-    </svg>
-  );
-}
-
 /** A small pile of studded unit cubes (painter-sorted), e.g. plan icons. */
 export function BlockPile({
   cubes,

@@ -25,8 +25,8 @@ export const HERO_EXAMPLE = {
 };
 
 /**
- * Art slots for the Gaming-Look (renders supplied by the owner, prompts in
- * docs/bild-prompts.md). Drop the file into public/art/ and set the path.
+ * Art slots for the Gaming-Look (prompts in docs/bild-prompts.md; the themes are
+ * stills of our own live map, components/landing/world/). Drop the file into public/art/ and set the path.
  * While null, the UI shows the block illustration instead. Always labelled
  * "Illustration": these are never gameplay of a generated game.
  */
@@ -38,3 +38,6 @@ export const art = {
   /** Wide closing scene behind the waitlist, 21:9. */
   finale: "/art/finale.jpg" as string | null,
 };
+
+/** Longest description of a game, in characters. The database allows a little more. */
+export const longestIdea = 10_000;

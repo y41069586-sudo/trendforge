@@ -12,8 +12,20 @@ import { fileURLToPath } from "node:url";
  * Next: Luau type check, economy simulation, headless tests via the
  * Open Cloud Luau Execution API, playtest farm with screenshots.
  */
-import { spawnSync } from "node:child_process";
-import { copyFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  closeSync,
+  copyFileSync,
+  existsSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rojoBuild, type BuildResult } from "./build.ts";
 import { lookupApi } from "./reference.ts";
@@ -142,12 +154,19 @@ function runEvidenceGate(
   input: string,
   prefix: string,
   args: string[] = [],
+  most = 15000,
 ): GateResult {
-  const run = spawnSync("lune", ["run", script, input, ...args], {
-    cwd: ENGINE_DIR,
-    encoding: "utf8",
-    timeout: timeout(15000),
-  });
+  const play = (limit: number) =>
+    spawnSync("lune", ["run", script, input, ...args], {
+      cwd: ENGINE_DIR,
+      encoding: "utf8",
+      timeout: timeout(limit),
+    });
+  let run = play(most);
+  // A busy computer says nothing about the game. Only a check that also needs
+  // four times as long is a finding.
+  if ((run.error as { code?: string } | undefined)?.code === "ETIMEDOUT")
+    run = play(most * 4);
   const line = run.stdout?.split("\n").find((l) => l.startsWith(prefix));
   if (run.status !== 0 || !line)
     return {
@@ -225,6 +244,19 @@ export function clientGate(result: BuildResult): GateResult {
     "scripts/check-client.luau",
     result.placeFile,
     "RISEBRICK_CLIENT ",
+    [],
+    // Ten scenes and every window on every screen take their time in a big game.
+    120_000,
+  );
+}
+
+/** Looks while the game runs whether things lie on something and buttons on things. */
+export function touchGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "touch",
+    "scripts/check-touch.luau",
+    result.placeFile,
+    "RISEBRICK_TOUCH ",
   );
 }
 
@@ -238,14 +270,154 @@ export function extrasGate(result: BuildResult): GateResult {
   );
 }
 
+/** New rooms, own plots and shows of short games: late, gone, dead, cheating, again. */
+export function modulesGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "modules",
+    "scripts/check-modules.luau",
+    result.placeFile,
+    "RISEBRICK_MODULES ",
+    [],
+    120_000,
+  );
+}
+
+/** Plays every building block that brings its own play.luau, each on a fresh server. */
+export function playGate(result: BuildResult, only?: string[]): GateResult {
+  return runEvidenceGate(
+    "play",
+    "scripts/check-play.luau",
+    result.placeFile,
+    "RISEBRICK_PLAY ",
+    ["library", ...(only ? [only.join(",")] : [])],
+    120_000,
+  );
+}
+/** Blocks of this game that somebody can play alone. */
+export const playable = (order: string[]) =>
+  order.filter((id) =>
+    existsSync(fileURLToPath(new URL(`../library/${id}/play.luau`, import.meta.url))),
+  );
+
+/** Brings things out of every maze, gets caught on purpose and tries to cheat. */
+export function huntGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "hunt",
+    "scripts/check-hunt.luau",
+    result.placeFile,
+    "RISEBRICK_HUNT ",
+  );
+}
+
+/** Whole flights: a crew that mends, somebody alone, and a crew that does nothing. */
+export function flightGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "flight",
+    "scripts/check-flight.luau",
+    result.placeFile,
+    "RISEBRICK_FLIGHT ",
+  );
+}
+
+/** Plays a written story from the lobby to the end, then loses it on purpose. */
+export function storyGate(result: BuildResult, solo = false): GateResult {
+  return runEvidenceGate(
+    "story",
+    "scripts/check-story.luau",
+    result.placeFile,
+    "RISEBRICK_STORY ",
+    solo ? ["solo"] : [],
+    900_000,
+  );
+}
+
+/** Hears a game as if its sounds were uploaded: places, floors, doors, danger. */
+export function scapeGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "scape",
+    "scripts/check-scape.luau",
+    result.placeFile,
+    "RISEBRICK_SCAPE ",
+  );
+}
+
+/** Lets everything with legs walk and looks at the feet: do they step, do they hold the ground? */
+export function walkGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "walk",
+    "scripts/check-walk.luau",
+    result.placeFile,
+    "RISEBRICK_WALK ",
+  );
+}
+
+/** Comes into the lobby alone: is led to the start, need not wait, may ask for company. */
+export function lobbyGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "lobby",
+    "scripts/check-lobby.luau",
+    result.placeFile,
+    "RISEBRICK_LOBBY ",
+  );
+}
+
+/** Hides twice in the same place and once in another: the hunter learns, fairly. */
+export function wiserGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "wiser",
+    "scripts/check-wiser.luau",
+    result.placeFile,
+    "RISEBRICK_WISER ",
+  );
+}
+
+/** Runs from whatever comes along the courses, once too slowly on purpose. */
+export function giantGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "giant",
+    "scripts/check-giant.luau",
+    result.placeFile,
+    "RISEBRICK_GIANT ",
+  );
+}
+
+/** Fights its way from the first weapon to the boss and tries to cheat. */
+export function foesGate(result: BuildResult): GateResult {
+  return runEvidenceGate(
+    "foes",
+    "scripts/check-foes.luau",
+    result.placeFile,
+    "RISEBRICK_FOES ",
+  );
+}
+
+/** Most of the first picture, in percent, that things in front of the camera may take. */
+export const mostCovered = 30;
 /** Lets a newcomer follow only what the game shows and times the first reward. */
 export function startGate(result: BuildResult): GateResult {
-  return runEvidenceGate(
+  const gate = runEvidenceGate(
     "start",
     "scripts/check-start.luau",
     result.placeFile,
     "RISEBRICK_START ",
+    [],
+    // Who flies from the first second needs land under them all the time.
+    60_000,
   );
+  // Its name is no measure, evidence holds numbers only.
+  const firstViewBy = gate.evidence?.firstViewBy ?? "";
+  delete gate.evidence?.firstViewBy;
+  const firstViewCovered = gate.evidence?.firstViewCovered ?? 0;
+  if (!gate.ok || Number(firstViewCovered) <= mostCovered) return gate;
+  const [room, thing] = String(firstViewBy).split(" ");
+  const model = result.drawn?.[room]?.[Number(/^Set(\d+)$/.exec(thing)?.[1])];
+  return {
+    ...gate,
+    ok: false,
+    findings: [
+      `Things right in front of the camera cover ${firstViewCovered} % of the first picture, at most ${mostCovered} %. Most of it is ${model ? `the model ${model}` : thing} in ${room}. The camera stands behind the spawn point: keep 30 studs behind it and 12 to each side free, large things belong in front of the player or to the side.`,
+    ],
+  };
 }
 
 /** Plays every rule of core/rules with simulated players. */
@@ -266,6 +438,8 @@ export function scenarioGate(result: BuildResult): GateResult {
     result.placeFile,
     "RISEBRICK_SCENARIO ",
     [result.scenarios!, join(result.projectDir, "src/shared/Config.json")],
+    // A whole game has many rounds to play.
+    60000,
   );
 }
 
@@ -340,14 +514,62 @@ export function runGates(result: BuildResult): GateResult[] {
   if (results.every((g) => g.ok)) results.push(bootGate(result));
   if (results.every((g) => g.ok)) results.push(clientGate(result));
   if (results.every((g) => g.ok)) results.push(startGate(result));
+  if (results.every((g) => g.ok)) results.push(touchGate(result));
   if (results.every((g) => g.ok) && result.site) results.push(siteGate(result));
   if (
     results.every((g) => g.ok) &&
-    ["economy/rewards", "player/perks", "core/events", "economy/trade"].some(
-      (id) => result.order.includes(id),
-    )
+    [
+      "economy/rewards",
+      "player/perks",
+      "core/events",
+      "world/cycle",
+      "economy/rolls",
+      "economy/trade",
+      "world/secrets",
+    ].some((id) => result.order.includes(id))
   )
     results.push(extrasGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["world/rooms", "world/placing", "core/minigames"].some((id) =>
+      result.order.includes(id),
+    )
+  )
+    results.push(modulesGate(result));
+  if (results.every((g) => g.ok) && playable(result.order).length)
+    results.push(playGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("npc/foes"))
+    results.push(foesGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("npc/hunter"))
+    results.push(huntGate(result));
+  // A day that begins in bed has no plane waiting at the start: there the story
+  // check gets up, drives to the airport and flies.
+  if (
+    results.every((g) => g.ok) &&
+    result.order.includes("vehicle/deck") &&
+    !result.order.includes("story/chapters")
+  )
+    results.push(flightGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("audio/scape"))
+    results.push(scapeGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["player/creature", "npc/body"].some((id) => result.order.includes(id))
+  )
+    results.push(walkGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("npc/giant"))
+    results.push(giantGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("core/departures"))
+    results.push(lobbyGate(result));
+  if (
+    results.every((g) => g.ok) &&
+    ["npc/stalker", "world/hiding", "world/building"].every((id) =>
+      result.order.includes(id),
+    )
+  )
+    results.push(wiserGate(result));
+  if (results.every((g) => g.ok) && result.order.includes("story/chapters"))
+    results.push(storyGate(result));
   if (results.every((g) => g.ok) && result.order.includes("core/rules"))
     results.push(mechanicsGate(result));
   if (results.every((g) => g.ok) && result.scenarios)
@@ -358,16 +580,22 @@ export function runGates(result: BuildResult): GateResult[] {
 }
 
 /** Lint for the hand-written library: warnings fail too, the agents copy this code. */
-export function libraryLintGate(): GateResult {
-  const run = spawnSync(
-    "selene",
-    ["--display-style", "quiet", "library", "runtime", "scripts"],
-    {
+type Ran = {
+  stdout: string;
+  stderr: string;
+  status: number | null;
+  error?: Error;
+};
+const lintArgs = ["--display-style", "quiet", "library", "runtime", "scripts"];
+export const libraryLintGate = (): GateResult =>
+  readLint(
+    spawnSync("selene", lintArgs, {
       cwd: ENGINE_DIR,
       timeout: timeout(),
       encoding: "utf8",
-    },
+    }),
   );
+function readLint(run: Ran): GateResult {
   if (run.error)
     return {
       gate: "selene (Bibliothek)",
@@ -389,7 +617,8 @@ type LuauResults = {
   passed: number;
   failed: number;
   failures:
-    { system: string; test: string; error: string }[] | Record<string, never>;
+    | { system: string; test: string; error: string }[]
+    | Record<string, never>;
 };
 
 /** Runs every library test.luau with Lune and reads the machine-readable summary. */
@@ -397,11 +626,15 @@ export function libraryTestGate(
   filter?: string,
 ): GateResult & { passed: number } {
   const args = ["run", "scripts/test-luau.luau", ...(filter ? [filter] : [])];
-  const run = spawnSync("lune", args, {
-    cwd: ENGINE_DIR,
-    timeout: timeout(),
-    encoding: "utf8",
-  });
+  return readTests(
+    spawnSync("lune", args, {
+      cwd: ENGINE_DIR,
+      timeout: timeout(),
+      encoding: "utf8",
+    }),
+  );
+}
+function readTests(run: Ran): GateResult & { passed: number } {
   if (run.error) {
     return {
       gate: "luau-tests",
@@ -433,4 +666,89 @@ export function libraryTestGate(
     passed: results.passed,
     findings: failures.map((f) => `${f.system} · ${f.test}: ${f.error}`),
   };
+}
+
+/**
+ * Runs beside whatever else is checked. The other gates stop this process while
+ * they run, so the output goes into files and not into a pipe that may fill up.
+ */
+function beside(command: string, args: string[]): Promise<Ran> {
+  const dir = mkdtempSync(join(tmpdir(), "library-"));
+  const files = [join(dir, "out"), join(dir, "err")];
+  const [out, err] = files.map((f) => openSync(f, "w"));
+  return new Promise((done) => {
+    const end = (status: number | null, error?: Error) => {
+      const [stdout, stderr] = files.map((f) => readFileSync(f, "utf8"));
+      rmSync(dir, { recursive: true, force: true });
+      done({ stdout, stderr, status, ...(error ? { error } : {}) });
+    };
+    const child = spawn(command, args, {
+      cwd: ENGINE_DIR,
+      timeout: timeout(),
+      stdio: ["ignore", out, err],
+    });
+    child.once("error", (error) => end(null, error));
+    // A program that never started has said so already.
+    child.once("exit", (status) => end(status));
+    closeSync(out);
+    closeSync(err);
+  });
+}
+/** Changes as soon as one file of the library does. */
+function libraryMark(): string {
+  const mark = createHash("sha256");
+  for (const part of ["library", "runtime", "scripts"])
+    for (const f of (
+      readdirSync(join(ENGINE_DIR, part), { recursive: true }) as string[]
+    ).sort()) {
+      const { mtimeMs, size } = statSync(join(ENGINE_DIR, part, f));
+      mark.update(`${part}/${f} ${mtimeMs} ${size}\n`);
+    }
+  return mark.digest("hex");
+}
+let engine: string | undefined;
+/**
+ * What a passed check depends on besides the game: our code, the building blocks,
+ * the scripts, Roblox's own definitions and the versions of the tools. By content,
+ * so it means the same on another machine. Read once, a running engine does not
+ * change under itself.
+ */
+export function engineMark(): string {
+  if (engine) return engine;
+  const mark = createHash("sha256");
+  const add = (name: string, path: string) =>
+    mark.update(name + "\0").update(readFileSync(path));
+  for (const part of ["library", "runtime", "scripts", "src"])
+    for (const f of (
+      readdirSync(join(ENGINE_DIR, part), { recursive: true }) as string[]
+    ).sort())
+      if (
+        !/\.test\.|__pycache__/.test(f) &&
+        statSync(join(ENGINE_DIR, part, f)).isFile()
+      )
+        add(`${part}/${f}`, join(ENGINE_DIR, part, f));
+  for (const f of ["selene.toml", "roblox.yml"]) add(f, join(ENGINE_DIR, f));
+  if (process.env.RISEBRICK_TYPES) add("types", process.env.RISEBRICK_TYPES);
+  for (const tool of ["selene", "rojo", "lune", "luau-lsp"])
+    mark.update(
+      `${tool} ${spawnSync(tool, ["--version"], { encoding: "utf8" }).stdout}\n`,
+    );
+  return (engine = mark.digest("hex").slice(0, 32));
+}
+let proved: { mark: string; results: GateResult[] } | undefined;
+/**
+ * Lint and tests of the whole library, started before the gates of a game and read
+ * after them. In one build the library stays the same from round to round, so what
+ * passed is not run again. What failed is.
+ */
+export async function libraryGates(): Promise<GateResult[]> {
+  const mark = libraryMark();
+  if (proved?.mark === mark) return proved.results;
+  const [lint, tests] = await Promise.all([
+    beside("selene", lintArgs).then(readLint),
+    beside("lune", ["run", "scripts/test-luau.luau"]).then(readTests),
+  ]);
+  const results = [lint, tests];
+  if (results.every((r) => r.ok)) proved = { mark, results };
+  return results;
 }

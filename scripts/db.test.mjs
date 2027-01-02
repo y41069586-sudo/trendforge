@@ -47,6 +47,34 @@ test("the same request is one build, the month has a limit", () => {
   assert.ok(build(anna, "key-00004"));
 });
 
+test("a whole page of wishes is an order, a book is not", () => {
+  const dora = user("dora@example.com");
+  subscribe(dora, "solo");
+  assert.throws(() => build(dora, "key-long2", "x".repeat(12001)), /generations_prompt_check/);
+  const id = build(dora, "key-long1", "x".repeat(12000));
+  assert.equal(db.sql(`select char_length(prompt) from generations where id = '${id}';`), "12000");
+  db.sql(`delete from generations where id = '${id}';`);
+});
+
+test("a change goes on with an own finished game only", () => {
+  const cara = user("cara@example.com");
+  subscribe(cara, "solo");
+  const change = (id, from, key = "change-01") => db.as(id, `select request_generation('${key}', 'Mach es schneller', 'x', null, '${from}');`);
+  const old = build(cara, "cara-00001");
+  assert.throws(() => change(cara, old), /not_ready/, "not finished yet");
+  db.sql(`update generations set status = 'done' where id = '${old}';`);
+  assert.throws(() => change(anna, old), /not_ready/, "somebody else's");
+  const next = change(cara, old);
+  assert.equal(change(cara, old), next);
+  assert.throws(() => db.as(cara, "select request_generation('change-01', 'Mach es schneller', 'x');"), /key_reused/);
+  assert.equal(db.server(`select project_path('${next}', 'w1') is null;`), "t", "only for the worker that holds it");
+  db.sql(`update generations set status = 'running' where id = '${next}'; update generation_runs set worker = 'w1', lease_until = now() + interval '1 minute' where generation_id = '${next}';`);
+  assert.equal(db.server(`select project_path('${next}', 'w1');`), `${cara}/${old}/project.json`);
+  assert.equal(db.server(`select project_path('${next}', 'w2') is null;`), "t");
+  assert.throws(() => db.as(cara, `select project_path('${next}', 'w1');`), /permission denied/);
+  db.sql(`delete from auth.users where id = '${cara}';`);
+});
+
 test("customers see their own rows only and write none", () => {
   subscribe(ben, "solo");
   assert.equal(db.as(ben, "select count(*) from generations;"), "0");
@@ -112,6 +140,24 @@ test("workers never share a build, crashes are retried once", async () => {
   assert.equal(db.sql(`select status, error is not null from generations where id = '${mine.id}';`), "failed|t");
 });
 
+test("two workers in the same moment cannot start two builds of one customer", async () => {
+  const mia = user("mia@example.com");
+  subscribe(mia, "solo");
+  const ids = [build(mia, "mia-000001"), build(mia, "mia-000002")];
+  db.sql(`update generations set created_at = '2000-01-01' where user_id = '${mia}';`);
+  // The first one has taken its build but has not committed yet when the second one asks.
+  const slow = new Promise((done) => spawn("psql", ["-h", db.dir, "-U", "postgres", "-XqAt", "-c", "select claim_generation('slow'); select pg_sleep(1);"]).on("close", done));
+  let busy = "0";
+  for (let i = 0; i < 100 && busy === "0"; i++) busy = db.sql("select count(*) from pg_stat_activity where wait_event = 'PgSleep';");
+  assert.equal(busy, "1");
+  const second = claim("quick");
+  await slow;
+  assert.ok(!ids.includes(second?.id), "a second build of the same customer was started");
+  assert.equal(db.sql(`select count(*) from generations where user_id = '${mia}' and status = 'running';`), "1");
+  if (second) db.sql(`update generations set status = 'queued' where id = '${second.id}';`);
+  db.sql(`delete from auth.users where id = '${mia}';`);
+});
+
 test("costs stay on record, a cancelled build cannot finish", () => {
   const cara = user("cara@example.com");
   subscribe(cara, "solo");
@@ -155,6 +201,36 @@ test("game slots follow the plan, a refresh runs once", () => {
   const lock = () => db.server(`select lock_roblox_refresh('${anna}');`);
   assert.deepEqual([lock(), lock()], ["t", "f"]);
   assert.ok(!db.as(anna, "select my_account();").includes("token"));
+});
+
+test("the engine asks, only the owner answers, once per round", () => {
+  subscribe(ben, "solo");
+  db.sql("update generations set status = 'done' where status in ('queued', 'running');");
+  const id = build(ben, "key-talk1");
+  assert.equal(db.as(ben, `select answer_build('${id}', 1, '{}');`), "f", "nothing was asked yet");
+  assert.equal(claim("t").id, id);
+  const ask = (w, round) => db.server(`select ask_customer('${id}', '${w}', '{"round":${round},"questions":[]}');`);
+  assert.equal(ask("thief", 1), "f");
+  assert.equal(ask("t", 1), "t");
+  const shown = (who) => JSON.parse(db.as(who, `select my_builds('${id}');`))[0]?.talk;
+  assert.equal(shown(ben).round, 1);
+  assert.equal(shown(anna), undefined);
+  const say = (who, round, what = '{"answers":{"a":{"own":"Eis"}}}') => db.as(who, `select answer_build('${id}', ${round}, '${what}');`);
+  assert.equal(say(anna, 1), "f");
+  assert.equal(say(ben, 2), "f");
+  assert.throws(() => say(ben, 1, '"text"'), /answer_invalid/);
+  assert.throws(() => say(ben, 1, JSON.stringify({ a: Array.from({ length: 9000 }, (_, i) => i) })), /answer_invalid/);
+  assert.equal(say(ben, 1), "t");
+  assert.equal(say(ben, 1), "f", "the first answer counts");
+  assert.equal(shown(ben), null);
+  const back = (w) => db.server(`select talk_answer('${id}', '${w}');`);
+  assert.equal(back("thief"), "");
+  assert.equal(JSON.parse(back("t")).answers.a.own, "Eis");
+  assert.equal(ask("t", 2), "t");
+  assert.equal(back("t"), "", "a new round starts empty");
+  for (const f of [`ask_customer('${id}', 't', '{}')`, `talk_answer('${id}', 't')`]) assert.throws(() => db.as(ben, `select ${f};`), /permission denied/);
+  assert.equal(finish(id, "t"), "t");
+  assert.equal(say(ben, 2), "f", "the build is over");
 });
 
 test("deleting an account removes everything", () => {

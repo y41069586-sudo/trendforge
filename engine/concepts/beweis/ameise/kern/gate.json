@@ -1,0 +1,60 @@
+{
+  "open": true,
+  "rounds": [
+    {
+      "round": 1,
+      "open": true,
+      "rows": [
+        {
+          "n": 1,
+          "what": "A fresh viewer understands after ten seconds what one does and why",
+          "holds": true,
+          "because": "\"An ant runs up threads of a towel, takes a crumb of cookie larger than itself on its back and climbs back down with it.\" \"It gathers food somewhere up on the stool and carries it back to where it came from.\"",
+          "change": []
+        },
+        {
+          "n": 2,
+          "what": "The action still changes the twentieth time",
+          "holds": true,
+          "because": "\"Run up\" 21 times, new between the 11th and 20th time: red currant, Lift red currant, piece of cake, Lift piece of cake. As a toy before the build: a beginner reaches 0.06 of a master, practice 0.86, twenty tries ran in 16 ways, first answer after 0.4 s",
+          "change": []
+        },
+        {
+          "n": 3,
+          "what": "Next to real games ours is not the weakest picture",
+          "holds": true,
+          "because": "Place 1 of 6: An ant runs up a towel as if it were a cliff, warm light, every thing worked out. I want to know what is up there.",
+          "change": []
+        },
+        {
+          "n": 4,
+          "what": "Everything that looks usable works",
+          "holds": true,
+          "because": "All of it answers",
+          "change": []
+        },
+        {
+          "n": 5,
+          "what": "Nothing looks like blocks, not even from close",
+          "holds": true,
+          "because": "Nothing stood out",
+          "change": []
+        },
+        {
+          "n": 6,
+          "what": "Way and goal can be seen, also on a phone",
+          "holds": true,
+          "because": "Light green flakes on the floor and a glow at the foot of the threads.",
+          "change": []
+        },
+        {
+          "n": 7,
+          "what": "The promised feeling arrives without being named",
+          "holds": true,
+          "because": "Felt: curious, small, amused",
+          "change": []
+        }
+      ]
+    }
+  ]
+}

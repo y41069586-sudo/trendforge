@@ -11,6 +11,8 @@
 export type Context = {
 	assets: { [string]: any },
 	world: any,
+	-- Models by name, as text. With an open world they stand in its site.
+	models: { [string]: any },
 	multiplayer: any,
 	story: { any },
 	side: "server" | "client",
@@ -51,6 +53,7 @@ function Boot.run(side: "server" | "client", systemsFolder: Instance)
 		side = side,
 		assets = Config.assets,
 		world = Config.world,
+		models = (Config.world and Config.world.site and Config.world.site.models) or Config.models or {},
 		multiplayer = Config.multiplayer,
 		story = Config.story,
 		meta = Config.meta,

@@ -1,0 +1,96 @@
+{
+ "slow": {
+  "first": 75,
+  "drought": 390,
+  "days": [
+   {
+    "day": 1,
+    "moments": 6,
+    "fresh": [
+     "Marks on the dash",
+     "Walls come closer",
+     "The next frame takes a picture"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 4,
+    "fresh": [
+     "Another storm hangs on the board"
+    ]
+   },
+   {
+    "day": 3,
+    "moments": 4,
+    "fresh": []
+   },
+   {
+    "day": 4,
+    "moments": 6,
+    "fresh": []
+   },
+   {
+    "day": 5,
+    "moments": 4,
+    "fresh": []
+   },
+   {
+    "day": 6,
+    "moments": 4,
+    "fresh": []
+   },
+   {
+    "day": 7,
+    "moments": 5,
+    "fresh": []
+   }
+  ]
+ },
+ "fast": {
+  "first": 30,
+  "drought": 255,
+  "days": [
+   {
+    "day": 1,
+    "moments": 8,
+    "fresh": [
+     "Marks on the dash",
+     "Walls come closer",
+     "The next frame takes a picture"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 7,
+    "fresh": [
+     "Another storm hangs on the board"
+    ]
+   },
+   {
+    "day": 3,
+    "moments": 7,
+    "fresh": []
+   },
+   {
+    "day": 4,
+    "moments": 7,
+    "fresh": []
+   },
+   {
+    "day": 5,
+    "moments": 7,
+    "fresh": []
+   },
+   {
+    "day": 6,
+    "moments": 6,
+    "fresh": []
+   },
+   {
+    "day": 7,
+    "moments": 8,
+    "fresh": []
+   }
+  ]
+ }
+}

@@ -2,6 +2,7 @@ import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import type { Answers } from "./interview.ts";
 import { prepare } from "./prepare.ts";
+import { readAnswers, tellTalk, type Talk } from "./talk.ts";
 
 /** Asks the open questions of an idea in the terminal, one after the other. */
 export async function askBack(
@@ -32,4 +33,27 @@ export async function askBack(
   }
   io.close();
   return answers;
+}
+
+/** Shows the questions or the outline of a talk and reads one line of answers. */
+export async function replyHere(talk: Talk): Promise<Talk> {
+  const io = createInterface({ input: process.stdin, output: process.stdout });
+  const de = talk.language === "de";
+  const hint = talk.outline
+    ? talk.outline.dials.map((d) => d.id + "+").join(" ")
+    : "1a 2c 3=...";
+  try {
+    for (;;) {
+      const line = await io.question(
+        `\n${tellTalk(talk)}${de ? "Antwort" : "Answer"} (${hint}, ${de ? "leer: entscheide du" : "empty: you decide"})\n> `,
+      );
+      try {
+        return readAnswers(talk, line);
+      } catch (error) {
+        console.log((error as Error).message);
+      }
+    }
+  } finally {
+    io.close();
+  }
 }

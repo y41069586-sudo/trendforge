@@ -1,0 +1,177 @@
+{
+  "title": "Keep It Flying!",
+  "pitch": "Vier Leute, ein uraltes Flugzeug und immer drei Dinge gleichzeitig kaputt: Haltet die Kiste oben, bis die Landebahn kommt.",
+  "audience": "Freundesgruppen, die sich im Sprachchat anbrüllen und nach dem Absturz sofort nochmal wollen",
+  "mood": "wild",
+  "act": "survive",
+  "camera": "behind",
+  "together": "helping",
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "core": {
+    "seconds": 12,
+    "action": "Zum lautesten Problem rennen, anpacken, festhalten, bis es sitzt, und schon das nächste rufen: Loch, Feuer, lose Tür, leerer Tank.",
+    "feels": "Das ganze Flugzeug kippt, alles rutscht mit, und jede geflickte Stelle hört man sofort leiser werden.",
+    "skill": "Eingespielte Crews verteilen sich ohne Worte und lassen Kleinigkeiten liegen, die von selbst aufhören."
+  },
+  "start": [
+    {
+      "at": 0,
+      "what": "Alle vier wachen gleichzeitig in Stockbetten im Hangar auf, die Sirene heult."
+    },
+    {
+      "at": 5,
+      "what": "Ihr rennt über das Rollfeld, hinter euch fällt ein Propeller ab."
+    },
+    {
+      "at": 10,
+      "what": "Rein, Tür zu, die Tür fällt raus. Jemand hält sie fest."
+    },
+    {
+      "at": 20,
+      "what": "Abheben. Klebeband fliegt durch die Kabine, das erste Loch pfeift."
+    }
+  ],
+  "special": "Einer flog, einer hielt die Tür zu, einer warf Brötchen, und ich hing mit dem Tankschlauch draußen am Flügel.",
+  "surprise": "Der Flügel knickt langsam hoch, jemand rennt raus und stellt sich drauf, und genau sein Gewicht hält das Flugzeug bis zur Landung gerade.",
+  "back": {
+    "today": "Jeder Flug mischt die Pannen neu, nach sechs Minuten ist er vorbei.",
+    "tomorrow": "Eine neue Schrottmaschine mit eigener Macke: Wasserflugzeug, Doppeldecker, Frachter ohne Heck.",
+    "week": "Die Wochenstrecke ist für alle gleich, die Tafel zeigt die Crew mit den meisten heilen Teilen."
+  },
+  "social": "Niemand schafft es allein, jeder sieht, wer trödelt. Nach der Landung zählt das Bild, was noch dran ist.",
+  "look": {
+    "place": "Ein Schrottflieger als offenes Puppenhaus über Wolken, Bergen und Meer, dazu ein staubiger Wüstenflughafen",
+    "light": "Grelles Mittagslicht, bei Gewitter kippt es in Violett",
+    "colours": [
+      {
+        "name": "Rostrot",
+        "hex": "#b5482a"
+      },
+      {
+        "name": "Klebebandsilber",
+        "hex": "#b9c0c7"
+      },
+      {
+        "name": "Wüstengelb",
+        "hex": "#e8b04a"
+      }
+    ],
+    "hero": "Die alte Betty: ein dicker Propellerflieger aus Blech, Türen, Badewanne und Klebeband",
+    "icon": "Ein geflicktes Flugzeug verliert ein Rad, vier Leute halten es außen zusammen."
+  },
+  "sale": {
+    "items": [
+      {
+        "what": "Klebeband mit Mustern",
+        "gives": "cosmetic"
+      },
+      {
+        "what": "Overalls und Helme",
+        "gives": "cosmetic"
+      }
+    ],
+    "fair": "Kein Klebeband hält besser als ein anderes."
+  },
+  "distance": {
+    "taken": [
+      "Mehrere Pannen zugleich, eine kleine Mannschaft, kurze Runden."
+    ],
+    "fresh": [
+      "Das Flugzeug kippt wirklich, und alle rutschen mit.",
+      "Wo jemand steht, verändert sein Gewicht den Flug.",
+      "Was abfällt, fehlt bis zum Schluss und ist auf dem Endbild zu sehen."
+    ]
+  },
+  "risk": {
+    "what": "Laufen in einem Flugzeug, das sich neigt, kann in Roblox ruckeln, wenn der Boden sich wirklich bewegt.",
+    "test": "Eine leere Röhre mit vier Leuten zehn Minuten kippen lassen und zählen, wie oft jemand durch den Boden fällt."
+  },
+  "engine": {
+    "has": [
+      "core/survive",
+      "core/departures",
+      "core/party",
+      "core/contest",
+      "vehicle/aircraft",
+      "fx/feel",
+      "world/movers",
+      "meta/leaderboard",
+      "core/save"
+    ],
+    "write": [
+      {
+        "what": "Flugzeug aus vielen Teilen, die abfallen und geflickt werden",
+        "size": "large"
+      },
+      {
+        "what": "Pannen, die nach Stufe und Zahl der Spieler kommen",
+        "size": "medium"
+      },
+      {
+        "what": "Steuerung mit Schub, Klappen und Fahrwerk, die auf Gewicht und fehlende Teile hört",
+        "size": "large"
+      }
+    ]
+  },
+  "wishes": [
+    {
+      "wish": "Ein komplettes Flugzeug-Spiel: Du bist Pilot",
+      "how": "Ein Pilot am Steuer, drei als Crew, nach jedem Flug wird getauscht."
+    },
+    {
+      "wish": "Du stehst zu Hause auf (Animation)",
+      "how": "Ihr fallt aus den Stockbetten im Hangar, jeder mit eigener Bewegung."
+    },
+    {
+      "wish": "gehst zum Auto und fährst zum Flughafen",
+      "how": "Zu viert im viel zu kleinen Auto übers Rollfeld, Zeit läuft."
+    },
+    {
+      "wish": "über dir fliegen Flugzeuge",
+      "how": "Bessere Maschinen starten über euch und werfen Schatten auf euren Schrott."
+    },
+    {
+      "wish": "Du gehst rein, checkst ein und musst viele interaktive Sachen machen",
+      "how": "Stempel holen, Schrauben sammeln, Koffer werfen, alles in neunzig Sekunden vor dem Start."
+    },
+    {
+      "wish": "dann gehst du ins Flugzeug mit gutem Design",
+      "how": "Innen offen einsehbar, jede Platte, Leitung und Klappe hat einen Zweck."
+    },
+    {
+      "wish": "Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht",
+      "how": "Schub, Klappen und Fahrwerk einzeln, fehlt ein Teil, zieht die Kiste zur Seite."
+    },
+    {
+      "wish": "Leute füttern",
+      "how": "Hungrige Gäste laufen herum und drücken Knöpfe. Ein Brötchen setzt sie wieder hin."
+    },
+    {
+      "wish": "Notlandung",
+      "how": "Jeder zweite Flug endet auf Feld, Fluss oder Autobahn."
+    },
+    {
+      "wish": "tanken",
+      "how": "In der Luft klettert einer raus und hängt den Schlauch an ein Tankflugzeug."
+    },
+    {
+      "wish": "landen",
+      "how": "Aufsetzen, bevor der Rest abfällt. Gewertet wird, was noch dran ist."
+    },
+    {
+      "wish": "Mit Story",
+      "how": "Zwölf Aufträge für einen Museumsdirektor, der Betty heimlich verschrotten will."
+    },
+    {
+      "wish": "Lobby",
+      "how": "Ein Hangar mit Tafel, dort finden sich Crews."
+    },
+    {
+      "wish": "den Stufen Easy, Medium und Hard",
+      "how": "Easy: ein Problem zugleich. Medium: zwei. Hard: vier und Gewitter."
+    }
+  ]
+}

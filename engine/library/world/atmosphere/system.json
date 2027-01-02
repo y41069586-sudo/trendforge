@@ -1,12 +1,21 @@
 {
   "id": "world/atmosphere",
   "title": "Atmosphäre und Licht",
-  "summary": "Sets time of day, light, fog, color mood and sky of the whole world from a preset. Useful in every game, preset=horror is dark, foggy and pale. Others can change the mood while playing with ctx.systems[\"world/atmosphere\"]:Apply(presetName), for example in a cutscene or a new chapter.",
+  "summary": "Sets time of day, light, fog, color mood and sky of the whole world from a preset. Useful in every game, preset=horror is dark, foggy and pale, preset=vivid has the deep clean colours of most big bright games. air gives sky, haze and shadows a colour of their own, so one night is blue and another one violet or green. clouds says how full the sky is: none over a desert, nearly closed before a storm. Others can change the mood while playing with ctx.systems[\"world/atmosphere\"]:Apply(presetName), for example in a cutscene or a new chapter, or mix two skies with :Blend(from, to, share). For a day that passes by itself use world/cycle.",
   "genres": ["any"],
   "config": {
     "preset": {
       "type": "enum",
-      "values": ["day", "dusk", "night", "horror", "space", "underwater"],
+      "values": [
+        "day",
+        "vivid",
+        "dawn",
+        "dusk",
+        "night",
+        "horror",
+        "space",
+        "underwater"
+      ],
       "default": "day",
       "description": "Grundstimmung der Welt"
     },
@@ -24,10 +33,35 @@
       "default": 0.5,
       "description": "Nebeldichte: 0 klar, 1 sehr dicht (Faktor auf das Preset)"
     },
+    "clouds": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Wolken am Himmel: 0 keine, 0.5 wie im Preset, 1 fast geschlossen"
+    },
     "tint": {
       "type": "color",
       "default": "#ffffff",
       "description": "Farbstich der ganzen Szene (weiß = keiner)"
+    },
+    "air": {
+      "type": "color",
+      "default": "#000000",
+      "description": "Farbe von Himmel, Dunst und Schatten (schwarz = wie im Preset). Zwei Nächte sehen damit nie gleich aus"
+    },
+    "style": {
+      "type": "enum",
+      "values": ["realistic", "soft"],
+      "default": "realistic",
+      "description": "Lichtart von Roblox: realistic mit genauen Schatten und Spiegelungen, soft flach und weich wie früher. Steht in der Datei des Spiels, kein Skript kann es ändern"
+    },
+    "depth": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Wie naturnah Farben und Schatten sind: 0 klar und flach wie gemalt, 0.5 wie im Preset, 1 gedeckt mit Tiefe und Dunst in der Ferne"
     }
   }
 }

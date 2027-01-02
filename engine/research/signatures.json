@@ -1,0 +1,213 @@
+{
+ "checked": "2026-12-30",
+ "read": 131,
+ "note": "What makes games one of a kind, found by reading what is special about 131 of the 500 studied Roblox games: all 50 of horror and the nine most played of every other kind. Own words, no names. The kinds say where it was seen. That these games are played a lot does not prove that this is the reason, nobody played them for this.",
+ "moves": [
+  {
+   "id": "own-rule",
+   "move": "Every threat, creature or guest has exactly one rule of its own that players find out themselves.",
+   "why": "A loss then teaches something, and friends tell each other the rule.",
+   "seen": [
+    "horror",
+    "survival"
+   ]
+  },
+  {
+   "id": "ordinary-work",
+   "move": "An ordinary job with its real steps, done by hand, and in the middle of it something that does not belong there.",
+   "why": "The hands are busy and know what is normal, so the smallest wrong thing is seen.",
+   "seen": [
+    "horror",
+    "vehicles",
+    "tycoon"
+   ]
+  },
+  {
+   "id": "true-or-false",
+   "move": "The main act is to judge what is real. Both mistakes cost something different.",
+   "why": "Everybody looks closely, argues and remembers the one they got wrong.",
+   "seen": [
+    "horror",
+    "survival"
+   ]
+  },
+  {
+   "id": "own-voice",
+   "move": "What people do anyway, such as talking, making noise or turning the head, is what counts in the game.",
+   "why": "The game reaches into the room of the player, nobody can sit back.",
+   "seen": [
+    "horror",
+    "collect"
+   ]
+  },
+  {
+   "id": "home-moves",
+   "move": "The safe home, the vehicle and the thing everybody keeps alive are one and the same object.",
+   "why": "Nobody gets lost and one object carries all hope and all trouble.",
+   "seen": [
+    "horror",
+    "vehicles",
+    "survival"
+   ]
+  },
+  {
+   "id": "wrong-size",
+   "move": "The player or a well known thing has the wrong size, and the known thing becomes the landscape.",
+   "why": "It is understood without a word and every small detail turns into a place.",
+   "seen": [
+    "obby",
+    "collect",
+    "party"
+   ]
+  },
+  {
+   "id": "one-gesture",
+   "move": "One small gesture of the hand leads to an outcome far too large, and one watches how far it goes.",
+   "why": "Everybody can do it at once and nobody has seen the end of it yet.",
+   "seen": [
+    "tycoon",
+    "rpg"
+   ]
+  },
+  {
+   "id": "price-inside",
+   "move": "The strength one wants carries its weakness in the same thing.",
+   "why": "Having it is a decision, not only a reward.",
+   "seen": [
+    "rpg",
+    "survival"
+   ]
+  },
+  {
+   "id": "clumsy-body",
+   "move": "The own body or tool obeys only half, and mastering that is the whole skill.",
+   "why": "Failing is funny to watch and doing it well looks like art.",
+   "seen": [
+    "arena",
+    "party",
+    "roleplay"
+   ]
+  },
+  {
+   "id": "people-are-things",
+   "move": "Other players can be grabbed, carried, saved or thrown like any object.",
+   "why": "Every round makes a story nobody wrote.",
+   "seen": [
+    "obby",
+    "collect"
+   ]
+  },
+  {
+   "id": "losing-is-a-job",
+   "move": "Who loses gets another role at once, often the more wicked one.",
+   "why": "Nobody waits, and defeat changes sides instead of ending the fun.",
+   "seen": [
+    "arena",
+    "party",
+    "horror"
+   ]
+  },
+  {
+   "id": "prize-under-danger",
+   "move": "The best prize lies exactly where the danger sleeps, and the line to safety is painted on the ground.",
+   "why": "Greed and fear pull at the same moment, and one sees how near it was.",
+   "seen": [
+    "tycoon",
+    "horror"
+   ]
+  },
+  {
+   "id": "one-source",
+   "move": "One single object is the source of everything and grows with the player.",
+   "why": "The whole progress is seen in one look.",
+   "seen": [
+    "horror",
+    "tycoon",
+    "collect"
+   ]
+  },
+  {
+   "id": "wrong-way-round",
+   "move": "One does the opposite of what one usually does with such a thing: ruin what others polish, look for what others flee from.",
+   "why": "The known thing makes it clear, the opposite makes it new.",
+   "seen": [
+    "vehicles",
+    "horror",
+    "roleplay"
+   ]
+  },
+  {
+   "id": "one-real-tool",
+   "move": "One tool is complete in every part, with all its sliders, screws and sounds, and nearly the whole game takes place on it.",
+   "why": "A small thing that is right in every detail feels larger than an empty world.",
+   "seen": [
+    "vehicles",
+    "horror",
+    "collect"
+   ]
+  },
+  {
+   "id": "still-threat",
+   "move": "The threat stands quite still or is only heard, while the player has to finish a dull task.",
+   "why": "The fear is made by the player, and it lasts longer than any jump.",
+   "seen": [
+    "horror"
+   ]
+  },
+  {
+   "id": "one-of-us",
+   "move": "One among friends is not who they seem to be, and it knows things about them.",
+   "why": "The distrust stays in the voice chat after the round.",
+   "seen": [
+    "survival",
+    "horror"
+   ]
+  },
+  {
+   "id": "one-look",
+   "move": "One foreign look is carried through everything: one material, one colour, one time, one kind of picture.",
+   "why": "A picture of it is recognised among a hundred others.",
+   "seen": [
+    "horror",
+    "survival"
+   ]
+  },
+  {
+   "id": "hand-skill-reward",
+   "move": "The moment of the reward is a small skill of the hand and not a number that appears.",
+   "why": "The luck feels earned, and it can go wrong at the last second.",
+   "seen": [
+    "collect",
+    "rpg"
+   ]
+  },
+  {
+   "id": "rule-turns",
+   "move": "Close to the end the rule turns round, or the winner makes it harder for the others.",
+   "why": "The last half minute is never like the one before.",
+   "seen": [
+    "survival",
+    "obby"
+   ]
+  },
+  {
+   "id": "made-by-hand-stays",
+   "move": "What a player made crooked stays exactly like that and the world takes it seriously.",
+   "why": "Everybody has something only they have, and it makes others laugh.",
+   "seen": [
+    "horror",
+    "tycoon",
+    "roleplay"
+   ]
+  },
+  {
+   "id": "frame-story",
+   "move": "A frame such as a cinema, a lift or a train makes every new place believable without fitting the last one.",
+   "why": "The game can surprise again and again without explaining itself.",
+   "seen": [
+    "horror",
+    "survival"
+   ]
+  }
+ ]
+}

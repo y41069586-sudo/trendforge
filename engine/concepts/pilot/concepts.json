@@ -1,0 +1,1085 @@
+{
+ "idea": "Ein komplettes Flugzeug-Spiel: Du bist Pilot. Du stehst zu Hause auf (Animation), gehst zum Auto und fährst zum Flughafen, über dir fliegen Flugzeuge. Du gehst rein, checkst ein und musst viele interaktive Sachen machen, dann gehst du ins Flugzeug mit gutem Design. Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht. Leute füttern, Notlandung, tanken, landen. Mit Story, Lobby und den Stufen Easy, Medium und Hard.",
+ "wish": {
+  "said": [
+   "Ein komplettes Flugzeug-Spiel: Du bist Pilot. Du stehst zu Hause auf (Animation), gehst zum Auto und fährst zum Flughafen, über dir fliegen Flugzeuge. Du gehst rein, checkst ein und musst viele interaktive Sachen machen, dann gehst du ins Flugzeug mit gutem Design. Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht. Leute füttern, Notlandung, tanken, landen. Mit Story, Lobby und den Stufen Easy, Medium und Hard."
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [
+   {
+    "genre": "Simulation / Vehicle Sim",
+    "playing": 38691,
+    "likes": 0.93,
+    "parts": [
+     "Something chases the players",
+     "Collected things earn money by themselves",
+     "Players take things from each other's base",
+     "Cars",
+     "Hide from a threat",
+     "Rarity and luck",
+     "Limited events",
+     "Together with friends",
+     "Badges"
+    ],
+    "pictures": {
+     "bright": 0.43,
+     "colour": 0.1
+    },
+    "sells": [
+     "Rarity and luck"
+    ]
+   },
+   {
+    "genre": "Simulation / Vehicle Sim",
+    "playing": 17463,
+    "likes": 0.8,
+    "parts": [
+     "Survive rounds or nights",
+     "Trails and auras to show off",
+     "Paid multipliers",
+     "Free gifts for coming back",
+     "Levels and ranks"
+    ],
+    "pictures": {
+     "bright": 0.44,
+     "colour": 0.15
+    },
+    "sells": [
+     "Trails and auras to show off",
+     "Paid multipliers"
+    ]
+   },
+   {
+    "genre": "Simulation / Vehicle Sim",
+    "playing": 17126,
+    "likes": 0.97,
+    "parts": [
+     "Story in chapters",
+     "Paid multipliers",
+     "Codes",
+     "Badges"
+    ],
+    "pictures": {
+     "bright": 0.29,
+     "colour": 0.1
+    },
+    "sells": [
+     "Paid multipliers",
+     "Rarity and luck"
+    ]
+   }
+  ],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "vehicles 69%",
+    "badges 61%",
+    "events 58%",
+    "levels 53%",
+    "customizing 53%",
+    "quests 46%"
+   ],
+   "games": [
+    {
+     "because": [
+      "pilot",
+      "flughafen",
+      "flugzeug",
+      "flugzeuge",
+      "landen"
+     ],
+     "pitch": "Be a pilot: fly passengers and cargo between island airports, land safely, earn money and work your way from a small propeller plane to giant jets.",
+     "hook": "Real aircraft in familiar shapes and paint, much larger than the figure, that you may fly yourself. A long ladder of planes with visible prices and a daily mission bring people back.",
+     "lessons": [
+      "Put one comparable number and the price on every card, because people can then decide by themselves what is worth saving for.",
+      "Use the same card for buying and for calling up what you own, because one window is learned faster than two.",
+      "Let friends ride along in something big, because one owner gives several people an experience and wakes their wish.",
+      "Spend detail near the places where people stand and keep the rest plain, because most of the world is only seen from far away."
+     ],
+     "loop": [
+      "Take a job at an airport: passengers or freight to another place",
+      "Let your plane appear at the gate, taxi to the runway and take off",
+      "Cross the sea with the map in the corner, adjust flaps and speed",
+      "Land and reach the named gate to get the pay",
+      "Buy a bigger or faster plane in the hangar menu"
+     ],
+     "start": null,
+     "special": [
+      "At the plane door you choose between flying it and boarding as a passenger",
+      "A player can take over as air traffic controller and speak to pilots",
+      "A firefighting plane lands on water",
+      "Service trucks of the ground crew belong to the scene at the gate"
+     ],
+     "progress": "Planes are ordered in ten tiers. Visible prices rise from 175,000 over 459,000 to 1.7 million, speed is printed on each card. Badges mark 1,000, 10,000 and 100,000 miles flown and breaking the sound barrier.",
+     "social": "Up to 26 people use the same airports. They board one another's planes as passengers, queue on the runway and call a player in the tower. A sign at the door shows that the cockpit is taken.",
+     "map": "Airports are the stations, open water between them is flight time. On the ground yellow taxi lines lead from the gate to a wide runway with white edges. A corner map with a zoom button and a red pin over the goal guide in the air.",
+     "look": "Planes have true proportions and shiny skin, an airliner towers over a figure. The ground is kept plain: flat green, grey concrete, low boxes with red roofs, because it is seen from far up. Over the sea almost only blue is left, sky and water blend at the horizon.",
+     "screen": "Left edge: hangar, jobs, missions and a yellow shop button, below it money and a gift. In a plane a thrust bar with speed, height and state such as taxiing appears on top, below it a row of seven keys. Map bottom right, the job with pay above it.",
+     "shop": "Dark cards, about three and a half per row in a zoomed picture, each with the whole plane from the front side at the same angle. Name in bold, maker small, speed bottom left with a dial icon, price in green bottom right. Owned planes show a blue word for spawning instead.",
+     "sells": "Fans pay for one certain famous plane, up to 2,800 Robux, or skip a tier for 50 up to 8,500. Paint schemes cost 120 to 500. Both beginner planes for 20 are a tiny first step.",
+     "unknown": [
+      "what the first minute looks like",
+      "how a hard landing or crash is punished",
+      "how the player in the tower gives orders",
+      "how long a normal flight takes"
+     ]
+    },
+    {
+     "because": [
+      "pilot",
+      "flughafen",
+      "flugzeug",
+      "flugzeuge",
+      "landen"
+     ],
+     "pitch": "Take off from an island airport in almost a hundred kinds of aircraft, from tiny propeller plane to giant freighter, fly missions and hunt for hidden jokes.",
+     "hook": "Someone who loves planes finds nearly every type here. The page counts 97 aircraft. They stay because the island is full of secrets, 40 badges name places and stunts, and there is room to play airport together.",
+     "lessons": [
+      "Turn landmarks into dares, because a bridge that can be flown under is scenery, signpost and task in one.",
+      "Offer a role on the ground beside the main activity, because friends with less skill can join in and the scene comes alive.",
+      "Hide small jokes in places nobody needs to visit, because players tell each other where they are and the map lasts for years.",
+      "Sell the big public spectacle by the single use, because the buyer gets attention and everybody else gets an event for free."
+     ],
+     "loop": [
+      "Choose an aircraft, roll to the runway and take off",
+      "Fly a mission or simply cross the island",
+      "Try a stunt such as going below a bridge or between pylons",
+      "Land or jump out with a parachute and look for a hidden spot",
+      "Take another type and see how different it feels"
+     ],
+     "start": null,
+     "special": [
+      "Stunt badges for flying through a crane, a spinning wind turbine, bridge arches and pylons",
+      "A character leaves directions that lead to a mystery plane",
+      "Emergency play: a poster shows a smoking engine and a fire truck spraying it",
+      "One player can pay to set off the volcano for everybody"
+     ],
+     "progress": "Missions are counted, with badges at 50, 100, 200 and for all of them. The rest is collecting: funny animals, ruins, crash sites and secret rooms to find. No levels or prices in game money are mentioned.",
+     "social": "20 people share the airspace. Paid access to the control tower with a free camera, fire trucks and a police car give roles to those who do not want to fly. One recording stages an escort.",
+     "map": "According to badges and posters the airport is the start and tall things serve as landmarks: bridge, crane, wind turbines, pylons, volcano. Each of them is also a stunt gate. Small secrets on the ground reward those who land somewhere else.",
+     "look": "From posters only: smooth, precise planes with doors, gear and livery in front of simple hills made of large flat triangles in dusty green and pink. Haze lets distant land fade into pale blue. The gap in detail keeps every eye on the aircraft.",
+     "screen": null,
+     "shop": null,
+     "sells": "Fans buy one famous plane, mostly for 95 Robux, giants and packs up to 295. Because each pass is a well known type, no explanation is needed. The volcano for 175 is a show for the whole server.",
+     "unknown": [
+      "everything on the screen, the frames show only a streamer",
+      "how planes are chosen",
+      "steering and damage",
+      "what missions ask for",
+      "distances on the island"
+     ]
+    },
+    {
+     "because": [
+      "flughafen",
+      "flugzeug",
+      "flugzeuge",
+      "fliegen",
+      "checkst"
+     ],
+     "pitch": "Check in at an airport with your suitcase, sit through a real flight with friends and explore famous cities, collecting stamps in your passport.",
+     "hook": "It plays the parts of a trip that children know and love: rolling the suitcase, finding the seat, taking off. Waiting becomes time with friends, and each landing brings a stamp and a new city.",
+     "lessons": [
+      "Turn waiting into a scene with seats, food and things to do, because a timetable then builds anticipation and brings strangers together.",
+      "Put one line on top that always tells the current step and its time, because long journeys need no other guidance.",
+      "Give players an object to carry that fits the theme, because a suitcase or bag makes everybody look like part of the scene.",
+      "Sell the same comfort once and for ever, because a cheap single try shows the value and leads to the bigger purchase."
+     ],
+     "loop": [
+      "Choose a flight and check in at a machine or desk",
+      "Roll the suitcase through security, shop or play until boarding",
+      "Find a seat, take off, order food and pass time in the air",
+      "Land, take a bus or car into the city and visit landmarks and small games",
+      "Get stamp, miles and postcards, sleep in the hotel or fly back"
+     ],
+     "start": "The player arrives at the airport and presses play, then checks in at a machine or a desk, gets a boarding pass into the hand and follows a line on top that names the flight and the time to departure.",
+     "special": [
+      "Flights leave on a timetable for everybody, and who comes late is booked onto the next one and even gets a badge",
+      "The suitcase is rolled along everywhere and visible to others, with colours and finishes to choose",
+      "Passport with stamps, seven postcards and twelve hidden medals turns sightseeing into a collection"
+     ],
+     "progress": "Miles from flying and exploring lead through silver, gold, platinum and diamond status. Stamps per city, postcards, hidden finds and flown kilometres up to a full trip round the earth give lasting goals.",
+     "social": "50 per server share cabin and timetable. A party button in the top line lets friends sit and travel together, a private jet takes the host and four guests, the camera button invites group pictures.",
+     "map": "All trips start in one airport hub and lead to one landmark per city, a tower with a lift, a clock tower, a big wheel. After landing a red bus or limousine stands directly at the exit. The top line names the place and has a button for the way back.",
+     "look": "Planes, seats and buses have right proportions and are big enough to walk in: the bus is about three figures high with a real stair. Lift cabin in plain red against brown lattice draws the eye. Pink cabin light sets the mood. Marble, carpet and flowers show luxury in the hotel.",
+     "screen": "Everything sits in one row of dark rounded pills at the top: a status with green icon such as destination and time to take-off, then small round buttons for map, sound, camera, party. Below only passport and boarding pass in the hand.",
+     "shop": null,
+     "sells": "Comfort is sold like on a real trip, once or for ever: a first class flight 45 or 80 for all, a jet flight 125 or 300. Guests see it and want it too. Suitcase finishes cost 25.",
+     "unknown": [
+      "airport hall and security from inside",
+      "shop window",
+      "small games in the cities",
+      "snow village, only named on the page"
+     ]
+    },
+    {
+     "because": [
+      "flugzeug",
+      "flugzeuge",
+      "notlandung",
+      "fliegen",
+      "landen"
+     ],
+     "pitch": "Take off with a crash test plane and ram it into giant pins, dominoes, water or runway, get paid for the wreck and buy a bigger plane.",
+     "hook": "Pictures show toy like targets, a jet cutting through dominoes as tall as houses. Crashing is the job here, not a mistake, and a list of crash kinds plus growing planes asks for one more flight.",
+     "lessons": [
+      "Give failure a job title, such as test pilot, because the same crash then feels like success and nobody is afraid to try.",
+      "Dress all buttons and signs in the material of the theme, such as hazard stripes, because the screen then tells the joke by itself.",
+      "Add a button that causes trouble and names a clear rescue goal, because experts need tasks when plain wrecking gets old.",
+      "Use absurdly large toys as targets, because their fall is readable from far away and differs from the next realistic wreck."
+     ]
+    },
+    {
+     "because": [
+      "notlandung",
+      "flugzeug",
+      "flugzeuge",
+      "fliegen",
+      "landen"
+     ],
+     "pitch": "Fly any aircraft from small jet to giant airliner over a city, crash it on purpose or fight others, then rewind the wreck in slow motion.",
+     "hook": "The icon shows the forbidden thing, a burning airliner breaking apart on a runway. People return because no two crashes look alike, over 250 aircraft wait to be wrecked, and a server wide crash count unlocks a free craft.",
+     "lessons": [
+      "Make failure the best looking moment of the game, because then beginners enjoy the first minute as much as experts do.",
+      "After a big moment offer exactly two buttons, watch again and go again, because every extra step cools the wish for another try.",
+      "Put many different targets close to the start, because the question what happens if I hit that drives the next ten tries.",
+      "Give players a replay with free camera and slow speed, because their own clips then advertise the game without any cost."
+     ]
+    },
+    {
+     "because": [
+      "flugzeug",
+      "flugzeuge",
+      "pilot"
+     ],
+     "pitch": "On a night flight every passenger wears the same suit and one of them is not human: look closely, shoot the right one and move forward to the cockpit.",
+     "hook": "Two poster words say all: shoot, do not shoot. Every cabin is a new small puzzle under a clock, a mistake is loud and has consequences, and over 70 oddities mean that the next flight is different.",
+     "lessons": [
+      "Make everything equal and change one thing. Sameness is cheap to build and turns the smallest detail into tension.",
+      "Punish the wrong act and not only the slow one. If a shot can be a mistake, players look, talk and hesitate, which is the real game.",
+      "Name stages by something everybody can rank, like travel classes. Players know how far they are without a bar or map.",
+      "Mix harmless oddities among the real ones. Otherwise the first strange thing is always the answer and looking stops."
+     ]
+    }
+   ]
+  }
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Mayday, Flight 12",
+    "pitch": "Dein erster Tag als Pilot: Um 5 Uhr klingelt der Wecker, um 9 Uhr fällt über dem Meer ein Triebwerk aus, und du bringst alle heil nach Hause.",
+    "audience": "Leute, die Flugzeuge lieben, allein oder mit bis zu drei Freunden als Crew, eine gute halbe Stunde am Stück",
+    "mood": "tense",
+    "act": "story",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 30,
+     "action": "Im Cockpit echte Schalter drücken, Schubhebel, Klappen und Fahrwerk bedienen, die Nase ruhig halten und zwischendurch hinten in der Kabine anpacken.",
+     "feels": "Jeder Schalter klickt und tut sichtbar etwas: Lampen gehen an, Räder klappen ein, das Triebwerk heult hoch. Beim Aufsetzen ruckt die ganze Kabine.",
+     "skill": "Geübte halten Tempo und Sinkrate mit kleinen Bewegungen, brauchen keine Pfeile mehr und setzen so weich auf, dass kein Becher umfällt."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Dunkles Schlafzimmer, 5:00 Uhr. Der Wecker springt über den Nachttisch, durchs Fenster blinkt ein Flieger."
+     },
+     {
+      "at": 4,
+      "what": "Du haust auf den Wecker, setzt dich auf, die Füße landen neben der Pilotenmütze."
+     },
+     {
+      "at": 10,
+      "what": "Jacke, Mütze, Autoschlüssel: Du greifst sie selbst, jedes Teil sitzt danach an dir."
+     },
+     {
+      "at": 18,
+      "what": "Haustür auf, das Auto steht in der Einfahrt. Ein Jet donnert tief über das Dach."
+     },
+     {
+      "at": 26,
+      "what": "Motor an, das Radio sagt: Heute Morgen fehlt auf Flug 12 noch der Pilot."
+     }
+    ],
+    "special": "Uns ist über dem Meer ein Triebwerk ausgefallen, wir sind auf einer Insel notgelandet, die auf keiner Karte steht, und ich bin auf den Flügel geklettert, um zu tanken.",
+    "surprise": "Auf der Insel steht im hohen Gras ein altes Flugzeug mit derselben Nummer 12. Im Cockpit liegt noch eine Mütze, und in ihr steht der Name der Frau, die dir seit dem Start über Funk hilft.",
+    "back": {
+     "today": "Jedes Kapitel endet mitten in einer Lage: Triebwerk aus, Tank leer, Bugrad klemmt.",
+     "tomorrow": "Medium und Hard ändern den Flug: Seitenwind, weniger Sprit, keine Pfeile, andere Pannen.",
+     "week": "Jede Landung bekommt eine Note von 1 bis 6 im Flugbuch. Wer auf Hard eine 1 schafft, trägt goldene Streifen."
+    },
+    "social": "Einer fliegt, einer liest die Checkliste vor, zwei halten hinten die Kabine ruhig. Bei der Landung schreien alle dieselbe Zahl: die Höhe.",
+    "look": {
+     "place": "Ein kleines Haus am Stadtrand, ein heller Flughafen mit Glashalle, ein Reiseflugzeug zum Durchlaufen und eine vergessene Insel mit Betonpiste.",
+     "light": "Blaue Morgendämmerung, goldener Sonnenaufgang beim Start, am Ende Regen und Landebahnlichter in der Nacht",
+     "colours": [
+      {
+       "name": "Morgenblau",
+       "hex": "#1f3a5f"
+      },
+      {
+       "name": "Warnorange",
+       "hex": "#ff8a1f"
+      },
+      {
+       "name": "Kabinenweiß",
+       "hex": "#f2efe8"
+      }
+     ],
+     "hero": "Flug 12: ein zweistrahliges Reiseflugzeug mit orangem Leitwerk, Cockpit, Bordküche und acht Sitzreihen, alles begehbar",
+     "icon": "Blick aus dem Cockpit auf die Landebahn, rote Warnlampen leuchten, links vor dem Fenster raucht ein Triebwerk."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Uniformen und Mützen in anderen Farben",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Lackierungen für Flug 12",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Bezahlt wird nur Aussehen. Kein Kauf macht eine Landung leichter."
+    },
+    "distance": {
+     "taken": [
+      "Eine Aufgabe oben im Bild führt durch die Geschichte.",
+      "Schubhebel, Klappen, Fahrwerk und Fahrtmesser arbeiten wie in Flugsimulationen."
+     ],
+     "fresh": [
+      "Der Tag beginnt im Bett und endet mit der Landung, ohne Sprung im Menü.",
+      "Man steigt während der Geschichte aus und tankt von Hand auf dem Flügel.",
+      "Wie du fliegst, merkt die Kabine: Bei harten Kurven fliegen Becher und die Gäste beschweren sich.",
+      "Die Stimme im Funk gehört zum Rätsel der Insel."
+     ]
+    },
+    "risk": {
+     "what": "Fliegen mit vielen Knöpfen kann Anfänger überfordern, und wer abstürzt, muss warten, bis er wieder dran ist.",
+     "test": "Nur Start, Motorausfall und Landung bauen. Auf Easy sollen acht von zehn Leuten beim dritten Versuch unten stehen."
+    },
+    "engine": {
+     "has": [
+      "story/chapters",
+      "core/departures",
+      "ui/loading",
+      "audio/voice",
+      "world/building",
+      "vehicle/car",
+      "vehicle/aircraft",
+      "fx/scenes",
+      "camera/sequence",
+      "world/figures",
+      "world/atmosphere",
+      "core/save"
+     ],
+     "write": [
+      {
+       "what": "Cockpit mit Schubhebel, Klappen, Fahrwerk, Bremse, Triebwerksstart, Sprit und Anzeigen, Strömungsabriss und Pannen",
+       "size": "large"
+      },
+      {
+       "what": "Begehbares Flugzeug, in dem man während des Flugs aufsteht und in der Kabine hilft",
+       "size": "large"
+      },
+      {
+       "what": "Handgriffe wie Tanken, Koffer aufs Band und Essen ausgeben als halten, ziehen, treffen",
+       "size": "medium"
+      },
+      {
+       "what": "Drei Stufen, die Hilfen, Wetter, Sprit und Pannen ändern",
+       "size": "small"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein komplettes Flugzeug-Spiel: Du bist Pilot",
+      "how": "Vom Wecker bis zur letzten Landung, vier Kapitel und ein Ende, rund 35 Minuten."
+     },
+     {
+      "wish": "Du stehst zu Hause auf (Animation)",
+      "how": "Du schlägst auf den Wecker, setzt dich auf und stehst auf, gesehen durch deine Augen."
+     },
+     {
+      "wish": "gehst zum Auto und fährst zum Flughafen",
+      "how": "Du startest das Auto selbst und fährst eine kurze Landstraße bis zum Parkplatz."
+     },
+     {
+      "wish": "über dir fliegen Flugzeuge",
+      "how": "Jets starten und landen über der Straße, einer fliegt so tief, dass die Scheiben zittern."
+     },
+     {
+      "wish": "Du gehst rein, checkst ein und musst viele interaktive Sachen machen",
+      "how": "Ausweis scannen, Koffer aufs Band, durch die Kontrolle, Wetterkarte holen, Flugzeug einmal umrunden und prüfen."
+     },
+     {
+      "wish": "dann gehst du ins Flugzeug mit gutem Design",
+      "how": "Kabine mit Sitzreihen, Bordküche und Cockpit mit beschrifteten, leuchtenden Schaltern."
+     },
+     {
+      "wish": "Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht",
+      "how": "Schub, Klappen, Fahrwerk, Bremse, Lichter, Tempo, Höhe, Auftrieb und Strömungsabriss, alles wirkt aufeinander."
+     },
+     {
+      "wish": "Leute füttern",
+      "how": "Der Wagen rollt durch den Gang, jeder Gast zeigt, was er will. Wer nichts bekommt, wird laut."
+     },
+     {
+      "wish": "Notlandung",
+      "how": "Ein Triebwerk fällt über dem Meer aus, du gleitest auf eine alte Piste."
+     },
+     {
+      "wish": "tanken",
+      "how": "Auf der Insel kletterst du auf den Flügel, schließt den Schlauch an und stoppst, bevor es überläuft."
+     },
+     {
+      "wish": "landen",
+      "how": "Drei Landungen, jede schwerer, jede bekommt eine Note."
+     },
+     {
+      "wish": "Mit Story",
+      "how": "Flug 12 ging hier schon einmal verloren. Die Stimme im Funk weiß, warum."
+     },
+     {
+      "wish": "Lobby",
+      "how": "Eine Abflughalle mit drei Gates. Man stellt sich zusammen an und lädt Freunde ein."
+     },
+     {
+      "wish": "den Stufen Easy, Medium und Hard",
+      "how": "Ein Gate je Stufe: Easy mit Pfeilen und Hilfe, Medium mit Wind, Hard ohne Hilfe und mit mehr Pannen."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Eight Seats Around the World",
+    "pitch": "Acht Gäste, sieben Tage, einmal um die Erde: Du fliegst, sorgst für alle an Bord und findest heraus, wer heimlich an deinem Flugzeug schraubt.",
+    "audience": "Freunde, die gern rätseln und lachen, und Alleinspieler, die jeden Abend eine Etappe schaffen",
+    "mood": "mysterious",
+    "act": "explore",
+    "camera": "shoulder",
+    "together": "secret-roles",
+    "players": {
+     "min": 1,
+     "max": 6
+    },
+    "core": {
+     "seconds": 40,
+     "action": "Reden, servieren, in Taschen gucken, eine Spur sichern und rechtzeitig zurück ans Steuer, bevor das Wetter kippt.",
+     "feels": "Jede Kleinigkeit an Bord kann etwas bedeuten: ein öliger Handschuh, ein leerer Platz, ein Gast, der nie isst.",
+     "skill": "Wer aufpasst, merkt sich Plätze und Lieblingsessen und erkennt an einer kleinen Änderung, wer gerade aufgestanden ist."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein Brief rutscht unter deiner Haustür durch, du wachst auf: Acht Gäste, sieben Tage, bezahlt im Voraus."
+     },
+     {
+      "at": 6,
+      "what": "Umziehen, Koffer zu, raus. Im Rückspiegel folgt dir ein grüner Wagen."
+     },
+     {
+      "at": 10,
+      "what": "Am Schalter stehen acht sehr verschiedene Leute, einer trägt Handschuhe."
+     },
+     {
+      "at": 22,
+      "what": "An der Maschine fehlt eine Schraube, sie liegt noch warm auf dem Rad."
+     }
+    ],
+    "special": "Unter meinen acht Passagieren war ein Saboteur, und ich habe ihn überführt, weil er als Einziger die Suppe nie angerührt hat.",
+    "surprise": "Mitten über der Wüste geht hinten das Licht aus. Als es wieder angeht, sitzen neun Leute auf acht Plätzen.",
+    "back": {
+     "today": "Jede Etappe endet mit einer neuen Spur und einem Verdächtigen weniger.",
+     "tomorrow": "Am nächsten Tag wartet ein anderes Land mit anderem Wetter: Eis, Dschungel, Wüste, Millionenstadt.",
+     "week": "Nach sieben Etappen wird aufgelöst. In der nächsten Reise ist es jemand anderes mit anderen Spuren."
+    },
+    "social": "Einer von euch kann der Saboteur sein. Man beobachtet sich beim Austeilen und streitet, wer zuletzt hinten war.",
+    "look": {
+     "place": "Ein edles Reiseflugzeug der sechziger Jahre mit Bar und Schlafkojen, dazu sieben Orte vom Eisfeld bis zur Tempelstadt",
+     "light": "Lampenschein in der Kabine, draußen jeden Tag ein anderer Himmel",
+     "colours": [
+      {
+       "name": "Samtgrün",
+       "hex": "#1e4d42"
+      },
+      {
+       "name": "Messing",
+       "hex": "#c9973f"
+      },
+      {
+       "name": "Himmelsrosa",
+       "hex": "#f0a8a0"
+      }
+     ],
+     "hero": "Die Kabine mit acht grünen Sesseln, jeder Gast mit eigenem Gepäck und eigener Macke",
+     "icon": "Acht Gesichter in runden Flugzeugfenstern, eins davon ist abgewandt."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Reisekoffer und Mäntel",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Aufkleber der besuchten Orte in Gold",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Spuren und Rollen kann man nicht kaufen."
+    },
+    "distance": {
+     "taken": [
+      "Eine geheime Rolle in einer kleinen Gruppe."
+     ],
+     "fresh": [
+      "Der Tatort fliegt, und du bist zugleich der Pilot.",
+      "Was Gäste essen, sagen und tragen, sind die Spuren.",
+      "Sabotage zeigt sich an echten Teilen, die man bei der Runde ums Flugzeug findet."
+     ]
+    },
+    "risk": {
+     "what": "Rätsel und Fliegen können sich im Weg stehen: Wer ermittelt, fliegt nicht, und umgekehrt.",
+     "test": "Eine Etappe mit Papierkarten und einem einfachen Flug spielen. Es muss jeder am Ende einen Verdacht nennen können."
+    },
+    "engine": {
+     "has": [
+      "npc/dialogue",
+      "story/chapters",
+      "core/departures",
+      "world/building",
+      "vehicle/car",
+      "vehicle/aircraft",
+      "ui/loading",
+      "fx/scenes",
+      "world/secrets",
+      "core/save"
+     ],
+     "write": [
+      {
+       "what": "Spuren und Täter, die in jeder Reise neu verteilt werden und trotzdem aufgehen",
+       "size": "large"
+      },
+      {
+       "what": "Begehbares Flugzeug, das fliegt, während man hinten herumläuft",
+       "size": "large"
+      },
+      {
+       "what": "Cockpit mit Schub, Klappen, Fahrwerk, Sprit und Anzeigen",
+       "size": "large"
+      },
+      {
+       "what": "Geheime Rolle für einen Mitspieler",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein komplettes Flugzeug-Spiel: Du bist Pilot",
+      "how": "Eine Reise in sieben Etappen, jede mit Start und Ziel."
+     },
+     {
+      "wish": "Du stehst zu Hause auf (Animation)",
+      "how": "Der Brief unter der Tür weckt dich, du reibst dir die Augen und stehst auf."
+     },
+     {
+      "wish": "gehst zum Auto und fährst zum Flughafen",
+      "how": "Eine Fahrt durch die Nacht, der grüne Wagen hinter dir ist die erste Spur."
+     },
+     {
+      "wish": "über dir fliegen Flugzeuge",
+      "how": "Am Himmel kreist eine Maschine, die du unterwegs wieder triffst."
+     },
+     {
+      "wish": "Du gehst rein, checkst ein und musst viele interaktive Sachen machen",
+      "how": "Gäste begrüßen, Pässe vergleichen, Koffer wiegen: Ein Gewicht stimmt nicht."
+     },
+     {
+      "wish": "dann gehst du ins Flugzeug mit gutem Design",
+      "how": "Grüne Sessel, Messing, Bar und Kojen, vorn ein Cockpit voller runder Uhren."
+     },
+     {
+      "wish": "Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht",
+      "how": "Du bedienst alles selbst, manipulierte Teile verhalten sich spürbar falsch."
+     },
+     {
+      "wish": "Leute füttern",
+      "how": "Acht Lieblingsessen, und wer ablehnt, macht sich verdächtig."
+     },
+     {
+      "wish": "Notlandung",
+      "how": "Der Saboteur erwischt am vierten Tag die Leitung, du setzt in der Wüste auf."
+     },
+     {
+      "wish": "tanken",
+      "how": "In der Wüste holst du Fässer aus einem alten Depot und pumpst von Hand."
+     },
+     {
+      "wish": "landen",
+      "how": "Sieben Bahnen: Eis, Fluss, Straße, Klippe, Sand, Dach und Großflughafen."
+     },
+     {
+      "wish": "Mit Story",
+      "how": "Sieben Tage, ein Täter, ein Ende, das zu den gefundenen Spuren passt."
+     },
+     {
+      "wish": "Lobby",
+      "how": "Eine alte Hotelhalle, am Tresen trägt man seine Gruppe ein."
+     },
+     {
+      "wish": "den Stufen Easy, Medium und Hard",
+      "how": "Easy, Medium und Hard ändern Wetter, Hilfen und die Zahl falscher Spuren."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Keep It Flying!",
+    "pitch": "Vier Leute, ein uraltes Flugzeug und immer drei Dinge gleichzeitig kaputt: Haltet die Kiste oben, bis die Landebahn kommt.",
+    "audience": "Freundesgruppen, die sich im Sprachchat anbrüllen und nach dem Absturz sofort nochmal wollen",
+    "mood": "wild",
+    "act": "survive",
+    "camera": "behind",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 12,
+     "action": "Zum lautesten Problem rennen, anpacken, festhalten, bis es sitzt, und schon das nächste rufen: Loch, Feuer, lose Tür, leerer Tank.",
+     "feels": "Das ganze Flugzeug kippt, alles rutscht mit, und jede geflickte Stelle hört man sofort leiser werden.",
+     "skill": "Eingespielte Crews verteilen sich ohne Worte und lassen Kleinigkeiten liegen, die von selbst aufhören."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Alle vier wachen gleichzeitig in Stockbetten im Hangar auf, die Sirene heult."
+     },
+     {
+      "at": 5,
+      "what": "Ihr rennt über das Rollfeld, hinter euch fällt ein Propeller ab."
+     },
+     {
+      "at": 10,
+      "what": "Rein, Tür zu, die Tür fällt raus. Jemand hält sie fest."
+     },
+     {
+      "at": 20,
+      "what": "Abheben. Klebeband fliegt durch die Kabine, das erste Loch pfeift."
+     }
+    ],
+    "special": "Einer flog, einer hielt die Tür zu, einer warf Brötchen, und ich hing mit dem Tankschlauch draußen am Flügel.",
+    "surprise": "Der Flügel knickt langsam hoch, jemand rennt raus und stellt sich drauf, und genau sein Gewicht hält das Flugzeug bis zur Landung gerade.",
+    "back": {
+     "today": "Jeder Flug mischt die Pannen neu, nach sechs Minuten ist er vorbei.",
+     "tomorrow": "Eine neue Schrottmaschine mit eigener Macke: Wasserflugzeug, Doppeldecker, Frachter ohne Heck.",
+     "week": "Die Wochenstrecke ist für alle gleich, die Tafel zeigt die Crew mit den meisten heilen Teilen."
+    },
+    "social": "Niemand schafft es allein, jeder sieht, wer trödelt. Nach der Landung zählt das Bild, was noch dran ist.",
+    "look": {
+     "place": "Ein Schrottflieger als offenes Puppenhaus über Wolken, Bergen und Meer, dazu ein staubiger Wüstenflughafen",
+     "light": "Grelles Mittagslicht, bei Gewitter kippt es in Violett",
+     "colours": [
+      {
+       "name": "Rostrot",
+       "hex": "#b5482a"
+      },
+      {
+       "name": "Klebebandsilber",
+       "hex": "#b9c0c7"
+      },
+      {
+       "name": "Wüstengelb",
+       "hex": "#e8b04a"
+      }
+     ],
+     "hero": "Die alte Betty: ein dicker Propellerflieger aus Blech, Türen, Badewanne und Klebeband",
+     "icon": "Ein geflicktes Flugzeug verliert ein Rad, vier Leute halten es außen zusammen."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Klebeband mit Mustern",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Overalls und Helme",
+       "gives": "cosmetic"
+      }
+     ],
+     "fair": "Kein Klebeband hält besser als ein anderes."
+    },
+    "distance": {
+     "taken": [
+      "Mehrere Pannen zugleich, eine kleine Mannschaft, kurze Runden."
+     ],
+     "fresh": [
+      "Das Flugzeug kippt wirklich, und alle rutschen mit.",
+      "Wo jemand steht, verändert sein Gewicht den Flug.",
+      "Was abfällt, fehlt bis zum Schluss und ist auf dem Endbild zu sehen."
+     ]
+    },
+    "risk": {
+     "what": "Laufen in einem Flugzeug, das sich neigt, kann in Roblox ruckeln, wenn der Boden sich wirklich bewegt.",
+     "test": "Eine leere Röhre mit vier Leuten zehn Minuten kippen lassen und zählen, wie oft jemand durch den Boden fällt."
+    },
+    "engine": {
+     "has": [
+      "core/survive",
+      "core/departures",
+      "core/party",
+      "core/contest",
+      "vehicle/aircraft",
+      "fx/feel",
+      "world/movers",
+      "meta/leaderboard",
+      "core/save"
+     ],
+     "write": [
+      {
+       "what": "Flugzeug aus vielen Teilen, die abfallen und geflickt werden",
+       "size": "large"
+      },
+      {
+       "what": "Pannen, die nach Stufe und Zahl der Spieler kommen",
+       "size": "medium"
+      },
+      {
+       "what": "Steuerung mit Schub, Klappen und Fahrwerk, die auf Gewicht und fehlende Teile hört",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein komplettes Flugzeug-Spiel: Du bist Pilot",
+      "how": "Ein Pilot am Steuer, drei als Crew, nach jedem Flug wird getauscht."
+     },
+     {
+      "wish": "Du stehst zu Hause auf (Animation)",
+      "how": "Ihr fallt aus den Stockbetten im Hangar, jeder mit eigener Bewegung."
+     },
+     {
+      "wish": "gehst zum Auto und fährst zum Flughafen",
+      "how": "Zu viert im viel zu kleinen Auto übers Rollfeld, Zeit läuft."
+     },
+     {
+      "wish": "über dir fliegen Flugzeuge",
+      "how": "Bessere Maschinen starten über euch und werfen Schatten auf euren Schrott."
+     },
+     {
+      "wish": "Du gehst rein, checkst ein und musst viele interaktive Sachen machen",
+      "how": "Stempel holen, Schrauben sammeln, Koffer werfen, alles in neunzig Sekunden vor dem Start."
+     },
+     {
+      "wish": "dann gehst du ins Flugzeug mit gutem Design",
+      "how": "Innen offen einsehbar, jede Platte, Leitung und Klappe hat einen Zweck."
+     },
+     {
+      "wish": "Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht",
+      "how": "Schub, Klappen und Fahrwerk einzeln, fehlt ein Teil, zieht die Kiste zur Seite."
+     },
+     {
+      "wish": "Leute füttern",
+      "how": "Hungrige Gäste laufen herum und drücken Knöpfe. Ein Brötchen setzt sie wieder hin."
+     },
+     {
+      "wish": "Notlandung",
+      "how": "Jeder zweite Flug endet auf Feld, Fluss oder Autobahn."
+     },
+     {
+      "wish": "tanken",
+      "how": "In der Luft klettert einer raus und hängt den Schlauch an ein Tankflugzeug."
+     },
+     {
+      "wish": "landen",
+      "how": "Aufsetzen, bevor der Rest abfällt. Gewertet wird, was noch dran ist."
+     },
+     {
+      "wish": "Mit Story",
+      "how": "Zwölf Aufträge für einen Museumsdirektor, der Betty heimlich verschrotten will."
+     },
+     {
+      "wish": "Lobby",
+      "how": "Ein Hangar mit Tafel, dort finden sich Crews."
+     },
+     {
+      "wish": "den Stufen Easy, Medium und Hard",
+      "how": "Easy: ein Problem zugleich. Medium: zwei. Hard: vier und Gewitter."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Wecker, Mütze, Auto, Jet über dem Dach: Man versteht ohne Text, wer man ist und wohin man muss."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Schalter, die klicken und sichtbar etwas tun, tragen den Flug auch ohne Punkte. Der Wechsel in die Kabine gibt Luft."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Nach dem Ende bleiben drei Stufen und die Noten. Wer die Geschichte kennt, kommt vor allem für Hard wieder."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Cockpit im Sonnenaufgang mit rauchendem Triebwerk erkennt man in der kleinsten Kachel."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Nur Aussehen, fair, aber in der Ich-Ansicht sieht man die eigene Uniform kaum."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Auf dem Flügel stehen und tanken, danach das zweite Flugzeug im Gras: Das erzählt jeder weiter."
+     }
+    ],
+    "3": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "Tür fällt raus, jemand hält sie: Das versteht jeder in zwei Sekunden und lacht."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Alle zwölf Sekunden ein anderes Problem, und das Kippen macht jede Lage neu."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Gemischte Pannen halten eine Woche, danach braucht es neue Maschinen."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Ein Flugzeug aus Klebeband und Badewanne hat sonst niemand."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Muster auf Klebeband sind lustig, tragen aber nicht viel."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Das Endbild mit den fehlenden Teilen wird von allein verschickt."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Wake Up, Captain",
+    "pitch": "Jeden Morgen ein neuer Flug: Du fängst mit einer klapprigen Propellermaschine an und machst daraus deine eigene Fluglinie mit Riesenjet.",
+    "audience": "Spieler, die gern etwas Eigenes wachsen sehen und jeden Abend noch einen Flug schaffen wollen",
+    "mood": "cosy",
+    "act": "fly",
+    "camera": "vehicle",
+    "together": "beside",
+    "players": {
+     "min": 1,
+     "max": 12
+    },
+    "core": {
+     "seconds": 60,
+     "action": "Eine Strecke wählen, Gäste einladen, abheben, um Berge und Wetter kurven, sauber aufsetzen und das Geld in den nächsten Umbau stecken.",
+     "feels": "Die Maschine legt sich in die Kurve, unten zieht die eigene Insel vorbei, und jeder Umbau ist von oben zu erkennen.",
+     "skill": "Wer übt, nimmt kürzere Bahnen und schwerere Strecken und spart mit ruhigem Schub die Hälfte vom Sprit."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Du liegst im Bett deines kleinen Hauses direkt neben der Startbahn."
+     },
+     {
+      "at": 5,
+      "what": "Du springst raus, draußen hustet deine rostige Propellermaschine."
+     },
+     {
+      "at": 10,
+      "what": "Drei Leute mit Hühnern und Koffern winken am Zaun."
+     },
+     {
+      "at": 20,
+      "what": "Schub vor, die Maschine hoppelt über die Wiese und hebt ab."
+     }
+    ],
+    "special": "Ich habe mit einem Flieger voller Hühner angefangen, und heute steht neben meinem Haus ein Jet, der länger ist als die ganze Straße.",
+    "surprise": "Mitten im Landeanflug läuft eine Kuhherde über die Bahn. Du ziehst hoch, eine Kuh schaut dich durchs Fenster an, und hinten klatschen alle.",
+    "back": {
+     "today": "Nach jedem dritten Flug steht ein neues Teil da: Turm, Halle, zweite Bahn.",
+     "tomorrow": "Am nächsten Morgen klingelt der Wecker mit drei neuen Strecken und einem Stammgast.",
+     "week": "Zehn Flugzeugklassen vom Hüpfer bis zum Doppeldecker-Jet, jede mit eigener Prüfung."
+    },
+    "social": "Alle Fluglinien liegen im selben Himmel. Man landet bei Nachbarn, bringt ihnen Gäste und sieht, wie groß sie geworden sind.",
+    "look": {
+     "place": "Inselkette mit bunten Fischerdörfern, Leuchtturm, Vulkan und deinem Flugplatz, der von der Wiese zum Großflughafen wird",
+     "light": "Warmer Morgen mit langen Schatten, kleine Wolken unter dir",
+     "colours": [
+      {
+       "name": "Himmelsblau",
+       "hex": "#7cc7f2"
+      },
+      {
+       "name": "Signalgelb",
+       "hex": "#ffc93c"
+      },
+      {
+       "name": "Wiesengrün",
+       "hex": "#5fa84f"
+      }
+     ],
+     "hero": "Deine erste Maschine: ein runder gelber Hochdecker mit Flicken auf dem Flügel",
+     "icon": "Ein kleines gelbes Flugzeug mit Flicken neben einem riesigen weißen Jet auf derselben Bahn."
+    },
+    "sale": {
+     "items": [
+      {
+       "what": "Lackierungen und Logos für die eigene Linie",
+       "gives": "cosmetic"
+      },
+      {
+       "what": "Zweiter Stellplatz neben dem Haus",
+       "gives": "slot"
+      }
+     ],
+     "fair": "Alle Flugzeugklassen verdient man nur durch Fliegen."
+    },
+    "distance": {
+     "taken": [
+      "Aufträge fliegen, Geld verdienen, größere Maschinen kaufen."
+     ],
+     "fresh": [
+      "Du wohnst an deiner Startbahn, der Tag beginnt immer im Bett.",
+      "Stammgäste erzählen über viele Flüge ihre Geschichte weiter.",
+      "Der ganze Flughafen wächst sichtbar an derselben Stelle."
+     ]
+    },
+    "risk": {
+     "what": "Nach zehn Flügen fühlt sich jede Strecke gleich an, wenn nur Farbe und Geld wechseln.",
+     "test": "Fünf Strecken ohne jeden Kauf spielen lassen und fragen, welche sie noch einmal fliegen würden."
+    },
+    "engine": {
+     "has": [
+      "vehicle/aircraft",
+      "vehicle/flights",
+      "vehicle/garage",
+      "vehicle/car",
+      "economy/currency",
+      "economy/tycoon",
+      "core/departures",
+      "world/areas",
+      "npc/dialogue",
+      "meta/leaderboard",
+      "core/save"
+     ],
+     "write": [
+      {
+       "what": "Cockpit mit Schubhebel, Klappen, Fahrwerk, Sprit und Anzeigen, Verhalten je Flugzeugklasse",
+       "size": "large"
+      },
+      {
+       "what": "Flughafen, der in Stufen wächst, mit Schalter, Band und Gate zum Benutzen",
+       "size": "large"
+      },
+      {
+       "what": "Gäste mit Wünschen, die einsteigen, sich melden und wiederkommen",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ein komplettes Flugzeug-Spiel: Du bist Pilot",
+      "how": "Du bist Pilot und Chef deiner eigenen kleinen Linie."
+     },
+     {
+      "wish": "Du stehst zu Hause auf (Animation)",
+      "how": "Jeder Spieltag beginnt im Bett, das Aufstehen ist jedes Mal anders."
+     },
+     {
+      "wish": "gehst zum Auto und fährst zum Flughafen",
+      "how": "Anfangs drei Schritte bis zur Wiese, ab dem dritten Umbau fährst du im Auto zum Flughafen auf der anderen Seite."
+     },
+     {
+      "wish": "über dir fliegen Flugzeuge",
+      "how": "Die Maschinen der anderen Spieler und eigene Angestellte ziehen über dir vorbei."
+     },
+     {
+      "wish": "Du gehst rein, checkst ein und musst viele interaktive Sachen machen",
+      "how": "Schalter besetzen, Pässe stempeln, Koffer wiegen, das machst du anfangs alles selbst."
+     },
+     {
+      "wish": "dann gehst du ins Flugzeug mit gutem Design",
+      "how": "Zehn Maschinen, jede innen anders eingerichtet, von Holzbank bis Teppich."
+     },
+     {
+      "wish": "Echte Flugphysik mit Knöpfen, Throttle, Gear und allem, was man braucht",
+      "how": "Schub, Klappen, Fahrwerk, Sprit und Gewicht. Eine schwere Maschine braucht mehr Bahn."
+     },
+     {
+      "wish": "Leute füttern",
+      "how": "Zwischen Start und Landung bringst du Tabletts, gute Laune gibt Trinkgeld."
+     },
+     {
+      "wish": "Notlandung",
+      "how": "Seltene Pannen mit Prämie: Motor stottert, du suchst eine Wiese oder einen Strand."
+     },
+     {
+      "wish": "tanken",
+      "how": "Vor jedem Flug entscheidest du, wie viel Sprit du mitnimmst. Mehr Sprit ist mehr Gewicht."
+     },
+     {
+      "wish": "landen",
+      "how": "Jede Insel hat eine andere Bahn: Strand, Klippe, Eis, Großflughafen."
+     },
+     {
+      "wish": "Mit Story",
+      "how": "Stammgäste und ein Konkurrent mit goldener Uhr, über zehn Flüge erzählt."
+     },
+     {
+      "wish": "Lobby",
+      "how": "Ein Marktplatz auf der Hauptinsel, dort trifft man Freunde und fliegt zusammen los."
+     },
+     {
+      "wish": "den Stufen Easy, Medium und Hard",
+      "how": "Easy, Medium und Hard gibt es je Strecke, schwere zahlen mehr."
+     }
+    ]
+   },
+   "because": "Der Kunde will eine Geschichte, eine Notlandung und viele Handgriffe. Hier wird daraus ein Kreislauf aus Aufträgen und Umbauten, in dem genau diese Dinge selten vorkommen.",
+   "replaced": true
+  }
+ ],
+ "refused": [],
+ "chosen": 3
+}

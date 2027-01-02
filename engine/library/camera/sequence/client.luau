@@ -100,6 +100,7 @@ local function buildGui(cutscene: any): (ScreenGui, TextLabel, TextButton?, { Fr
 		button.Size = UDim2.fromOffset(110, 40)
 		button.TextSize = 18
 		button.Text = skipText
+		button.Modal = true
 		style:Button(button, false)
 		button.Parent = gui
 		skip = button

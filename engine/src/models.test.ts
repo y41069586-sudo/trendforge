@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bodies, creature } from "./creatures.ts";
 import { partsOf, pattern, scaled } from "./models.ts";
+import { plainModel } from "./plain-model.ts";
 import { projectiles, scenery } from "./scenery.ts";
 import { Scene } from "./scene.ts";
 import { hull, spin } from "./shapes.ts";
-import { dice } from "./site.ts";
+import { dice, paneClear } from "./site.ts";
 
 const colors = { main: "6fc8ff", second: "3d7be0", glow: "8ff6ff" };
 test("every generated model is valid text and balls stay round", () => {
@@ -79,4 +80,50 @@ test("sight passes the corner of an egg and ends at its curve", () => {
   const hit = scene.cast([0, 0, -20], [0, 0, 1]);
   assert.ok(hit && Math.abs(hit.distance - 18) < 1e-6);
   assert.equal(scene.cast([1.8, 3.8, -20], [0, 0, 1]), undefined);
+});
+
+test("glass says how clear it is and a tilt may have one decimal", () => {
+  const [pane, plain] = partsOf([
+    "box|0,1,0|2,2,0.1|a9dcf2|Glass70|12.5,0,-3.4",
+    "box|0,1,0|2,2,0.1|a9dcf2|Glass",
+  ]);
+  assert.equal(pane.material, "Glass");
+  assert.equal(pane.clear, 0.7);
+  assert.deepEqual(pane.tilt, [12.5, 0, -3.4]);
+  assert.equal(plain.clear, undefined);
+  // A cockpit whose windscreen was a painted board: nobody saw the storm outside.
+  assert.equal(paneClear("Glass", "box", [2.3, 0.1, 2.3]), 0.72);
+  assert.equal(paneClear("Glass", "round", [1, 0.1, 1]), undefined);
+  assert.equal(paneClear("Metal", "box", [2, 0.1, 2]), undefined);
+  assert.ok(pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass70|12.5,0,-3.4"));
+  assert.ok(!pattern.test("box|0,1,0|2,2,0.1|a9dcf2|Glass7"));
+});
+
+test("a wide and flat ball is a cap, and no triangle is without a surface", () => {
+  const snow = "ball|0,4.95,0|6.6,0.5,3.2|dfe8f0|Snow";
+  assert.equal(partsOf([snow])[0].form, "egg");
+  assert.equal(partsOf(["ball|0,1,0|1,1,1|dfe8f0|Snow"])[0].form, "ball");
+  const [mesh] = plainModel([snow]).meshes;
+  const at = (i: number) => mesh.at.slice(i * 3, i * 3 + 3);
+  const same = (a: number, b: number) =>
+    Math.hypot(...at(a).map((v, i) => v - at(b)[i])) < 1e-6;
+  for (let i = 0; i < mesh.faces.length; i += 3) {
+    const [a, b, c] = mesh.faces.slice(i, i + 3);
+    assert.ok(!same(a, b) && !same(b, c) && !same(a, c));
+  }
+  for (let i = 0; i < mesh.normal.length; i += 3)
+    assert.ok(Math.hypot(...mesh.normal.slice(i, i + 3)) > 0.99);
+});
+
+test("a cup is glazed, tiles stay on floors and walls", () => {
+  const [cup, stave, wall, ledge] = partsOf([
+    "round|0,1,0|4,2,4|f7f3ea|CeramicTiles",
+    "box|2,4,0|1,8,3|f7f3ea|CeramicTiles|0,24,-9",
+    "box|0,5,0|20,10,1|f7f3ea|CeramicTiles",
+    "box|0,5,0|20,1,3|f7f3ea|CeramicTiles|0,90,0",
+  ]);
+  assert.equal(cup.material, "SmoothPlastic");
+  assert.equal(stave.material, "SmoothPlastic");
+  assert.equal(wall.material, "CeramicTiles");
+  assert.equal(ledge.material, "CeramicTiles");
 });

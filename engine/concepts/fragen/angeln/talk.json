@@ -1,0 +1,244 @@
+{
+ "idea": "Ich will angeln und dabei meine Ruhe haben.",
+ "language": "de",
+ "answers": {},
+ "findings": {
+  "kind": {
+   "name": "One lake one gets to know",
+   "what": "One sits at a single lake, reads the water, casts gently, writes every find into a notebook and sees the shore change with hour and season.",
+   "feeling": "quiet and content",
+   "games": [
+    "a",
+    "f",
+    "c"
+   ],
+   "fits": "Having my peace is the wish: one place, no race."
+  },
+  "others": [
+   {
+    "name": "With the boat along a slow river",
+    "what": "A small boat drifts, one steers a little, stops at bends, fishes, brews tea and sleeps aboard, each evening another landing.",
+    "feeling": "being on the way",
+    "games": [
+     "f",
+     "d"
+    ],
+    "fits": "Peace comes through gliding along."
+   },
+   {
+    "name": "Ice fishing in a warm hut",
+    "what": "Outside it storms, inside glows a stove, one drills a hole, listens to the ice and tends fire and line.",
+    "feeling": "cosy",
+    "games": [
+     "c",
+     "d"
+    ],
+    "fits": "Peace needs something outside from which one is safe."
+   }
+  ],
+  "because": "Peace is half of the sentence. A single lake needs no shop full of numbers and gets deeper instead of bigger.",
+  "must": [
+   "Hold and let go like at a real rod, the pull is felt",
+   "The catch is shown, held and put somewhere it stays",
+   "A lovely spot which one chooses oneself",
+   "Nothing hurries: whoever only looks at the water loses nothing",
+   "What one does leaves a visible trace"
+  ],
+  "never": [
+   "Clicking as fast as one can",
+   "Flashing luck numbers and banners across the water",
+   "Selling everything for ever longer numbers"
+  ],
+  "chance": [
+   "Water, wind and birds are the main thing, and one learns to read them: rings, shadows, reeds that move",
+   "A lake that knows the hours: mist, noon, thunder far off, stars, each has its own fish",
+   "A bench where one simply sits, and something small happens to whoever is still"
+  ],
+  "reports": [
+   {
+    "minute": "One throws into any water nearby",
+    "hands": "Cast, hold and let go to keep the fish on the line",
+    "rule": "Weather and luck last only a while",
+    "feeling": "A calm act with a real test of skill",
+    "light": "Wide water in clear daylight",
+    "back": "Empty pages in the catch book"
+   },
+   {
+    "hands": "Cast with a click, click fast",
+    "rule": "Any cast can be the rare one",
+    "feeling": "The big catch is lifted overhead",
+    "light": "Beach in strong colours",
+    "back": "The best goes into the own aquarium",
+    "trouble": "Fast clicking is the whole work"
+   },
+   {
+    "minute": "One line says what to do, the tools are in the hand already",
+    "hands": "Scoop, then rub and spray",
+    "rule": "Each rub leaves a clean trace at once",
+    "feeling": "Everybody understands before and after",
+    "camera": "Close to the work",
+    "back": "The last dirty patch, then a grander one"
+   },
+   {
+    "hands": "Cast, twitch the lure, reel in",
+    "rule": "A bucket sets how long one stays",
+    "feeling": "The fish is longer than the figure and carried in both arms",
+    "light": "River in mild light",
+    "friends": "All gather when a giant appears",
+    "back": "Tanks and breeding"
+   },
+   {
+    "minute": "One big button",
+    "hands": "Time the throw, watch what rises",
+    "feeling": "A slow reveal",
+    "light": "Bright canyon",
+    "friends": "Visitors see what one pulled out",
+    "back": "Farther water"
+   },
+   {
+    "minute": "Choose a car and drive to a region",
+    "hands": "Pick a spot, put up the tent, fish or paddle",
+    "rule": "No enemies and no defeat",
+    "feeling": "One spends the evening somewhere lovely",
+    "friends": "A place for a holiday story of their own",
+    "back": "New furniture and a nicer tent"
+   }
+  ],
+  "bright": 0.57,
+  "open": [
+   "Roblox search",
+   "Roblox pages",
+   "e: badges",
+   "e: shop",
+   "e: wiki",
+   "f: badges",
+   "f: shop",
+   "f: wiki",
+   "f: makers",
+   "d: badges",
+   "d: shop",
+   "d: wiki",
+   "b: badges",
+   "b: shop",
+   "b: wiki",
+   "a: badges",
+   "a: shop",
+   "a: wiki",
+   "c: badges",
+   "c: shop",
+   "c: wiki"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "see",
+    "ask": "Wo sitzt du?",
+    "why": "Du schaust die ganze Zeit dorthin, also muss es dein Ort sein",
+    "from": {
+     "list": "must",
+     "n": 3
+    },
+    "own": "Auf dem Dach meines Hauses",
+    "options": [
+     {
+      "id": "o1",
+      "label": "An einem See mit Steg und Schilf",
+      "say": "Man sitzt an einem stillen See mit Steg und Schilf",
+      "changed": "Morgens liegt Nebel, abends hörst du Frösche"
+     },
+     {
+      "id": "o2",
+      "label": "In einem kleinen Boot auf dem Fluss",
+      "say": "Man treibt in einem kleinen Boot langsam den Fluss hinunter",
+      "changed": "Jeden Abend liegst du an einer anderen Stelle"
+     },
+     {
+      "id": "o3",
+      "label": "In einer Hütte auf dem Eis",
+      "say": "Man angelt in einer warmen Hütte auf dem Eis",
+      "changed": "Draußen stürmt es, drinnen knistert der Ofen"
+     }
+    ]
+   },
+   {
+    "id": "hand",
+    "ask": "Wie soll sich ein Fisch an der Angel anfühlen?",
+    "why": "Das ist der eine Griff, den du hundertmal machst",
+    "from": {
+     "list": "must",
+     "n": 1
+    },
+    "own": "Wie bei Papas alter Angel",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Ganz sanft, ich lasse Schnur und hole ein",
+      "say": "Man lässt sanft Schnur und holt wieder ein",
+      "changed": "Du spürst den Zug und siehst, wohin er schwimmt"
+     },
+     {
+      "id": "o2",
+      "label": "Es darf auch mal ein richtiger Kampf sein",
+      "say": "Große Fische kämpfen ein paar Minuten richtig",
+      "changed": "Die Rute biegt sich, und das Boot dreht sich mit"
+     }
+    ]
+   },
+   {
+    "id": "behalten",
+    "ask": "Was machst du mit dem Fang?",
+    "why": "Es soll sich lohnen, ohne dass Zahlen dich jagen",
+    "from": {
+     "list": "never",
+     "n": 3
+    },
+    "own": "Der Katze geben",
+    "options": [
+     {
+      "id": "o1",
+      "label": "In ein Heft zeichnen und wieder freilassen",
+      "say": "Jeder Fang kommt als Zeichnung ins Heft und schwimmt weiter",
+      "changed": "Dein Heft füllt sich mit Bildern, Zeiten und Orten"
+     },
+     {
+      "id": "o2",
+      "label": "Am Feuer braten",
+      "say": "Man brät den Fang abends am Feuer",
+      "changed": "Jeder Fisch gibt einen anderen Abend, manche locken Besuch an"
+     },
+     {
+      "id": "o3",
+      "label": "In meinen eigenen Teich setzen",
+      "say": "Man setzt den Fang in einen eigenen Teich",
+      "changed": "Dein Teich lebt, und Besucher schauen hinein"
+     }
+    ]
+   },
+   {
+    "id": "leute",
+    "ask": "Willst du dabei jemanden treffen?",
+    "why": "Ruhe heißt für jeden etwas anderes",
+    "from": {
+     "list": "must",
+     "n": 4
+    },
+    "own": "Nur einen Hund",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Nein, ganz allein",
+      "say": "Man ist ganz allein mit Wasser, Wind und Tieren",
+      "changed": "Kein Chat, keine Namen, nur Geräusche"
+     },
+     {
+      "id": "o2",
+      "label": "Ein Freund darf danebensitzen",
+      "say": "Ein Freund darf still danebensitzen, allein bleibt der Platz leer",
+      "changed": "Eine zweite Angel lehnt schon am Steg"
+     }
+    ]
+   }
+  ]
+ }
+}

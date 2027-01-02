@@ -1,0 +1,11 @@
+{
+  "config": {
+    "stage": "Stage",
+    "minimum": 2,
+    "show": 5,
+    "pause": 5
+  },
+  "spots": {
+    "Stage": [0, -20]
+  }
+}

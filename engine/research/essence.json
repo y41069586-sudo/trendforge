@@ -1,0 +1,210 @@
+{
+  "checked": "2026-12-30",
+  "note": "What makes a game a Roblox game and not a small film or a product from a shop for PC games. Own words, no names. Rests on the 500 studied games of games.json (counted again for the 100 most played), on about 260 frames of recordings of 22 well known games from 2008 to 2026 looked at on 2026-12-30, on the wiki pages of early games and genres and of one long lived horror run, and on two articles about hits. Counting shows what popular games have in common, not that it is the reason. Nobody here played them.",
+  "counted": {
+    "games": 100,
+    "own figure in sight (third person, or a switch)": 71,
+    "only first person": 17,
+    "something is dealt anew: rolls, rounds, bosses, variants": 77,
+    "something grows from visit to visit": 97,
+    "a story that is over once it was played, with no rounds, lobby or chance": 2,
+    "currency on the screen": 65,
+    "column of picture buttons at the side": 65,
+    "slots of things in hand at the lower edge": 49,
+    "a clock": 49
+  },
+  "laws": [
+    {
+      "id": "engine-of-situations",
+      "rule": "A Roblox game is a machine that keeps making new situations out of few rules, not a story that is told once. Before anything is drawn say what is dealt anew in the next round, run or cast, and why the tenth one is still another one.",
+      "why": "Of the 100 most played games 97 grow from visit to visit, 77 deal something anew, 2 are only a story.",
+      "for": ["concept", "lead", "critic"]
+    },
+    {
+      "id": "my-figure-among-others",
+      "rule": "Players see their own figure, among the figures of others, and do the thing with it. Seeing only hands is for shooting, for fear and for a seat one chose, and even then one changes to the own figure with a turn of the wheel.",
+      "why": "71 of the 100 most played show the own figure. It is what people dressed, paid for and want to be seen with.",
+      "for": ["concept", "lead", "map", "things", "critic"]
+    },
+    {
+      "id": "one-verb-in-seconds",
+      "rule": "The verb of the title is in the hands within seconds and comes back every few seconds to a minute. Everything else is reached from there on foot, not through a chain of tasks.",
+      "why": "People come from a list of hundreds of games and leave as fast. The first pictures of hits show the verb, not the way to it.",
+      "for": ["concept", "lead", "critic"]
+    },
+    {
+      "id": "lose-fast-laugh-go-again",
+      "rule": "Losing takes seconds, is loud or funny, teaches one thing, and one press starts the next try. Something small is kept each time, so that no try was for nothing.",
+      "why": "Falls, crashes and being caught are the clips people share, and the short way back is what makes the next try happen.",
+      "for": ["concept", "lead", "critic"]
+    },
+    {
+      "id": "one-number-to-brag",
+      "rule": "One number says how far one is, everybody understands it and it stands on the screen: doors, nights, metres, stage, money each second. Friends compare it.",
+      "why": "The runs, towers and pens that lasted for years are all told in one number.",
+      "for": ["concept", "lead", "critic"]
+    },
+    {
+      "id": "seen-by-others",
+      "rule": "What one has won is seen by others without a window: on the head, in the hand, on the back, in the own plot, on a board. What others own is the best advertising for what comes next.",
+      "why": "The culture of the platform is showing. A reward nobody sees is worth half.",
+      "for": ["concept", "lead", "critic", "map"]
+    },
+    {
+      "id": "menus-become-places",
+      "rule": "What other games do in menus and with timers is something one walks up to, carries, steps on, hands over or steals here. A plate on the ground instead of a button, a sack instead of a counter, a stand with a seller instead of a list.",
+      "why": "That is how known kinds of games were turned into hits here.",
+      "for": ["concept", "lead", "map", "things", "critic"]
+    },
+    {
+      "id": "read-at-a-glance",
+      "rule": "Whatever matters is read at once from thirty steps, on a phone too: one clear outline, one meaning, enough contrast to what is around it. Work goes into what one uses, wins and fears, the rest stays calm on purpose. That holds in every style, from plain blocks to nearly real. Which style it is belongs to the art direction and says nothing about how well a game fits here.",
+      "why": "Of the 500 studied games 92 are bright cartoons, 91 nearly real, 64 low poly, 63 have studs. Popular games exist in all of them. What they share is that one sees at once what to do.",
+      "for": ["concept", "lead", "map", "things", "critic"]
+    },
+    {
+      "id": "written-on-the-world",
+      "rule": "The world talks in few words one reads while running: the name of the place over the door, the price at the thing, the number that jumps up when one gets something, the name and value over what somebody owns. Two or three words, never a paragraph, in lettering that belongs to the art direction.",
+      "why": "It lets anybody play without reading a text.",
+      "for": ["map", "things", "critic", "lead"]
+    },
+    {
+      "id": "the-usual-places-on-the-screen",
+      "rule": "Players know where things are: own things in slots at the lower edge, money and the number at the lower left or the top, picture buttons with one word at the left edge, the clock at the top in the middle, thumbs at the lower corners. Keep to it and dress it in the style of the game.",
+      "why": "Every hit does it, so nobody has to learn the screen.",
+      "for": ["lead", "critic"]
+    },
+    {
+      "id": "physics-is-the-joke",
+      "rule": "Things fall, roll, break, are grabbed, dragged and thrown, other players included. What the engine of the platform does by itself is funnier than any scene that was drawn.",
+      "why": "From the first years on, games in which things break and bodies tumble never went away.",
+      "for": ["concept", "lead", "things"]
+    },
+    {
+      "id": "others-change-my-game",
+      "rule": "Another player makes the round different: helps up, pushes, steals, hunts, trades, holds the door. Six people doing the same task beside each other are alone.",
+      "why": "Half of the most played have rounds or a lobby, and the rest is about what the neighbour has.",
+      "for": ["concept", "lead", "critic"]
+    },
+    {
+      "id": "danger-has-a-sign-and-an-answer",
+      "rule": "Every danger has one sign one can hear or see seconds before, and exactly one right answer: hide, stand still, look away, run. It strikes only where the answer is possible. Whoever is caught is told afterwards what the sign was.",
+      "why": "That is why a horror run is replayed for years: every loss makes the next try better, and it never was unfair.",
+      "for": ["concept", "lead", "critic", "map"]
+    },
+    {
+      "id": "rooms-dealt-like-cards",
+      "rule": "A run is dealt from a deck of prepared rooms with one entrance and one exit. Most cards are quiet and give things, some have a key, a gate, darkness or a double door, and a few great fixed ones stand at the same number every time, so that everybody talks about them. Harder cards come later.",
+      "why": "Fixed great moments give a goal, the dealt ones between them keep it new.",
+      "for": ["concept", "lead", "map"]
+    },
+    {
+      "id": "bright-unless-it-frightens",
+      "rule": "Outside of horror one sees far and knows where one is when it starts. Bad weather, night or a disaster arrives while one plays and passes again, it does not stand at the start, unless the idea lives in it.",
+      "why": "Of the 450 studied games outside horror 38 are dark as a whole. Dark ones keep one warm light and strong colours.",
+      "for": ["map", "things", "critic", "lead"]
+    }
+  ],
+  "shapes": [
+    {
+      "id": "rounds",
+      "name": "Rounds with a changing twist",
+      "since": "2011",
+      "round": "A lobby in sight of the arena, a map and a twist or a secret role are drawn, one to four minutes, the winners are shown, again.",
+      "again": "Other map, other twist, other role, other people",
+      "grows": "Money for looks everybody sees",
+      "fits": ["survive", "sport", "fight", "hide", "guess", "dress"]
+    },
+    {
+      "id": "run",
+      "name": "A run as far as one gets, with friends",
+      "since": "2022",
+      "round": "One to six people set out from a lobby, search, carry, keep something alive and meet dangers with rules, until all are down or it is done. Ten to forty minutes.",
+      "again": "The way, the finds and the dangers are dealt anew, great places stand at fixed numbers",
+      "grows": "A lasting currency for a better start, badges, roles",
+      "fits": ["survive", "chase", "explore", "story", "drive", "hide"]
+    },
+    {
+      "id": "tower",
+      "name": "Stages or a tower",
+      "since": null,
+      "round": "Jump, climb or slide from piece to piece, a fall costs seconds or everything, the top is in sight.",
+      "again": "The tower is stacked anew or the next stage breaks a rule of the last one",
+      "grows": "Stage number, trails, gear for fun",
+      "fits": ["climb", "ride", "stride"]
+    },
+    {
+      "id": "own-plot",
+      "name": "An own plot that earns, neighbours with better things",
+      "since": "2008",
+      "round": "Go out, get something with a skill, luck or theft, bring it home on foot, it stands there and earns, buy what brings one further.",
+      "again": "Every find is a roll with a name, a size and odds, stock changes by the clock, neighbours steal or show off",
+      "grows": "Plot, tool, zone, book of finds, start over with a bonus",
+      "fits": ["launch", "steal", "plant", "build", "gather", "serve"]
+    },
+    {
+      "id": "gather",
+      "name": "Gather, sell, stronger tool, next place",
+      "since": null,
+      "round": "One skilled gesture of a few seconds brings something of chance, a trader is near, a better tool opens the next place.",
+      "again": "Any single try may be the rare one, weather and times change what there is",
+      "grows": "Tools, places, a book to complete",
+      "fits": ["fish", "gather", "destroy", "plant"]
+    },
+    {
+      "id": "brawl",
+      "name": "Fight on one square",
+      "since": "2006",
+      "round": "Everybody is always in it: a few moves with keys, somebody falls, stands up after three seconds and goes on.",
+      "again": "Other people and other characters, a filled bar turns one into something huge for a while",
+      "grows": "Characters, streaks, looks",
+      "fits": ["fight", "destroy"]
+    },
+    {
+      "id": "job",
+      "name": "A place that runs only if everybody does their part",
+      "since": "2007",
+      "round": "Jobs that feed each other: one takes orders, one cooks, one packs, one drives. Pay comes every few minutes, a role is changed by walking to it.",
+      "again": "Orders, mishaps and people change, breaks and the own house are as much fun as the work",
+      "grows": "Own house, wage, roles, the place itself",
+      "fits": ["serve", "act", "build", "drive"]
+    },
+    {
+      "id": "open-place",
+      "name": "A town to be somebody in",
+      "since": "2017",
+      "round": "Choose who one is, take a house, a car, a tool, and meet others. The game only gives stages and things.",
+      "again": "The people in it write it anew every evening",
+      "grows": "Houses, cars, clothes, ranks",
+      "fits": ["act", "hangout", "drive", "dress", "decorate"]
+    },
+    {
+      "id": "sandbox",
+      "name": "Break it, crash it, build it",
+      "since": null,
+      "round": "Pick a machine or a victim, do the forbidden thing with it within a minute, watch the parts fly, press one large button to do it again.",
+      "again": "No two breaks look alike, hundreds of things to try it with",
+      "grows": "More machines, more places, more ways",
+      "fits": ["destroy", "drive", "fly", "launch"]
+    },
+    {
+      "id": "story",
+      "name": "A story in chapters",
+      "since": null,
+      "round": "Friends live through a night together, with choices, several endings and somebody who may be lost.",
+      "again": "Only rarely: another ending, another role, a harder mode, a new chapter",
+      "grows": "Endings and badges",
+      "fits": ["story"]
+    }
+  ],
+  "mistakes": [
+    "A chain of tasks one works off alone in first person, over after twenty minutes. It is a small film with walking in between.",
+    "A cockpit, kitchen or workshop with every screw, and nobody asked what happens in the second round.",
+    "Dark, brown and foggy because it looks serious. On a phone it looks dirty and broken.",
+    "A start screen, a scene, a voice and a sign before the player may do the thing in the title.",
+    "Things that stand there well made and do nothing.",
+    "Being one of six players who never need, see or hinder each other.",
+    "Mistaking the platform for a style: studs, thick toys and loud plastic although the wish was about a real machine or a real place."
+  ],
+  "order": "First this, then the wish decides which shape fits, then the rules about detail. These laws are about playing, not about looks: how the game looks is decided by the art direction alone. Where a rule of learned about scenes or a view asks for something else than a law here, the law wins, unless the customer said so in their own words for this game. No law is a stamp: where this very idea gets stronger by breaking one, break it, say which one and what the player gets instead. Calm places, tales and games without a goal are games too."
+}

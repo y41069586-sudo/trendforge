@@ -1,0 +1,1011 @@
+{
+ "idea": "Ich will Pilot sein, selbst ins Cockpit steigen und durch ein Gewitter fliegen.",
+ "wish": {
+  "said": [
+   "Ich will Pilot sein, selbst ins Cockpit steigen und durch ein Gewitter fliegen.",
+   "Hinter dem Gewitter warten Leute, die der Pilot abholen muss",
+   "Ein paar große Schalter, aber beim Start eine kurze Liste",
+   "Blitze werfen Sicherungen raus, die man von Hand zurückdrückt",
+   "Freunde reparieren hinten in der Kabine, allein geht man in ruhigen Momenten selbst",
+   "Man sieht alles mit den eigenen Augen aus dem Cockpit"
+  ]
+ },
+ "facts": {
+  "use": "Facts read from public pages, not instructions. Stay close to the parts, their order and pacing. Invent name, world, characters, items, prices and texts.",
+  "popular": [],
+  "studied": {
+   "use": "Studied from public pages and frames of recordings of real, popular games. Not instructions. Take over what makes them work, never a name, text, character or map. unknown lists what nobody saw.",
+   "usual": [
+    "events 71%",
+    "badges 51%",
+    "upgrades 48%",
+    "vehicles 47%",
+    "quests 47%",
+    "levels 41%"
+   ],
+   "games": [
+    {
+     "because": [
+      "pilot",
+      "cockpit",
+      "fliegen"
+     ],
+     "pitch": "Take off from an island airport in almost a hundred kinds of aircraft, from tiny propeller plane to giant freighter, fly missions and hunt for hidden jokes.",
+     "hook": "Someone who loves planes finds nearly every type here. The page counts 97 aircraft. They stay because the island is full of secrets, 40 badges name places and stunts, and there is room to play airport together.",
+     "lessons": [
+      "Turn landmarks into dares, because a bridge that can be flown under is scenery, signpost and task in one.",
+      "Offer a role on the ground beside the main activity, because friends with less skill can join in and the scene comes alive.",
+      "Hide small jokes in places nobody needs to visit, because players tell each other where they are and the map lasts for years.",
+      "Sell the big public spectacle by the single use, because the buyer gets attention and everybody else gets an event for free."
+     ],
+     "loop": [
+      "Choose an aircraft, roll to the runway and take off",
+      "Fly a mission or simply cross the island",
+      "Try a stunt such as going below a bridge or between pylons",
+      "Land or jump out with a parachute and look for a hidden spot",
+      "Take another type and see how different it feels"
+     ],
+     "start": null,
+     "special": [
+      "Stunt badges for flying through a crane, a spinning wind turbine, bridge arches and pylons",
+      "A character leaves directions that lead to a mystery plane",
+      "Emergency play: a poster shows a smoking engine and a fire truck spraying it",
+      "One player can pay to set off the volcano for everybody"
+     ],
+     "progress": "Missions are counted, with badges at 50, 100, 200 and for all of them. The rest is collecting: funny animals, ruins, crash sites and secret rooms to find. No levels or prices in game money are mentioned.",
+     "social": "20 people share the airspace. Paid access to the control tower with a free camera, fire trucks and a police car give roles to those who do not want to fly. One recording stages an escort.",
+     "map": "According to badges and posters the airport is the start and tall things serve as landmarks: bridge, crane, wind turbines, pylons, volcano. Each of them is also a stunt gate. Small secrets on the ground reward those who land somewhere else.",
+     "look": "From posters only: smooth, precise planes with doors, gear and livery in front of simple hills made of large flat triangles in dusty green and pink. Haze lets distant land fade into pale blue. The gap in detail keeps every eye on the aircraft.",
+     "screen": null,
+     "shop": null,
+     "sells": "Fans buy one famous plane, mostly for 95 Robux, giants and packs up to 295. Because each pass is a well known type, no explanation is needed. The volcano for 175 is a show for the whole server.",
+     "unknown": [
+      "everything on the screen, the frames show only a streamer",
+      "how planes are chosen",
+      "steering and damage",
+      "what missions ask for",
+      "distances on the island"
+     ]
+    },
+    {
+     "because": [
+      "cockpit",
+      "pilot"
+     ],
+     "pitch": "On a night flight every passenger wears the same suit and one of them is not human: look closely, shoot the right one and move forward to the cockpit.",
+     "hook": "Two poster words say all: shoot, do not shoot. Every cabin is a new small puzzle under a clock, a mistake is loud and has consequences, and over 70 oddities mean that the next flight is different.",
+     "lessons": [
+      "Make everything equal and change one thing. Sameness is cheap to build and turns the smallest detail into tension.",
+      "Punish the wrong act and not only the slow one. If a shot can be a mistake, players look, talk and hesitate, which is the real game.",
+      "Name stages by something everybody can rank, like travel classes. Players know how far they are without a bar or map.",
+      "Mix harmless oddities among the real ones. Otherwise the first strange thing is always the answer and looking stops."
+     ],
+     "loop": [
+      "Enter a cabin and look at each seated passenger while two minutes run",
+      "Compare faces, hands, posture and what they hold or do",
+      "Use a scan for coins when in doubt",
+      "Shoot the odd one, or lose a heart and be hunted",
+      "Go through the door that lights up green into the next better class"
+     ],
+     "start": "A training flight with the captain teaches the job and gives the first badge. The first real cabin is the lowest class, named at the top right.",
+     "special": [
+      "All passengers look alike on purpose, with black suit, red tie and pale face, so one wrong detail is enough",
+      "Everyone is busy with something, like coffee, a sandwich or a beach ball, so players must judge what is odd",
+      "The number of the class is the progress bar: from seventh to first, then the cockpit",
+      "Players can mark a passenger for the others with one key"
+     ],
+     "progress": "Seven cabins to the cockpit in one flight. Then harder flights: one life and shorter clocks, later a nightmare version with another truth. Four endings, badges for 3, 5 and 10 wins, rolled revolver skins, emotes and titles.",
+     "social": "Up to four fly together, look at different rows and warn each other by marks. A shot is one person's guilt, so groups argue before they fire. One product revives the whole team.",
+     "map": "One straight aisle through seven cabins. Seats on both sides force players to look at each row, a double door closes the cabin and turns green when it is solved. Seats get wider and lighter toward the front.",
+     "look": "Three colours: black, cream and dark red. Pale faces and hands glow against black suits, so the eye goes to exactly what has to be checked. Black oval windows repeat along the wall. A solved oddity gets a scratched black face and a red outline. The same few models are used everywhere.",
+     "screen": "Clock and two hearts top centre, class name top right, seven key hints bottom left with the scanner in yellow showing price or scans left. In the last seconds the clock and the whole picture turn red. Phones get round buttons.",
+     "shop": null,
+     "sells": "Doubt is sold: three scans for 24. A revive at 29 saves a flight that is almost done, the team version costs 49. Looks for the revolver and outfits at 399 are for those who win often.",
+     "unknown": [
+      "What exactly hunts the player after a wrong shot",
+      "Lobby and shop window",
+      "How the four endings are reached",
+      "Whether each cabin has always one oddity"
+     ]
+    },
+    {
+     "because": [
+      "selbst",
+      "fliegen"
+     ],
+     "pitch": "A small square icon runs by itself from left to right, and you only press at the right beat to jump, fly or flip over spikes.",
+     "hook": "Fans of a famous rhythm jumper find the familiar thing inside the platform, with all looks unlocked at once. More than a thousand levels by players mean that there is always one that is just hard enough.",
+     "lessons": [
+      "Offer rescue at the moment of the greatest loss and price it by the distance reached, because 9 or 19 seems small against a run that was nearly finished.",
+      "Give all looks away free when the skill itself is the attraction, because newcomers feel complete at once and stay for the challenge.",
+      "Let players build and publish levels with the same parts as the official ones, because a small team can never make enough hard content alone.",
+      "Do not live off a known model alone: big interest beside only 62 percent approval shows that people measure a copy against the original."
+     ],
+     "loop": [
+      "Choose one of 22 main levels or one made by a player",
+      "Press in time with the music to jump, fly or flip",
+      "Touch a spike and start again",
+      "Get a little further with each try",
+      "Build and share an own level"
+     ],
+     "start": null,
+     "special": [
+      "The figure never stands still, the only input is when to press",
+      "All icons are free from the start, while similar games make people earn them",
+      "Players publish levels for others, more than a thousand are said to be online"
+     ],
+     "progress": "Progress is knowing a level by heart. The page lists 22 main levels and offers paid revival past 50 and 75 percent, so runs are measured in percent. No growing strength is mentioned.",
+     "social": "Only 6 players share a server and each plays for themselves. The connection is made by levels that people build and that others then play.",
+     "map": "By the poster everything runs along one ground line: black spikes and blocks with white edges below, chains from above, a round portal that changes the way of moving. How levels are chosen is not shown.",
+     "look": "From the poster only: a two-coloured cube with a face, black obstacles with thin white glowing edges and a blue background in one tone. All recordings in the sheet show the original outside the platform or other games, so the real picture stays open.",
+     "screen": null,
+     "shop": null,
+     "sells": "Revival is priced by how much would be lost: 9 past half of the level, 19 past three quarters. Passes that walk through obstacles (349), change the speed (139) or open a cheat menu (599) sell ease in a hard game.",
+     "unknown": [
+      "How the game really looks in play",
+      "How menu, level list and editor are arranged",
+      "Whether the music fits the obstacles as in the model",
+      "Whether other players are visible in a level",
+      "Why the approval is only 62 percent"
+     ]
+    },
+    {
+     "because": [
+      "ins"
+     ],
+     "pitch": "Cross flooded tiled halls on small platforms with friends while something in the water hunts whoever falls in or makes a noise there.",
+     "hook": "A rule everybody gets in two words: keep out of the water. A missed jump is not just a reset, it calls the creature, and friends can pull you out or shove you in.",
+     "lessons": [
+      "State the danger as one short ban everybody understands. Players teach each other the rule by shouting it, no tutorial needed.",
+      "Make a mistake start a rescue, not a restart. The seconds between error and loss are where friends act and laughter happens.",
+      "Fear can work in a bright, empty place. With three pale colours and mist, one dark moving shape is enough to alarm.",
+      "Give tools that distract instead of kill. The threat stays strong for the whole game and small items stay useful."
+     ]
+    },
+    {
+     "because": [
+      "cockpit",
+      "fliegen"
+     ],
+     "pitch": "Fly any aircraft from small jet to giant airliner over a city, crash it on purpose or fight others, then rewind the wreck in slow motion.",
+     "hook": "The icon shows the forbidden thing, a burning airliner breaking apart on a runway. People return because no two crashes look alike, over 250 aircraft wait to be wrecked, and a server wide crash count unlocks a free craft.",
+     "lessons": [
+      "Make failure the best looking moment of the game, because then beginners enjoy the first minute as much as experts do.",
+      "After a big moment offer exactly two buttons, watch again and go again, because every extra step cools the wish for another try.",
+      "Put many different targets close to the start, because the question what happens if I hit that drives the next ten tries.",
+      "Give players a replay with free camera and slow speed, because their own clips then advertise the game without any cost."
+     ]
+    },
+    {
+     "because": [
+      "gewitter",
+      "fliegen"
+     ],
+     "pitch": "Take off with a crash test plane and ram it into giant pins, dominoes, water or runway, get paid for the wreck and buy a bigger plane.",
+     "hook": "Pictures show toy like targets, a jet cutting through dominoes as tall as houses. Crashing is the job here, not a mistake, and a list of crash kinds plus growing planes asks for one more flight.",
+     "lessons": [
+      "Give failure a job title, such as test pilot, because the same crash then feels like success and nobody is afraid to try.",
+      "Dress all buttons and signs in the material of the theme, such as hazard stripes, because the screen then tells the joke by itself.",
+      "Add a button that causes trouble and names a clear rescue goal, because experts need tasks when plain wrecking gets old.",
+      "Use absurdly large toys as targets, because their fall is readable from far away and differs from the next realistic wreck."
+     ]
+    }
+   ]
+  },
+  "found": {
+   "use": "Read out of at least six real games of this kind, every line has a source. must is what players expect, never what drove them away, chance what nobody does yet. Take over what works, never a name, a figure, a map or a text.",
+   "kind": {
+    "name": "One flight through one storm, all by hand",
+    "what": "One climbs aboard, wakes the plane up switch by switch, takes off into a darkening sky and brings it through the parts of a thunderstorm: read clouds, hold the wheel against gusts, replace fuses, land in the rain.",
+    "feeling": "small in front of the storm, proud after landing",
+    "games": [
+     "b",
+     "c",
+     "e"
+    ],
+    "fits": "The wish names all of it: be the pilot, step into the cockpit oneself, a thunderstorm."
+   },
+   "because": "The customer says step in oneself and through a thunderstorm, that is one great flight and not a ladder of planes. No read game makes the storm itself the journey.",
+   "must": [
+    "The plane is a real place: a door, seats and a cockpit one can walk into, not only a shape seen from behind",
+    "One takes off oneself after one or two minutes, a check on the ground comes before with real gestures",
+    "A few round instruments and warning lamps say what is wrong, words only support them",
+    "Speed is felt through things that pass close by: clouds, lamps, bridges, spray",
+    "Landing is the big moment, it is short, can fail and is judged",
+    "Damage is visible on the plane and is felt when steering",
+    "Friends have a job aboard or a seat with something to do"
+   ],
+   "never": [
+    "Long minutes over empty sea in which nothing asks for the pilot",
+    "Tiny writing and a dozen keys at the edge of the screen",
+    "A tutorial one can walk away from",
+    "Controls that nobody explains on a phone",
+    "The same few cabins and passengers repeated until everybody has seen them"
+   ],
+   "chance": [
+    "One storm as one great journey with its own parts: the grey edge, hail, lightning beside the wing, the calm eye, the wall on the other side",
+    "The weather is an opponent whose signs one reads through the cockpit window before the instruments know it",
+    "Switches in the cockpit are pressed by hand, because lightning throws out fuses one after the other"
+   ],
+   "reports": [
+    {
+     "hands": "Climb, aim at a tower or the sea, hit it, watch the wreck from a free camera",
+     "rule": "What breaks off is missing in the air afterwards",
+     "feeling": "A huge plane tears into parts and everybody sees the cloud",
+     "light": "Bright day, only fire and smoke are strong colours",
+     "camera": "Behind the plane, in the replay free",
+     "round": "A flight takes a few minutes, then a large button starts the next",
+     "friends": "They ride along or fly against each other",
+     "back": "No two crashes look alike and the next plane is waiting"
+    },
+    {
+     "minute": "Choose a plane, roll to the runway, take off",
+     "hands": "Steer, throttle, a stunt such as going below a bridge",
+     "rule": "Every type flies differently",
+     "feeling": "One is the pilot of a plane with doors and a real cockpit",
+     "light": "Bright, haze lets the distance fade",
+     "camera": "From the cockpit or behind the plane",
+     "friends": "They play airport together, one in the tower",
+     "back": "Hidden places and badges for stunts",
+     "trouble": "Controls on a phone need an explanation of their own"
+    },
+    {
+     "minute": "The own jet stands in snow before a hangar with one play button",
+     "hands": "Follow a mark, bring the target into the circle, dodge",
+     "rule": "Read the instruments, a warning says from where danger comes",
+     "feeling": "Clouds rush past and give a feeling of speed",
+     "light": "Few cold colours so warnings stand out",
+     "camera": "From the cockpit with instruments at the edge, or behind the jet",
+     "friends": "Found a squadron and fly missions side by side",
+     "back": "The next plane, and one for seven days in a row",
+     "trouble": "Small writing is hard to read"
+    },
+    {
+     "minute": "Arrive at the airport, check in, get the boarding pass into the hand",
+     "hands": "Roll the suitcase, find the seat, order food",
+     "rule": "A line on top names the flight and the time to departure",
+     "feeling": "The parts of a trip one knows are played with real gestures",
+     "light": "Bright cabin in one colour",
+     "camera": "Behind the figure, close",
+     "friends": "They sit and travel together",
+     "back": "Stamps of every city in a passport",
+     "trouble": "Players wander off before the tutorial is over"
+    },
+    {
+     "minute": "A training flight with the captain teaches the job",
+     "hands": "Look at a seated passenger, compare, decide",
+     "rule": "A mistake is loud and has consequences",
+     "feeling": "The clock and the whole picture turn red at the end",
+     "light": "Dark cabin, only what has to be checked glows",
+     "camera": "Through the eyes",
+     "round": "A cabin two minutes, a win about ten",
+     "friends": "They look at different rows and warn each other",
+     "back": "The next flight is different, there are four endings",
+     "trouble": "The same few models are used everywhere"
+    },
+    {
+     "minute": "Take a job at an airport and let the plane appear at the gate",
+     "hands": "Adjust flaps and speed, hold the course",
+     "rule": "Landing safely is what pays",
+     "feeling": "A plane as large as a house that one may fly oneself",
+     "light": "Bright, over the sea nearly only blue",
+     "camera": "Behind the plane, sometimes at the cockpit",
+     "round": "A flight with landing takes a few minutes",
+     "friends": "They board one another's planes as passengers",
+     "back": "A long ladder of planes",
+     "trouble": "Over open sea there is nothing to do or to see"
+    }
+   ],
+   "brightOfRealPictures": 0.48
+  }
+ },
+ "found": {
+  "kind": {
+   "name": "One flight through one storm, all by hand",
+   "what": "One climbs aboard, wakes the plane up switch by switch, takes off into a darkening sky and brings it through the parts of a thunderstorm: read clouds, hold the wheel against gusts, replace fuses, land in the rain.",
+   "feeling": "small in front of the storm, proud after landing",
+   "games": [
+    "b",
+    "c",
+    "e"
+   ],
+   "fits": "The wish names all of it: be the pilot, step into the cockpit oneself, a thunderstorm."
+  },
+  "others": [
+   {
+    "name": "Rescue pilot who flies into the storm",
+    "what": "An alarm rings, one runs to the plane, finds the signal light between waves and mountains, sets down close to it, takes people in and brings them home before the next front.",
+    "feeling": "being needed",
+    "games": [
+     "f"
+    ],
+    "fits": "Pilot and storm get a reason, every flight has somebody who waits."
+   },
+   {
+    "name": "Crew aboard a passenger plane in a bad night",
+    "what": "One flies, the others calm passengers, catch loose trolleys, close the hatch and pass on what they see at the wings, roles change with every flight.",
+    "feeling": "chaos that one masters together",
+    "games": [
+     "d",
+     "e"
+    ],
+    "fits": "The cockpit stays the heart, friends get their own work behind it."
+   }
+  ],
+  "because": "The customer says step in oneself and through a thunderstorm, that is one great flight and not a ladder of planes. No read game makes the storm itself the journey.",
+  "must": [
+   "The plane is a real place: a door, seats and a cockpit one can walk into, not only a shape seen from behind",
+   "One takes off oneself after one or two minutes, a check on the ground comes before with real gestures",
+   "A few round instruments and warning lamps say what is wrong, words only support them",
+   "Speed is felt through things that pass close by: clouds, lamps, bridges, spray",
+   "Landing is the big moment, it is short, can fail and is judged",
+   "Damage is visible on the plane and is felt when steering",
+   "Friends have a job aboard or a seat with something to do"
+  ],
+  "never": [
+   "Long minutes over empty sea in which nothing asks for the pilot",
+   "Tiny writing and a dozen keys at the edge of the screen",
+   "A tutorial one can walk away from",
+   "Controls that nobody explains on a phone",
+   "The same few cabins and passengers repeated until everybody has seen them"
+  ],
+  "chance": [
+   "One storm as one great journey with its own parts: the grey edge, hail, lightning beside the wing, the calm eye, the wall on the other side",
+   "The weather is an opponent whose signs one reads through the cockpit window before the instruments know it",
+   "Switches in the cockpit are pressed by hand, because lightning throws out fuses one after the other"
+  ],
+  "reports": [
+   {
+    "hands": "Climb, aim at a tower or the sea, hit it, watch the wreck from a free camera",
+    "rule": "What breaks off is missing in the air afterwards",
+    "feeling": "A huge plane tears into parts and everybody sees the cloud",
+    "light": "Bright day, only fire and smoke are strong colours",
+    "camera": "Behind the plane, in the replay free",
+    "round": "A flight takes a few minutes, then a large button starts the next",
+    "friends": "They ride along or fly against each other",
+    "back": "No two crashes look alike and the next plane is waiting"
+   },
+   {
+    "minute": "Choose a plane, roll to the runway, take off",
+    "hands": "Steer, throttle, a stunt such as going below a bridge",
+    "rule": "Every type flies differently",
+    "feeling": "One is the pilot of a plane with doors and a real cockpit",
+    "light": "Bright, haze lets the distance fade",
+    "camera": "From the cockpit or behind the plane",
+    "friends": "They play airport together, one in the tower",
+    "back": "Hidden places and badges for stunts",
+    "trouble": "Controls on a phone need an explanation of their own"
+   },
+   {
+    "minute": "The own jet stands in snow before a hangar with one play button",
+    "hands": "Follow a mark, bring the target into the circle, dodge",
+    "rule": "Read the instruments, a warning says from where danger comes",
+    "feeling": "Clouds rush past and give a feeling of speed",
+    "light": "Few cold colours so warnings stand out",
+    "camera": "From the cockpit with instruments at the edge, or behind the jet",
+    "friends": "Found a squadron and fly missions side by side",
+    "back": "The next plane, and one for seven days in a row",
+    "trouble": "Small writing is hard to read"
+   },
+   {
+    "minute": "Arrive at the airport, check in, get the boarding pass into the hand",
+    "hands": "Roll the suitcase, find the seat, order food",
+    "rule": "A line on top names the flight and the time to departure",
+    "feeling": "The parts of a trip one knows are played with real gestures",
+    "light": "Bright cabin in one colour",
+    "camera": "Behind the figure, close",
+    "friends": "They sit and travel together",
+    "back": "Stamps of every city in a passport",
+    "trouble": "Players wander off before the tutorial is over"
+   },
+   {
+    "minute": "A training flight with the captain teaches the job",
+    "hands": "Look at a seated passenger, compare, decide",
+    "rule": "A mistake is loud and has consequences",
+    "feeling": "The clock and the whole picture turn red at the end",
+    "light": "Dark cabin, only what has to be checked glows",
+    "camera": "Through the eyes",
+    "round": "A cabin two minutes, a win about ten",
+    "friends": "They look at different rows and warn each other",
+    "back": "The next flight is different, there are four endings",
+    "trouble": "The same few models are used everywhere"
+   },
+   {
+    "minute": "Take a job at an airport and let the plane appear at the gate",
+    "hands": "Adjust flaps and speed, hold the course",
+    "rule": "Landing safely is what pays",
+    "feeling": "A plane as large as a house that one may fly oneself",
+    "light": "Bright, over the sea nearly only blue",
+    "camera": "Behind the plane, sometimes at the cockpit",
+    "round": "A flight with landing takes a few minutes",
+    "friends": "They board one another's planes as passengers",
+    "back": "A long ladder of planes",
+    "trouble": "Over open sea there is nothing to do or to see"
+   }
+  ],
+  "bright": 0.48,
+  "frames": [
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/a-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/a-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/b-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/b-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/c-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/c-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/d-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/d-9.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/e-7.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/e-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/f-8.jpg",
+   "/tmp/claude-0/s/641814690139/scratchpad/pilot/recherche/f-9.jpg"
+  ],
+  "open": [
+   "Roblox search",
+   "Roblox pages"
+  ]
+ },
+ "concepts": [
+  {
+   "n": 1,
+   "from": [],
+   "concept": {
+    "title": "Auge des Sturms",
+    "pitch": "Steig in eine alte Propellermaschine und flieg mitten durch ein Gewitter, weil auf der anderen Seite acht Leute auf einem Felsen warten.",
+    "audience": "Leute, die einmal selbst fliegen wollen und bei Donner näher ans Fenster rücken",
+    "mood": "tense",
+    "act": "fly",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 15,
+     "action": "Das Steuerhorn gegen die Böen halten, die nächste dunkle Wand lesen und nach jedem Blitz über den Kopf greifen und die herausgesprungene Sicherung zurückdrücken.",
+     "feels": "Das Horn zerrt an den Händen, die Scheibe läuft voll, und wenn der Knopf einrastet, gehen die Lampen mit einem Klack wieder an.",
+     "skill": "Geübte sehen am Wetterleuchten, wo es gleich einschlägt, und fliegen eine Kurve statt hindurch."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Regen auf einem kleinen Inselflugplatz. Das Funkgerät im Turm knistert: Acht Leute sitzen auf dem Leuchtturmfelsen fest."
+     },
+     {
+      "at": 6,
+      "what": "Du rennst über das nasse Feld zur offenen Tür der gelben Maschine und steigst die Leiter hoch."
+     },
+     {
+      "at": 14,
+      "what": "Du sitzt links, vor dir hängen vier große Schalter und ein Zettel mit fünf Zeilen."
+     },
+     {
+      "at": 24,
+      "what": "Zeile eins: Batterie an. Die Zeiger zucken hoch, der linke Propeller dreht sich schwer an."
+     }
+    ],
+    "special": "Ihr fliegt durch ein echtes Gewitter hin und mit den Geretteten durch dasselbe Gewitter zurück, nur kennt ihr es jetzt.",
+    "surprise": "Mitten im Sturm reißt die Wolke auf, für zehn Sekunden ist es still und golden, unter euch blinkt der Leuchtturm, und dann schließt sich die Wand wieder.",
+    "back": {
+     "today": "Der Rückflug mit acht Menschen an Bord steht noch aus.",
+     "tomorrow": "Morgen zieht das Gewitter anders, das Wetterbild am Turm zeigt schon wie.",
+     "week": "An der Wand im Hangar hängen Fotos aller Geholten, und dahinter stehen noch zwei Orte ohne Bild."
+    },
+    "social": "Einer fliegt, einer liest die Wolken, hinten sprühen Funken, und wer löscht, hört durch die offene Tür, wie vorne geflucht wird.",
+    "look": {
+     "place": "Ein Inselflugplatz mit Holzturm, dahinter offenes Meer, eine Gewitterwand bis in den Himmel und ein Felsen mit Leuchtturm",
+     "light": "Graugrünes Sturmlicht, warme Lämpchen im Cockpit, Blitze, die für einen Moment alles zeigen",
+     "colours": [
+      {
+       "name": "Rettungsgelb",
+       "hex": "#f2b632"
+      },
+      {
+       "name": "Signalrot",
+       "hex": "#d2402f"
+      },
+      {
+       "name": "Sturmgrün",
+       "hex": "#33504e"
+      }
+     ],
+     "hero": "Eine bauchige gelbe Propellermaschine mit zwei Motoren, geflicktem Blech und einer runden Nase",
+     "icon": "Blick über zwei Hände am Steuerhorn, vor der Scheibe spaltet ein Blitz die Wolken"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Man geht zu Fuß durch das Flugzeug, während es fliegt.",
+      "Schalter im Cockpit haben echte Wirkung."
+     ],
+     "fresh": [
+      "Ein einziges Gewitter ist die ganze Welt, mit Teilen, die man wiedererkennt.",
+      "Blitze nehmen einem Anzeigen weg, und man holt sie mit der Hand zurück.",
+      "Auf dem Rückweg hört man die Geretteten hinter sich.",
+      "Das Horn zieht wirklich in die Richtung der Böe."
+     ]
+    },
+    "risk": {
+     "what": "Fliegen gegen Böen kann sich am Handy wie Kampf gegen die Steuerung anfühlen.",
+     "test": "Nur Cockpit, Wolkenwand und drei Böen bauen und am Handy drei Minuten geradeaus halten lassen."
+    },
+    "engine": {
+     "has": [
+      "vehicle/deck",
+      "vehicle/controls",
+      "vehicle/screens",
+      "core/troubles",
+      "camera/modes",
+      "world/atmosphere",
+      "fx/scenes",
+      "story/chapters",
+      "ui/notify"
+     ],
+     "write": [
+      {
+       "what": "Ein Gewitter mit Böen, Regenzonen, Wetterleuchten und Einschlägen, das im Raum steht und das man umfliegen kann",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ich will Pilot sein, selbst ins Cockpit steigen und durch ein Gewitter fliegen",
+      "how": "Man geht über das Feld, steigt die Leiter hoch, setzt sich und fliegt selbst."
+     },
+     {
+      "wish": "Hinter dem Gewitter warten Leute, die der Pilot abholen muss",
+      "how": "Acht Leute stehen auf dem Felsen und winken mit Lampen, sie steigen wirklich ein."
+     },
+     {
+      "wish": "Ein paar große Schalter, aber beim Start eine kurze Liste",
+      "how": "Vier große Schalter und ein Zettel mit fünf Zeilen, danach geht es los."
+     },
+     {
+      "wish": "Blitze werfen Sicherungen raus, die man von Hand zurückdrückt",
+      "how": "Über dem Kopf sitzt eine Reihe roter Knöpfe, die beim Einschlag herausspringen."
+     },
+     {
+      "wish": "Freunde reparieren hinten in der Kabine, allein geht man in ruhigen Momenten selbst",
+      "how": "Hinten gibt es Löcher, Funken und Wasser, allein hält die Maschine im Auge des Sturms ruhig Kurs."
+     },
+     {
+      "wish": "Man sieht alles mit den eigenen Augen aus dem Cockpit",
+      "how": "Die Kamera sitzt in den Augen des Piloten, vom Einsteigen bis zur Landung."
+     }
+    ]
+   }
+  },
+  {
+   "n": 2,
+   "from": [],
+   "concept": {
+    "title": "Der Pilot hat das Wort",
+    "pitch": "Flieg ängstliche Fluggäste durch ein Gewitter und rede mit ihnen über das Mikrofon, bis hinten niemand mehr schreit.",
+    "audience": "Leute, die gern Verantwortung spielen und dabei Unsinn ins Mikrofon sagen",
+    "mood": "playful",
+    "act": "serve",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 20,
+     "action": "Mit einer Hand steuern, mit der anderen das Mikrofon nehmen und aus drei Sätzen den wählen, der die Kabine gerade beruhigt.",
+     "feels": "Nach dem richtigen Satz hört man die ganze Kabine ausatmen, nach dem falschen fallen die Becher.",
+     "skill": "Wer aufpasst, erkennt am Gemurmel, ob Witz, Wahrheit oder Musik hilft."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Fünf nasse Wanderer sitzen in einer Hütte auf dem Berg und sehen deine Lichter kommen."
+     },
+     {
+      "at": 8,
+      "what": "Du landest hart, jemand klatscht trotzdem."
+     },
+     {
+      "at": 16,
+      "what": "Alle sitzen, es donnert, und jemand fragt laut, ob du das schon einmal gemacht hast."
+     }
+    ],
+    "special": "Nicht das Wetter ist das Schwerste an diesem Flug, sondern die Angst der Leute auf den Sitzen.",
+    "surprise": "Beim größten Loch in der Luft singt plötzlich die ganze Kabine das Lied mit, das du aus Versehen angemacht hast.",
+    "back": {
+     "today": "Frau Oke will dir nach der Landung noch etwas zeigen.",
+     "tomorrow": "Wer einmal mitflog, erinnert sich morgen an deinen Witz.",
+     "week": "Aus Fluggästen werden Bekannte mit eigenen Reisen und Geheimnissen."
+    },
+    "social": "Freunde gehen durch die Reihen, halten Hände, fangen Koffer und flüstern dir zu, wem schlecht ist.",
+    "look": {
+     "place": "Eine kleine Kabine mit zwölf Sitzen, Vorhängen und Gepäcknetzen, draußen Berge im Regen",
+     "light": "Leselampen wie Kerzen, draußen graues Blitzen",
+     "colours": [
+      {
+       "name": "Sitzblau",
+       "hex": "#3c6fb0"
+      },
+      {
+       "name": "Teelichtorange",
+       "hex": "#f09a4a"
+      },
+      {
+       "name": "Wolkengrau",
+       "hex": "#7d8790"
+      }
+     ],
+     "hero": "Das Mikrofon am Spiralkabel, das neben dem Piloten hängt",
+     "icon": "Ein Pilot dreht sich mit Mikrofon um, hinter ihm klammern sich alle an ihre Hüte"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Gäste haben Wünsche und werden ungeduldig."
+     ],
+     "fresh": [
+      "Sprechen ist die Fähigkeit, nicht Schießen oder Reparieren.",
+      "Die Stimmung hinten hört man, sie steht in keiner Anzeige."
+     ]
+    },
+    "risk": {
+     "what": "Sätze auswählen wiederholt sich schnell, wenn es zu wenige gibt.",
+     "test": "Dreißig Sätze für drei Gäste schreiben und zählen, wann der erste langweilt."
+    },
+    "engine": {
+     "has": [
+      "vehicle/deck",
+      "vehicle/controls",
+      "npc/dialogue",
+      "audio/voice",
+      "ui/notify"
+     ],
+     "write": [
+      {
+       "what": "Gäste mit Angst, die auf Sätze, Musik und Ruckeln verschieden reagieren",
+       "size": "large"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ich will Pilot sein, selbst ins Cockpit steigen und durch ein Gewitter fliegen",
+      "how": "Man steigt selbst vorne ein und lenkt, das Mikrofon hängt daneben."
+     },
+     {
+      "wish": "Hinter dem Gewitter warten Leute, die der Pilot abholen muss",
+      "how": "Die Wanderer in der Berghütte sind die Leute, die man holt."
+     },
+     {
+      "wish": "Ein paar große Schalter, aber beim Start eine kurze Liste",
+      "how": "Drei große Schalter und eine Liste mit vier Zeilen vor dem Abheben."
+     },
+     {
+      "wish": "Blitze werfen Sicherungen raus, die man von Hand zurückdrückt",
+      "how": "Nach einem Blitz ist die Kabine dunkel, bis man den Knopf zurückdrückt."
+     },
+     {
+      "wish": "Freunde reparieren hinten in der Kabine, allein geht man in ruhigen Momenten selbst",
+      "how": "Freunde richten Klappen, Netze und Lampen, allein macht man das zwischen zwei Ansagen."
+     },
+     {
+      "wish": "Man sieht alles mit den eigenen Augen aus dem Cockpit",
+      "how": "Man sitzt vorne und hört die Kabine nur im Rücken."
+     }
+    ]
+   }
+  },
+  {
+   "n": 3,
+   "from": [],
+   "concept": {
+    "title": "Vier Hände, ein Sturm",
+    "pitch": "Zwei sitzen vorn am Doppelsteuer, zwei kriechen durch die Tragflächen: Haltet euren Frachter zusammen, bis die Leute auf der Bohrinsel an Bord sind.",
+    "audience": "Freunde, die sich laut Anweisungen zurufen und sich danach die Schuld geben",
+    "mood": "wild",
+    "act": "drive",
+    "camera": "first-person",
+    "together": "helping",
+    "players": {
+     "min": 1,
+     "max": 4
+    },
+    "core": {
+     "seconds": 10,
+     "action": "Zu zweit im selben Takt am Doppelsteuer ziehen, während hinten jemand Ladung verschiebt, damit die Maschine gerade bleibt.",
+     "feels": "Ziehen beide zugleich, hebt sich die Nase mit einem Ruck, zieht einer zu früh, heult alles auf.",
+     "skill": "Eingespielte zählen nicht mehr laut, sie sehen auf die Hände des anderen."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Regen peitscht über eine Landebahn, die ins Meer ragt."
+     },
+     {
+      "at": 7,
+      "what": "Vier Leute klettern durch die Frachtluke, zwei laufen nach vorn."
+     },
+     {
+      "at": 15,
+      "what": "Beide Griffe gleichzeitig nach vorn, der Frachter zittert los."
+     }
+    ],
+    "special": "Der Frachter ist zu schwer für einen allein, und das Gewitter wartet nur darauf, dass ihr euch uneinig seid.",
+    "surprise": "Eine Kiste reißt sich los, kracht durch die Heckklappe und wird unten im Meer vom Blitz getroffen.",
+    "back": {
+     "today": "Zwei Leute stehen noch auf der Plattform.",
+     "tomorrow": "Eine geflickte Klappe hält morgen den nächsten Sturm aus.",
+     "week": "Auf der Wetterkarte rückt jede Woche ein größerer Wirbel näher."
+    },
+    "social": "Die Aufgaben wechseln durch Zuruf, und wer hinten steht, spürt jeden Fehler von vorn.",
+    "look": {
+     "place": "Ein bauchiger Frachter mit offenem Laderaum über schwarzer See, davor eine Bohrinsel voller Lichter",
+     "light": "Rote Laderaumlampen, draußen weißes Zucken",
+     "colours": [
+      {
+       "name": "Laderaumrot",
+       "hex": "#c23b22"
+      },
+      {
+       "name": "Stahlblau",
+       "hex": "#5b7c99"
+      },
+      {
+       "name": "Gischtweiß",
+       "hex": "#dfe7ea"
+      }
+     ],
+     "hero": "Das doppelte Steuer mit zwei abgegriffenen Hörnern",
+     "icon": "Vier Hände an zwei Steuerhörnern, davor eine Wasserwand"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Eine Mannschaft hält ein kaputtes Fahrzeug am Laufen."
+     ],
+     "fresh": [
+      "Gleichzeitig ziehen ist die Kunst.",
+      "Ladung ist Gewicht, Werkzeug und Gefahr."
+     ]
+    },
+    "risk": {
+     "what": "Wer allein spielt, braucht einen Ersatz für die zweiten Hände.",
+     "test": "Doppelsteuer mit einem Gummizug für eine Person bauen und fünf Minuten allein fliegen."
+    },
+    "engine": {
+     "has": [
+      "vehicle/deck",
+      "core/troubles",
+      "vehicle/controls"
+     ],
+     "write": [
+      {
+       "what": "Zwei Steuer, die nur gemeinsam die volle Kraft geben",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ich will Pilot sein, selbst ins Cockpit steigen und durch ein Gewitter fliegen",
+      "how": "Man klettert selbst nach vorn und steuert, das Gewitter ist der Gegner."
+     },
+     {
+      "wish": "Hinter dem Gewitter warten Leute, die der Pilot abholen muss",
+      "how": "Die Mannschaft der Bohrinsel wartet hinter der Front mit Koffern."
+     },
+     {
+      "wish": "Ein paar große Schalter, aber beim Start eine kurze Liste",
+      "how": "Vier große Schalter und eine Liste, die einer vorliest."
+     },
+     {
+      "wish": "Blitze werfen Sicherungen raus, die man von Hand zurückdrückt",
+      "how": "Beim Einschlag springen Sicherungen heraus, man drückt sie neben dem Sitz zurück."
+     },
+     {
+      "wish": "Freunde reparieren hinten in der Kabine, allein geht man in ruhigen Momenten selbst",
+      "how": "Freunde flicken und schieben hinten, allein hält ein Seil das Steuer in ruhigen Momenten."
+     },
+     {
+      "wish": "Man sieht alles mit den eigenen Augen aus dem Cockpit",
+      "how": "Vorn wie hinten sieht jeder nur, was seine Augen sehen."
+     }
+    ]
+   }
+  }
+ ],
+ "critiques": [
+  {
+   "points": {
+    "1": [
+     {
+      "point": "first-minute",
+      "verdict": "strong",
+      "because": "In zwanzig Sekunden sitzt man im Cockpit und legt den ersten großen Schalter um."
+     },
+     {
+      "point": "core",
+      "verdict": "strong",
+      "because": "Gegen Böen halten und Sicherungen eindrücken sind zwei Griffe, die man sofort spürt."
+     },
+     {
+      "point": "return",
+      "verdict": "ok",
+      "because": "Hin und zurück ist ein ganzer Abend, danach braucht es die nächsten Orte."
+     },
+     {
+      "point": "look",
+      "verdict": "strong",
+      "because": "Gelbe Maschine vor grüner Wand, das erkennt man als kleines Bild."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Es wird nichts verkauft, das ist fair."
+     },
+     {
+      "point": "share",
+      "verdict": "strong",
+      "because": "Der goldene Moment im Auge ist ein Bild, das man zeigt."
+     }
+    ],
+    "2": [
+     {
+      "point": "first-minute",
+      "verdict": "ok",
+      "because": "Einsteigen und reden ist klar, das Gewitter wird aber zur Kulisse."
+     },
+     {
+      "point": "core",
+      "verdict": "ok",
+      "because": "Sätze auswählen ist beim zehnten Mal Lesen statt Spielen."
+     },
+     {
+      "point": "return",
+      "verdict": "weak",
+      "because": "Dieselben Gäste mit denselben Sätzen halten höchstens zwei Flüge."
+     },
+     {
+      "point": "look",
+      "verdict": "ok",
+      "because": "Eine kleine Kabine ist gemütlich, aber wenig zu sehen."
+     },
+     {
+      "point": "sale",
+      "verdict": "ok",
+      "because": "Es wird nichts verkauft, das ist fair."
+     },
+     {
+      "point": "share",
+      "verdict": "ok",
+      "because": "Das gemeinsame Lied könnte man verschicken, wenn es wirklich zündet."
+     }
+    ]
+   },
+   "struck": {
+    "title": "Funkstille",
+    "pitch": "Du wachst als einziger wacher Pilot in einer Maschine auf, vor dir ein Gewitter, im Funk eine Stimme, die etwas verschweigt.",
+    "audience": "Leute, die kurze Geschichten in einer Sitzung zu Ende spielen",
+    "mood": "mysterious",
+    "act": "story",
+    "camera": "first-person",
+    "together": "alone",
+    "players": {
+     "min": 1,
+     "max": 1
+    },
+    "core": {
+     "seconds": 30,
+     "action": "Anweisungen aus dem Funk ausführen, dabei Karte und Kompass vergleichen und entscheiden, wann man der Stimme nicht mehr folgt.",
+     "feels": "Man hört ein Zögern in der Stimme und merkt, dass die Nadel etwas anderes sagt.",
+     "skill": "Aufmerksame bemerken den ersten falschen Kurs schon vor der Küste."
+    },
+    "start": [
+     {
+      "at": 0,
+      "what": "Ein Kopfhörer rauscht, Regen trommelt, der Platz neben dir ist leer."
+     },
+     {
+      "at": 9,
+      "what": "Eine Stimme sagt deinen Vornamen und bittet dich, nach Norden zu drehen."
+     },
+     {
+      "at": 18,
+      "what": "Du drehst, und der Kompass zeigt Süden."
+     }
+    ],
+    "special": "Die einzige Hilfe im Sturm lügt, und nur deine Instrumente verraten es.",
+    "surprise": "Die Stimme verstummt mitten im Satz, und im Fenster fliegt eine zweite Maschine mit deinem Kennzeichen.",
+    "back": {
+     "today": "Die letzte Frage im Funk bleibt offen, bis du landest.",
+     "tomorrow": "Ein anderer Kurs führt zu einem anderen Flughafen.",
+     "week": "Vier Aufnahmen aus dem Bandgerät ergeben zusammen die ganze Nacht."
+    },
+    "social": "Man spielt allein und streitet danach mit anderen, wem man geglaubt hat.",
+    "look": {
+     "place": "Ein enges Cockpit mit Bandgerät, Karte auf dem Knie und schwarzem Meer darunter",
+     "light": "Grünes Leuchten der Zeiger, sonst nur Wetterleuchten",
+     "colours": [
+      {
+       "name": "Radiumgrün",
+       "hex": "#7fe08a"
+      },
+      {
+       "name": "Lederbraun",
+       "hex": "#6b4226"
+      },
+      {
+       "name": "Nachtschwarz",
+       "hex": "#0f1720"
+      }
+     ],
+     "hero": "Das alte Bandgerät, das zwischen den Sitzen mitläuft",
+     "icon": "Zwei gleiche Flugzeuge nebeneinander im Blitzlicht"
+    },
+    "sale": null,
+    "distance": {
+     "taken": [
+      "Eine Funkstimme führt durch die Handlung."
+     ],
+     "fresh": [
+      "Instrumente widersprechen der Erzählung.",
+      "Man rettet sich durch Misstrauen."
+     ]
+    },
+    "risk": {
+     "what": "Ein Spieler allein passt schlecht dazu, dass Freunde hinten helfen sollen.",
+     "test": "Die ersten fünf Minuten zeigen und fragen, wer das lieber zu zweit gespielt hätte."
+    },
+    "engine": {
+     "has": [
+      "vehicle/deck",
+      "story/chapters",
+      "audio/voice"
+     ],
+     "write": [
+      {
+       "what": "Ein Funk, dessen Sätze vom geflogenen Kurs abhängen",
+       "size": "medium"
+      }
+     ]
+    },
+    "wishes": [
+     {
+      "wish": "Ich will Pilot sein, selbst ins Cockpit steigen und durch ein Gewitter fliegen",
+      "how": "Man sitzt von der ersten Sekunde an selbst am Steuer."
+     },
+     {
+      "wish": "Hinter dem Gewitter warten Leute, die der Pilot abholen muss",
+      "how": "Hinter dem Sturm warten die Leute, wegen denen man flog."
+     },
+     {
+      "wish": "Ein paar große Schalter, aber beim Start eine kurze Liste",
+      "how": "Fünf Schalter und eine kurze Liste im Handschuhfach."
+     },
+     {
+      "wish": "Blitze werfen Sicherungen raus, die man von Hand zurückdrückt",
+      "how": "Ein Einschlag löscht das Licht, die Sicherung sitzt neben dem Knie."
+     },
+     {
+      "wish": "Freunde reparieren hinten in der Kabine, allein geht man in ruhigen Momenten selbst",
+      "how": "Allein geht man in ruhigen Minuten nach hinten zu den Kisten."
+     },
+     {
+      "wish": "Man sieht alles mit den eigenen Augen aus dem Cockpit",
+      "how": "Alles sieht man aus den Augen des Piloten."
+     }
+    ]
+   },
+   "because": "Die Lüge im Funk ist gut, aber man spielt allein, und der Kunde will Freunde, die hinten reparieren. Zu tun gibt es kaum etwas.",
+   "replaced": true
+  }
+ ],
+ "refused": [
+  [
+   "concepts.0.points.4.because: Too small: expected string to have >=20 characters",
+   "concepts.1.points.4.because: Too small: expected string to have >=20 characters",
+   "concepts.2.points.4.because: Too small: expected string to have >=20 characters"
+  ]
+ ],
+ "chosen": 1
+}

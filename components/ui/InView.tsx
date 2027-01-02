@@ -9,7 +9,7 @@ import { useEffect, useRef } from "react";
 export function InView({
   children,
   className,
-  amount = 0.45,
+  amount = 0.2,
 }: {
   children: React.ReactNode;
   className?: string;

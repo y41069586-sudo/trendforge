@@ -1,0 +1,9 @@
+{
+  "config": {
+    "players": "teams",
+    "protect": 1
+  },
+  "spots": {
+    "Ring": [6, 6]
+  }
+}

@@ -36,8 +36,12 @@ test("config is checked against the manifest and defaults are filled", () => {
   const { config } = loadLibrary().get("world/atmosphere") as LibrarySystem;
   assert.deepEqual(resolveConfig(config, { preset: "horror" }, "x"), {
     preset: "horror",
+    air: "#000000",
     brightness: 1,
+    clouds: 0.5,
     fog: 0.5,
+    depth: 0.5,
+    style: "realistic",
     tint: "#ffffff",
   });
   assert.throws(() => resolveConfig(config, { preset: "scary" }, "x"), ConfigError);
@@ -60,6 +64,17 @@ test("dependencies load first, unknown ids and cycles fail", () => {
   assert.deepEqual(resolveOrder(["a/one"], library), ["a/two", "a/one"]);
   assert.throws(() => resolveOrder(["a/missing"], library), /gibt es nicht/);
   assert.throws(() => resolveOrder(["b/x"], library), /Zyklische/);
+});
+
+test("a system that names a model nobody drew is refused before the build", () => {
+  const dir = join(mkdtempSync(join(tmpdir(), "tf-engine-")), "game");
+  const car = (model: string) =>
+    parseSpec({
+      ...example,
+      systems: [{ id: "vehicle/roadcar", config: { needles: [{ model }] } }],
+    });
+  assert.throws(() => writeProject(car("Nadel"), dir), /needles\[0\]\.model: no model Nadel/);
+  assert.doesNotThrow(() => writeProject(car(""), dir));
 });
 
 test("project layout matches the runtime contract", () => {

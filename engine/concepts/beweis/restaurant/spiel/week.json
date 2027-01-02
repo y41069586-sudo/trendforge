@@ -1,0 +1,98 @@
+{
+ "slow": {
+  "first": 45,
+  "drought": 45,
+  "days": [
+   {
+    "day": 1,
+    "moments": 32,
+    "fresh": [
+     "Bags for a bowl",
+     "The last round",
+     "The bell may ring",
+     "Portraits of regulars"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 33,
+    "fresh": []
+   },
+   {
+    "day": 3,
+    "moments": 31,
+    "fresh": []
+   },
+   {
+    "day": 4,
+    "moments": 33,
+    "fresh": []
+   },
+   {
+    "day": 5,
+    "moments": 32,
+    "fresh": [
+     "The harbour master sits for a portrait"
+    ]
+   },
+   {
+    "day": 6,
+    "moments": 32,
+    "fresh": []
+   },
+   {
+    "day": 7,
+    "moments": 32,
+    "fresh": []
+   }
+  ]
+ },
+ "fast": {
+  "first": 30,
+  "drought": 30,
+  "days": [
+   {
+    "day": 1,
+    "moments": 69,
+    "fresh": [
+     "The last round",
+     "Bags for a bowl",
+     "The bell may ring",
+     "Portraits of regulars"
+    ]
+   },
+   {
+    "day": 2,
+    "moments": 68,
+    "fresh": [
+     "The harbour master sits for a portrait"
+    ]
+   },
+   {
+    "day": 3,
+    "moments": 68,
+    "fresh": []
+   },
+   {
+    "day": 4,
+    "moments": 67,
+    "fresh": []
+   },
+   {
+    "day": 5,
+    "moments": 67,
+    "fresh": []
+   },
+   {
+    "day": 6,
+    "moments": 67,
+    "fresh": []
+   },
+   {
+    "day": 7,
+    "moments": 68,
+    "fresh": []
+   }
+  ]
+ }
+}

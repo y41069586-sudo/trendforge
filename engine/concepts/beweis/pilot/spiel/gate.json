@@ -1,0 +1,60 @@
+{
+ "open": true,
+ "rounds": [
+  {
+   "round": 1,
+   "open": true,
+   "rows": [
+    {
+     "n": 1,
+     "what": "A fresh viewer understands after ten seconds what one does and why",
+     "holds": true,
+     "because": "\"I sit in the cockpit of an old yellow plane and steer it through a wall of dark clouds, aiming for a bright hole in it.\" \"To get through the storm cleanly. A row of big red knobs over my head and a tear in the hull tell me that the plane suffers if I miss.\"",
+     "change": []
+    },
+    {
+     "n": 2,
+     "what": "The action still changes the twentieth time",
+     "holds": true,
+     "because": "\"Get on board\" 1 times, new in the second half of five minutes: Rock to plane! We see you. Come down along the lamps., touched down: soft, Brake!, Pull them up",
+     "change": []
+    },
+    {
+     "n": 3,
+     "what": "Next to real games ours is not the weakest picture",
+     "holds": true,
+     "because": "Place 2 of 6: I sit in a cockpit with dials and red knobs and a storm ahead, full and cared for, but dark and the hint covers the knobs",
+     "change": []
+    },
+    {
+     "n": 4,
+     "what": "Everything that looks usable works",
+     "holds": true,
+     "because": "All of it answers",
+     "change": []
+    },
+    {
+     "n": 5,
+     "what": "Nothing looks like blocks, not even from close",
+     "holds": true,
+     "because": "Nothing stood out",
+     "change": []
+    },
+    {
+     "n": 6,
+     "what": "Way and goal can be seen, also on a phone",
+     "holds": true,
+     "because": "The sign says fly to the bright gap and the gap is the only bright thing out there.",
+     "change": []
+    },
+    {
+     "n": 7,
+     "what": "The promised feeling arrives without being named",
+     "holds": true,
+     "because": "Felt: tense, proud, small",
+     "change": []
+    }
+   ]
+  }
+ ]
+}

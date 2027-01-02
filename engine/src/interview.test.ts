@@ -18,6 +18,9 @@ const effect: Record<string, (b: Brief) => unknown> = {
   "play/launch": (b) => b.launch?.way === "up",
   "play/drive": (b) => b.activities.includes("drive"),
   "play/survive": (b) => b.activities.includes("survive"),
+  "play/battle": (b) =>
+    b.activities.includes("battle") && !b.activities.includes("contest"),
+  "play/explore": (b) => b.activities.includes("explore"),
   "play/fight": (b) => b.activities.includes("contest") && b.fight,
   "world/candy": (b) => b.look.name === "Candy",
   "world/island": (b) => b.look.name === "Island",
@@ -52,6 +55,8 @@ const effect: Record<string, (b: Brief) => unknown> = {
   "also/build": (b) => b.activities.includes("produce"),
   "also/climb": (b) => b.activities.includes("climb"),
   "also/drive": (b) => b.activities.includes("drive"),
+  "also/battle": (b) => b.activities.includes("battle"),
+  "also/explore": (b) => b.activities.includes("explore"),
   "also/fly": (b) => b.activities.includes("fly"),
   "also/survive": (b) => b.activities.includes("survive"),
   "rule/scale": (b) => b.mechanics.rules.length === 1,
@@ -73,6 +78,8 @@ const built: Record<string, (prompt: string) => unknown> = {
   "extras/shop": (p) => !has("economy/shop")(p),
   "extras/events": (p) => !has("core/events")(p),
   "extras/codes": (p) => !/"codes":\[\{/.test(JSON.stringify(compileWorld(p))),
+  "extras/secrets": (p) => !has("world/secrets")(p),
+  "extras/board": (p) => !has("meta/leaderboard")(p),
   "extras/daily": (p) =>
     !/"daily":\[[^\]]/.test(JSON.stringify(compileWorld(p))),
   "start/flight": has("camera/sequence"),
@@ -168,4 +175,38 @@ test("answers are asked for once and own words reach the plan", () => {
   // Horror is never asked about codes and party extras.
   const fear = interview("Horror in an abandoned toy factory").map((q) => q.id);
   assert(!fear.includes("extras") && !fear.includes("also"));
+});
+
+test("a story in the dark is asked about friends, voice, danger and its end", () => {
+  const ids = (text: string) => interview(text).map((q) => q.id);
+  const horror = "A horror game in an old hotel";
+  assert(ids(horror).includes("tale"));
+  assert(!ids(horror).includes("voice"));
+  const answers = {
+    tale: { picks: ["yes"] },
+    team: { picks: ["friends"] },
+    voice: { picks: ["spoken"] },
+    danger: { own: "A very thin tailor" },
+    length: { picks: ["long"] },
+    ending: { picks: ["secret"] },
+  };
+  const whole = withAnswers(horror, answers);
+  for (const word of [
+    "chapters",
+    "lobby",
+    "subtitles",
+    "tailor",
+    "20 to 30",
+    "secret ending",
+  ])
+    assert(whole.includes(word), word + " is lost");
+  // What the idea says already is not asked again.
+  const said = ids(
+    "Horror mit Story: am Anfang eine Lobby für Freunde, eine Stimme mit Untertiteln, ein Monster, das man durchspielt, bis man gewinnt. 20 Minuten",
+  );
+  for (const id of ["tale", "team", "voice", "danger", "length", "ending"])
+    assert(!said.includes(id), id + " is asked although it is said");
+  // Nobody is asked about a story in a game without one.
+  for (const id of ["team", "voice", "danger", "length", "ending"])
+    assert(!ids("A tycoon").includes(id));
 });

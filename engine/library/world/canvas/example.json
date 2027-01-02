@@ -1,0 +1,48 @@
+{
+  "config": {
+    "boards": [
+      {
+        "key": "easel",
+        "name": "Easel",
+        "spot": "DrawA",
+        "cells": 16,
+        "own": true,
+        "keep": true
+      },
+      {
+        "key": "heart",
+        "name": "Heart",
+        "spot": "DrawB",
+        "cells": 8,
+        "wide": 6,
+        "high": 6,
+        "template": [
+          "........",
+          ".22..22.",
+          "22222222",
+          "22222222",
+          ".222222.",
+          "..2222..",
+          "...22...",
+          "........"
+        ],
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 20
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "DrawA": [
+      50,
+      40
+    ],
+    "DrawB": [
+      50,
+      54
+    ]
+  }
+}

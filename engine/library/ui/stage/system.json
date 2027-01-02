@@ -1,0 +1,13 @@
+{
+  "id": "ui/stage",
+  "title": "Pictures made of pieces",
+  "summary": "Client :Draw(parent, pieces, moves, words) lays a picture made for this game on the screen and returns it: Set(share, seconds) moves it, Say(words) changes the words in braces, play is its button. Used by ui/loading and ui/menu, so that no two games load or begin alike. Shared: ease, value, flap, fit.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "ui/style",
+    "world/models"
+  ],
+  "config": {}
+}

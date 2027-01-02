@@ -1,0 +1,180 @@
+{
+  "id": "ui/map",
+  "title": "Map, compass and marks",
+  "summary": "A small map in the corner, a big one in a window and a compass, drawn by itself from the real ground, roads, buildings and water of the map. Shows where one is and looks, other players or only the own team, the current goal, and marks: shops, exits, flags, things that move. A mark outside stands at the edge with its direction. Marks may be hidden until somebody comes near for the first time, which is kept, and may be places to travel to. Server :Mark(key, {at = position or part or model, text, color, edge}, player or nil for everybody), nil takes it away, :Found(player, key), :Show(player, on) hides the map for a player, like in a dark maze, .Travel(player) may forbid travelling, signals Discovered(player, key), Travelled(player, key). Footprints on the ground to a goal are ui/guide.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "core/signal",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "small": {
+      "type": "boolean",
+      "default": true,
+      "description": "The small map in the corner"
+    },
+    "compass": {
+      "type": "boolean",
+      "default": false,
+      "description": "A strip with the directions at the top"
+    },
+    "big": {
+      "type": "boolean",
+      "default": true,
+      "description": "The big map in a window"
+    },
+    "size": {
+      "type": "number",
+      "min": 90,
+      "max": 260,
+      "default": 150,
+      "description": "Size of the small map in pixels of a computer, a phone gets a smaller one"
+    },
+    "range": {
+      "type": "number",
+      "min": 20,
+      "max": 2000,
+      "default": 110,
+      "description": "Studs from its middle to its edge"
+    },
+    "turns": {
+      "type": "boolean",
+      "default": true,
+      "description": "It turns with the view instead of north up"
+    },
+    "round": {
+      "type": "boolean",
+      "default": true,
+      "description": "The small map is round"
+    },
+    "side": {
+      "type": "enum",
+      "values": [
+        "left",
+        "right"
+      ],
+      "default": "left",
+      "description": "Corner"
+    },
+    "others": {
+      "type": "enum",
+      "values": [
+        "none",
+        "all",
+        "team"
+      ],
+      "default": "all",
+      "description": "Which other players one sees"
+    },
+    "goal": {
+      "type": "boolean",
+      "default": true,
+      "description": "The current goal stands on it"
+    },
+    "high": {
+      "type": "number",
+      "min": 5,
+      "max": 1000,
+      "default": 45,
+      "description": "Nothing higher above the ground is drawn, so that roofs and bridges do not hide what is below"
+    },
+    "parts": {
+      "type": "integer",
+      "min": 20,
+      "max": 700,
+      "default": 350,
+      "description": "How many things are drawn, the biggest first"
+    },
+    "ground": {
+      "type": "color",
+      "default": "#3a4652",
+      "description": "Colour where nothing is"
+    },
+    "marks": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Marks that always stand there",
+      "items": {
+        "type": "object",
+        "description": "One mark",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 30,
+            "default": "",
+            "description": "What players read"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffcf4a",
+            "description": "Its colour"
+          },
+          "hidden": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only once somebody was there"
+          },
+          "near": {
+            "type": "number",
+            "min": 3,
+            "max": 300,
+            "default": 25,
+            "description": "Studs to find it"
+          },
+          "travel": {
+            "type": "boolean",
+            "default": false,
+            "description": "One can travel there from the big map, once found"
+          },
+          "edge": {
+            "type": "boolean",
+            "default": true,
+            "description": "It stands at the edge when it is far away"
+          }
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Map",
+      "description": "Name of the window"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 29,
+      "description": "Place of its button"
+    },
+    "go": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Travel",
+      "description": "Button to travel"
+    },
+    "found": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "Found: %s",
+      "description": "When a mark is found"
+    }
+  }
+}

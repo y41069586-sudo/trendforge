@@ -1,0 +1,255 @@
+{
+  "id": "core/tables",
+  "title": "Board and card games",
+  "summary": "Tables one sits down at to play in turns: line (three in a row, four that fall with drop, any size), pairs (memory), shed (cards of the same colour or number, skip and +2), dice (push your luck). Two to six seats, a clock for each move, a machine that plays when somebody is alone, a stake, prizes, rating. Hands of others are never sent. Own games: server :Kind(name, {new(options, seats, roll), moves(state, seat), act(state, seat, key, roll) returns true for another turn, over(state) nil or 0 or the seat, view(state, seat) {cells, columns, choices, about, scores}}) and use that name as kind. :Sit(player, table), :Stand, :Play(player, key), :At(player), signals Began, Moved, Over(table, winner). Counts TablesWon.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/card",
+    "ui/labels",
+    "world/triggers",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards"
+  ],
+  "config": {
+    "tables": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Tables",
+      "items": {
+        "type": "object",
+        "description": "One table",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "line",
+            "description": "line, pairs, shed, dice or an own one"
+          },
+          "seats": {
+            "type": "integer",
+            "min": 2,
+            "max": 6,
+            "default": 2,
+            "description": "Most at the table"
+          },
+          "least": {
+            "type": "integer",
+            "min": 1,
+            "max": 6,
+            "default": 2,
+            "description": "So many it needs"
+          },
+          "columns": {
+            "type": "integer",
+            "min": 2,
+            "max": 10,
+            "default": 3,
+            "description": "Of a board"
+          },
+          "rows": {
+            "type": "integer",
+            "min": 1,
+            "max": 10,
+            "default": 3,
+            "description": "Of a board"
+          },
+          "need": {
+            "type": "integer",
+            "min": 2,
+            "max": 8,
+            "default": 3,
+            "description": "In a row to win"
+          },
+          "drop": {
+            "type": "boolean",
+            "default": false,
+            "description": "Pieces fall down"
+          },
+          "hand": {
+            "type": "integer",
+            "min": 1,
+            "max": 12,
+            "default": 7,
+            "description": "Cards at the start"
+          },
+          "goal": {
+            "type": "integer",
+            "min": 10,
+            "max": 1000,
+            "default": 50,
+            "description": "Points at dice"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 3,
+            "max": 600,
+            "default": 20,
+            "description": "For a move"
+          },
+          "machine": {
+            "type": "boolean",
+            "default": true,
+            "description": "A machine fills empty seats"
+          },
+          "stake": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins each puts in"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "For who wins against people",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models instead of a plain table"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "distance": {
+            "type": "number",
+            "min": 2,
+            "max": 20,
+            "default": 4.5,
+            "description": "From the middle to a seat"
+          },
+          "color": {
+            "type": "color",
+            "default": "#a8743f",
+            "description": "Its colour"
+          }
+        }
+      }
+    },
+    "wait": {
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "default": 6,
+      "description": "Seconds for others to sit down"
+    },
+    "thinks": {
+      "type": "number",
+      "min": 0.1,
+      "max": 10,
+      "default": 1.2,
+      "description": "Seconds a machine takes"
+    },
+    "sit": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Play",
+      "description": "Word at the table"
+    },
+    "machine": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Robot",
+      "description": "Name of the machine"
+    },
+    "waiting": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Waiting for others",
+      "description": "Title"
+    },
+    "yours": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Your turn",
+      "description": "Title"
+    },
+    "plays": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "is playing",
+      "description": "After the name"
+    },
+    "wins": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "wins",
+      "description": "After the name"
+    },
+    "won": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You won",
+      "description": "Title"
+    },
+    "draw": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "A draw",
+      "description": "Title"
+    },
+    "full": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "This table is taken",
+      "description": "Nobody more fits"
+    },
+    "poor": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You cannot pay the stake",
+      "description": "Too few coins"
+    }
+  }
+}

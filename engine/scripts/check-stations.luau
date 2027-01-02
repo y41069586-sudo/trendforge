@@ -64,7 +64,12 @@ local env = {
 				return tag
 			end
 			if name == "TextLabel" then
-				return {}
+				-- How a label looks is measured in the client check.
+				return {
+					FindFirstAncestorOfClass = function()
+						return nil
+					end,
+				}
 			end
 			assert(name == "ProximityPrompt", "Expected prompt")
 			local mock = { Enabled = true }
@@ -75,6 +80,11 @@ local env = {
 			}
 			table.insert(prompts, mock)
 			return mock
+		end,
+	},
+	task = {
+		defer = function(f)
+			f()
 		end,
 	},
 	Color3 = r.Color3,
@@ -112,6 +122,8 @@ local S = read("server")
 S:Init(config.systems["world/triggers"], {
 	shared = { ["world/triggers"] = read("shared"), ["core/signal"] = signals },
 	world = config.world,
+	-- Where a button sits is measured in the running game (check-touch), here only what it does.
+	systems = { ["world/touch"] = { Seat = function() end, Moved = function() end } },
 })
 local function player(pos, health)
 	return {

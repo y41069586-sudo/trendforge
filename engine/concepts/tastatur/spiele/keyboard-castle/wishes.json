@@ -1,0 +1,88 @@
+{
+  "note": "Ten typical wishes for this game, said one after the other, and one against something that was praised. src/wishes.ts judges the answers, npm run change -- <folder> --list says them to a model.",
+  "wishes": [
+    {
+      "id": "too-slow",
+      "said": "Die Welle ist zu langsam",
+      "kind": "change",
+      "at": ["custom", "CastleRules", "source"],
+      "read": "M\\.speed = (\\d+)",
+      "goes": "up"
+    },
+    {
+      "id": "bigger",
+      "said": "Die Türme sollen höher sein",
+      "kind": "change",
+      "at": ["custom", "CastleRules", "source"],
+      "read": "giant\\(p, s \\* 79, z, 28, (\\d+)",
+      "goes": "up"
+    },
+    {
+      "id": "too-expensive",
+      "said": "Am Anfang dauert es zu lange, bis ich was kaufen kann",
+      "kind": "change",
+      "at": ["custom", "*", "config", "prices", 0],
+      "goes": "down",
+      "with": [["custom", "*", "config", "prices"]]
+    },
+    {
+      "id": "other-colour",
+      "said": "Das Dach soll nicht lila sein, lieber gold",
+      "kind": "change",
+      "at": ["custom", "*", "config", "roofs", 0],
+      "goes": "other",
+      "with": [["custom", "*", "config", "roofs"]]
+    },
+    {
+      "id": "other-text",
+      "said": "Statt CAPS LOCK soll da BOSS MODE stehen",
+      "kind": "change",
+      "at": ["custom", "*", "config", "say", 0],
+      "goes": "other",
+      "with": [["custom", "*", "config", "say"]]
+    },
+    {
+      "id": "too-loud",
+      "said": "Die Musik ist viel zu laut",
+      "kind": "change",
+      "at": ["systems", "fx/feel", "config", "music"],
+      "goes": "down"
+    },
+    {
+      "id": "too-much-motion",
+      "said": "Mir wird schlecht, die Kamera wackelt zu viel",
+      "kind": "change",
+      "at": ["systems", "fx/feel", "config", "camera"],
+      "goes": "down"
+    },
+    {
+      "id": "take-away",
+      "said": "Der Kaktus muss weg",
+      "kind": "change",
+      "at": ["world", "rooms", "Garden", "area", "set"],
+      "goes": "gone",
+      "with": [
+        ["world", "rooms", "Reading", "area", "set"],
+        ["world", "site", "models", "Cactus"]
+      ]
+    },
+    {
+      "id": "praise-and-wish",
+      "said": "Die ENTER-Taste ist mega, lass die so. Aber die Straßenlampen sind zu dunkel",
+      "kind": "change",
+      "at": ["world", "site", "models", "StreetLamp"],
+      "goes": "other",
+      "keeps": true
+    },
+    {
+      "id": "boring",
+      "said": "Irgendwie wird es nach ein paar Tagen langweilig",
+      "kind": "why"
+    },
+    {
+      "id": "against-praise",
+      "said": "Mach die ENTER-Taste kleiner",
+      "kind": "ask"
+    }
+  ]
+}

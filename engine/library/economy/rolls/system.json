@@ -1,0 +1,162 @@
+{
+  "id": "economy/rolls",
+  "title": "Rolling for rare things",
+  "summary": "One press draws one of many kinds: auras, titles, gems, ranks, moods, whatever the game is about. Every kind has honest odds that stand in the window, counted out the way the draw works and with the luck of the moment. What one wears shows around the body for everybody, from a few sparks to flames, rings and smoke, and may raise earnings. What was found is kept in a book, the rest stands there as a shape with its odds. Every luckyEvery-th roll has more luck, so a bad run ends, and the window counts down to it. Rolls are free with a short rest, or cost coins one earned. In places where drawing for bought money is not allowed (PolicyService), rolls that cost coins are off as soon as the game sells anything. Server :Roll(player) index or nil, :Wear(player, key), :Luck(factor), :Bonus(player, factor), signals Rolled(player, kind, first), Best(player, kind). Attributes RollName, RollCount on players. Make 8 to 20 kinds, each about 2 to 4 times as rare as the one before, and tie them to what the game is about. Not in calm or frightening games.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal",
+    "core/save",
+    "core/net",
+    "economy/currency",
+    "ui/style",
+    "ui/dock",
+    "ui/icon",
+    "ui/notify",
+    "fx/spectacle"
+  ],
+  "config": {
+    "name": {
+      "type": "string",
+      "maxLength": 18,
+      "default": "Aura",
+      "description": "What one draws, one of them"
+    },
+    "verb": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Roll",
+      "description": "Word on the button"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "star",
+      "description": "Picture of ui/icon on the button"
+    },
+    "rest": {
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "default": 3,
+      "description": "Seconds between two rolls"
+    },
+    "price": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 0,
+      "description": "Coins for a roll, 0 for free"
+    },
+    "luckyEvery": {
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "default": 10,
+      "description": "Every how many rolls one has more luck, 0 never"
+    },
+    "lucky": {
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 4,
+      "description": "Luck of that roll"
+    },
+    "tell": {
+      "type": "integer",
+      "min": 10,
+      "max": 1000000000,
+      "default": 500,
+      "description": "From these odds on everybody on the server hears of it"
+    },
+    "kinds": {
+      "type": "list",
+      "minItems": 3,
+      "maxItems": 40,
+      "description": "What can come, in any order",
+      "default": [
+        {
+          "key": "spark",
+          "name": "Spark",
+          "odds": 2,
+          "color": "ffe27a",
+          "look": "sparks",
+          "coins": 1
+        },
+        {
+          "key": "tide",
+          "name": "Tide",
+          "odds": 8,
+          "color": "4fc3ff",
+          "look": "ring",
+          "coins": 1.1
+        },
+        {
+          "key": "ember",
+          "name": "Ember",
+          "odds": 40,
+          "color": "ff7a3c",
+          "look": "flames",
+          "coins": 1.25
+        },
+        {
+          "key": "comet",
+          "name": "Comet",
+          "odds": 400,
+          "color": "b48cff",
+          "look": "stars",
+          "coins": 1.6
+        }
+      ],
+      "items": {
+        "type": "object",
+        "description": "One kind",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Never changes, saved with the player"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name"
+          },
+          "odds": {
+            "type": "integer",
+            "min": 1,
+            "max": 1000000000,
+            "description": "1 in how many. The most common one takes what is left"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 6,
+            "default": "ffd23f",
+            "description": "Colour as hex"
+          },
+          "look": {
+            "type": "enum",
+            "values": [
+              "none",
+              "sparks",
+              "ring",
+              "flames",
+              "stars",
+              "smoke"
+            ],
+            "default": "sparks",
+            "description": "What floats around whoever wears it"
+          },
+          "coins": {
+            "type": "number",
+            "min": 1,
+            "max": 10,
+            "default": 1,
+            "description": "Factor on earned coins while worn"
+          }
+        }
+      }
+    }
+  }
+}

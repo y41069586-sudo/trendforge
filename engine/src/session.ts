@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import {
   propose,
   readChoice,
@@ -11,8 +11,12 @@ import {
   type Wish,
 } from "./concept.ts";
 import { lessonsFor, studied } from "./brain.ts";
-import { languageOf, readIdea, type Answers } from "./interview.ts";
+import { languageOf, type Answers } from "./interview.ts";
+import { playsIn } from "./playbook.ts";
 import { factsOf, type Prepared } from "./prepare.ts";
+import type { Sense } from "./mind.ts";
+import type { Findings } from "./research.ts";
+import type { Sparks } from "./spark.ts";
 
 /**
  * The talk about concepts, kept in one file. Numbers only grow, so "2" means the
@@ -23,6 +27,10 @@ export type Session = {
   answers?: Answers;
   wish: Wish;
   facts?: unknown;
+  /** What reading real games of this exact kind found out. */
+  found?: Findings;
+  /** What the wish means, thought through before the first concept. */
+  sense?: Sense;
   concepts: {
     n: number;
     from: number[];
@@ -38,6 +46,8 @@ export type Session = {
     replaced: boolean;
   }[];
   refused: string[][];
+  /** For each round what was thought first and put aside, and every rule tried. */
+  sparks?: Sparks[];
   chosen?: number;
 };
 export const fileOf = (folder: string) => join(folder, "concepts.json");
@@ -52,12 +62,36 @@ export function store(folder: string, session: Session) {
   writeFileSync(join(folder, "concepts.md"), describe(session));
 }
 
+/** The concept a build starts from: the given number, or the one that was chosen. */
+export function chosenOf(folder: string, number?: string) {
+  const s = load(folder);
+  const n = number === undefined ? s.chosen : Number(number);
+  const row = s.concepts.find((c) => c.n === n);
+  // A folder may have moved since the pictures were looked at.
+  const at = (frames: string[]) =>
+    frames
+      .map((f) => (existsSync(f) ? f : join(folder, "recherche", basename(f))))
+      .filter((f) => existsSync(f));
+  if (!row)
+    throw Error(
+      n === undefined
+        ? "Hier ist noch kein Konzept gewählt"
+        : `Konzept ${n} gibt es nicht, nur ${s.concepts.map((c) => c.n).join(", ")}`,
+    );
+  return {
+    concept: row.concept,
+    prompt: s.wish.said.join("\n").slice(0, 4000),
+    ...(s.sense ? { sense: s.sense } : {}),
+    ...(s.found ? { found: { ...s.found, frames: at(s.found.frames) } } : {}),
+  };
+}
+
 /** What the designer reads about real games, without their names. */
 export function conceptFacts(prepared: Prepared) {
   const facts = factsOf(prepared);
   if (facts.studied) return facts;
   // No game sounds like this idea, but some are played like it.
-  const act = readIdea(prepared.asked).acts[0];
+  const act = playsIn([prepared.asked])[0];
   const alike = studied()
     .filter((g) => act && g.record.acts[0] === act)
     .sort((a, b) => b.playing - a.playing)
@@ -73,6 +107,7 @@ export async function round(s: Session, ask: Ask, asked?: string) {
     wish,
     facts: s.facts,
     earlier: s.concepts.map((c) => c.concept),
+    ...(s.sense ? { sense: s.sense } : {}),
     ask,
   });
   const first = s.concepts.length + 1;
@@ -90,6 +125,7 @@ export async function round(s: Session, ask: Ask, asked?: string) {
     ],
     critiques: [...s.critiques],
     refused: [...s.refused, ...made.refused],
+    ...(made.sparks ? { sparks: [...(s.sparks ?? []), made.sparks] } : {}),
   };
   if (made.critique && made.struck) {
     const { struck, critique } = made;
@@ -136,6 +172,7 @@ export async function pick(
     wish,
     facts: s.facts,
     from: numbers.map((n) => s.concepts.find((c) => c.n === n)!.concept),
+    ...(s.sense ? { sense: s.sense } : {}),
     ask,
   });
   return {
@@ -181,6 +218,7 @@ const names = {
     points: {
       "first-minute": "Erste Minute",
       core: "Kernhandlung",
+      again: "Immer neu",
       return: "Wiederkommen",
       look: "Aussehen",
       sale: "Verkauf",
@@ -204,6 +242,13 @@ export function describe(s: Session): string {
       "",
       `**${c.pitch}**`,
       "",
+      ...(c.law ? [`Das eine Gesetz: ${c.law.rule}`, ""] : []),
+      ...(c.round
+        ? [
+            `Eine Runde: ${c.round.goes} Jedes Mal anders: ${c.round.dealt.join("; ")}. Verloren: ${c.round.lost} Es bleibt: ${c.round.keeps} Angeben mit: ${c.round.number}.`,
+            "",
+          ]
+        : []),
       ...(from.length ? [`Entstanden aus ${from.join(" und ")}.`, ""] : []),
       ...(asked ? [`Wunsch: ${asked}`, ""] : []),
       `${people} Spieler, ${together[c.together]}, ${camera[c.camera]}. ${c.audience}`,
@@ -240,5 +285,16 @@ export function describe(s: Session): string {
         `Gestrichen und ersetzt: „${struck.title}“ (${struck.pitch}) ${because}`,
         "",
       );
+  for (const { obvious, sparks } of s.sparks ?? [])
+    lines.push(
+      "Zuerst gedacht und weggelegt, weil es jeder sagt:",
+      "",
+      ...obvious.map((o) => `- ${o}`),
+      "",
+      "Geprüfte eigene Regeln:",
+      "",
+      ...sparks.map((x) => `- ${x.law}`),
+      "",
+    );
   return lines.join("\n");
 }

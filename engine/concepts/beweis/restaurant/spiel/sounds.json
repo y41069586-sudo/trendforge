@@ -1,0 +1,2536 @@
+{
+ "sounds": [
+  {
+   "name": "KitchenEvening",
+   "binds": [
+    {
+     "on": "ground",
+     "area": "House"
+    }
+   ],
+   "loud": 0.45,
+   "main": false,
+   "hears": "Three pots mutter at three heights, embers crack, far behind the counter an old radio.",
+   "takes": [
+    {
+     "idea": "Close pots, embers in small cracks",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.6,
+        "each": 7,
+        "uneven": 0.7
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.35,
+        "each": 11,
+        "uneven": 0.8
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.15,
+        "each": 4,
+        "uneven": 0.95
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.22,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 900,
+        "high": 3800,
+        "gust": 0.4,
+        "pace": 3
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "Quieter pots, the radio plays through a small speaker",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.55,
+        "each": 5,
+        "uneven": 0.7
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.15,
+        "each": 3,
+        "uneven": 0.95
+       },
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 18,
+        "loud": 0.1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "notes": [
+         {
+          "hz": 392,
+          "loud": 0.6
+         },
+         {
+          "hz": 494,
+          "loud": 0.4
+         },
+         {
+          "hz": 988,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.5,
+        "beat": 0.6,
+        "rough": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HarbourSnow",
+   "binds": [
+    {
+     "on": "ground",
+     "area": ""
+    }
+   ],
+   "loud": 0.35,
+   "main": false,
+   "hears": "Outside snow swallows everything. Water slaps a hull, a rope gives a groan.",
+   "takes": [
+    {
+     "idea": "Soft wind and slow water at the quay wall",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 300,
+        "high": 1300,
+        "gust": 0.6,
+        "pace": 7
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.8,
+        "each": 1.4,
+        "uneven": 0.9
+       },
+       {
+        "make": "rub",
+        "at": 5,
+        "long": 3,
+        "loud": 0.12,
+        "rise": 1,
+        "fall": 1,
+        "body": "wood",
+        "size": 0.7,
+        "from": 12,
+        "to": 18,
+        "uneven": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.6,
+       "wet": 0.15
+      }
+     }
+    },
+    {
+     "idea": "Hardly any wind, a mast chain and small ice against the wall",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 500,
+        "high": 1600,
+        "gust": 0.5,
+        "pace": 9
+       },
+       {
+        "make": "strike",
+        "at": 1,
+        "long": 18,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "hard": 0.4,
+        "times": 7,
+        "gap": 2.3,
+        "uneven": 0.8
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.2,
+        "each": 2.2,
+        "uneven": 0.95
+       }
+      ],
+      "room": {
+       "size": 0.6,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BoardStep",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "WoodPlanks",
+      "Wood"
+     ]
+    }
+   ],
+   "loud": 0.35,
+   "main": false,
+   "hears": "Boots on boards full of flour, a dull knock with a little dust in it.",
+   "takes": [
+    {
+     "idea": "Dull knock and a sweep of flour",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.55,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.03,
+        "long": 0.12,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.1,
+        "each": 160,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.3,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "SnowStep",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": []
+    }
+   ],
+   "loud": 0.4,
+   "main": false,
+   "hears": "Fresh snow is pressed together under the sole.",
+   "takes": [
+    {
+     "idea": "Snow creaks under the sole",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.22,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.12,
+        "each": 320,
+        "uneven": 0.6
+       },
+       {
+        "make": "rub",
+        "at": 0.03,
+        "long": 0.16,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.3,
+        "from": 140,
+        "to": 90,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0,
+       "wet": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FoldPress",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "tick"
+    }
+   ],
+   "loud": 0.5,
+   "main": true,
+   "hears": "A thumb presses dough together, soft and near like wet snow.",
+   "takes": [
+    {
+     "idea": "Soft press and a little flour",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.1,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.02,
+        "long": 0.12,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.12,
+        "from": 260,
+        "to": 140,
+        "uneven": 0.3
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.05,
+        "each": 260,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.15
+      }
+     }
+    },
+    {
+     "idea": "Wetter dough, one hears it stick for a moment",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.08,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.04,
+        "long": 0.16,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.08,
+        "from": 420,
+        "to": 200,
+        "uneven": 0.4
+       },
+       {
+        "make": "grains",
+        "at": 0.05,
+        "long": 0.12,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.05,
+        "each": 120,
+        "uneven": 0.7
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.15
+      }
+     }
+    },
+    {
+     "idea": "The thumb and the board under it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.08,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.3,
+        "hard": 0.2,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.02,
+        "long": 0.12,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.5,
+        "hard": 0.2,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CrookedFold",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "deny"
+    }
+   ],
+   "loud": 0.45,
+   "main": false,
+   "hears": "Dough slips from the thumb and slaps back crooked. It is funny, not bad.",
+   "takes": [
+    {
+     "idea": "A short squeak and a limp slap",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.14,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.08,
+        "from": 220,
+        "to": 600,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.15,
+        "long": 0.14,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.12,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.15,
+        "long": 0.1,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.06,
+        "each": 140,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "IntoThePot",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "collect"
+    }
+   ],
+   "loud": 0.65,
+   "main": true,
+   "hears": "The bag plunges into the broth, deep and round, then steam hisses at the rim.",
+   "takes": [
+    {
+     "idea": "Deep plunge, drops fall back, a short hiss",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.35,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.75,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.12,
+        "long": 0.35,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.2,
+        "each": 30,
+        "uneven": 0.9
+       },
+       {
+        "make": "air",
+        "at": 0.15,
+        "long": 0.6,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.4,
+        "low": 2200,
+        "high": 7000,
+        "gust": 0.2,
+        "pace": 1
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    },
+    {
+     "idea": "A small plop and the pot rings softly along",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.4,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.02,
+        "long": 0.9,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.6,
+        "body": "metal",
+        "size": 0.75,
+        "hard": 0.2,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0.1,
+        "long": 0.4,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.3,
+        "low": 2500,
+        "high": 6500,
+        "gust": 0.2,
+        "pace": 1
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    },
+    {
+     "idea": "A fat belly flop with a wide splash",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.3,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.95,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.6,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.08,
+        "long": 0.6,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.3,
+        "each": 45,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "StuckOnTop",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "step"
+    }
+   ],
+   "loud": 0.5,
+   "main": false,
+   "hears": "Raw dough claps against the ceiling and holds on. Everybody looks up.",
+   "takes": [
+    {
+     "idea": "Wet clap, then it peels a little",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.1,
+        "hard": 0.9,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.15,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.25,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.06,
+        "each": 160,
+        "uneven": 0.8
+       },
+       {
+        "make": "rub",
+        "at": 0.25,
+        "long": 0.4,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.1,
+        "from": 160,
+        "to": 260,
+        "uneven": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FlopDown",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "fall"
+    }
+   ],
+   "loud": 0.55,
+   "main": false,
+   "hears": "Something soft lets go and lands flat on the boards.",
+   "takes": [
+    {
+     "idea": "Peeling, a breath of nothing, a flat slap",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.15,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.1,
+        "from": 160,
+        "to": 420,
+        "uneven": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0.3,
+        "long": 0.16,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.12,
+        "hard": 0.9,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.3,
+        "long": 0.14,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.3,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.3,
+        "long": 0.14,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.06,
+        "each": 150,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bump",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "hurt"
+    }
+   ],
+   "loud": 0.55,
+   "main": false,
+   "hears": "Two thick jackets run into each other, somebody drops a spoon.",
+   "takes": [
+    {
+     "idea": "Two jackets and a spoon on the floor",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.18,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.8,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.2,
+        "long": 0.5,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.15,
+        "hard": 0.7,
+        "times": 3,
+        "gap": 0.11,
+        "uneven": 0.4
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "A dull bump and all the bowls on the shelf shiver",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.9,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.06,
+        "long": 0.5,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.3,
+        "body": "glass",
+        "size": 0.35,
+        "each": 26,
+        "uneven": 0.7
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BoilsOver",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "alert"
+    }
+   ],
+   "loud": 0.6,
+   "main": true,
+   "hears": "The lid whistles higher and higher, then broth hisses into the embers.",
+   "takes": [
+    {
+     "idea": "The whistle climbs, then a long hiss",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 0.9,
+        "loud": 0.35,
+        "rise": 0.15,
+        "fall": 0.05,
+        "notes": [
+         {
+          "hz": 900,
+          "to": 1700,
+          "loud": 0.6
+         },
+         {
+          "hz": 1810,
+          "to": 3300,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 14,
+        "rough": 0.5
+       },
+       {
+        "make": "grains",
+        "at": 0.1,
+        "long": 1.2,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.45,
+        "each": 17,
+        "uneven": 0.5
+       },
+       {
+        "make": "air",
+        "at": 0.8,
+        "long": 1.3,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.7,
+        "low": 1800,
+        "high": 8000,
+        "gust": 0.5,
+        "pace": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    },
+    {
+     "idea": "The lid only rattles, faster and faster, then the hiss",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.6,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.5,
+        "each": 12,
+        "uneven": 0.3
+       },
+       {
+        "make": "grains",
+        "at": 0.5,
+        "long": 0.6,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.5,
+        "each": 24,
+        "uneven": 0.3
+       },
+       {
+        "make": "air",
+        "at": 0.9,
+        "long": 1.3,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.7,
+        "low": 1800,
+        "high": 8000,
+        "gust": 0.5,
+        "pace": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BowlDown",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "coins"
+    }
+   ],
+   "loud": 0.55,
+   "main": false,
+   "hears": "An empty bowl is put down hard, then a long, happy breath.",
+   "takes": [
+    {
+     "idea": "Bowl on wood, a breath out",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.3,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.55,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.6,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0.35,
+        "long": 0.8,
+        "loud": 0.3,
+        "rise": 0.15,
+        "fall": 0.5,
+        "low": 500,
+        "high": 2200,
+        "gust": 0.2,
+        "pace": 2
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "Bowl down, the spoon falls into it and turns",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.3,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.55,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.12,
+        "long": 0.6,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.3,
+        "body": "metal",
+        "size": 0.12,
+        "hard": 0.8,
+        "times": 5,
+        "gap": 0.07,
+        "uneven": 0.3
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "PotDone",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "reward"
+    }
+   ],
+   "loud": 0.6,
+   "main": false,
+   "hears": "A little wooden board clacks onto its hook and the lid is lifted: this pot is ready.",
+   "takes": [
+    {
+     "idea": "Wood on hook, lid up, steam",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.3,
+        "hard": 0.7,
+        "times": 2,
+        "gap": 0.13,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.3,
+        "long": 0.8,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.5,
+        "body": "metal",
+        "size": 0.6,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0.35,
+        "long": 0.9,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.6,
+        "low": 1200,
+        "high": 6000,
+        "gust": 0.2,
+        "pace": 2
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    },
+    {
+     "idea": "Three spoons strike the rim of the pot in a row",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 1.1,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.6,
+        "body": "metal",
+        "size": 0.45,
+        "hard": 0.6,
+        "times": 3,
+        "gap": 0.16,
+        "uneven": 0.1
+       },
+       {
+        "make": "air",
+        "at": 0.4,
+        "long": 0.8,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.5,
+        "low": 1200,
+        "high": 6000,
+        "gust": 0.2,
+        "pace": 2
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HarbourDoor",
+   "binds": [
+    {
+     "on": "door",
+     "kind": "",
+     "open": true
+    }
+   ],
+   "loud": 0.5,
+   "main": false,
+   "hears": "A latch, a stiff hinge, and the cold comes in with the guest.",
+   "takes": [
+    {
+     "idea": "Latch, stiff hinge, wind for a moment",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.08,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.25,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.1,
+        "long": 0.6,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.6,
+        "from": 30,
+        "to": 55,
+        "uneven": 0.5
+       },
+       {
+        "make": "air",
+        "at": 0.3,
+        "long": 1,
+        "loud": 0.35,
+        "rise": 0.2,
+        "fall": 0.5,
+        "low": 400,
+        "high": 2000,
+        "gust": 0.4,
+        "pace": 1.5
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HarbourDoorShut",
+   "binds": [
+    {
+     "on": "door",
+     "kind": "",
+     "open": false
+    }
+   ],
+   "loud": 0.5,
+   "main": false,
+   "hears": "The door falls shut, the latch bites, and it is warm again.",
+   "takes": [
+    {
+     "idea": "Wood into the frame, latch, a little snow falls off",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.6,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.08,
+        "long": 0.1,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.15,
+        "long": 0.3,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.08,
+        "each": 70,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "GreatPot",
+   "binds": [
+    {
+     "on": "thing",
+     "spot": "PotB",
+     "reach": 30
+    }
+   ],
+   "loud": 0.4,
+   "main": true,
+   "hears": "The great pot rolls slow, fat bubbles. Its beat is the beat of the hands.",
+   "takes": [
+    {
+     "idea": "Fat slow bubbles in thick broth",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 16,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.85,
+        "each": 1.7,
+        "uneven": 0.25
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 16,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.4,
+        "each": 9,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.3,
+       "wet": 0.2
+      }
+     }
+    },
+    {
+     "idea": "The lid taps along with each bubble",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 16,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.85,
+        "each": 1.7,
+        "uneven": 0.2
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 16,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.5,
+        "each": 1.7,
+        "uneven": 0.25
+       }
+      ],
+      "room": {
+       "size": 0.3,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "QuayStep",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "Cobblestone"
+     ]
+    }
+   ],
+   "loud": 0.4,
+   "main": false,
+   "hears": "Boots on icy stones of the quay, hard and a little slippery.",
+   "takes": [
+    {
+     "idea": "Hard heel on stone, grit under it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "stone",
+        "size": 0.3,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.02,
+        "long": 0.12,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.08,
+        "each": 140,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.2,
+       "wet": 0.15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CeilingBursts",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "smash"
+    }
+   ],
+   "loud": 0.65,
+   "main": true,
+   "hears": "The balloon of dough at the ceiling bursts, and wet lumps rain on hats and boards.",
+   "takes": [
+    {
+     "idea": "A wet burst, then lumps fall one after the other",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.3,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.8,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 0.3,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.25,
+        "low": 300,
+        "high": 2600,
+        "gust": 0.1,
+        "pace": 1
+       },
+       {
+        "make": "strike",
+        "at": 0.35,
+        "long": 0.8,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.2,
+        "hard": 0.8,
+        "times": 5,
+        "gap": 0.14,
+        "uneven": 0.5
+       },
+       {
+        "make": "grains",
+        "at": 0.35,
+        "long": 0.8,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.12,
+        "each": 40,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.4,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "It tears slowly like wet cloth and slaps down in one piece",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.35,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.4,
+        "from": 120,
+        "to": 420,
+        "uneven": 0.6
+       },
+       {
+        "make": "strike",
+        "at": 0.4,
+        "long": 0.3,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.6,
+        "hard": 0.9,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.4,
+        "long": 0.2,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.5,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.45,
+        "long": 0.5,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.15,
+        "each": 60,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.4,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "PaneWiped",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "gate"
+    }
+   ],
+   "loud": 0.5,
+   "main": false,
+   "hears": "A sleeve squeaks over wet glass, and the light falls out onto the snow.",
+   "takes": [
+    {
+     "idea": "Two strokes with the sleeve, drops run down",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.28,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.35,
+        "from": 380,
+        "to": 620,
+        "uneven": 0.4
+       },
+       {
+        "make": "rub",
+        "at": 0.32,
+        "long": 0.28,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.35,
+        "from": 520,
+        "to": 700,
+        "uneven": 0.4
+       },
+       {
+        "make": "grains",
+        "at": 0.4,
+        "long": 0.5,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.06,
+        "each": 18,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "One long stroke with the flat hand",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.55,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.45,
+        "from": 240,
+        "to": 480,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.56,
+        "long": 0.08,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.15,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.5,
+        "long": 0.5,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.06,
+        "each": 14,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ShopBell",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "open"
+    }
+   ],
+   "loud": 0.55,
+   "main": false,
+   "hears": "The small brass bell over the door: somebody comes in, or the evening begins.",
+   "takes": [
+    {
+     "idea": "Small high bell on a spring, shaken by the door, five quick strokes",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 1,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.5,
+        "body": "metal",
+        "size": 0.09,
+        "hard": 0.9,
+        "times": 5,
+        "gap": 0.09,
+        "uneven": 0.4
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.5,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.4,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "A large old ship's bell, pulled twice by its rope, slow and deep",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0.12,
+        "long": 2.2,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 1.8,
+        "body": "metal",
+        "size": 0.6,
+        "hard": 0.5,
+        "times": 2,
+        "gap": 0.75,
+        "uneven": 0.1
+       },
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.25,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.2,
+        "from": 140,
+        "to": 240,
+        "uneven": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "LastBowl",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "finish"
+    }
+   ],
+   "loud": 0.55,
+   "main": true,
+   "hears": "The last guest has gone. Chairs move together, one big bowl comes to the middle of the table.",
+   "takes": [
+    {
+     "idea": "Three stools scrape, the bowl comes down, spoons touch it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.35,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.6,
+        "from": 60,
+        "to": 95,
+        "uneven": 0.6
+       },
+       {
+        "make": "rub",
+        "at": 0.3,
+        "long": 0.35,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.55,
+        "from": 70,
+        "to": 110,
+        "uneven": 0.6
+       },
+       {
+        "make": "strike",
+        "at": 0.8,
+        "long": 0.4,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.8,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 1,
+        "long": 0.9,
+        "loud": 0.45,
+        "rise": 0.01,
+        "fall": 0.4,
+        "body": "metal",
+        "size": 0.12,
+        "hard": 0.7,
+        "times": 5,
+        "gap": 0.15,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.4,
+       "wet": 0.3
+      }
+     }
+    },
+    {
+     "idea": "Everybody breathes out, the ladle knocks the rim twice",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 0.9,
+        "loud": 0.4,
+        "rise": 0.2,
+        "fall": 0.5,
+        "low": 400,
+        "high": 1900,
+        "gust": 0.2,
+        "pace": 2
+       },
+       {
+        "make": "strike",
+        "at": 0.7,
+        "long": 1,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.6,
+        "body": "metal",
+        "size": 0.4,
+        "hard": 0.5,
+        "times": 2,
+        "gap": 0.28,
+        "uneven": 0.1
+       },
+       {
+        "make": "grains",
+        "at": 0.7,
+        "long": 1,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.5,
+        "each": 8,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.4,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FishSlips",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "swing"
+    }
+   ],
+   "loud": 0.55,
+   "main": false,
+   "hears": "The big fish slips through wet hands, its tail claps twice, drops fall on the boards. Not yet, try again.",
+   "takes": [
+    {
+     "idea": "Slippery squeak through the hands, then two claps of the tail",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.08,
+        "from": 300,
+        "to": 760,
+        "uneven": 0.6
+       },
+       {
+        "make": "strike",
+        "at": 0.2,
+        "long": 0.14,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.14,
+        "hard": 0.8,
+        "times": 2,
+        "gap": 0.11,
+        "uneven": 0.3
+       },
+       {
+        "make": "grains",
+        "at": 0.22,
+        "long": 0.35,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.05,
+        "each": 45,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "One heavy wet flap and many drops, no squeak",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.3,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.02,
+        "long": 0.5,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.08,
+        "each": 90,
+        "uneven": 0.8
+       },
+       {
+        "make": "grains",
+        "at": 0.3,
+        "long": 0.3,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.03,
+        "each": 20,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FishCaught",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "slam"
+    }
+   ],
+   "loud": 0.65,
+   "main": false,
+   "hears": "The fish is held for good: a heavy body claps against an apron, boards take the weight, water runs off.",
+   "takes": [
+    {
+     "idea": "Heavy body against cloth, boards creak below, water runs",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.25,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.4,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.02,
+        "long": 0.3,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.6,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.12,
+        "long": 0.35,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.5,
+        "from": 150,
+        "to": 110,
+        "uneven": 0.6
+       },
+       {
+        "make": "grains",
+        "at": 0.05,
+        "long": 0.6,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.06,
+        "each": 60,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "Fish thrown onto a tin tray, it rings and rattles to rest",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.3,
+        "hard": 0.8,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.01,
+        "long": 0.7,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.5,
+        "body": "metal",
+        "size": 0.5,
+        "hard": 0.6,
+        "times": 3,
+        "gap": 0.1,
+        "uneven": 0.4
+       },
+       {
+        "make": "grains",
+        "at": 0.05,
+        "long": 0.3,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.05,
+        "each": 40,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MatchAndWick",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "lap"
+    }
+   ],
+   "loud": 0.5,
+   "main": false,
+   "hears": "A match is struck, the wick takes the flame, the little glass door of the lantern clicks shut.",
+   "takes": [
+    {
+     "idea": "Match strikes, short crackle, glass door clicks",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.18,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.05,
+        "from": 500,
+        "to": 900,
+        "uneven": 0.7
+       },
+       {
+        "make": "grains",
+        "at": 0.15,
+        "long": 0.5,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.03,
+        "each": 70,
+        "uneven": 0.8
+       },
+       {
+        "make": "strike",
+        "at": 0.62,
+        "long": 0.2,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.1,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.2
+      }
+     }
+    },
+    {
+     "idea": "Iron lid lifted, soft crackle, lid falls shut with a clank",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.25,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.2,
+        "long": 0.5,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.05,
+        "each": 40,
+        "uneven": 0.8
+       },
+       {
+        "make": "strike",
+        "at": 0.7,
+        "long": 0.45,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.3,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "StormBlast",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "fail"
+    }
+   ],
+   "loud": 0.65,
+   "main": false,
+   "hears": "A gust throws the shutters open and blows through the kitchen, the lanterns swing and go out.",
+   "takes": [
+    {
+     "idea": "A long howling gust, the shutter bangs three times",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 2.6,
+        "loud": 0.9,
+        "rise": 0.5,
+        "fall": 1.4,
+        "low": 350,
+        "high": 1900,
+        "gust": 0.9,
+        "pace": 1.3
+       },
+       {
+        "make": "strike",
+        "at": 0.5,
+        "long": 0.4,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.8,
+        "hard": 0.6,
+        "times": 3,
+        "gap": 0.32,
+        "uneven": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0.9,
+        "long": 0.5,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.25,
+        "hard": 0.4,
+        "times": 4,
+        "gap": 0.17,
+        "uneven": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.3
+      }
+     }
+    },
+    {
+     "idea": "One hard blow, everything of glass rattles, then a thin whistle",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.5,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 1,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0.05,
+        "long": 0.9,
+        "loud": 1,
+        "rise": 0.03,
+        "fall": 0.6,
+        "low": 500,
+        "high": 3200,
+        "gust": 0.5,
+        "pace": 0.6
+       },
+       {
+        "make": "strike",
+        "at": 0.15,
+        "long": 0.8,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.18,
+        "hard": 0.6,
+        "times": 8,
+        "gap": 0.09,
+        "uneven": 0.7
+       },
+       {
+        "make": "air",
+        "at": 0.9,
+        "long": 1.6,
+        "loud": 0.4,
+        "rise": 0.4,
+        "fall": 0.9,
+        "low": 1800,
+        "high": 3600,
+        "gust": 0.8,
+        "pace": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "silence": {
+  "seconds": 0,
+  "because": "A warm kitchen never falls silent while the pots are on, that comes with the end of an evening."
+ }
+}

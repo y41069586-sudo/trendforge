@@ -122,6 +122,7 @@ local function replay(size: number)
 			end,
 		},
 		UDim2 = r.UDim2,
+		Vector2 = r.Vector2,
 		Color3 = r.Color3,
 		Enum = r.Enum,
 		script = { Parent = mock() },

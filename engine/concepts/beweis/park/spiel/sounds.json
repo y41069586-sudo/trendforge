@@ -1,0 +1,2490 @@
+{
+ "sounds": [
+  {
+   "name": "NightYard",
+   "binds": [
+    {
+     "on": "ground",
+     "area": ""
+    }
+   ],
+   "loud": 0.4,
+   "main": false,
+   "hears": "Wind goes through empty swings, now and then a chain knocks somewhere far off. Nobody is here.",
+   "takes": [
+    {
+     "idea": "Wide wind over the yard, chains knock thinly",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 260,
+        "high": 1100,
+        "gust": 0.75,
+        "pace": 6
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 1600,
+        "high": 4200,
+        "gust": 0.9,
+        "pace": 3.5
+       },
+       {
+        "make": "strike",
+        "at": 1,
+        "long": 18,
+        "loud": 0.22,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.35,
+        "hard": 0.3,
+        "times": 9,
+        "gap": 1.9,
+        "uneven": 0.9
+       },
+       {
+        "make": "rub",
+        "at": 8,
+        "long": 5,
+        "loud": 0.12,
+        "rise": 1.5,
+        "fall": 1.5,
+        "body": "metal",
+        "size": 0.6,
+        "from": 18,
+        "to": 26,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.7,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "Hardly any wind, instead canvas that flaps and a sign that swings",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 300,
+        "high": 800,
+        "gust": 0.6,
+        "pace": 8
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.7,
+        "each": 3,
+        "uneven": 0.95
+       },
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 18,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.45,
+        "from": 14,
+        "to": 19,
+        "uneven": 0.6
+       },
+       {
+        "make": "strike",
+        "at": 2,
+        "long": 18,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.8,
+        "hard": 0.3,
+        "times": 5,
+        "gap": 3.6,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.7,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "GravelStep",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": []
+    }
+   ],
+   "loud": 0.4,
+   "main": false,
+   "hears": "Sole on trodden ground with small stones: one hears oneself, and so does he.",
+   "takes": [
+    {
+     "idea": "Short heel, then gravel giving way",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.08,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.4,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.16,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.45,
+        "each": 170,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0,
+       "wet": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BoardStep",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "WoodPlanks",
+      "Wood"
+     ]
+    }
+   ],
+   "loud": 0.45,
+   "main": false,
+   "hears": "Hollow boards laid over the mud. They are louder than the ground beside them.",
+   "takes": [
+    {
+     "idea": "Hollow knock and a short creak",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.62,
+        "hard": 0.35,
+        "times": 2,
+        "gap": 0.06,
+        "uneven": 0.4
+       },
+       {
+        "make": "rub",
+        "at": 0.04,
+        "long": 0.16,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.4,
+        "from": 90,
+        "to": 140,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "CrankTurn",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "step"
+    }
+   ],
+   "loud": 0.75,
+   "main": true,
+   "hears": "One turn of the old crank: teeth fall one after the other, the axle groans, a bulb begins to buzz. The whole square can hear it.",
+   "takes": [
+    {
+     "idea": "Heavy pawl on iron teeth, slow",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.75,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.55,
+        "each": 9,
+        "uneven": 0.05
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.75,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.7,
+        "hard": 0.6,
+        "times": 6,
+        "gap": 0.11,
+        "uneven": 0.1
+       },
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.8,
+        "loud": 0.45,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.75,
+        "from": 22,
+        "to": 34,
+        "uneven": 0.4
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.2
+      }
+     }
+    },
+    {
+     "idea": "Fast small ratchet like a wound up toy, the wood sings along",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.6,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "each": 24,
+        "uneven": 0.05
+       },
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.6,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.55,
+        "from": 60,
+        "to": 95,
+        "uneven": 0.3
+       }
+      ],
+      "room": {
+       "size": 0.3,
+       "wet": 0.15
+      }
+     }
+    },
+    {
+     "idea": "Chain that runs over a wheel and slips once",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.8,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.38,
+        "each": 16,
+        "uneven": 0.45
+       },
+       {
+        "make": "strike",
+        "at": 0.62,
+        "long": 0.2,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.75,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 0.8,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 900,
+        "high": 3000,
+        "gust": 0.3,
+        "pace": 1
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "MachineWakes",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "open"
+    }
+   ],
+   "loud": 0.9,
+   "main": true,
+   "hears": "The carousel breathes in and its organ finds the tune again, out of tune and much too loud for this night.",
+   "takes": [
+    {
+     "idea": "Bellows fill, then five notes of a waltz that drags",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 1.4,
+        "loud": 0.5,
+        "rise": 0.6,
+        "fall": 0.05,
+        "low": 300,
+        "high": 1500,
+        "gust": 0.4,
+        "pace": 1.2
+       },
+       {
+        "make": "strike",
+        "at": 1,
+        "long": 0.3,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.9,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "tone",
+        "at": 1.2,
+        "long": 0.5225,
+        "loud": 0.55,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 392,
+          "loud": 1
+         },
+         {
+          "hz": 785.176,
+          "loud": 0.5
+         },
+         {
+          "hz": 1179.9199999999998,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 1.75,
+        "long": 0.5225,
+        "loud": 0.55,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 490,
+          "loud": 1
+         },
+         {
+          "hz": 981.47,
+          "loud": 0.5
+         },
+         {
+          "hz": 1474.8999999999999,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 2.3,
+        "long": 0.5225,
+        "loud": 0.55,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 588,
+          "loud": 1
+         },
+         {
+          "hz": 1177.7640000000001,
+          "loud": 0.5
+         },
+         {
+          "hz": 1769.8799999999999,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 2.85,
+        "long": 0.5225,
+        "loud": 0.55,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 522.536,
+          "loud": 1
+         },
+         {
+          "hz": 1046.639608,
+          "loud": 0.5
+         },
+         {
+          "hz": 1572.8333599999996,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 3.4000000000000004,
+        "long": 0.5225,
+        "loud": 0.55,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 490,
+          "loud": 1
+         },
+         {
+          "hz": 981.47,
+          "loud": 0.5
+         },
+         {
+          "hz": 1474.8999999999999,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       }
+      ],
+      "room": {
+       "size": 0.9,
+       "wet": 0.55
+      }
+     }
+    },
+    {
+     "idea": "Everything rattles alive first, the organ only hums one chord",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 2.6,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.5,
+        "each": 12,
+        "uneven": 0.4
+       },
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 2.4,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.9,
+        "from": 14,
+        "to": 60,
+        "uneven": 0.4
+       },
+       {
+        "make": "tone",
+        "at": 1.1,
+        "long": 3,
+        "loud": 0.6,
+        "rise": 0.9,
+        "fall": 0.8,
+        "notes": [
+         {
+          "hz": 262,
+          "loud": 1
+         },
+         {
+          "hz": 330,
+          "loud": 0.7
+         },
+         {
+          "hz": 392,
+          "loud": 0.7
+         },
+         {
+          "hz": 524,
+          "loud": 0.4
+         }
+        ],
+        "wobble": 0.4,
+        "beat": 5,
+        "rough": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.9,
+       "wet": 0.55
+      }
+     }
+    },
+    {
+     "idea": "Bulbs crack on row after row, then a single high pipe",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 2,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.4,
+        "hard": 0.5,
+        "times": 11,
+        "gap": 0.16,
+        "uneven": 0.3
+       },
+       {
+        "make": "tone",
+        "at": 1.7,
+        "long": 1.9,
+        "loud": 0.55,
+        "rise": 0.15,
+        "fall": 0.6,
+        "notes": [
+         {
+          "hz": 784,
+          "loud": 1
+         },
+         {
+          "hz": 1571,
+          "loud": 0.5
+         },
+         {
+          "hz": 2360,
+          "loud": 0.25
+         }
+        ],
+        "wobble": 0.5,
+        "beat": 6,
+        "rough": 0.3
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 3.4,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 1500,
+        "high": 5000,
+        "gust": 0.4,
+        "pace": 1.5
+       }
+      ],
+      "room": {
+       "size": 0.9,
+       "wet": 0.55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ClockTaken",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "collect"
+    }
+   ],
+   "loud": 0.6,
+   "main": false,
+   "hears": "A tin alarm clock is lifted, its bell touches the hammer for a moment.",
+   "takes": [
+    {
+     "idea": "Tin shell, tiny bell",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.25,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.09,
+        "long": 0.4,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.05,
+        "hard": 0.3,
+        "times": 3,
+        "gap": 0.05,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.2,
+        "long": 0.5,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.02,
+        "each": 8,
+        "uneven": 0.05
+       }
+      ],
+      "room": {
+       "size": 0,
+       "wet": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BulbTick",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "tick"
+    }
+   ],
+   "loud": 0.35,
+   "main": false,
+   "hears": "A cold bulb gets current: glass ticks, the thread sings very faintly.",
+   "takes": [
+    {
+     "idea": "Two ticks of glass and a hiss",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.3,
+        "hard": 0.4,
+        "times": 2,
+        "gap": 0.07,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0.03,
+        "long": 0.25,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 2500,
+        "high": 7000,
+        "gust": 0.5,
+        "pace": 0.3
+       }
+      ],
+      "room": {
+       "size": 0,
+       "wet": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "NotNow",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "deny"
+    }
+   ],
+   "loud": 0.55,
+   "main": false,
+   "hears": "The crank is stuck: iron stops against iron and gives no way.",
+   "takes": [
+    {
+     "idea": "Dull stop with a short groan",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.8,
+        "hard": 0.2,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.05,
+        "long": 0.22,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.7,
+        "from": 40,
+        "to": 30,
+        "uneven": 0.4
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Caught",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "hurt"
+    }
+   ],
+   "loud": 0.8,
+   "main": false,
+   "hears": "Coat and hand from behind, the breath is pressed out. The lantern swings against a button.",
+   "takes": [
+    {
+     "idea": "Heavy cloth, a blow in the chest, a breath",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.9,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.03,
+        "long": 0.3,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.75,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "air",
+        "at": 0.08,
+        "long": 0.6,
+        "loud": 0.6,
+        "rise": 0.03,
+        "fall": 0.4,
+        "low": 700,
+        "high": 2600,
+        "gust": 0.2,
+        "pace": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0.5,
+        "long": 0.3,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.3,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "LostRound",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "fail"
+    }
+   ],
+   "loud": 0.7,
+   "main": false,
+   "hears": "The organ runs out of air, the tune sinks and stops half way.",
+   "takes": [
+    {
+     "idea": "Pipe chord that sags down",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 2,
+        "loud": 0.8,
+        "rise": 0.05,
+        "fall": 0.7,
+        "notes": [
+         {
+          "hz": 392,
+          "to": 196,
+          "loud": 1
+         },
+         {
+          "hz": 494,
+          "to": 240,
+          "loud": 0.7
+         },
+         {
+          "hz": 784,
+          "to": 380,
+          "loud": 0.4
+         }
+        ],
+        "wobble": 0.4,
+        "beat": 4.5,
+        "rough": 0.45
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 2.2,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.8,
+        "low": 300,
+        "high": 1200,
+        "gust": 0.3,
+        "pace": 1
+       }
+      ],
+      "room": {
+       "size": 0.9,
+       "wet": 0.55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HeListens",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "alert"
+    }
+   ],
+   "loud": 0.7,
+   "main": false,
+   "hears": "The lantern is lifted with a squeak. He has stopped walking.",
+   "takes": [
+    {
+     "idea": "Wire handle squeaks once, iron clicks",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.4,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "from": 260,
+        "to": 390,
+        "uneven": 0.4
+       },
+       {
+        "make": "strike",
+        "at": 0.38,
+        "long": 0.2,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.35,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "LastLap",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "finish"
+    }
+   ],
+   "loud": 0.9,
+   "main": false,
+   "hears": "The whole waltz, at last in time, and the chains begin to fly.",
+   "takes": [
+    {
+     "idea": "Tune with bells and wind of the swings",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 0.285,
+        "loud": 0.5,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 523,
+          "loud": 1
+         },
+         {
+          "hz": 1047.569,
+          "loud": 0.5
+         },
+         {
+          "hz": 1574.2299999999998,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 0.3,
+        "long": 0.285,
+        "loud": 0.5,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 653.75,
+          "loud": 1
+         },
+         {
+          "hz": 1309.46125,
+          "loud": 0.5
+         },
+         {
+          "hz": 1967.7875,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 0.6,
+        "long": 0.285,
+        "loud": 0.5,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 784.5,
+          "loud": 1
+         },
+         {
+          "hz": 1571.3535000000002,
+          "loud": 0.5
+         },
+         {
+          "hz": 2361.345,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 0.8999999999999999,
+        "long": 0.285,
+        "loud": 0.5,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 697.159,
+          "loud": 1
+         },
+         {
+          "hz": 1396.4094770000002,
+          "loud": 0.5
+         },
+         {
+          "hz": 2098.44859,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "tone",
+        "at": 1.2,
+        "long": 0.285,
+        "loud": 0.5,
+        "rise": 0.05,
+        "fall": 0.12,
+        "notes": [
+         {
+          "hz": 653.75,
+          "loud": 1
+         },
+         {
+          "hz": 1309.46125,
+          "loud": 0.5
+         },
+         {
+          "hz": 1967.7875,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5.5,
+        "rough": 0.35
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 1.8,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.12,
+        "hard": 0.4,
+        "times": 6,
+        "gap": 0.3,
+        "uneven": 0.05
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 2.4,
+        "loud": 0.45,
+        "rise": 0.5,
+        "fall": 0.05,
+        "low": 500,
+        "high": 2600,
+        "gust": 0.6,
+        "pace": 1.1
+       }
+      ],
+      "room": {
+       "size": 0.9,
+       "wet": 0.55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "LanternFar",
+   "binds": [
+    {
+     "on": "far"
+    }
+   ],
+   "loud": 0.5,
+   "main": false,
+   "hears": "Somewhere a lantern swings on its wire and a slow heel comes down on the ground. One hears the side.",
+   "takes": [
+    {
+     "idea": "Squeak, heel, squeak, with much air between",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 12,
+        "loud": 0.45,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.22,
+        "from": 23,
+        "to": 28,
+        "uneven": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 12,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.55,
+        "hard": 0.5,
+        "times": 11,
+        "gap": 1.05,
+        "uneven": 0.08
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 12,
+        "loud": 0.18,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.4,
+        "each": 14,
+        "uneven": 0.95
+       }
+      ],
+      "room": {
+       "size": 0.7,
+       "wet": 0.35
+      }
+     }
+    },
+    {
+     "idea": "A bunch of keys at every second step, the lantern is silent",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 12,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.65,
+        "hard": 0.5,
+        "times": 12,
+        "gap": 0.98,
+        "uneven": 0.08
+       },
+       {
+        "make": "strike",
+        "at": 0.1,
+        "long": 12,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.12,
+        "hard": 0.4,
+        "times": 6,
+        "gap": 1.96,
+        "uneven": 0.2
+       },
+       {
+        "make": "strike",
+        "at": 0.18,
+        "long": 12,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.06,
+        "hard": 0.4,
+        "times": 6,
+        "gap": 1.96,
+        "uneven": 0.3
+       }
+      ],
+      "room": {
+       "size": 0.7,
+       "wet": 0.35
+      }
+     }
+    },
+    {
+     "idea": "He hums two notes and drags one foot",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 1,
+        "long": 1.6,
+        "loud": 0.5,
+        "rise": 0.3,
+        "fall": 0.4,
+        "notes": [
+         {
+          "hz": 185,
+          "loud": 1
+         },
+         {
+          "hz": 370,
+          "loud": 0.6
+         },
+         {
+          "hz": 556,
+          "loud": 0.4
+         },
+         {
+          "hz": 741,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.5,
+        "beat": 5,
+        "rough": 0.55
+       },
+       {
+        "make": "tone",
+        "at": 2.9,
+        "long": 1.9,
+        "loud": 0.5,
+        "rise": 0.2,
+        "fall": 0.8,
+        "notes": [
+         {
+          "hz": 165,
+          "loud": 1
+         },
+         {
+          "hz": 330,
+          "loud": 0.6
+         },
+         {
+          "hz": 495,
+          "loud": 0.4
+         },
+         {
+          "hz": 660,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.5,
+        "beat": 5,
+        "rough": 0.55
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 12,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.5,
+        "each": 30,
+        "uneven": 0.9
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 12,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.6,
+        "hard": 0.4,
+        "times": 8,
+        "gap": 1.5,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.8,
+       "wet": 0.4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HeIsHere",
+   "binds": [
+    {
+     "on": "near"
+    }
+   ],
+   "loud": 0.8,
+   "main": false,
+   "hears": "The heart in the ears and right behind it his breath and the coat that brushes.",
+   "takes": [
+    {
+     "idea": "Heart with a hard edge, breath in the nose",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 9,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.55,
+        "hard": 0.75,
+        "times": 11,
+        "gap": 0.82,
+        "uneven": 0.03
+       },
+       {
+        "make": "strike",
+        "at": 0.01,
+        "long": 9,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.5,
+        "hard": 0.6,
+        "times": 11,
+        "gap": 0.82,
+        "uneven": 0.03
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 9,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 900,
+        "high": 3400,
+        "gust": 0.95,
+        "pace": 1.7
+       }
+      ],
+      "room": {
+       "size": 0,
+       "wet": 0
+      }
+     }
+    },
+    {
+     "idea": "No heart: iron scrapes along the ground and the lantern hisses",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 9,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.8,
+        "from": 50,
+        "to": 75,
+        "uneven": 0.6
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 9,
+        "loud": 0.45,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 2200,
+        "high": 7000,
+        "gust": 0.4,
+        "pace": 0.8
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 9,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.7,
+        "hard": 0.6,
+        "times": 12,
+        "gap": 0.7,
+        "uneven": 0.05
+       }
+      ],
+      "room": {
+       "size": 0,
+       "wet": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "RoadNight",
+   "binds": [
+    {
+     "on": "ground",
+     "area": "Forecourt"
+    }
+   ],
+   "loud": 0.35,
+   "main": false,
+   "hears": "Outside the gate: wind in a tree, a loose board on the old sign, one last bus far down the road. One could still go home.",
+   "takes": [
+    {
+     "idea": "Leaves and a board that taps",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 500,
+        "high": 2600,
+        "gust": 0.8,
+        "pace": 7
+       },
+       {
+        "make": "strike",
+        "at": 2,
+        "long": 18,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.5,
+        "hard": 0.4,
+        "times": 6,
+        "gap": 2.8,
+        "uneven": 0.9
+       },
+       {
+        "make": "air",
+        "at": 8,
+        "long": 7,
+        "loud": 0.35,
+        "rise": 2.5,
+        "fall": 3,
+        "low": 300,
+        "high": 700,
+        "gust": 0.3,
+        "pace": 3
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "Hardly any leaves, wet road and a wire that sings",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 700,
+        "high": 1800,
+        "gust": 0.6,
+        "pace": 9
+       },
+       {
+        "make": "tone",
+        "at": 3,
+        "long": 12,
+        "loud": 0.12,
+        "rise": 3,
+        "fall": 3,
+        "notes": [
+         {
+          "hz": 520,
+          "loud": 0.3
+         },
+         {
+          "hz": 784,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.6,
+        "beat": 0.2,
+        "rough": 0.4
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 18,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.3,
+        "each": 2.5,
+        "uneven": 0.95
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HallDrip",
+   "binds": [
+    {
+     "on": "ground",
+     "area": "Dodgems"
+    }
+   ],
+   "loud": 0.38,
+   "main": false,
+   "hears": "A big iron hall at night: water drops on steel plates, a cable hums under the roof, every noise comes back from the walls.",
+   "takes": [
+    {
+     "idea": "Slow drops and a cable that hums",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 18,
+        "loud": 0.18,
+        "rise": 0.05,
+        "fall": 0.1,
+        "notes": [
+         {
+          "hz": 120,
+          "loud": 0.5
+         },
+         {
+          "hz": 360,
+          "loud": 0.7
+         },
+         {
+          "hz": 600,
+          "loud": 0.45
+         },
+         {
+          "hz": 840,
+          "loud": 0.25
+         }
+        ],
+        "wobble": 0.12,
+        "beat": 0.4,
+        "rough": 0.55
+       },
+       {
+        "make": "strike",
+        "at": 1,
+        "long": 18,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.35,
+        "hard": 0.7,
+        "times": 8,
+        "gap": 2.1,
+        "uneven": 0.8
+       },
+       {
+        "make": "rub",
+        "at": 9,
+        "long": 5,
+        "loud": 0.14,
+        "rise": 0.05,
+        "fall": 0.1,
+        "body": "metal",
+        "size": 0.8,
+        "from": 14,
+        "to": 17,
+        "uneven": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.95,
+       "wet": 0.5
+      }
+     }
+    },
+    {
+     "idea": "No hum, instead a loose roof sheet and chains of a hoist",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 320,
+        "high": 900,
+        "gust": 0.8,
+        "pace": 6
+       },
+       {
+        "make": "strike",
+        "at": 2,
+        "long": 18,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.8,
+        "hard": 0.25,
+        "times": 5,
+        "gap": 3.3,
+        "uneven": 0.9
+       },
+       {
+        "make": "strike",
+        "at": 5,
+        "long": 12,
+        "loud": 0.15,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.3,
+        "hard": 0.6,
+        "times": 9,
+        "gap": 0.9,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.95,
+       "wet": 0.55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HillGroan",
+   "binds": [
+    {
+     "on": "ground",
+     "area": "Coaster"
+    }
+   ],
+   "loud": 0.42,
+   "main": false,
+   "hears": "High wood in the wind: beams groan against bolts, far up a loose chain link swings against the rail.",
+   "takes": [
+    {
+     "idea": "Beams that groan slowly",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.55,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 350,
+        "high": 1500,
+        "gust": 0.85,
+        "pace": 6
+       },
+       {
+        "make": "rub",
+        "at": 2,
+        "long": 6,
+        "loud": 0.35,
+        "rise": 0.05,
+        "fall": 0.1,
+        "body": "wood",
+        "size": 0.95,
+        "from": 9,
+        "to": 13,
+        "uneven": 0.8
+       },
+       {
+        "make": "rub",
+        "at": 11,
+        "long": 5,
+        "loud": 0.3,
+        "rise": 0.05,
+        "fall": 0.1,
+        "body": "wood",
+        "size": 0.8,
+        "from": 12,
+        "to": 8,
+        "uneven": 0.8
+       },
+       {
+        "make": "strike",
+        "at": 4,
+        "long": 18,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.35,
+        "hard": 0.55,
+        "times": 7,
+        "gap": 2.3,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.6,
+       "wet": 0.2
+      }
+     }
+    },
+    {
+     "idea": "Wind whistles through the rails and one plank knocks",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 1200,
+        "high": 3000,
+        "gust": 0.9,
+        "pace": 4
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 18,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 300,
+        "high": 800,
+        "gust": 0.7,
+        "pace": 8
+       },
+       {
+        "make": "strike",
+        "at": 1,
+        "long": 18,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.7,
+        "hard": 0.35,
+        "times": 8,
+        "gap": 2.2,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.6,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "SteelStep",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "Metal",
+      "DiamondPlate"
+     ]
+    }
+   ],
+   "loud": 0.5,
+   "main": false,
+   "hears": "Sole on the steel floor of the dodgems. It rings, and he hears it from far.",
+   "takes": [
+    {
+     "idea": "Flat heel and a plate that rings after it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.3,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.45,
+        "hard": 0.45,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "skin",
+        "size": 0.3,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.3,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "StoneStep",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "Concrete",
+      "Cobblestone"
+     ]
+    }
+   ],
+   "loud": 0.35,
+   "main": false,
+   "hears": "Rubber sole on wet stone, the quietest ground of the park.",
+   "takes": [
+    {
+     "idea": "Soft sole and a little grit",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.15,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "stone",
+        "size": 0.3,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       },
+       {
+        "make": "grains",
+        "at": 0.01,
+        "long": 0.12,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.15,
+        "each": 18,
+        "uneven": 0.7
+       }
+      ],
+      "room": {
+       "size": 0.5,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BoardHum",
+   "binds": [
+    {
+     "on": "thing",
+     "spot": "Switch",
+     "reach": 34
+    }
+   ],
+   "loud": 0.4,
+   "main": false,
+   "hears": "The switch board hums as if it held its breath. One knows where the power waits before one sees it.",
+   "takes": [
+    {
+     "idea": "Old transformer with a loose cover",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 12,
+        "loud": 0.6,
+        "rise": 0.05,
+        "fall": 0.1,
+        "notes": [
+         {
+          "hz": 120,
+          "loud": 0.5
+         },
+         {
+          "hz": 360,
+          "loud": 0.7
+         },
+         {
+          "hz": 600,
+          "loud": 0.45
+         },
+         {
+          "hz": 840,
+          "loud": 0.25
+         }
+        ],
+        "wobble": 0.1,
+        "beat": 0.4,
+        "rough": 0.55
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 12,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "each": 6,
+        "uneven": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.4,
+       "wet": 0.2
+      }
+     }
+    },
+    {
+     "idea": "Quieter hum, a relay ticks now and then",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 12,
+        "loud": 0.35,
+        "rise": 0.05,
+        "fall": 0.1,
+        "notes": [
+         {
+          "hz": 120,
+          "loud": 0.5
+         },
+         {
+          "hz": 360,
+          "loud": 0.7
+         },
+         {
+          "hz": 600,
+          "loud": 0.45
+         },
+         {
+          "hz": 840,
+          "loud": 0.25
+         }
+        ],
+        "wobble": 0.05,
+        "beat": 0.4,
+        "rough": 0.55
+       },
+       {
+        "make": "strike",
+        "at": 1,
+        "long": 12,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.15,
+        "hard": 0.8,
+        "times": 5,
+        "gap": 2.2,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.4,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "HeavyThing",
+   "binds": [
+    {
+     "on": "signal",
+     "system": "custom/LongGrips",
+     "signal": "Done",
+     "reach": 160
+    }
+   ],
+   "loud": 0.85,
+   "main": true,
+   "hears": "Iron falls into iron: the car clicks into the lift, the lever locks, the ring comes off the hook. It is done and everybody knows.",
+   "takes": [
+    {
+     "idea": "One deep clack, then the frame shakes after it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.8,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.85,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0.12,
+        "long": 0.6,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.4,
+        "hard": 0.8,
+        "times": 3,
+        "gap": 0.11,
+        "uneven": 0.5
+       },
+       {
+        "make": "rub",
+        "at": 0.2,
+        "long": 1.2,
+        "loud": 0.3,
+        "rise": 0.05,
+        "fall": 0.1,
+        "body": "wood",
+        "size": 0.9,
+        "from": 14,
+        "to": 8,
+        "uneven": 0.6
+       },
+       {
+        "make": "tone",
+        "at": 0.05,
+        "long": 1.2,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.8,
+        "notes": [
+         {
+          "hz": 330,
+          "to": 300,
+          "loud": 0.4
+         },
+         {
+          "hz": 495,
+          "to": 440,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.3,
+        "beat": 0,
+        "rough": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.75,
+       "wet": 0.35
+      }
+     }
+    },
+    {
+     "idea": "A latch first, then the heavy bolt drops",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.2,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "hard": 0.8,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0.24,
+        "long": 1,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.95,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       },
+       {
+        "make": "grains",
+        "at": 0.3,
+        "long": 0.6,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.2,
+        "each": 22,
+        "uneven": 0.7
+       }
+      ],
+      "room": {
+       "size": 0.75,
+       "wet": 0.35
+      }
+     }
+    },
+    {
+     "idea": "Chain that pulls tight, last link hits",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.45,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.35,
+        "each": 26,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.48,
+        "long": 0.9,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.7,
+        "hard": 0.75,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.75,
+       "wet": 0.35
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BigDoor",
+   "binds": [
+    {
+     "on": "door",
+     "kind": "double",
+     "open": true
+    }
+   ],
+   "loud": 0.55,
+   "main": false,
+   "hears": "Latch, dry hinge, then the weight of a tall wooden wing that moves for the first time in years.",
+   "takes": [
+    {
+     "idea": "Latch, long hinge, wood that shudders",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.15,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.25,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       },
+       {
+        "make": "rub",
+        "at": 0.15,
+        "long": 1.3,
+        "loud": 0.55,
+        "rise": 0.05,
+        "fall": 0.1,
+        "body": "metal",
+        "size": 0.6,
+        "from": 14,
+        "to": 26,
+        "uneven": 0.7
+       },
+       {
+        "make": "strike",
+        "at": 1.35,
+        "long": 0.4,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.9,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.7,
+       "wet": 0.3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BigDoorShut",
+   "binds": [
+    {
+     "on": "door",
+     "kind": "double",
+     "open": false
+    }
+   ],
+   "loud": 0.6,
+   "main": false,
+   "hears": "The wing falls shut behind you, the bolt catches and the organ outside becomes dull.",
+   "takes": [
+    {
+     "idea": "Short hinge, heavy wood, bolt",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.5,
+        "loud": 0.35,
+        "rise": 0.05,
+        "fall": 0.1,
+        "body": "metal",
+        "size": 0.6,
+        "from": 24,
+        "to": 16,
+        "uneven": 0.6
+       },
+       {
+        "make": "strike",
+        "at": 0.5,
+        "long": 0.6,
+        "loud": 0.95,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.95,
+        "hard": 0.35,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       },
+       {
+        "make": "strike",
+        "at": 0.58,
+        "long": 0.2,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.3,
+        "hard": 0.8,
+        "times": 1,
+        "gap": 1,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.7,
+       "wet": 0.35
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "silence": {
+  "seconds": 1.4,
+  "because": "The moment he has heard somebody the wind and the chains stop. One hears only that the lantern no longer squeaks."
+ }
+}

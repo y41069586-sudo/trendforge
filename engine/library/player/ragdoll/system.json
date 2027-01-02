@@ -1,0 +1,54 @@
+{
+  "id": "player/ragdoll",
+  "title": "Falling over",
+  "summary": "Bodies that go limp: after a deep fall, a hard blow, a push from an obstacle or because one wants to (R). The joints of the character become loose for a while, then it gets up. Good for slapstick, tower falls, fights, slippery floors. Server :Fall(player, seconds, push velocity), :Up(player), :Down(player), signals Fell, Rose. Attribute Limp. Who is immune stays on their feet.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/effects",
+    "ui/toolbar"
+  ],
+  "config": {
+    "seconds": {
+      "type": "number",
+      "min": 0.3,
+      "max": 30,
+      "default": 2,
+      "description": "How long one lies"
+    },
+    "height": {
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "default": 45,
+      "description": "Falls deeper than this knock over, 0 never"
+    },
+    "hurt": {
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "default": 0,
+      "description": "Damage for each stud deeper"
+    },
+    "blow": {
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "default": 0,
+      "description": "Blows of core/targets this hard knock over, 0 never"
+    },
+    "free": {
+      "type": "boolean",
+      "default": true,
+      "description": "Players may fall over when they want"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Flop",
+      "description": "Name of that button"
+    }
+  }
+}

@@ -3,9 +3,9 @@
 //   npm run check:all -- engine    nur die Engine (oder: site)
 // Volle Ausgaben liegen in engine/out/check/<name>.log.
 import { spawn, spawnSync } from "node:child_process";
-import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { availableParallelism, homedir } from "node:os";
-import { delimiter, join } from "node:path";
+import { chmodSync, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { availableParallelism, homedir, tmpdir } from "node:os";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -18,13 +18,26 @@ if (only && only !== "engine" && only !== "site") {
 }
 
 const env = { ...process.env, PATH: [join(homedir(), ".local/bin"), process.env.PATH].join(delimiter) };
+// Sonst zeichnet jeder Testbau Bilder und läuft in seine Zeitgrenze.
+delete env.RISEBRICK_EYES;
 env.RISEBRICK_TYPES ||= ["/opt/roblox", join(homedir(), "roblox")]
   .map((dir) => join(dir, "globalTypes.d.luau"))
   .find(existsSync) ?? "";
 
+// Ein Lauf legt rund 5 GB Testspiele an. Früher blieben sie liegen, bis die Platte voll war.
+const scratch = mkdtempSync(join(tmpdir(), "pruefung-"));
+// Postgres läuft als eigener Nutzer und muss durch diesen Ordner hindurch.
+chmodSync(scratch, 0o711);
+env.TMPDIR = scratch;
+process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(130));
+
 // Ohne diese Werkzeuge würden Tests still übersprungen. Das darf nicht wie „grün“ aussehen.
 const missing = ["rojo", "selene", "lune", "luau-lsp"].filter((tool) => spawnSync(tool, ["--version"], { env }).error);
 if (!env.RISEBRICK_TYPES || !existsSync(env.RISEBRICK_TYPES)) missing.push("globalTypes.d.luau (RISEBRICK_TYPES)");
+if (env.RISEBRICK_TYPES)
+  for (const part of ["manual.txt", "meaning/model.safetensors"])
+    if (!existsSync(join(dirname(env.RISEBRICK_TYPES), part))) missing.push(`${part} (Roblox-Doku)`);
 if (!existsSync(join(root, "node_modules"))) missing.push("node_modules");
 if (!existsSync(join(engine, "node_modules"))) missing.push("engine/node_modules");
 if (missing.length) {
@@ -37,12 +50,15 @@ const examples = ["hospital", "tycoon", "flight", "horror-intro", "horror-atmosp
 const checks = [
   ["engine", "Engine-Tests", engine, "npm", "test"],
   ["site", "Backend-Durchlauf", root, "node", "--test", "scripts/backend.test.mjs"],
+  ["site", "Testlauf mit 450 Credits", root, "node", "--test", "scripts/trial.test.mjs"],
+  ["site", "Eigene Seite mit Credits", root, "node", "--test", "scripts/own-worker.test.mjs"],
+  ["site", "Starter-Probe", root, "node", "--test", "scripts/starter.test.mjs"],
   ["site", "Website-Build", root, "npm", "run", "build"],
   ["engine", "Bausteine", engine, "npm", "run", "check-library"],
   ...examples.map((name) => ["engine", `Beispiel ${name}`, engine, "npm", "run", "build-game", "--", `examples/${name}.json`]),
   ["engine", "Engine-Typen", engine, "npm", "run", "check"],
   ["engine", "Luau-Lint", engine, "npm", "run", "lint:luau"],
-  ["site", "Datenbank und Montag", root, "node", "--test", "scripts/db.test.mjs", "scripts/monday.test.mjs"],
+  ["site", "Datenbank und Montag", root, "node", "--test", "scripts/db.test.mjs", "scripts/credits.test.mjs", "scripts/monday.test.mjs"],
   ["site", "Warteliste", root, "node", "--test", "scripts/waitlist.test.mjs"],
   ["site", "ESLint", root, "npm", "run", "lint"],
 ].filter(([part]) => !only || part === only);

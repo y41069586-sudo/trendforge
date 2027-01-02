@@ -1,5 +1,10 @@
+import "./exact.ts";
+import { type Sense, sameShape, understoodFor } from "./mind.ts";
 import { z } from "zod";
 import { loadAbilities } from "./abilities.ts";
+import { verdictsFor } from "./bar.ts";
+import { reviewRound, Round as Again } from "./essence.ts";
+import { craftFor } from "./techniques.ts";
 import {
   bare,
   doings,
@@ -8,10 +13,22 @@ import {
   sells,
   studied,
   terms,
+  thinking,
   type Studied,
 } from "./brain.ts";
 import { languageOf, type Language } from "./interview.ts";
 import { loadLibrary } from "./library.ts";
+import {
+  Law,
+  overlap,
+  personally,
+  reachOf,
+  reviewLaw,
+  reviewSparks,
+  sparkRequest,
+  type Spark,
+  type Sparks,
+} from "./spark.ts";
 import { isFear, readTone } from "./style.ts";
 
 /**
@@ -71,6 +88,12 @@ export const Concept = z.strictObject({
     .min(3)
     .max(6)
     .describe("The first 30 seconds, second by second"),
+  law: Law.optional().describe(
+    "The one rule that makes this game one of a kind. Needed where sparks are given",
+  ),
+  round: Again.optional().describe(
+    "What comes back again and again. Needed where sparks are given",
+  ),
   special: line(30, 220).describe("The one sentence told to a friend"),
   surprise: line(30, 260).describe("The moment somebody would film"),
   back: z
@@ -82,7 +105,9 @@ export const Concept = z.strictObject({
     .describe("Reasons to come back"),
   social: line(20, 220).describe("What players live through with each other"),
   look: z.strictObject({
-    place: line(15, 200),
+    place: line(15, 200).describe(
+      "Where it is and what stands there. No word about style, blocks, thickness or toys unless the customer said it: how it looks is decided by the art director afterwards",
+    ),
     light: line(8, 140),
     colours: z
       .array(
@@ -137,17 +162,36 @@ export const Concept = z.strictObject({
     )
     .min(1)
     .max(14),
+  ours: z
+    .array(
+      z.strictObject({
+        what: line(20, 300),
+        because: line(10, 400),
+        by: z.array(z.string()).max(5),
+      }),
+    )
+    .max(6)
+    .optional()
+    .describe("What the studio added after playing it in its mind"),
 });
+/** What a designer fills in. Additions come later and from somebody else. */
+const asked = () => {
+  const schema = z.toJSONSchema(Concept, { io: "input" });
+  delete schema.properties?.ours;
+  return schema;
+};
 export type Concept = z.infer<typeof Concept>;
 
 /** What makes a good game. Designers, critics and human testers share it. */
 export const goodGame = {
   "first-minute":
-    "Understood without text, something funny to do within seconds. The first reward comes fast, the next goal is visible.",
+    "Title and icon alone say what you do, what you get and what you show off. A strange premise that needs explaining fails here. Understood without text, something funny to do within seconds. The first reward comes fast, the next goal is visible.",
   core: "Fun even without rewards. Every input gets movement, sound and effect at once. Practice pays off.",
+  again:
+    "It is a game and no film: a round comes back within minutes, chance, people and choices make it another one, losing is quick and funny and starts the next try. People see their own figure among others.",
   return:
     "Always a near, a middle and a far goal. Something of your own to show. Other players make it better, not just fuller.",
-  look: "A clear landmark from the start. Calm ground, colour on what matters, very large things at the edge. One mood throughout. Nothing stands around by chance.",
+  look: "A clear landmark from the start. Calm ground, colour on what matters, something large in the distance. One mood and one art direction throughout, chosen for this idea. Nothing stands around by chance.",
   sale: "Fair, easy to understand, nothing blocks play without paying.",
   share: "At least one moment you would send to a friend.",
 } as const;
@@ -199,6 +243,10 @@ const count: Record<string, number> = {
 };
 const forShop =
   /^(?:shops?|laden|läden|stores?|k[aä]uf\w*|verkauf\w*|robux|monetari\w*|bezahl\w*|purchases?|payments?)$/;
+const running =
+  /(?<![\p{L}])(?:führ(?:e|en|st|t)|leiten?|leitet|betreib\p{L}*|verwalt\p{L}*|(?:run|manage|own)(?:s|ning)? (?:a|an|my|our|the|your))(?![\p{L}])/iu;
+const deciding =
+  /entscheid|wähl|aussuch|bestimm|preis|einkauf|kauf|speisekarte|menü|einstell|anheuer|decide|choose|pick|price|\bbuy|menu|hire/iu;
 const forFear = /^(?:horror|grusel\w*|scary|creepy|jumpscares?|angst)$/;
 const forFight =
   /^(?:kampf|kämpf\w*|kämpfe|gewalt|waffen?|fight\w*|combat|weapons?|violence)$/;
@@ -216,6 +264,7 @@ export function limits({ said, named }: Wish) {
   for (const raw of said) {
     const text = raw
       .toLowerCase()
+      .replace(thinking, ", ")
       .replace(/pay[- ]?(?:to|2)[- ]?win/g, " ")
       .replace(/[„“”"'’]/g, " ");
     const out = [...text.matchAll(without)]
@@ -259,7 +308,13 @@ export function limits({ said, named }: Wish) {
         (fear ||
           isFear(readTone(raw)) ||
           /grusel|horror|scar[iy]|creepy|unheimlich/.test(text));
-    calm ||= /\bruhig|gemütlich|entspann|\bcosy|\bcozy|\bcalm|relax/.test(text);
+    // "In a quiet moment one repairs" speaks of a moment, not of a quiet game.
+    calm ||= /\bruhig|gemütlich|entspann|\bcosy|\bcozy|\bcalm|relax/.test(
+      text.replace(
+        /\b(?:ruhig\w*|calm|quiet|relaxed)\s+(?:moment|minute|augenblick|sekunde|phase|stelle|second|spot)\w*/g,
+        " ",
+      ),
+    );
   }
   return {
     no: [...no],
@@ -273,8 +328,20 @@ export function limits({ said, named }: Wish) {
   };
 }
 
+/** Words of a text the customer said no to. */
+export function touches(text: string, wish: Wish) {
+  const l = limits(wish);
+  const used = terms(text).want;
+  return [
+    ...l.no.flatMap((no) => used.filter((w) => same(no, w) >= 0.6)),
+    ...(l.noShop ? used.filter((w) => forShop.test(w)) : []),
+    ...(l.noFight ? used.filter((w) => forFight.test(w)) : []),
+    ...(l.noFear ? used.filter((w) => forFear.test(w)) : []),
+  ].filter((w, i, all) => all.indexOf(w) === i);
+}
+
 /** Phrases that sound like a game and say nothing. */
-const filler =
+export const filler =
   /spannend\w*|aufregend\w*|episch\w*|einzigartig\w*|unvergesslich\w*|fesselnd\w*|atemberaubend\w*|immersiv\w*|mitreißend\w*|jede menge spaß|für jeden (?:etwas|was) dabei|endlose (?:möglichkeiten|stunden)|tauch\w* (?:ein|ab) in|nächste(?:s|n)? level|magische(?:s|n)? erlebnis|abwechslungsreich\w*|vielfältig\w*|\b(?:exciting|epic|unique|immersive|thrilling|unforgettable|engaging|breathtaking|captivating|endless (?:fun|possibilities|hours)|something for everyone|dive into|next level|action-packed)\b/giu;
 /** Who pays must not win against others. */
 const unfair = new Set(["power", "weapon", "admin", "troll"]);
@@ -313,6 +380,19 @@ const all = (c: Concept) =>
     c.risk.test,
     ...c.engine.write.map((w) => w.what),
     ...c.wishes.map((w) => w.how),
+    ...(c.law
+      ? [c.law.rule, c.law.without, ...c.law.follows.map((f) => f.how)]
+      : []),
+    ...(c.round
+      ? [
+          c.round.goes,
+          ...c.round.dealt,
+          c.round.lost,
+          c.round.keeps,
+          c.round.shown,
+          c.round.others,
+        ]
+      : []),
   ].join(". ");
 const heart = (c: Concept) =>
   new Set(
@@ -394,6 +474,15 @@ export function reviewConcept(
       findings.push(
         `wishes.${i}.wish: "${c.wishes[i].wish}" is not what the customer wrote. Quote exactly`,
       );
+  // Whoever runs a place decides something. Without it only the work is left of
+  // the wish, and "they run it together" repeats the sentence.
+  if (running.test(said)) {
+    const at = c.wishes.findIndex((w) => running.test(w.wish));
+    if (at >= 0 && !deciding.test(c.wishes[at].how))
+      findings.push(
+        `wishes.${at}.how: the customer wants to run something. Say what players decide themselves, like what is on the menu, what it costs, what is bought or who is hired`,
+      );
+  }
   const quoted = quotes.join(" ").split(" ");
   const lost = [...l.want, ...l.no].filter((w) =>
     w.split("-").some((part) => !quoted.includes(part)),
@@ -482,6 +571,7 @@ export function reviewConcepts(
   wish: Wish,
   size: number,
   earlier: Concept[] = [],
+  sparks?: Spark[],
 ) {
   const list = (answer as { concepts?: unknown } | null)?.concepts;
   if (!Array.isArray(list) || list.length !== size)
@@ -492,6 +582,18 @@ export function reviewConcepts(
   );
   const concepts = reviews.flatMap((r) => (r.concept ? [r.concept] : []));
   if (concepts.length < size) return { findings };
+  if (sparks) {
+    concepts.forEach((c, i) => {
+      for (const f of [
+        ...reviewRound(c.round, c, wish.said),
+        ...reviewLaw(c.law, sparks, shown(c)),
+      ])
+        findings.push(`Concept ${i + 1}: ${f}`);
+    });
+    findings.push(...sameShape(concepts.map((c) => c.round)));
+    if (new Set(concepts.map((c) => c.law?.spark)).size < size)
+      findings.push("law.spark: every concept grows from another spark");
+  }
   findings.push(...sameIdea(concepts, wish, earlier));
   return { findings, concepts };
 }
@@ -535,7 +637,7 @@ export function reviewMix(
 }
 
 const score = { strong: 2, ok: 1, weak: 0 };
-export function reviewCritique(answer: unknown) {
+export function reviewCritique(answer: unknown, wish?: Wish) {
   const parsed = Critique.safeParse(answer);
   if (!parsed.success)
     return {
@@ -545,6 +647,13 @@ export function reviewCritique(answer: unknown) {
     };
   const critique = parsed.data;
   const findings: string[] = [];
+  const reasons = [
+    ...critique.concepts.flatMap((c) => c.points.map((p) => p.because)),
+    critique.because,
+    critique.better,
+  ].join("\n");
+  if (wish && languageOf(reasons) !== languageOf(wish.said[0]))
+    findings.push("The customer reads these reasons. Write in their language");
   if (new Set(critique.concepts.map((c) => c.n)).size < 3)
     findings.push("Judge each of the three concepts once");
   const sums = critique.concepts.map((c) => {
@@ -584,12 +693,16 @@ const rules = [
   "Write every text in the language of the customer. Short, concrete sentences, nothing a poster would say.",
   "Name things, numbers and movements. 'Exciting adventures' is an error, 'the egg cracks if you land hard' is right.",
   "Quote each wish of the customer exactly and say what becomes of it. A wish also holds if you would do it differently, what they rule out is not in the game.",
+  "What the verb of the wish says is what players do. Who runs a restaurant decides about it, who only cooks in it does not run it.",
   "Mechanics, structure and pace of a named game may come close. Names, figures, texts and map are new, and no text mentions a real game.",
   "Nobody pays to win. Random paid items need open odds, avoid them.",
   "Be honest about what has to be written. An idea may need new code, but the core must be testable in a small place first.",
   "For adults who build Roblox games: their players are of all ages, so no gore, gambling or sexual content.",
 ];
 type Facts = unknown;
+/** A game for five friends is judged by five friends, not by the charts. */
+const forWhom = (wish: Wish) =>
+  reachOf(wish.said, wish.named).personal ? { personal: personally } : {};
 export function conceptRequest(
   wish: Wish,
   o: {
@@ -601,6 +714,10 @@ export function conceptRequest(
     /** Concepts the answer grows from. */
     from?: Concept[];
     replace?: { concept: Concept; because: string; better: string };
+    /** Rules of their own, found before. Each concept grows from one of them. */
+    sparks?: Spark[];
+    /** What the wish means, thought through before. */
+    sense?: Sense;
     last?: { answer: unknown; findings: string[] };
   },
 ) {
@@ -609,11 +726,25 @@ export function conceptRequest(
     : o.replace
       ? "Invent one concept that takes the place of the struck one. Do what the critic asks for, with another idea, not with a repaired one."
       : o.from
-        ? "Make one concept out of the given ones, as the customer asks. Keep what they liked, let one idea lead, drop what does not serve it. Never glue two games together."
+        ? "Make one concept out of the given ones, as the customer asks. Keep what they liked, let one idea lead, drop what does not serve it. If they follow a law, the new one follows one too, never two. Never glue two games together."
         : "Invent three concepts for this wish like the lead designer of a small, very good studio. Three different games, not one in three colours: another main action, another camera or another relation between the players, and another reason to laugh, shiver or be proud. Start from the moment a player would tell a friend about, then build the smallest loop that leads there again and again. One of the three may be bold.";
   return {
     task,
     customer: wish.said,
+    ...(o.sparks
+      ? {
+          sparks: o.sparks.map((spark, i) => ({ n: i + 1, ...spark })),
+          sparkRule:
+            "Every concept grows from another one of sparks and says so in law. Its rule comes first, then everything follows from it: what the hands do, what goes wrong, what one wins, what one hears, where the light is. Leave out whatever does not follow. If a spark breaks while you build on it, make its rule simpler, never add a second one.",
+        }
+      : {}),
+    ...(o.sense
+      ? {
+          ...understoodFor(o.sense),
+          mind: "The concept has to give the fantasy with full weight and never become the dull version. Follow the body into every consequence: ground, camera, others, what breaks. Take different shapes for the three where that is possible. Add what makes it better although nobody asked, as long as it grows out of the wish: in wishes stands what the customer said, everything else is your work and you answer for it.",
+        }
+      : {}),
+    ...forWhom(wish),
     ...(o.from ? { from: o.from } : {}),
     ...(o.replace ? { struck: o.replace } : {}),
     ...(o.beside ? { staysBeside: o.beside } : {}),
@@ -629,31 +760,45 @@ export function conceptRequest(
     ...(o.facts ? { facts: o.facts } : {}),
     goodGame,
     never,
+    learned: verdictsFor("concept", wish.said.join(" ")),
+    ...craftFor("concept", wish.said),
     rules,
     buildingBlocks: buildingBlocks(),
     ...(o.last ?? {}),
     answer: `{"concepts": [exactly ${o.size}]}`,
-    schema: z.toJSONSchema(Concept, { io: "input" }),
+    schema: asked(),
   };
 }
 export function critiqueRequest(
   wish: Wish,
   concepts: Concept[],
   last?: { answer: unknown; findings: string[] },
+  sense?: Sense,
 ) {
   return {
-    task: "You did not invent these. Judge each concept against every point like somebody who has watched a hundred games fail. Say what a player would do and feel, not what is written. Then strike the weakest and say what its replacement has to do better.",
+    task: "You did not invent these. Judge each concept against every point like somebody who has watched a hundred games fail. Say what a player would do and feel, not what is written. Where a concept has a law, take its rule away in your head: if the same game is still there, the rule is paint, and share is weak. If a player would need it explained, first-minute is weak. Then strike the weakest and say what its replacement has to do better. The customer reads your reasons beside the concepts, so write them in their language.",
     customer: wish.said,
+    ...(sense
+      ? {
+          fantasy: sense.fantasy,
+          body: sense.body,
+          dull: sense.dull,
+          ask: "Does one really get the fantasy, or a usual game with its name on it? Would the third visit differ from the first, and because of what? Is every part there because it makes this game better, or because games have it? again is weak if the same things happen in the same order each time.",
+        }
+      : {}),
+    ...forWhom(wish),
     concepts: concepts.map((c, i) => ({ n: i + 1, ...c })),
     goodGame,
     never,
+    learned: verdictsFor("concept", JSON.stringify([wish.said, concepts])),
+    ...craftFor("concept", wish.said),
     ...(last ?? {}),
     schema: z.toJSONSchema(Critique, { io: "input" }),
   };
 }
 
 export type Ask = (
-  agent: "concept-designer" | "concept-critic",
+  agent: "concept-designer" | "concept-critic" | "researcher" | "thinker",
   data: unknown,
 ) => Promise<unknown>;
 export const maxAnswers = 4;
@@ -672,6 +817,8 @@ async function until<T>(
   }
 }
 export type Round = {
+  /** First thoughts that were put aside and every rule that was looked at. */
+  sparks?: Sparks;
   concepts: Concept[];
   critique?: Critique;
   /** The struck idea, or why it stayed after all. */
@@ -684,17 +831,34 @@ export async function propose(o: {
   wish: Wish;
   facts?: Facts;
   earlier?: Concept[];
+  sense?: Sense;
   ask: Ask;
 }): Promise<Round> {
-  const { wish, facts, earlier = [], ask } = o;
+  const { wish, facts, earlier = [], sense, ask } = o;
   const refused: string[][] = [];
+  // Whoever starts with whole concepts writes the ones everybody thinks of.
+  const found = await until(
+    (last) =>
+      ask(
+        "concept-designer",
+        sparkRequest(wish, {
+          facts,
+          earlier: earlier.map(({ title, special }) => ({ title, special })),
+          ...(sense ? { sense } : {}),
+          last,
+        }),
+      ),
+    (a) => reviewSparks(a, wish, filler),
+    refused,
+  );
+  const sparks = found?.sparks;
   const first = await until(
     (last) =>
       ask(
         "concept-designer",
-        conceptRequest(wish, { size: 3, facts, earlier, last }),
+        conceptRequest(wish, { size: 3, facts, earlier, sparks, sense, last }),
       ),
-    (a) => reviewConcepts(a, wish, 3, earlier),
+    (a) => reviewConcepts(a, wish, 3, earlier, sparks),
     refused,
   );
   if (!first?.concepts)
@@ -703,15 +867,25 @@ export async function propose(o: {
     );
   const concepts = first.concepts;
   const judged = await until(
-    (last) => ask("concept-critic", critiqueRequest(wish, concepts, last)),
-    reviewCritique,
+    (last) =>
+      ask("concept-critic", critiqueRequest(wish, concepts, last, sense)),
+    (answer) => reviewCritique(answer, wish),
     refused,
   );
   const critique = judged?.critique;
-  if (!critique) return { concepts, refused };
+  if (!critique)
+    return {
+      ...(found?.all ? { sparks: found.all } : {}),
+      concepts,
+      refused,
+    };
   const place = critique.weakest - 1;
   const concept = concepts[place];
   const beside = concepts.filter((_, i) => i !== place);
+  // The replacement grows from a rule nobody has used yet.
+  const left = found?.all?.sparks.filter(
+    (x) => !sparks?.some((y) => overlap(x.law, y.law) >= 0.9),
+  );
   const next = await until(
     (last) =>
       ask(
@@ -726,11 +900,13 @@ export async function propose(o: {
             because: critique.because,
             better: critique.better,
           },
+          sparks: left,
+          sense,
           last,
         }),
       ),
     (a) => {
-      const one = reviewConcepts(a, wish, 1, [...earlier, concept]);
+      const one = reviewConcepts(a, wish, 1, [...earlier, concept], left);
       if (one.concepts && !one.findings.length)
         one.findings.push(
           ...sameIdea([one.concepts[0], ...beside], wish, []).filter((f) =>
@@ -743,6 +919,7 @@ export async function propose(o: {
   );
   const made = next?.concepts?.[0];
   return {
+    ...(found?.all ? { sparks: found.all } : {}),
     concepts: concepts.map((c, i) => (made && i === place ? made : c)),
     critique,
     struck: { place: place + 1, concept, replaced: !!made },
@@ -754,6 +931,7 @@ export async function rework(o: {
   wish: Wish;
   facts?: Facts;
   from: Concept[];
+  sense?: Sense;
   ask: Ask;
 }): Promise<Round> {
   const refused: string[][] = [];
@@ -765,6 +943,7 @@ export async function rework(o: {
           size: 1,
           facts: o.facts,
           from: o.from,
+          sense: o.sense,
           last,
         }),
       ),

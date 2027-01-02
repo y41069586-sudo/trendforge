@@ -1,0 +1,52 @@
+{
+  "config": {
+    "recipes": [
+      {
+        "key": "plank",
+        "name": "Strong plank",
+        "needs": [
+          {
+            "item": "Wood",
+            "amount": 3
+          }
+        ],
+        "gives": {
+          "kind": "item",
+          "key": "Plank"
+        }
+      },
+      {
+        "key": "blade",
+        "name": "Iron bar",
+        "station": "forge",
+        "needs": [
+          {
+            "item": "Iron",
+            "amount": 2
+          },
+          {
+            "item": "Wood",
+            "amount": 1
+          }
+        ],
+        "coins": 20,
+        "seconds": 20,
+        "gives": {
+          "kind": "item",
+          "key": "Bar"
+        }
+      }
+    ],
+    "stations": [
+      {
+        "key": "forge",
+        "name": "Forge",
+        "spot": "Forge",
+        "model": "Table"
+      }
+    ]
+  },
+  "spots": {
+    "Forge": [10, 10]
+  }
+}

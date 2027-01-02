@@ -1,0 +1,234 @@
+{
+ "idea": "Ein Modewettbewerb unter Drachen.",
+ "language": "de",
+ "answers": {},
+ "findings": {
+  "kind": {
+   "name": "Being a dragon oneself and flying the runway",
+   "what": "As a dragon one gathers stuff in a few minutes, clothes horns, wings and tail, melts gold with the own fire, and shows it in a flight with loops before three old dragons.",
+   "feeling": "vain and splendid",
+   "games": [
+    "a",
+    "d",
+    "f"
+   ],
+   "fits": "Among dragons means the dragons are the models."
+  },
+  "others": [
+   {
+    "name": "Little tailor of a vain dragon",
+    "what": "One is a tiny tailor, climbs on the huge customer, takes measure, sews scales on and hopes he likes it, or he sneezes fire.",
+    "feeling": "respect and pride",
+    "games": [
+     "b",
+     "e"
+    ],
+    "fits": "The size makes dressing an adventure."
+   },
+   {
+    "name": "Fashion as a contest of clans",
+    "what": "Two dragon clans make one common outfit in relay, steal ideas and convince the crowd.",
+    "feeling": "team spirit",
+    "games": [
+     "c"
+    ],
+    "fits": "The contest gets two sides to cheer for."
+   }
+  ],
+  "because": "It is the only one in which dragon and fashion need each other, and the walk becomes something new.",
+  "must": [
+   "A theme in one word and a short time",
+   "The walk belongs to one alone, all look",
+   "The body itself is changed: colours, wings, horns, tail",
+   "The judgement is a small scene, not a number",
+   "One moves like a beast, not like a doll"
+  ],
+  "never": [
+   "The same doll in every round",
+   "Judges whose taste one cannot understand",
+   "Dressing only by scrolling through long lists"
+  ],
+  "chance": [
+   "The runway is flown: loops, smoke and landing belong to the outfit",
+   "Fire is a tool: one melts gold, singes hems, glazes scales",
+   "Fabric comes from nature: clouds, lava, feathers, which one fetches oneself"
+  ],
+  "reports": [
+   {
+    "minute": "A theme is announced and a clock starts",
+    "hands": "Run between racks, put on, recolour",
+    "rule": "The others hand out stars",
+    "feeling": "A real audience judges ones own answer",
+    "round": "Six minutes, then the walk",
+    "back": "A new theme every round"
+   },
+   {
+    "minute": "Walk into a closet to join",
+    "hands": "Read the theme and dress",
+    "rule": "Three judges with different tastes",
+    "feeling": "One wants to hear a verdict",
+    "light": "Stage light on the runway",
+    "back": "Three judges never agree"
+   },
+   {
+    "hands": "Search, combine, choose the walk",
+    "rule": "Vote for the theme together",
+    "feeling": "Places are revealed one after the other",
+    "light": "Dark with a spotlight",
+    "friends": "Walk as a pair",
+    "back": "Another theme"
+   },
+   {
+    "minute": "Choose one egg out of several",
+    "hands": "Feed, ride, gather",
+    "rule": "Every minute of care pays off",
+    "feeling": "The companion stays",
+    "light": "Own plot in daylight",
+    "back": "Mixed colours"
+   },
+   {
+    "minute": "One hatches as a weak beast",
+    "hands": "Look for food and water",
+    "rule": "Prey today, giant later",
+    "feeling": "One is the beast oneself",
+    "back": "Start again as something else"
+   },
+   {
+    "minute": "Tiny wings, trampolines",
+    "hands": "Climb while the strength lasts",
+    "rule": "Would the strength have lasted",
+    "feeling": "The growth sits on the own back",
+    "camera": "Behind the wings",
+    "back": "Stranger creatures higher up"
+   }
+  ],
+  "bright": 0.57,
+  "open": [
+   "Roblox search",
+   "Roblox pages",
+   "e: badges",
+   "e: shop",
+   "e: wiki",
+   "e: makers",
+   "b: badges",
+   "b: shop",
+   "b: wiki",
+   "d: badges",
+   "d: shop",
+   "d: wiki",
+   "d: makers",
+   "f: badges",
+   "f: shop",
+   "f: wiki",
+   "f: makers",
+   "a: badges",
+   "a: shop",
+   "a: wiki",
+   "a: makers",
+   "c: badges",
+   "c: shop",
+   "c: wiki",
+   "c: makers"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "drache",
+    "ask": "Bist du der Drache oder ziehst du ihn an?",
+    "why": "Das ändert Kamera, Größe und alles, was du tust",
+    "from": {
+     "list": "kind",
+     "n": 1
+    },
+    "own": "Ich bin das Ei",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Ich bin der Drache",
+      "say": "Man ist selbst der Drache und zieht sich an",
+      "changed": "Du siehst deine Flügel und schmückst Hörner und Schwanz"
+     },
+     {
+      "id": "o2",
+      "label": "Ich bin der winzige Schneider",
+      "say": "Man ist ein winziger Schneider und kleidet einen riesigen Drachen ein",
+      "changed": "Du kletterst auf ihm herum und hoffst, dass er nicht niest"
+     }
+    ]
+   },
+   {
+    "id": "stoff",
+    "ask": "Woher kommt das Outfit?",
+    "why": "Aus einer Liste scrollen ist langweilig",
+    "from": {
+     "list": "never",
+     "n": 3
+    },
+    "own": "Aus dem Schatz meines Opas",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Ich hole mir Stoff aus Wolken, Lava und Schnee",
+      "say": "Man holt sich den Stoff selbst aus Wolken, Lava und Schnee",
+      "changed": "Du fliegst los und kommst mit dem zurück, was du erwischt hast"
+     },
+     {
+      "id": "o2",
+      "label": "Aus einem Schatzberg wühlen",
+      "say": "Man wühlt das Outfit aus einem Schatzberg heraus",
+      "changed": "Gold, Fahnen und Rüstungen, und jeder greift gleichzeitig zu"
+     }
+    ]
+   },
+   {
+    "id": "laufsteg",
+    "ask": "Wie zeigst du es?",
+    "why": "Dieser Moment gehört nur dir",
+    "from": {
+     "list": "chance",
+     "n": 1
+    },
+    "own": "Ich singe dazu",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Im Flug mit Loopings und Rauch",
+      "say": "Man zeigt das Outfit im Flug mit Loopings und Rauch",
+      "changed": "Deine Flugfiguren gehören zur Note"
+     },
+     {
+      "id": "o2",
+      "label": "Auf einem Laufsteg, und alle halten die Luft an",
+      "say": "Man schreitet über einen Laufsteg zwischen den Zuschauern",
+      "changed": "Du wählst Schritte, Blick und einen Feuerstoß zum Schluss"
+     }
+    ]
+   },
+   {
+    "id": "urteil",
+    "ask": "Wer sagt, wer gewinnt?",
+    "why": "Ein Urteil soll man verstehen, auch wenn man verliert",
+    "from": {
+     "list": "never",
+     "n": 2
+    },
+    "own": "Die Mäuse unter der Bühne",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Die anderen Spieler",
+      "say": "Die anderen Spieler geben die Punkte, allein tun es Zuschauer",
+      "changed": "Jeder darf einmal seine Lieblinge krönen"
+     },
+     {
+      "id": "o2",
+      "label": "Drei alte Drachen mit eigenem Geschmack",
+      "say": "Drei alte Drachen mit eigenem Geschmack urteilen",
+      "changed": "Du lernst, was wem gefällt, und triffst mutige Entscheidungen"
+     }
+    ]
+   }
+  ]
+ }
+}

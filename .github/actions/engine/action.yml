@@ -1,0 +1,36 @@
+name: Engine tools
+description: Everything the engine needs to build, play and draw a game
+inputs:
+  look:
+    description: Also what draws pictures (browser and fonts)
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 22
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.13"
+    - shell: bash
+      run: |
+        sudo mkdir -p /opt/roblox && sudo chown "$USER" /opt/roblox /usr/local/bin
+        mkdir -p node_modules
+        bash scripts/setup-tools.sh
+        sudo apt-get update -q && sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 zstd
+        pip install -q "bpy==5.3.1" numpy pillow
+        python -c "import bpy; print(bpy.app.version_string)"
+    - if: ${{ inputs.look == 'true' }}
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/look" && cd "$RUNNER_TEMP/look"
+        npm init -y >/dev/null
+        npm i --no-audit --no-fund --loglevel=error playwright@1.63.0 @fontsource/fredoka-one @fontsource/luckiest-guy @fontsource/special-elite
+        npx playwright install --with-deps chromium
+        mkdir fonts
+        cp node_modules/@fontsource/fredoka-one/files/fredoka-one-latin-400-normal.woff2 fonts/FredokaOne.woff2
+        cp node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2 fonts/LuckiestGuy.woff2
+        cp node_modules/@fontsource/special-elite/files/special-elite-latin-400-normal.woff2 fonts/SpecialElite.woff2
+        echo "FONTS=$PWD/fonts" >> "$GITHUB_ENV"
+        echo "NODE_PATH=$PWD/node_modules" >> "$GITHUB_ENV"

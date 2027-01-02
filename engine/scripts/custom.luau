@@ -48,6 +48,8 @@ services.TweenService = {
 		return { Play = function() end, Cancel = function() end }
 	end,
 }
+-- The hour of the day and the light are read and set, nothing here looks at them.
+services.Lighting = { ClockTime = 14, Brightness = 2, ExposureCompensation = 0 }
 -- Absent on purpose. Code may ask whether they are there and gets nil.
 local known = {}
 for _, name in { "require", "getfenv", "setfenv", "loadstring", "_G", "debug", "process", "print", "game", "workspace" } do
@@ -73,7 +75,7 @@ local function environment(side)
 	if side ~= "shared" then
 		env.game = {
 			GetService = function(_, name)
-				return assert(services[name], "Unsimulated Roblox service")
+				return assert(services[name], "Unsimulated Roblox service: " .. tostring(name))
 			end,
 		}
 		env.workspace = {
@@ -151,6 +153,7 @@ local function context(side)
 		systems = systems,
 		shared = {},
 		world = config.world,
+		models = (config.world and config.world.site and config.world.site.models) or config.models or {},
 		story = config.story,
 		meta = config.meta,
 		monetization = config.monetization,
@@ -202,7 +205,7 @@ for _, phase in { "Init", "Start" } do
 			continue
 		end
 		if phase == "Init" then
-			module:Init({}, contexts[m.side])
+			module:Init(m.config or {}, contexts[m.side])
 		else
 			module:Start()
 		end

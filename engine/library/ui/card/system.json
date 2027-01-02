@@ -1,0 +1,15 @@
+{
+  "id": "ui/card",
+  "title": "Cards on the screen from the server",
+  "summary": "Questions, scores, choices, tables and boards on the screen without an own client: the server tells what stands on the card, every device draws it in the style of the game, on phones too. Server :Show(player or list or \"all\", id, {place \"top\" \"middle\" or \"bottom\", title, about, seconds, sides = {{name, score, color}}, rows = {{text, value, me}}, choices = {{key, text, color, icon, off}}, cells = {{key, text, color, icon, off}} with columns (a board), field = \"typed answer\", close = true}, answer(player, key) returns true when it counts), :Hide(to, id), :Get(player, id), signal Chosen(player, id, key). Only what stands on the card can be answered. The same id changes a card in place. Client :Show(id, spec), :Hide(id). First choice for the screen of any own mechanic.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/style",
+    "ui/icon",
+    "ui/dock"
+  ],
+  "config": {}
+}

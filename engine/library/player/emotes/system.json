@@ -1,0 +1,145 @@
+{
+  "id": "player/emotes",
+  "title": "Emotes and dancing together",
+  "summary": "Emotes everybody sees: wave, clap, groove, floss, robot, headbang, bow, laugh, point, and own dances written as poses (keys at 0 to 1 with joints like RightShoulder 160,0,20 in degrees: a raised arm is positive, a bent knee negative). Some can cost coins. Whoever stands near a dancer gets a button to dance along, both in time. Ends when one walks. No uploaded animations needed. Server :Play(player, key), :Stop(player), :Join(player), signals Danced(player, key), Together(player, other, key). Counts Emotes.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/currency",
+    "economy/rewards",
+    "player/motion",
+    "ui/dock",
+    "ui/style",
+    "ui/icon"
+  ],
+  "config": {
+    "emotes": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [
+        {
+          "key": "wave",
+          "name": "Wave"
+        },
+        {
+          "key": "groove",
+          "name": "Groove",
+          "move": "groove"
+        },
+        {
+          "key": "clap",
+          "name": "Clap",
+          "move": "clap"
+        },
+        {
+          "key": "floss",
+          "name": "Floss",
+          "move": "floss"
+        }
+      ],
+      "description": "Emotes",
+      "items": {
+        "type": "object",
+        "description": "One emote",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "heart",
+            "description": "Picture of ui/icon"
+          },
+          "move": {
+            "type": "enum",
+            "values": [
+              "wave",
+              "clap",
+              "groove",
+              "floss",
+              "robot",
+              "headbang",
+              "bow",
+              "laugh",
+              "point"
+            ],
+            "default": "wave",
+            "description": "A known one"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0.2,
+            "max": 20,
+            "default": 1,
+            "description": "Length of an own one"
+          },
+          "loop": {
+            "type": "boolean",
+            "default": true,
+            "description": "An own one goes on"
+          },
+          "keys": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "An own one, first and last pose the same",
+            "items": {
+              "type": "object",
+              "description": "One pose",
+              "fields": {
+                "at": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1,
+                  "description": "When, 0 is the start and 1 the end"
+                },
+                "pose": {
+                  "type": "string",
+                  "maxLength": 400,
+                  "description": "Joints with angles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "near": {
+      "type": "number",
+      "min": 4,
+      "max": 60,
+      "default": 14,
+      "description": "How near one dances along"
+    },
+    "join": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Dance along",
+      "description": "The button"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Emotes",
+      "description": "Name of the window"
+    }
+  }
+}

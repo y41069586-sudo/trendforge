@@ -1,0 +1,230 @@
+{
+  "id": "npc/guests",
+  "title": "Guests with a wish and patience",
+  "summary": "Customers, patients, passengers, animals at a counter: they come in, walk to a free place, show in a bubble what they want, wait, get impatient and leave happy or angry. Whoever brings the right thing out of the bag of player/inventory is paid, quick service brings a tip. The mood of all that were served is a rating in stars, good places get more guests. Several shops, for all together or each with an owner. Kinds of guests differ in patience, wishes, pay and looks. Server :Come(shop, kind) brings one now, :Serve(player, guest, key) for games where things are not in the bag (key is what was brought, nil takes it from the bag), :Guests(shop), :Owner(shop, player or nil), :Open(shop, on), :Rating(shop), :Wish(guest, list) changes a wish, signals Came(guest), Served(player, guest, share of patience left), Left(guest, why). guest has shop, kind, wants {{key, amount}}, place, w. Counts Served. Cooking is economy/crafting, a show of questions core/quiz.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/save",
+    "economy/currency",
+    "economy/rewards",
+    "npc/walkers",
+    "player/inventory",
+    "ui/labels",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "shops": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Places guests come to",
+      "items": {
+        "type": "object",
+        "description": "One shop",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "door": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Spot where they come from and go to"
+          },
+          "places": {
+            "type": "string",
+            "maxLength": 400,
+            "description": "Spots where they stand or sit and wait, with spaces between"
+          },
+          "every": {
+            "type": "number",
+            "min": 0.5,
+            "max": 600,
+            "default": 10,
+            "description": "Seconds from one guest to the next"
+          },
+          "most": {
+            "type": "integer",
+            "min": 1,
+            "max": 40,
+            "default": 4,
+            "description": "How many at once"
+          },
+          "open": {
+            "type": "boolean",
+            "default": true,
+            "description": "Open from the beginning"
+          },
+          "own": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only its owner serves, set with :Owner"
+          }
+        }
+      }
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Kinds of guests",
+      "items": {
+        "type": "object",
+        "description": "One kind",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "limbs": {
+            "type": "string",
+            "maxLength": 400,
+            "default": "",
+            "description": "Ranges of its parts that move, as in npc/body"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "speed": {
+            "type": "number",
+            "min": 1,
+            "max": 40,
+            "default": 9,
+            "description": "Studs a second"
+          },
+          "patience": {
+            "type": "number",
+            "min": 3,
+            "max": 3600,
+            "default": 45,
+            "description": "Seconds it waits"
+          },
+          "pay": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1000,
+            "default": 1,
+            "description": "How much more it pays than usual"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 10,
+            "description": "How often"
+          },
+          "wishes": {
+            "type": "integer",
+            "min": 1,
+            "max": 5,
+            "default": 1,
+            "description": "How many different things at most"
+          },
+          "likes": {
+            "type": "string",
+            "maxLength": 200,
+            "default": "",
+            "description": "Keys of the things it may want, with spaces between, empty for all"
+          }
+        }
+      }
+    },
+    "things": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "What they may want",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Its key in player/inventory"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model shown in the bubble"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 10,
+            "description": "Coins for it"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 10,
+            "description": "How often"
+          }
+        }
+      }
+    },
+    "tip": {
+      "type": "number",
+      "min": 0,
+      "max": 10,
+      "default": 0.5,
+      "description": "Share on top for the quickest service"
+    },
+    "serve": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Serve",
+      "description": "Button at a guest"
+    },
+    "missing": {
+      "type": "string",
+      "maxLength": 90,
+      "default": "{wish} is what this guest wants.",
+      "description": "When one has it not, {wish} is what it wants"
+    },
+    "angry": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "A guest went away angry.",
+      "description": "When somebody leaves without anything"
+    },
+    "others": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "This is not your shop.",
+      "description": "When the shop is of somebody else"
+    }
+  }
+}

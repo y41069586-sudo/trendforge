@@ -1,0 +1,58 @@
+{
+  "config": {
+    "shops": [
+      {
+        "key": "bar",
+        "name": "Snack bar",
+        "door": "GuestDoor",
+        "places": "GuestA GuestB",
+        "every": 4,
+        "most": 2
+      }
+    ],
+    "kinds": [
+      {
+        "key": "frog",
+        "name": "Frog",
+        "model": "GuestFrog",
+        "limbs": "LegL 1-1 -0.5,0.9,0;LegR 2-2 0.5,0.9,0",
+        "patience": 12
+      }
+    ],
+    "things": [
+      {
+        "key": "soup",
+        "name": "Soup",
+        "model": "GuestSoup",
+        "price": 20
+      }
+    ]
+  },
+  "spots": {
+    "GuestDoor": [
+      -2,
+      30
+    ],
+    "GuestA": [
+      -12,
+      16
+    ],
+    "GuestB": [
+      -6,
+      16
+    ]
+  },
+  "models": {
+    "GuestFrog": [
+      "box|-0.5,0.45,0|0.5,0.9,0.6|3f8f4a|SmoothPlastic",
+      "box|0.5,0.45,0|0.5,0.9,0.6|3f8f4a|SmoothPlastic",
+      "ball|0,1.9,0|2,2,1.7|57b562|SmoothPlastic",
+      "ball|-0.5,3,-0.3|0.7,0.7,0.6|ffffff|SmoothPlastic",
+      "ball|0.5,3,-0.3|0.7,0.7,0.6|ffffff|SmoothPlastic"
+    ],
+    "GuestSoup": [
+      "round|0,0.4,0|1.4,0.7,1.4|f4efe4|SmoothPlastic",
+      "round|0,0.72,0|1.2,0.1,1.2|e07a35|SmoothPlastic"
+    ]
+  }
+}

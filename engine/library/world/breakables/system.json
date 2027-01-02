@@ -1,0 +1,278 @@
+{
+  "id": "world/breakables",
+  "title": "Chopping, mining and smashing",
+  "summary": "Trees, ores, rocks, crates, vases, walls one hits with a tool until they break: cracks and chips, pieces that fly, a prize for everybody who did a real part, and it grows back. Fields spread a mix of them around a spot. Tools have power, reach, speed and a tier, hard things need a better one; they are bought in a window and seen in the hand. Weapons and powers of other blocks break them too, as they are targets of core/targets. Server :Add(key, cframe, scale), :Swing(player), :Tool(player), signal Broke(player, key, model). Counts Broken. Ground one digs through is world/dig.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/targets",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards",
+    "player/motion",
+    "world/models",
+    "ui/dock",
+    "ui/style",
+    "ui/toolbar",
+    "fx/feel"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 80,
+      "default": [],
+      "description": "Things",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "color": {
+            "type": "color",
+            "default": "#a0785a",
+            "description": "Its colour"
+          },
+          "solid": {
+            "type": "boolean",
+            "default": true,
+            "description": "One cannot walk through"
+          },
+          "health": {
+            "type": "number",
+            "min": 1,
+            "max": 1000000000,
+            "default": 60,
+            "description": "How much it takes"
+          },
+          "needs": {
+            "type": "integer",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "description": "Tier of the tool it needs"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "loot": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "Table of economy/loot on top"
+          },
+          "back": {
+            "type": "number",
+            "min": 0,
+            "max": 86400,
+            "default": 25,
+            "description": "Seconds until it is there again, 0 never"
+          }
+        }
+      }
+    },
+    "fields": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Fields",
+      "items": {
+        "type": "object",
+        "description": "Many around a spot",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "radius": {
+            "type": "number",
+            "min": 1,
+            "max": 500,
+            "default": 24,
+            "description": "How far"
+          },
+          "count": {
+            "type": "integer",
+            "min": 1,
+            "max": 200,
+            "default": 8,
+            "description": "How many"
+          },
+          "mix": {
+            "type": "list",
+            "maxItems": 12,
+            "default": [],
+            "description": "What grows there",
+            "items": {
+              "type": "object",
+              "description": "One of the mix",
+              "fields": {
+                "key": {
+                  "type": "string",
+                  "maxLength": 24,
+                  "description": "Key of a thing"
+                },
+                "weight": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000,
+                  "default": 10,
+                  "description": "How often"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [
+        {
+          "key": "axe",
+          "name": "Old axe"
+        }
+      ],
+      "description": "Tools, a free one first",
+      "items": {
+        "type": "object",
+        "description": "One tool",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "pickaxe",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#b9c0c7",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models for the hand, its handle down"
+          },
+          "power": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1000000000,
+            "default": 20,
+            "description": "Each blow"
+          },
+          "tier": {
+            "type": "integer",
+            "min": 0,
+            "max": 100,
+            "default": 0,
+            "description": "How hard the things it can break"
+          },
+          "rest": {
+            "type": "number",
+            "min": 0.1,
+            "max": 5,
+            "default": 0.5,
+            "description": "Seconds between blows"
+          },
+          "reach": {
+            "type": "number",
+            "min": 3,
+            "max": 40,
+            "default": 9,
+            "description": "Studs"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins, 0 is free"
+          }
+        }
+      }
+    },
+    "weak": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "You need a better tool",
+      "description": "When it does nothing"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Tools",
+      "description": "Name of the window"
+    }
+  }
+}

@@ -60,6 +60,7 @@ export function TypingField({
   rows = 4,
   paused = false,
   bar,
+  side,
   invalid = false,
   className,
 }: {
@@ -75,6 +76,8 @@ export function TypingField({
   paused?: boolean;
   /** Action bar inside the field, under the text (composer style). */
   bar?: React.ReactNode;
+  /** Quiet choice on the left of that bar. */
+  side?: React.ReactNode;
   invalid?: boolean;
   className?: string;
 }) {
@@ -84,7 +87,7 @@ export function TypingField({
   const typed = useTypedExample(examples, showExamples);
 
   return (
-    <div className={cn("input-game composer relative", invalid && "composer-invalid", className)}>
+    <div className={cn("composer relative", invalid && "composer-invalid", className)}>
       <div className="relative">
         <textarea
           id={id}
@@ -96,19 +99,25 @@ export function TypingField({
           rows={rows}
           maxLength={maxLength}
           aria-invalid={invalid || undefined}
-          className="block min-h-[112px] w-full resize-none bg-transparent px-5 pt-4 pb-2 text-[17px] leading-relaxed text-fg outline-none placeholder:text-subtle"
+          className="block min-h-[84px] w-full resize-none bg-transparent px-6 pt-5 pb-1 text-[18px] leading-relaxed text-fg outline-none placeholder:text-subtle"
         />
         {showExamples && (
-          <span aria-hidden className="pointer-events-none absolute inset-x-5 top-4 text-[17px] leading-relaxed text-subtle">
+          <span aria-hidden className="pointer-events-none absolute inset-x-6 top-5 text-[18px] leading-relaxed text-subtle">
             {typed}
             <span className="ml-px inline-block h-[1.1em] w-[2px] translate-y-[3px] bg-accent motion-safe:animate-pulse" />
           </span>
         )}
       </div>
-      <div className="flex items-center gap-3 px-3 pb-3 pl-5">
-        <span className="mr-auto text-[12.5px] text-subtle tabular-nums">
-          {value.length}/{maxLength}
-        </span>
+      <div className="flex items-center gap-3 px-3.5 pb-[18px] pl-6">
+        <div className="mr-auto flex min-w-0 items-center gap-3">
+          {side}
+          {/* Only when it starts to matter */}
+          {value.length > maxLength * 0.8 && (
+            <span className="text-[13px] text-subtle tabular-nums">
+              {value.length}/{maxLength}
+            </span>
+          )}
+        </div>
         {bar}
       </div>
     </div>

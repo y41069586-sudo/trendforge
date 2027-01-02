@@ -1,3 +1,5 @@
+import { drawOutfitter, planGiant, planHunt, type HuntPlan } from "./hunt.ts";
+import { mazeSize } from "./maze.ts";
 import { createHash } from "node:crypto";
 import { intent } from "./intent.ts";
 import {
@@ -38,9 +40,19 @@ import {
   type Route,
   type Site,
 } from "./site.ts";
-import { blend } from "./models.ts";
+import { blend, partsOf } from "./models.ts";
+import { hull } from "./shapes.ts";
 import { centrepiece, goodsFor, goodsModel, readGoods } from "./decor.ts";
-import { complete } from "./complete.ts";
+import { complete, type Told } from "./complete.ts";
+import {
+  drawCamp,
+  drawWorn,
+  planFoes,
+  type FoePlan,
+  strangerIn,
+} from "./foes.ts";
+import { chasesPlayers, fightsFoes } from "./interview.ts";
+import { calls, cover, modelOf, sight, sightsFor } from "./sights.ts";
 import { feeling, isFear, readTone } from "./style.ts";
 import { World } from "./world.ts";
 
@@ -60,6 +72,9 @@ export const activities = [
   "react",
   "launch",
   "stride",
+  "explore",
+  "battle",
+  "chase",
 ] as const;
 export type Activity = (typeof activities)[number];
 /** Planning hints each activity answers. Others are reported as open. */
@@ -74,6 +89,9 @@ const covers: Record<Activity, string[]> = {
   react: ["gate", "craft", "cooperate", "puzzle"],
   launch: ["cultivate", "gate", "grow", "shop", "save", "transport", "flight"],
   stride: ["climb", "gate", "grow", "shop", "save", "transport", "race"],
+  explore: ["gate", "save"],
+  battle: ["combat", "defense", "gate", "grow", "shop", "save"],
+  chase: ["pursuit", "avoid", "hazard", "gate", "grow", "shop", "save", "cultivate"],
 };
 const always = ["team", "navigate"];
 /** Games with rules of their own. No activity plays them, so they stay open. */
@@ -114,6 +132,16 @@ const signals: Record<Activity, { ids: string[]; words: RegExp }> = {
   launch: { ids: [], words: /(?!)/ },
   // Decided by readStride.
   stride: { ids: [], words: /(?!)/ },
+  // Wandering has to be what one does, not a word in passing.
+  explore: {
+    ids: [],
+    words:
+      /\b(?:explor(?:e|es|ing|ation)|discover(?:s|ing)?)\b(?!\s+\d)|erkund|entdeck|schatzsuche|treasure hunt|(?:hidden|secret) (?:places?|spots?|treasures?|things)|\bsecrets\b|geheimnisse|versteckte (?:orte|schätze|dinge|sachen)/,
+  },
+  // Against somebody the game brings. Players against players are a contest.
+  battle: { ids: [], words: fightsFoes },
+  // Somebody comes after the players. Along a course it runs behind them instead.
+  chase: { ids: [], words: chasesPlayers },
 };
 
 type Theme = {
@@ -334,6 +362,10 @@ function gloomy(place: Theme): Theme {
     cover: ["DryGrass", "Rocks"],
   };
 }
+const grows = (color: string) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(color.slice(i, i + 2), 16));
+  return g > r * 1.1 && g > b;
+};
 const goodsWords: [RegExp, string][] = [
   [/kristall|crystal/, "crystals"],
   [/muschel|shell/, "shells"],
@@ -379,6 +411,9 @@ const endings: Record<Activity, string[]> = {
   react: ["Machine", "Works", "Riddle"],
   launch: ["Launchers", "Flingers", "Keepers"],
   stride: ["Dash", "Sprint", "Runners"],
+  explore: ["Secrets", "Expedition", "Wilds"],
+  battle: ["Slayers", "Legends", "Raid"],
+  chase: ["Escape", "Getaway", "Maze"],
 };
 
 const tint = (color: string, by: number) =>
@@ -410,6 +445,8 @@ type Tools = {
   moving: boolean;
   launch?: LaunchPlan;
   stride?: StridePlan;
+  foes?: FoePlan;
+  hunt?: HuntPlan;
 };
 const area = (
   id: string,
@@ -847,6 +884,310 @@ const layouts: Record<Activity, (t: Tools) => Plan> = {
       ],
     };
   },
+  explore({ roll, look }) {
+    // Four sights off a path that ends at a place nobody can enter yet.
+    const kinds = sightsFor(look.name)
+      .map((k) => ({ k, n: roll() }))
+      .sort((a, b) => a.n - b.n)
+      .slice(0, 4)
+      .map((x) => x.k);
+    const colors = {
+      stone: blend(look.hub[0], "8a8f94", 0.55),
+      // Bushes the colour of sand look like more sand.
+      plant: grows(look.ground.color)
+        ? tint(look.ground.color, -0.08)
+        : ["Island", "Desert", "City"].includes(look.name)
+          ? "5f9f4a"
+          : tint(look.ground.color, 0.12),
+    };
+    const low = cover(look.name, {
+      ...colors,
+      main: look.accents[0],
+      second: look.accents[1] ?? look.accents[0],
+    });
+    const models: NonNullable<Plan["models"]> = { [low.name]: low.lines };
+    const rooms: Room[] = [];
+    const routes: Route[] = [
+      route("Ramble", "trail", 9, [
+        [0, 0, 0],
+        [0, -36, 0],
+      ]),
+    ];
+    kinds.forEach((kind, i) => {
+      const s = i % 2 ? 1 : -1;
+      const x = s * (11 + Math.round(roll() * 2)),
+        z = -8 - Math.floor(i / 2) * 14 - (i % 2) * 2 - Math.round(roll() * 2);
+      const name = modelOf(kind);
+      models[name] = sight(kind, {
+        ...colors,
+        main: look.accents[i % look.accents.length],
+        second: look.accents[(i + 1) % look.accents.length],
+      });
+      rooms.push(
+        area(
+          name + "Place",
+          x,
+          z,
+          "landmark",
+          88,
+          88,
+          {
+            round: roll() > 0.5,
+            turn: s < 0 ? 1 : 3,
+            color: tint(look.ground.color, i % 2 ? 0.1 : -0.06),
+            material: look.ground.material,
+            accent: look.accents[i % look.accents.length],
+            set: [
+              { model: name, at: [0, 8], y: 0, turn: 0, scale: 1.6 },
+              // Corners to look behind, and the middle does not stand alone.
+              ...[
+                [-27, -8],
+                [26, -11],
+                [-25, 22],
+                [26, 21],
+                [-13, -17],
+              ].map(([u, v]) => ({
+                model: low.name,
+                at: [
+                  u + Math.round(roll() * 4 - 2),
+                  v + Math.round(roll() * 4 - 2),
+                ] as [number, number],
+                y: 0,
+                turn: Math.floor(roll() * 12) * 30,
+                scale: 0.9 + Math.round(roll() * 5) / 10,
+              })),
+            ],
+          },
+          { sign: calls[kind].sign },
+        ),
+      );
+    });
+    rooms.push(
+      area(
+        "Sanctum",
+        0,
+        -41,
+        "unlock",
+        72,
+        56,
+        { accent: look.accents[0] },
+        { sign: "Sealed place" },
+      ),
+    );
+    return { rooms, routes, models };
+  },
+  chase({ hunt, look, roll }) {
+    // One maze after the other along a path, the largest at its end.
+    const plan = hunt!;
+    const lights = blend(look.hub[0], "8a8f94", 0.3);
+    const walls = [
+      blend(look.accents[0], look.hub[0], 0.62),
+      blend(look.accents[1] ?? look.accents[0], look.hub[0], 0.62),
+      blend(look.accents[2] ?? look.accents[0], look.hub[0], 0.62),
+    ];
+    const floor = tint(look.ground.color, -0.1);
+    const s = roll() > 0.5 ? 1 : -1;
+    const rooms = plan.mazes.map((m, i) => {
+      const [wide, deep] = mazeSize(m.rows);
+      const at = [
+        [s * 9, -10],
+        [s * -10, -16],
+        [0, -33],
+      ][i];
+      return area(
+        m.area,
+        at[0],
+        at[1],
+        "maze",
+        i === 2 ? wide : deep,
+        i === 2 ? deep : wide,
+        {
+          turn: i === 2 ? 2 : at[0] < 0 ? 1 : 3,
+          color: i === 1 ? blend(floor, "ffffff", 0.08) : floor,
+          material: look.ground.material,
+          accent: look.accents[(i + 1) % look.accents.length],
+          maze: { rows: m.rows, wall: walls[i], trim: m.color },
+        },
+        { sign: m.sign },
+      );
+    });
+    rooms.push(
+      area(
+        "GearShop",
+        s * -7,
+        -4,
+        "landmark",
+        40,
+        40,
+        {
+          turn: s > 0 ? 1 : 3,
+          accent: look.accents[0],
+          color: lights,
+          opens: "Gear",
+          set: [{ model: "GearStand", at: [0, 9], y: 0, turn: 0, scale: 1 }],
+        },
+        { sign: "Escape gear" },
+      ),
+    );
+    return {
+      rooms,
+      routes: [
+        route("Dread", "trail", 12, [
+          [0, 0, 0],
+          [0, -25, 0],
+        ]),
+      ],
+      models: {
+        ...plan.models,
+        GearStand: drawOutfitter(look.accents[0], look.accents[1] ?? "57c785"),
+      },
+    };
+  },
+  battle({ foes, look, roll }) {
+    // A path from one kind of enemy to the next, at its end lives the boss.
+    const plan = foes!;
+    const [stone, plant] = [
+      blend(look.hub[0], "8a8f94", 0.55),
+      grows(look.ground.color) ? tint(look.ground.color, -0.08) : "5f9f4a",
+    ];
+    const tones = {
+      stone,
+      plant,
+      main: look.accents[0],
+      second: look.accents[1] ?? look.accents[0],
+    };
+    const low = cover(look.name, tones);
+    const back = sightsFor(look.name)
+      .map((k) => ({ k, n: roll() }))
+      .sort((a, b) => a.n - b.n)
+      .slice(0, 3)
+      .map((x) => x.k);
+    const models: NonNullable<Plan["models"]> = {
+      ...plan.models,
+      [low.name]: low.lines,
+      FlatWorn: drawWorn(look.ground.color, roll),
+    };
+    plan.kinds.forEach((kind, i) => {
+      const { flag, camp } = drawCamp(
+        kind.color,
+        look.accents[(i + 1) % look.accents.length],
+        plan.future,
+      );
+      models["Flag" + (i + 1)] = flag;
+      if (i < 3) models["Camp" + (i + 1)] = camp;
+    });
+    const put = (
+      model: string,
+      at: [number, number],
+      turn = 0,
+      scale = 1,
+    ) => ({ model, at, y: 0, turn, scale });
+    const around = (list: [number, number][]) =>
+      list.map(([u, v]) => ({
+        model: low.name,
+        at: [u + Math.round(roll() * 4 - 2), v + Math.round(roll() * 4 - 2)] as [
+          number,
+          number,
+        ],
+        y: 0,
+        turn: Math.floor(roll() * 12) * 30,
+        scale: 1 + Math.round(roll() * 4) / 10,
+      }));
+    const rooms = plan.kinds.slice(0, 3).map((kind, i) => {
+      const s = i % 2 ? -1 : 1;
+      const name = modelOf(back[i % back.length]);
+      models[name] ??= sight(back[i % back.length], {
+        ...tones,
+        main: look.accents[i % look.accents.length],
+      });
+      return area(
+        kind.area,
+        s * 10,
+        [-9, -14, -24][i],
+        "den",
+        104,
+        [88, 88, 96][i],
+        {
+          turn: s < 0 ? 1 : 3,
+          color: tint(look.ground.color, i % 2 ? 0.1 : -0.07),
+          material: look.ground.material,
+          accent: kind.color,
+          set: [
+            put(name, [s * 22, 37]),
+            put("Camp" + (i + 1), [s * -24, 34], s * 20, 1.2),
+            put("Flag" + (i + 1), [0, 46]),
+            put("Flag" + (i + 1), [-40, -2], -90),
+            put("Flag" + (i + 1), [40, -2], 90),
+            put("FlatWorn", [0, 4], 0, 1.3),
+            put("FlatWorn", [-16, -22], 70, 0.8),
+            ...around([
+              [-32, -36],
+              [31, -35],
+              [33, 14],
+              [-33, 13],
+              [30, -14],
+            ]),
+          ],
+        },
+        { sign: plan.signs[i] },
+      );
+    });
+    rooms.push(
+      area(
+        "Lair",
+        0,
+        -41,
+        "den",
+        120,
+        120,
+        {
+          color: tint(look.ground.color, -0.16),
+          material: look.ground.material,
+          accent: plan.kinds.at(-1)!.color,
+          set: [
+            put("FlatWorn", [0, 0], 0, 2),
+            put("Flag4", [-22, 52], 0, 1.4),
+            put("Flag4", [22, 52], 0, 1.4),
+            put("Flag4", [-53, 0], -90, 1.4),
+            put("Flag4", [53, 0], 90, 1.4),
+            ...around([
+              [-48, -46],
+              [47, -46],
+              [-48, 46],
+              [48, 46],
+              [0, 52],
+            ]),
+          ],
+        },
+        { sign: plan.signs[3] },
+      ),
+      area(
+        "Smith",
+        -7,
+        -4,
+        "landmark",
+        40,
+        40,
+        {
+          turn: 1,
+          accent: look.accents[0],
+          opens: "Weapons",
+          set: [{ model: "Smithy", at: [0, 9], y: 0, turn: 0, scale: 1 }],
+        },
+        { sign: "Weapon smith" },
+      ),
+    );
+    return {
+      rooms,
+      routes: [
+        route("March", "trail", 12, [
+          [0, 0, 0],
+          [0, -33, 0],
+        ]),
+      ],
+      models,
+    };
+  },
   climb({ roll, look, level, moving }) {
     const stages = 2 + (roll() > 0.4 ? 1 : 0);
     const rooms = [
@@ -1104,6 +1445,35 @@ export function readBrief(original: string) {
             ((!launch && !stride && signals[a].ids.some((id) => ids.has(id))) ||
               signals[a].words.test(asked)),
   );
+  // Whoever fights monsters in an arena wants no second team.
+  if (
+    chosen.includes("battle") &&
+    !/\bteams?\b|\bpvp\b|\bduel|capture|erober|deathmatch|king of the hill|(?:other|andere|gegen) (?:players?|spieler)/.test(
+      asked,
+    )
+  ) {
+    const at = chosen.indexOf("contest");
+    if (at >= 0) chosen.splice(at, 1);
+  }
+  // What one fetches while being hunted lies in the maze and not on a field.
+  const drop = (a: Activity) => {
+    const at = chosen.indexOf(a);
+    if (at >= 0) chosen.splice(at, 1);
+  };
+  if (chosen.includes("chase") && !/verkauf|\bsell|\bfarm|\bfields?\b|felder/.test(asked))
+    drop("gather");
+  // On a course it comes from behind, that needs no maze.
+  const behind =
+    chosen.includes("chase") &&
+    (chosen.includes("climb") || chosen.includes("stride")) &&
+    !/labyrinth|\bmazes?\b/.test(asked);
+  if (behind) drop("chase");
+  // Being chased in a vehicle is another game than being hunted on foot.
+  if (
+    (chosen.includes("drive") || chosen.includes("fly")) &&
+    !/labyrinth|\bmazes?\b/.test(asked)
+  )
+    drop("chase");
   // Both run the one round every player sees, so the second one stays open.
   const second =
     chosen.includes("contest") && chosen.includes("survive")
@@ -1120,12 +1490,25 @@ export function readBrief(original: string) {
   // Monsters that are found and carried home chase nobody.
   if (launch?.find === "monster" && !/verfolg|jag(?:t|en)|chas|hunt/.test(text))
     covered.add("pursuit");
+  // Enemies come at whoever enters their field, nobody is hunted elsewhere.
+  if (
+    chosen.includes("battle") &&
+    !chosen.includes("chase") &&
+    !/verfolg|chas(?:e|ing)|(?:jag(?:t|en)|hunts?) (?:sie|dich|euch|uns|you|them|players?|spieler)/.test(
+      text,
+    )
+  )
+    covered.add("pursuit");
   // "Speed Escape" names a kind of game. Nobody in the sentence hunts anybody.
   const hunted =
     /verfolg|jag(?:t|en)|chas(?:e|ing)|hunt|monster|flood|flut|lava rises/.test(
       text,
     );
   if (stride && !hunted) covered.add("avoid");
+  // Whoever has no body here is said so, nobody else takes the part in secret.
+  const stranger =
+    behind || chosen.includes("chase") ? strangerIn(asked) : undefined;
+  if (behind) for (const id of ["pursuit", "avoid", "hazard"]) covered.add(id);
   const place = launch
     ? homeOf(asked, launch.set)
     : themes.find((t) => t.words.test(asked))!;
@@ -1136,6 +1519,7 @@ export function readBrief(original: string) {
   const named = launch ? undefined : readGoods(asked);
   return {
     homage,
+    asked,
     /** Choices a reader of the result should know about. They do not block. */
     notes: [
       ...(launch?.notes ?? []),
@@ -1153,11 +1537,13 @@ export function readBrief(original: string) {
     open: [
       ...[...ids].filter((id) => !covered.has(id)),
       ...second.map((a) => "second round: " + a),
+      ...(stranger ? ["chaser: " + stranger] : []),
       ...new Set([...asked.matchAll(foreign)].map((m) => "game: " + m[0])),
       ...mechanics.unread.map((s) => "rule: " + s),
     ],
     launch,
     stride,
+    behind,
     look,
     tone,
     fear,
@@ -1189,6 +1575,34 @@ export function readBrief(original: string) {
   };
 }
 
+/** Who comes from behind on a course. */
+const giantOf = (brief: ReturnType<typeof readBrief>) =>
+  planGiant(brief.asked, brief.look.name, brief.look.accents, {
+    future: brief.tone.future > 0.45,
+    fear: brief.fear,
+    shared: brief.activities.length > 1,
+  });
+/** The same seed always brings the same enemies, for the map and its rules. */
+const huntOf = (brief: ReturnType<typeof readBrief>, seed: number) =>
+  planHunt(
+    brief.asked,
+    brief.look.name,
+    brief.look.accents,
+    {
+      future: brief.tone.future > 0.45,
+      fear: brief.fear,
+      goods: brief.goods.name,
+    },
+    dice(seed, "hunt"),
+  );
+const foesOf = (brief: ReturnType<typeof readBrief>, seed: number) =>
+  planFoes(
+    brief.asked,
+    brief.look.name,
+    brief.look.accents,
+    { future: brief.tone.future > 0.45, fear: brief.fear },
+    dice(seed, "foes"),
+  );
 function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
   const roll = dice(seed, "plan");
   const pick = <T>(list: readonly T[]) =>
@@ -1204,6 +1618,8 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     moving: brief.moving,
     ...(brief.launch ? { launch: planLaunch(brief.launch, seed, dice) } : {}),
     ...(brief.stride ? { stride: planStride(brief.level) } : {}),
+    ...(brief.activities.includes("battle") ? { foes: foesOf(brief, seed) } : {}),
+    ...(brief.activities.includes("chase") ? { hunt: huntOf(brief, seed) } : {}),
   };
   if (brief.activities.length > 4)
     throw Error("An open world holds at most four activities");
@@ -1232,7 +1648,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     Object.assign(models, placed.models);
     scatter.push(...(placed.scatter ?? []));
     const edge = Math.floor(hubSize / 16);
-    const own = plan.routes.find((r) => r.id === "Way" || r.id === "Avenue");
+    const own = plan.routes.find((r) => ["Way", "Avenue", "Ramble", "March", "Dread"].includes(r.id));
     const ends: Point[] = [
       [...spin(q, 0, -edge), 0],
       [...spin(q, 0, -Math.ceil(far) - (own ? 0 : 2)), 0],
@@ -1240,6 +1656,7 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     if (ends[0].some((v, k) => v !== ends[1][k]))
       routes.push(route("Link" + (i + 1), "trail", own?.width ?? 10, ends));
   });
+  if (brief.behind) Object.assign(models, giantOf(brief).models);
   // Fields grow out of the ground of the theme, paths use the paving of its plaza.
   for (const r of rooms)
     if (
@@ -1278,12 +1695,23 @@ function lay(brief: ReturnType<typeof readBrief>, seed: number): World {
     });
   if (centre) {
     models.Centre = centre;
-    hub.area!.set = [
-      { model: "Centre", at: [0, 0], y: 0, turn: 0, scale: only ? 0.9 : 1.1 },
-    ];
+    const scale = only ? 0.9 : 1.1;
+    const deep = Math.max(
+      ...partsOf(centre).map((p) => Math.abs(p.offset[2]) + hull(p)[2] / 2),
+    );
+    // On a small place it steps back, or the first camera stands inside of it.
+    const back = Math.max(0, Math.ceil(deep * scale + 22 - (hubSize / 2 - 8)));
+    hub.area!.set = [{ model: "Centre", at: [0, back], y: 0, turn: 0, scale }];
   }
-  const goods = brief.activities.includes("gather");
-  if (goods) models.Goods = goodsModel(brief.goods.shape, brief.goods.color);
+  const goods =
+    brief.activities.includes("gather") ||
+    brief.activities.includes("explore") ||
+    brief.activities.includes("chase");
+  // Behind a seal lies treasure, not what grows outside.
+  if (goods)
+    models.Goods = brief.activities.some((a) => a === "gather" || a === "chase")
+      ? goodsModel(brief.goods.shape, brief.goods.color)
+      : goodsModel("star", "ffc531");
   if (drifting) {
     // Nothing stands between islands but the course, so its base is the start.
     const base = rooms.find((r) => r.id === "Base")!;
@@ -1346,6 +1774,9 @@ export const grammar: Record<Activity, string> = {
   react: "When 3 players stand on the scale, the vault opens",
   launch: "Throw an egg as far as possible and bring home the monsters it finds",
   stride: "Every step makes you faster through stages with bigger and bigger gaps",
+  explore: "Players explore a wild land and find its hidden secrets",
+  battle: "Players fight monsters and defeat the boss",
+  chase: "Players fetch coins out of a maze while a monster chases them",
 };
 /** A playable open world for a brief, without a model. */
 export function compileWorld(
@@ -1353,6 +1784,8 @@ export function compileWorld(
   base?: number,
   /** Adds what no activity brings, before the game is rounded off. */
   extend?: (spec: Parameters<typeof complete>[0]) => void,
+  /** Leaves out what nobody asked for, when somebody decided it already. */
+  told?: Told,
 ) {
   const brief = readBrief(prompt);
   if (!brief.activities.length)
@@ -1384,6 +1817,11 @@ export function compileWorld(
     contest: "hold rings for their team",
     survive: `keep the ${brief.heart[0]} running through a ${brief.heart[2]}`,
     react: "work the mechanism together",
+    explore:
+      "explore strange places, find what is hidden there and open the sealed one",
+    battle:
+      "fight stronger and stronger enemies with better weapons until the boss falls",
+    chase: `fetch ${brief.goods.name} out of mazes, get away from what hunts them there and bring out more at once each time`,
     stride:
       "get faster with every step, train on better machines and cross stages whose gaps need more and more speed",
     launch: brief.launch
@@ -1392,6 +1830,8 @@ export function compileWorld(
   };
   const plan = brief.launch && planLaunch(brief.launch, world.seed!, dice);
   const strides = brief.stride && planStride(brief.level);
+  const foes = has("battle") ? foesOf(brief, world.seed!) : undefined;
+  const hunt = has("chase") ? huntOf(brief, world.seed!) : undefined;
   const loop = brief.activities.map((a) => verbs[a]).join(", then ");
   const coins = brief.mechanics.rules.some((r) =>
     r.effects.some((e) => e.what === "Coins"),
@@ -1429,6 +1869,9 @@ export function compileWorld(
             react: "adventure",
             launch: "simulator",
             stride: "simulator",
+            explore: "adventure",
+            battle: "rpg",
+            chase: "escape",
           })[a],
       ),
       pitch:
@@ -1488,6 +1931,33 @@ export function compileWorld(
             { metric: "rebirths", op: "gte", value: 1 },
           ]
         : []),
+      ...(has("explore")
+        ? [
+            { metric: "secretsFound", op: "gte", value: 8 },
+            { metric: "placesDiscovered", op: "gte", value: 4 },
+            { metric: "sealOpened", op: "eq", value: 1 },
+          ]
+        : []),
+      ...(has("battle")
+        ? [
+            { metric: "foesDefeated", op: "gte", value: 30 },
+            { metric: "bossesBeaten", op: "gte", value: 1 },
+            { metric: "secondsToFirstDefeat", op: "lte", value: 60 },
+          ]
+        : []),
+      ...(has("chase")
+        ? [
+            { metric: "broughtOut", op: "gte", value: 20 },
+            { metric: "mazesOpened", op: "gte", value: 2 },
+            { metric: "secondsToFirstRescue", op: "lte", value: 90 },
+          ]
+        : []),
+      ...(brief.behind
+        ? [
+            { metric: "chaseEscapes", op: "gte", value: 3 },
+            { metric: "chaseClosest", op: "lte", value: 45 },
+          ]
+        : []),
       ...(has("react")
         ? [
             {
@@ -1518,7 +1988,11 @@ export function compileWorld(
         ? [
             {
               id: "world/areas",
-              config: { resource: brief.goods.name },
+              config: {
+                resource: brief.goods.name,
+                // That one opens with finds, not with coins.
+                ...(has("explore") ? { sealed: "Sanctum" } : {}),
+              },
             },
           ]
         : []),
@@ -1592,7 +2066,10 @@ export function compileWorld(
                   has("gather") ||
                   has("produce") ||
                   has("launch") ||
-                  has("stride")
+                  has("stride") ||
+                  has("explore") ||
+                  has("chase") ||
+                  has("battle")
                     ? ""
                     : brief.mechanics.goal,
               },
@@ -1605,6 +2082,63 @@ export function compileWorld(
             {
               id: "vehicle/flights",
               config: { names: ["the home field", "the outpost"] },
+            },
+          ]
+        : []),
+      ...(has("explore")
+        ? [
+            // What is hidden and where follows when everything stands.
+            { id: "world/secrets", config: {
+                // Rounds, throws and sprints are led by their own system.
+                lead: !["contest", "survive", "launch", "stride"].some((a) =>
+                  has(a as Activity),
+                ),
+                share: brief.activities.length > 1,
+                sealed: "Sanctum",
+              } },
+          ]
+        : []),
+      ...(hunt
+        ? [
+            {
+              id: "npc/hunter",
+              config: {
+                mazes: hunt.mazes.map(({ area, need, value, hunter }) => ({
+                  area,
+                  need,
+                  value,
+                  hunter,
+                })),
+                goods: { ...hunt.goods, model: "Goods", scale: 1.15 },
+                gear: hunt.gear,
+                share: brief.activities.length > 1,
+              },
+            },
+          ]
+        : []),
+      ...(brief.behind
+        ? [
+            {
+              id: "npc/giant",
+              // Between tiles people hesitate, on speed stages they run through.
+              config: {
+                cast: giantOf(brief).cast,
+                pace: strides ? 0.72 : 0.52,
+                share: brief.activities.length > 1 && !strides,
+              },
+            },
+          ]
+        : []),
+      ...(foes
+        ? [
+            {
+              id: "npc/foes",
+              config: {
+                kinds: foes.kinds,
+                weapons: foes.weapons,
+                classes: foes.classes,
+                share: brief.activities.length > 1,
+              },
             },
           ]
         : []),
@@ -1634,7 +2168,7 @@ export function compileWorld(
   };
   extend?.(spec);
   // The mechanic is there. Everything around it makes it a whole game.
-  return complete(spec, prompt, mood);
+  return complete(spec, prompt, mood, told);
 }
 const tools = (b: ReturnType<typeof readBrief>) =>
   Math.max(1, Math.min(8, b.plots));

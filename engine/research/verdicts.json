@@ -1,0 +1,691 @@
+{
+  "note": "What people said about finished games, turned into rules for every later game. Add one whenever a criticism would be true for other games too. Never name a game here.",
+  "verdicts": [
+    {
+      "id": "full-but-empty",
+      "said": "Everything is full and still looks empty, houses are just put there.",
+      "rule": "Things belong together in groups with a reason. Every building has a way to its door and signs of the people who use it.",
+      "for": ["map", "critic"]
+    },
+    {
+      "id": "says-what-it-is",
+      "said": "The wheel carries balls, those are not even real seats.",
+      "rule": "Every thing shows what it is for at one look: seats to sit on, handles to hold, doors to go through. No bare balls, plates or boxes in place of the real part.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "no-geometry",
+      "said": "It has a geometry vibe, not a Roblox vibe.",
+      "rule": "Nothing looks like a lesson in geometry. Large plain surfaces get what the art direction has for them: a real material with joints and a border, layers, trims, windows, things on them, and studs only where studs are the chosen look.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "idea-at-once",
+      "said": "What is this idea supposed to be?",
+      "rule": "Whoever sees only one picture can say what a player does here and what they get for it.",
+      "for": ["critic"]
+    },
+    {
+      "id": "landmark-no-target",
+      "said": "Why do you throw into the chicken?",
+      "rule": "The largest thing in sight is the thing the game is about, or it is clearly scenery. A landmark that stands where the player aims is taken for the target.",
+      "for": ["map", "critic"]
+    },
+    {
+      "id": "real-places",
+      "said": "You throw into different maps, not into the sky.",
+      "rule": "A zone, level or world a player reaches is a place of its own with ground, buildings and residents, not a coloured sky with things floating in it.",
+      "for": ["map", "critic"]
+    },
+    {
+      "id": "strength-shows",
+      "said": "Weak ones should look weaker, strong ones completely insane.",
+      "rule": "The stronger or rarer something is, the larger it is itself and the louder its moment gets: light, shaking ground, rays, sky. The usual stays small, so that the rare one hits. Rare creatures are giants with sharp silhouettes, horns, wings, armour and glowing veins, not small round ones in another colour.",
+      "for": ["things", "critic"]
+    },
+    {
+      "id": "not-blank",
+      "said": "It looks like a bad copy because it is so blank and ugly.",
+      "rule": "Neighbours differ clearly in tone, ground, sky and special things never share one, and nothing is washed out unless the mood of the game asks for it. How strong the colours are is up to the art direction, clear never means every colour at full strength.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "nothing-unasked",
+      "said": "Why are there characters and animals in it?",
+      "rule": "The thing the customer names is the star: players stand on it, use it, own it, see it grow. What the studio adds comes out of the world of that thing and makes its feeling stronger. If it could stand in any other game, like a pet, creature or mascot that has nothing to do with the idea, it stays out.",
+      "for": ["concept", "map", "things", "critic"]
+    },
+    {
+      "id": "growth-stands-there",
+      "said": "With every upgrade it should get taller and larger, a house, then an empire, then a castle.",
+      "rule": "Where the wish is to build something up, every bought step stands there larger and taller than before and is seen from afar, and each stage has an outline and a name of its own. A higher number, a shelf or a pen full of things is no growth.",
+      "for": ["concept", "map", "critic"],
+      "when": ["build"]
+    },
+    {
+      "id": "goal-is-gigantic",
+      "said": "The castle is far too small a goal, it has to be really big, so that one can go in, with stairs and an elevator.",
+      "rule": "The last goal of a building game is gigantic next to a player and can be entered: halls, stairs, an elevator, a view from the top. A model one only looks at from outside is no goal.",
+      "for": ["concept", "map", "critic"],
+      "when": ["build"]
+    },
+    {
+      "id": "parts-keep-their-size",
+      "said": "Make it out of small keys.",
+      "rule": "When a building grows, its bricks do not. What it is made of keeps the size it has in the hand, there are only more of them. Blown up parts make a large thing look like a toy up close.",
+      "for": ["concept", "map", "things", "critic"],
+      "when": ["build"]
+    },
+    {
+      "id": "upgrade-inside-and-outside",
+      "said": "One should upgrade inside, more things in there, and how it looks from outside. Make a real upgrade mechanic.",
+      "rule": "What a player owns can be improved in several places of their choice: rooms get new things level by level, the outside gets looks and additions, each with a use of its own. A single list bought from top to bottom is no upgrade mechanic.",
+      "for": ["concept", "map", "critic"],
+      "when": ["build"]
+    },
+    {
+      "id": "nothing-from-stock",
+      "said": "Do not make ready-made figures that simply come into every game.",
+      "rule": "Figures and big moments are invented for this one idea or left out. Nothing comes from a stock, nothing greets, dances or jumps because figures usually do. A game without living things stays without them.",
+      "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "people-are-sculpted",
+      "said": "The doll and so on looks too vibe coded. And her hair.",
+      "rule": "Everything shaped like a person but no player, such as a doll, a mannequin or a monster, is sculpted as one body with a modelled face, clothes in layers and hair in locks. A block with a ball for a head and flat stickers for eyes looks thrown together, even in the background.",
+      "for": ["things", "critic"]
+    },
+    {
+      "id": "nothing-looks-like-blocks",
+      "said": "Blocks, walls, floors, objects, wardrobes, shelves, simply everything one walks past looks too much like AI and too blocky.",
+      "rule": "Inside rooms nobody sees a bare box: walls have skirting, panels or a print, floors are laid in boards or tiles, furniture has edges, legs and handles, goods are recognisable one by one, signs carry real words. Outside the same holds in its own way: large plain blocks with studs only belong to a game whose art direction chose them.",
+      "for": ["concept", "map", "things", "critic"]
+    },
+    {
+      "id": "people-from-one-kit",
+      "said": "The figures are built angular and round, so strangely. Build them really well with Blender.",
+      "rule": "Nobody is assembled from balls, boxes and tubes: use the kind person and spend the thought on who it is. Everybody in one place has another build, hair, outfit and pose.",
+      "for": ["things", "critic"]
+    },
+    {
+      "id": "real-kinds-of-places",
+      "said": "Build a complete airport, really, as if you were rebuilding a real one.",
+      "rule": "A real kind of place (airport, hospital, station, school) is built after how such places are planned: every station a visitor passes from the street to the goal, in the right order, with the staff, signs, queues and machines that belong there. Look at real ones first, take the plan and never the name, brand or exact building.",
+      "for": ["concept", "map", "critic"],
+      "when": ["story"]
+    },
+    {
+      "id": "seat-of-who-steers",
+      "said": "First person in the cockpit, not from outside. Make it completely detailed.",
+      "rule": "Where the wish is about sitting inside, the seat is real: instruments that show true values, switches one can press, every one with an answer. One can always change to the view from outside, and a game that is about flying, racing or crashing starts there. From outside a vehicle has the lines of a real one, seen from the front as well.",
+      "for": ["concept", "things", "critic"],
+      "check": "a cockpit without its screens and levers is noticed",
+      "when": ["ride"]
+    },
+    {
+      "id": "the-way-is-played",
+      "said": "You wake up, get dressed, go to the car, drive to the place, walk in and get on. Not from outside.",
+      "rule": "What a story promises is played and seen through the eyes of the player: every stage of the day is a real place one walks, drives or rides through, with something to do in it. A short scene may open a stage, it never replaces it. Large movements such as a start or a landing are felt inside: sound, shaking, light and instruments change with them.",
+      "for": ["concept", "map", "critic"],
+      "when": ["story"]
+    },
+    {
+      "id": "important-things-worked-out",
+      "said": "Everything important has to be completely detailed, nothing may look like a prototype. Like the cockpit of the plane, the car as well.",
+      "rule": "What players sit in, hold, carry, win or fear is worked out before anybody sees it: the large form, the parts it is made of, then what one notices from where a player stands. Three boxes in the colours of a thing are a draft and never stay in the game. Everything else stays plain on purpose and is made in one go.",
+      "for": ["concept", "map", "things", "critic"],
+      "check": "a car with nothing before the seat is noticed however good it looks outside"
+    },
+    {
+      "id": "inside-of-its-own-kind",
+      "said": "From inside it looks like a fighter jet, the green target marks as well. Everything looks blocky, lifeless and unnatural.",
+      "rule": "Before drawing the inside of a vehicle or room, look up how that very kind is laid out and leave away what belongs to another kind. Walls, ceilings, seats and lockers are soft, continuous and light, never stacked boxes: walls bend into the ceiling, windows have deep rims, light runs along the edges.",
+      "for": ["concept", "things", "critic"],
+      "when": ["ride"]
+    },
+    {
+      "id": "buttons-work-and-weight",
+      "said": "With interactive buttons that look really good, and better flying.",
+      "rule": "Every button players see near their seat can be pressed, shows its state by its lamp and does something, or says why not. Moving a heavy thing feels heavy: it starts late, swings through and settles.",
+      "for": ["concept", "things", "critic"],
+      "check": "a cockpit needs buttons that work, soft shapes and no glass of a fighter",
+      "when": ["ride"]
+    },
+    {
+      "id": "room-for-the-hunter",
+      "said": "Inside the house it is too narrow, and the monster sticks through the ceiling and glitches.",
+      "rule": "Rooms people are chased through are wide enough to run around the furniture, corridors at least 12 wide. Whoever hunts fits under every ceiling and through every door with air above the head.",
+      "for": ["concept", "things", "critic"],
+      "check": "a maze always leaves whoever is hunted another way",
+      "when": ["fear"]
+    },
+    {
+      "id": "furniture-is-joined",
+      "said": "Make the objects better, everything looks like AI.",
+      "rule": "In a game that plays in rooms, furniture that stands around most often is worked out like the star: frames with raised panels, turned legs, cushions with buttons, knobs and hinges of metal, single boards. A room full of smooth boxes in one colour is not ready, no matter how many there are.",
+      "for": ["map", "things", "critic"],
+      "when": ["indoors", "fear"]
+    },
+    {
+      "id": "first-place-has-a-landmark",
+      "said": "Make the start and the lobby better and stronger.",
+      "rule": "The first view shows the name of the game large above the scene, unhidden, and in the middle one huge thing that stands for the idea, 12 to 20 high. A row on both sides leads to where the game begins, lamps mark the way. The middle is never empty ground.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "on-the-thing",
+      "said": "Buttons and things float far too high.",
+      "rule": "Say where a thing lies, not where a person stands: on which table, wall or shelf, and draw that table, wall or shelf. A button sits on the handle, switch or book itself. Nothing somebody can use is missing in the picture.",
+      "for": ["concept", "map", "critic"],
+      "check": "things lie on something and buttons sit on their thing"
+    },
+    {
+      "id": "world-shows-the-way",
+      "said": "The task card, a line and a floating marker pull the eyes away from the thing.",
+      "rule": "The world shows the way: a lit door, a sign, an open passage, a trail, a sound. In a frightening or calm game there is no arrow and no marker in the air. In a fast and bright one a large arrow or a line on the ground is fine as long as it never covers the thing. A task is read once and then gets out of the picture.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "dark-is-a-mood",
+      "said": "It is too dark, and then one has to search in the dark.",
+      "rule": "Darkness is a mood, never the difficulty. The way, the next door and the thing one needs are always visible, without a torch and on a phone. Every place has one light that shows where to go.",
+      "for": ["concept", "map", "critic"],
+      "check": "a thing one could use is noticed at night, or named"
+    },
+    {
+      "id": "sound-carries-it",
+      "said": "There is almost no sound.",
+      "rule": "Plan what is heard at every place: a ground noise, steps, doors, the main thing, danger far and near, success and silence. A sound comes from where it is made.",
+      "for": ["concept"],
+      "check": "a game without sounds of its own is a draft and says why"
+    },
+    {
+      "id": "tasks-have-a-reason",
+      "said": "The story is a list of errands.",
+      "rule": "Every task follows from the one before by therefore or but, never by and then. The beginning asks a question and the end answers it. A task that can be left out is left out. Never three equal things to find without a reason.",
+      "for": ["concept", "critic"],
+      "check": "a bad plan comes back and every refusal names its reason"
+    },
+    {
+      "id": "inside-as-well",
+      "said": "One cannot get into the plane, there is nothing inside.",
+      "rule": "What looks usable works, and what one can enter has an inside: door, seat, view from the seat, instruments that answer. Otherwise it clearly is scenery.",
+      "for": ["concept", "map", "things", "critic"],
+      "check": "dead switch, empty house and a plane without a cockpit are named one by one"
+    },
+    {
+      "id": "own-first-screen",
+      "said": "The loading screen is the same in every game.",
+      "rule": "Loading screen and lobby grow out of the idea of this game in their layout, not only in their colours.",
+      "for": ["concept", "critic"],
+      "check": "no game begins like another one, also not in other colours"
+    },
+    {
+      "id": "named-place",
+      "said": "Find 3 fuses in the dark.",
+      "rule": "Nobody searches without knowing where: the goal names the room or the landmark, and after 20 seconds without progress the game helps by itself with a sound, a light or a word.",
+      "for": ["concept", "critic"]
+    },
+    {
+      "id": "ways-are-free",
+      "said": "A tree grows out of the middle of the boards one walks on.",
+      "rule": "A way that was built is free: posts, trees and boards stand beside it, never in its middle.",
+      "for": ["map"],
+      "check": "nothing stands in the middle of a boardwalk, a gate at its end may"
+    },
+    {
+      "id": "the-act-comes-first",
+      "said": "One walks for a minute before the game begins.",
+      "rule": "Within ten seconds the hands do what this game is about. One starts beside its main thing and looks at it, the way there is not the beginning.",
+      "for": ["concept", "map", "critic"]
+    },
+    {
+      "id": "nobody-waits-idle",
+      "said": "In the lobby one stands around and looks at the phone.",
+      "rule": "While friends are on their way there is something of this game to do beside the start. Whoever is alone starts at once.",
+      "for": ["concept", "map"],
+      "check": "a lobby in which nobody can do anything while waiting is an issue"
+    },
+    {
+      "id": "shows-its-way-in",
+      "said": "Nobody finds the door of the plane.",
+      "rule": "What one boards, enters or climbs turns its entrance towards whoever comes, open, lit or with steps.",
+      "for": ["map", "things"]
+    },
+    {
+      "id": "night-has-a-colour",
+      "said": "Every dark game is the same dark blue.",
+      "rule": "Night, storm, dusk and morning of this game have their own colour of sky and lamps. A storm closes the sky, a morning after a dark night looks like a morning.",
+      "for": ["concept", "map"],
+      "check": "four sentences give four pages, and none looks like another",
+      "when": ["night", "fear"]
+    },
+    {
+      "id": "hunter-carries-light",
+      "said": "One is caught by something one never saw.",
+      "rule": "Whoever hunts is seen or heard before they catch: a lamp, keys, a voice. After being caught one stands where one can see and breathe first.",
+      "for": ["concept", "map"],
+      "when": ["fear"]
+    },
+    {
+      "id": "hunter-learns",
+      "said": "The twentieth time he comes is like the first.",
+      "rule": "Danger changes during a night: it remembers hiding places, takes other ways and reacts to what the players did.",
+      "for": ["concept"],
+      "check": "nobody waits alone, and the hunter remembers a hiding place",
+      "when": ["fear"]
+    },
+    {
+      "id": "own-hands",
+      "said": "On board one looks at the vehicle from outside.",
+      "rule": "In first person and at a bench one works at, the camera is close enough to see the own hands and what they do. In third person the whole own figure does it, with the thing in its hand.",
+      "for": ["concept", "critic"],
+      "when": ["first-person", "ride", "food"]
+    },
+    {
+      "id": "lamps-are-lamps",
+      "said": "Light comes out of glowing cubes.",
+      "rule": "A lamp has a shade, a glass or a bulb and something it hangs from. Glowing blocks are no lamps.",
+      "for": ["map", "things"]
+    },
+    {
+      "id": "promise-is-seen",
+      "said": "The words say the park burns, the picture shows a dark park.",
+      "rule": "What a text or a scene claims is seen in the same moment, large and in the middle.",
+      "for": ["critic"]
+    },
+    {
+      "id": "scene-shows-its-moment",
+      "said": "Buttons lie over the scene and lids cover half of it.",
+      "rule": "In a scene nothing lies over the picture, one looks through a slit for a second at most, and nobody stands beside themselves.",
+      "for": ["critic"],
+      "check": "a scene watched through half shut eyes for longer than two seconds is refused",
+      "when": ["scene", "story"]
+    },
+    {
+      "id": "edge-is-a-place",
+      "said": "At the edge of the map there are balls and nothing.",
+      "rule": "The edge of the world is a place too: houses in fog, woods, water, a slope. Nothing ends in a bare plain.",
+      "for": ["map"]
+    },
+    {
+      "id": "mishaps-are-fun",
+      "said": "When two run into each other nothing happens.",
+      "rule": "Whoever plays with friends gets in their way in a funny and visible manner. A mishap leaves a trace everybody can laugh about and takes no more than seconds.",
+      "for": ["concept"]
+    },
+    {
+      "id": "the-work-is-seen",
+      "said": "The own back hides the dough one folds, half of the picture is ceiling.",
+      "rule": "What the hands do lies free in the picture while they do it, large and in the middle, with what it is for behind it. The own body never stands before it.",
+      "for": ["critic", "things"],
+      "check": "the work lies free beside the own body"
+    },
+    {
+      "id": "houses-have-an-outside",
+      "said": "The restaurant is a black box from outside.",
+      "rule": "A house one can walk around has a face of its own to every side: walls in a colour of the place, a plinth, corners, frames around windows and doors, light in the windows.",
+      "for": ["map", "critic"],
+      "check": "a house has an outside wherever one stands under the sky before it"
+    },
+    {
+      "id": "people-notice-you",
+      "said": "The figures look past you.",
+      "rule": "Whoever lives in the game notices players: the head follows whoever comes near, and somebody who is spoken to shows it.",
+      "for": ["things", "critic"],
+      "check": "whoever waits looks at you, as far as a neck turns"
+    },
+    {
+      "id": "one-is-who-the-idea-says",
+      "said": "Man ist eine Ameise, but one walked around as a Roblox figure.",
+      "rule": "If the idea says who one is, a creature or a thing, every player has that body: it walks, climbs and carries like it, and still each one is told apart: the own colours, hat or trail and the name above it.",
+      "for": ["concept", "things", "critic"],
+      "check": "an idea that makes a creature of its players shows no avatars"
+    },
+    {
+      "id": "rocks-are-no-crates",
+      "said": "A heap of tilted grey blocks, the flat faces look like toy blocks.",
+      "rule": "Rocks, boulders and rubble are drawn as leaning blocks of Slate, Rock or Granite at least a fifth as thick as they are long: the engine turns those into weathered boulders. Hewn stone stands straight.",
+      "for": ["things", "critic"],
+      "check": "rock that lies about is a boulder, hewn stone stays a block"
+    },
+    {
+      "id": "old-machines-have-needles",
+      "said": "An old propeller plane from the storm of long ago, and before the pilot glow four flat screens of an airliner.",
+      "rule": "Everything one uses belongs to its time: old planes, ships and machines have round dials with needles, levers and enamel signs, only new ones have flat screens.",
+      "for": ["concept", "things", "critic"],
+      "check": "an old plane has needles, no flat screens",
+      "when": ["ride"]
+    },
+    {
+      "id": "nothing-before-the-eyes",
+      "said": "Two huge striped tubes lie over the crank, one does not see what the hands do.",
+      "rule": "Hands, lamps and handles held in first person stay at the lower edge or the side of the picture. Never more than a fifth of its middle is covered from close, whatever one turns, pulls or carries.",
+      "for": ["things", "critic"],
+      "check": "arms across the picture are found, arms at its lower edge are not",
+      "when": ["first-person", "ride"]
+    },
+    {
+      "id": "no-words-of-the-workshop",
+      "said": "He hears you from 1 studs. That is a word for developers.",
+      "rule": "Players read steps, metres or a picture, never studs, spawn, NPC or HP. A number that says how loud one is becomes a bar or a word: quiet, loud, he heard that.",
+      "for": ["concept", "critic"],
+      "check": "players never read words of the workshop"
+    },
+    {
+      "id": "everybody-stands-on-the-floor",
+      "said": "The watchman floats in every scene.",
+      "rule": "Whoever plays in a scene stands on the floor of the place it plays in, only what flies hangs in the air.",
+      "for": ["critic"],
+      "check": "whoever plays in a scene stands on the floor",
+      "when": ["scene", "story"]
+    },
+    {
+      "id": "hiding-is-something-to-do",
+      "said": "A third of the film is a dark slit. One waits and does not know when one may come out.",
+      "rule": "Whoever hides sees who looks for them, does something for it, such as holding their breath, and is told when the danger has gone. No hiding lasts longer than a quarter of a minute.",
+      "for": ["concept", "critic"],
+      "check": "whoever holds their breath is not heard, whoever breathes is found",
+      "when": ["fear"]
+    },
+    {
+      "id": "hunters-walk-around-things",
+      "said": "The watchman walked straight through the feet of the big wheel.",
+      "rule": "Whoever walks by themselves goes around wheels, frames and rides. The room between the feet of one thing is no way, a gate or an arch is one.",
+      "for": ["things", "critic"],
+      "check": "between the feet of a wheel nobody takes a short cut, a gate stays open",
+      "when": ["fear"]
+    },
+    {
+      "id": "caps-are-rounded",
+      "said": "Snow on posts and lids of snow looked like crumbs of stone.",
+      "rule": "A wide and flat ball is drawn as a rounded cap or cushion: snow, dough, pillows and moss lie softly on what is below them.",
+      "for": ["things", "critic"],
+      "check": "a wide and flat ball is a cap, and no triangle is without a surface"
+    },
+    {
+      "id": "leaning-wood-is-broken-wood",
+      "said": "The torn mouse hole looked like two cupboard doors with panels.",
+      "rule": "Splintered, leaning boards are single raw boards of different length. Frames and panels belong to doors and furniture alone.",
+      "for": ["things", "critic"],
+      "check": "broken wood that leans gets no frame, a door that leans keeps it"
+    },
+    {
+      "id": "camera-has-room",
+      "said": "In one scene the picture was empty for a moment, the camera stood inside of the thing it looked at.",
+      "rule": "The camera of a scene always stands well away from what it shows, a thing right on a wall is shown from the side the room is on.",
+      "for": ["critic"],
+      "check": "a wall pulls the camera closer but never into what it looks at",
+      "when": ["scene", "story"]
+    },
+    {
+      "id": "scene-shows-a-face",
+      "said": "The first scene shows an arm and a body without a head, the camera misses what matters.",
+      "rule": "Where somebody plays in a scene, at least one shot shows their face, large enough to read it. What the scene is about stands in the middle third, not at the edge.",
+      "for": ["things", "critic"],
+      "check": "a scene in which nobody's face is ever seen is found",
+      "when": ["scene", "story"]
+    },
+    {
+      "id": "room-above-things",
+      "said": "The glass bell over the cake went through the ceiling of the kitchen, a chair stood through a shelf.",
+      "rule": "Before a ceiling or a shelf is hung, the tallest thing below it is measured. Above it there is always air, in a huge world a lot of it.",
+      "for": ["map", "critic"],
+      "check": "a ceiling does not cut through what stands below it",
+      "when": ["indoors", "fear"]
+    },
+    {
+      "id": "cups-are-glazed",
+      "said": "The coffee cup and the plates looked as if a bathroom had been tiled around them.",
+      "rule": "Crockery is smooth and glazed, SmoothPlastic with a thin rim of another colour. CeramicTiles belongs on floors and walls alone.",
+      "for": ["things", "map"],
+      "check": "a cup is glazed, tiles stay on floors and walls",
+      "when": ["food"]
+    },
+    {
+      "id": "more-to-do-calls",
+      "said": "After six minutes a stranger still did the first thing, although a huge cookie, a glass bell and six rooms were there. Nothing ever said so.",
+      "rule": "Every further thing to do that lies away from the first way calls by itself after a while, with one line in the words of this world and the way to it.",
+      "for": ["concept", "critic"],
+      "check": "a further thing to do far from the start has to call by itself"
+    },
+    {
+      "id": "finding-goes-to-whoever-can",
+      "said": "Small things on board were never looked at alone, and what was found at the end went to somebody who cannot sculpt.",
+      "rule": "On board of a vehicle one lives in, the small things between the large ones are worked out as well: benches, nets, chests, lamps, levers.",
+      "for": ["things", "critic"],
+      "check": "what is rough goes by its name to whoever can sculpt it",
+      "when": ["ride"]
+    },
+    {
+      "id": "waiting-is-answered",
+      "said": "The game called me to the glass bell. I stood before it for a quarter of a minute, nothing could be done and nothing told me why.",
+      "rule": "Whatever opens only now and then says what one waits for as soon as somebody stands before it, and opens sooner for them.",
+      "for": ["concept", "critic"],
+      "check": "a call that leads to nothing is found"
+    },
+    {
+      "id": "doors-open",
+      "said": "People are pulled aboard through a door that stays shut. Behind its leaf is a wall with a window in it.",
+      "rule": "Where somebody climbs in or out there is a real opening in the wall, inside and outside, and the leaf in front of it is one thing of its own that swings open when it is time.",
+      "for": ["map", "things", "critic"],
+      "check": "the leaf swings open on the way and nothing closes the opening behind it"
+    },
+    {
+      "id": "surface-goes-along",
+      "said": "Horns, wheels and fins moved, but what one sees of them stood still.",
+      "rule": "What turns, slides, folds or tears off is a model of its own, so that all of it goes along.",
+      "for": ["map", "things"],
+      "check": "what moves in play takes its surface along"
+    },
+    {
+      "id": "sky-and-ground",
+      "said": "The ground is one even grey and the sky one flat blue, like a room with painted walls.",
+      "rule": "The sky has clouds of its own weather, and grass or earth carry tufts, pebbles and worn places. clouds of world/atmosphere fits the mood: few on a clear day, nearly closed before a storm or in horror.",
+      "for": ["concept", "map", "critic"],
+      "check": "large squares outside are paved, lawns and earth are never a bare sheet"
+    },
+    {
+      "id": "number-moves",
+      "said": "The line beside the goal said 0 guests are full for ten minutes, though everybody cooked. Nobody saw that anything came of it.",
+      "rule": "The number beside the goal moves within the first minute and with everything that serves the goal, not only with one way to do it. Success is seen at the thing itself too: the guest eats, the lamp lights up, the wall grows.",
+      "for": ["concept", "critic"],
+      "check": "work that moves no number, and a camera that stares at a pot"
+    },
+    {
+      "id": "shot-shows-people",
+      "said": "As a reward one stares at an orange surface for eight seconds. The camera stood right above the soup.",
+      "rule": "A camera the game places shows people and what they do, with nothing closer than six studs in between. The great moment ends with what was achieved, not with a thing. camera/modes:Show(heads, seconds) finds a free view on them by itself, nobody guesses a camera.",
+      "for": ["concept", "things", "critic"],
+      "check": "work that moves no number, and a camera that stares at a pot",
+      "when": ["scene", "story"]
+    },
+    {
+      "id": "judged-press",
+      "said": "The crank said Crooked and nobody knew whether one was too early or too late. The big pot that gives the beat was not in the picture.",
+      "rule": "Where a press in time is judged, the answer says too early or too late, and what gives the beat stands in the same picture as what is pressed. The first three presses are generous.",
+      "for": ["concept", "critic"],
+      "when": ["timing"]
+    },
+    {
+      "id": "one-tone",
+      "said": "Everything is brown: wall, floor, counter, pots, dough, light. Nothing stands out and one tires of it after a minute.",
+      "rule": "A place has at least two families of colour. When the things are warm, one large surface behind them is cold or pale: tiles, a painted lower wall, the floor, daylight from outside. No picture consists of shades of one tone.",
+      "for": ["concept", "things", "critic"],
+      "check": "pictures are measured: black, foreign colours, no calm surface"
+    },
+    {
+      "id": "choice-shows-what",
+      "said": "At the door hang three hooks and all of them say Turn. Nobody knows what one gets.",
+      "rule": "A choice shows each thing as a picture or as the thing itself, names it, and says in one line what is different afterwards. The button names the thing and not the movement.",
+      "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "bright-warning",
+      "said": "It is rising! stood small and dark red before brown wood, while the sign above still said Fold.",
+      "rule": "What burns stands large and bright at the thing and on the sign, in the place of the task, until it was read. Two things that burn at once are named one after the other.",
+      "for": ["concept", "critic"],
+      "check": "words over the world are bright and a warning stays until it is read"
+    },
+    {
+      "id": "one-first-order",
+      "said": "Fold when the pot bubbles was the first step, but the sign already shouted It is rising! Stir it over a button that said Fill.",
+      "rule": "In the first moments the sign keeps one single instruction, the first step a player tries themself. Alarms and events wait until that was tried. Real danger never waits.",
+      "for": ["concept", "critic"],
+      "check": "an alarm waits for the first try, danger does not"
+    },
+    {
+      "id": "own-body-in-the-way",
+      "said": "In the small chambers of the nest the ant's own legs and belly covered half of the picture.",
+      "rule": "Where a wall pushes the view close to the own body, the body fades and makes room for what lies before it. Small rooms are looked at from where a player really stands.",
+      "for": ["critic", "map"],
+      "check": "a body pushed close to the view makes room",
+      "when": ["indoors", "fear"]
+    },
+    {
+      "id": "alone-gets-done",
+      "said": "Alone in the park somebody pushed the car 23 times. Each time they took a breath it rolled all the way back to where it had started.",
+      "rule": "Work that danger interrupts gets done by one person alone in a few tries. What a try has gained always outweighs what a break takes back.",
+      "for": ["concept", "critic"],
+      "check": "work that never gets done for somebody alone is found"
+    },
+    {
+      "id": "extras-are-people-too",
+      "said": "The eight people waiting on the rock and the guests of the restaurant had ball joints for shoulders like wooden dolls.",
+      "rule": "Everybody one sees is one worked out body with a face and clothes, also those who only wait, sit or walk past. Nobody is put together from balls and tubes because they are not the star.",
+      "for": ["things", "critic"],
+      "check": "people drawn out of balls and tubes for the code of a game are sculpted"
+    },
+    {
+      "id": "the-hunter-is-seen",
+      "said": "The first time the watchman caught me I saw no watchman, only red and then the dark. Before that his black sleeve filled my whole view.",
+      "rule": "Whoever is caught looks the hunter in the face for a moment before anything goes dark, and a body never stands inside the eye of the player.",
+      "for": ["things", "critic"],
+      "check": "a body never fills the eye of whoever it hunts",
+      "when": ["fear"]
+    },
+    {
+      "id": "one-warning-at-a-time",
+      "said": "The task flipped between run and hide while I was hiding, and the same warning stood four times over the scene.",
+      "rule": "One sentence at a time says what to do now. A new warning takes the place of the old one, nothing contradicts the board and nothing is said twice.",
+      "for": ["map", "critic"],
+      "check": "words that stand on a board already are not said again"
+    },
+    {
+      "id": "one-name-everywhere",
+      "said": "The sign at the gate says One Last Round, the loading screen says Letzte Runde.",
+      "rule": "A game has one name, in the language players read, on the sign, the start screen and every loading screen.",
+      "for": ["concept", "critic"],
+      "check": "two pictures of its own go into the game and keep what was set"
+    },
+    {
+      "id": "next-thing-in-sight",
+      "said": "I carry things home again and again and nothing says what for: no counter, no reward, no next goal.",
+      "rule": "From the first minute on a bar says what comes next and how far it is, and it only ever grows. It names a thing one can want, never only a number.",
+      "for": ["concept", "map", "critic"],
+      "check": "work without a next thing in sight is found"
+    },
+    {
+      "id": "hands-before-beams",
+      "said": "The camera stood inside a lamp and my back hid what I was working on.",
+      "rule": "Whoever works sees their hands and the thing. No lamp, beam or back stands between the camera and what matters, also in a moment everybody shares.",
+      "for": ["map", "critic"],
+      "check": "a wide view that ends in a beam gives way to the hands",
+      "when": ["first-person", "ride", "food"]
+    },
+    {
+      "id": "the-verb-is-the-game",
+      "said": "I wanted to run a restaurant. I only cook in it: nothing to buy, no menu, no prices.",
+      "rule": "What the verb of the wish says is what players do. Who runs a place decides about it: what is offered, what it costs, what is bought next.",
+      "for": ["concept", "critic"],
+      "check": "who wants to run a place decides something in it"
+    },
+    {
+      "id": "one-key-one-wish",
+      "said": "It keeps telling me to push the fuse in, but the button on the screen says Read.",
+      "rule": "What the game asks for now has the mark, the key and the words on the same thing. A note or a chair beside it never takes the key away.",
+      "for": ["concept", "critic"],
+      "check": "one key, and what the game asks for gets it"
+    },
+    {
+      "id": "open-tasks-come-back",
+      "said": "For half a minute nobody told me what to do.",
+      "rule": "A task that is still open comes back by itself, also in a quiet game. Words name what one can read off, never a colour or a sign that is not there.",
+      "for": ["concept", "critic"],
+      "check": "an open task comes back in a quiet game"
+    },
+    {
+      "id": "the-place-looks-like-its-name",
+      "said": "The rock in the rising water was a wide green meadow, the storm had a blue sky.",
+      "rule": "A place looks like what people call it: a rock in the sea is bare wet stone with waves on both sides, a storm closes the sky and rains on every window.",
+      "for": ["map", "critic"],
+      "check": "a reef is bare rock with the sea close on both sides"
+    },
+    {
+      "id": "people-are-roblox-characters",
+      "said": "If there are characters, then all of them are Roblox characters. Not these round people everywhere.",
+      "rule": "People in a game are Roblox characters like the players themselves: square shoulders and arms, the well known head, a drawn face, clothes and hair of their own. Never half realistic round people beside them. One game has one kind of people. Only monsters and creatures may look different.",
+      "for": ["concept", "things", "critic"]
+    },
+    {
+      "id": "one-step-ahead",
+      "said": "Always think one step ahead in every game: who climbs too steeply with too little speed stalls, falls and crashes. But never at random when one goes up a little.",
+      "rule": "Every action is thought one step further: what do players try beyond it, what does the real world do then, how does the thing warn them, how do they catch it again? The consequence follows the laws of the thing, is a big moment to see, and never hits somebody who did nothing wrong.",
+      "for": ["concept", "map", "critic"],
+      "check": "a bad plan comes back and every refusal names its reason"
+    },
+    {
+      "id": "tasks-with-sense-and-fun",
+      "said": "You make up random tasks, turn that thing or so, it makes no sense. You do not look at how people design horror games.",
+      "rule": "Before tasks are written one looks at what players do in real games of this kind and why it is fun. Each task wants something, has a decision, a risk or a skill in it, and something gets worse meanwhile. Turning a wheel or holding a key until a bar is full is no task.",
+      "for": ["concept", "critic"],
+      "check": "tasks come from what is fun in real games, not from the air"
+    },
+    {
+      "id": "hands-do-it",
+      "said": "In the pizza game the hands should really move while you press.",
+      "rule": "While a key is pressed one sees the own Roblox hands do that very thing: reach, touch, press into it, take the weight, let go. The thing gives way under them in the same moment. Fast presses, late ones and misses look different. player/hands does it, nobody models hands of their own.",
+      "for": ["things", "critic"]
+    },
+    {
+      "id": "moves-like-the-real-one",
+      "said": "The walk of the ant should not just trample. Think one step ahead there too, for every thing.",
+      "rule": "Before a thing that moves is drawn one says how the real one does it: what stands still, what swings, how it sets off, gets round, stops, carries and fails. Legs have knees and feet that stand, wheels turn by the way they go, nothing has its full speed at once and nothing glides.",
+      "for": ["concept", "things", "map", "critic"],
+      "check": "in the finished game six feet step and none of them slides"
+    },
+    {
+      "id": "one-law",
+      "said": "These horror games, or the one where you throw an egg, are all so one of a kind. The engine has to think like that, brilliantly and differently, but not too strange. It depends on what the user wants.",
+      "rule": "The game follows one rule one can say in a breath, and what frightens, what one wins, what one hears and where the light is all come from it. The first idea everybody has is not taken. How far it goes from what people know is up to the wish: close where they ask for a game like another one, odd and personal where it is for them and their friends.",
+      "for": ["concept", "things", "map", "critic"],
+      "check": "a law has to be felt in the concept"
+    },
+    {
+      "id": "a-game-not-a-film",
+      "said": "One out of ten. It is like a prototype test. There is a plane, one sees clouds and it is as if the player is not playing a real game. It is no fun at all. It is like a game from Steam, not Roblox.",
+      "rule": "Whoever stops anywhere can say what they did five times, what was different each time, what they lost, and what they want to try next. Work that is done once and then over is a way to the game, not the game.",
+      "for": ["concept", "map", "critic"],
+      "check": "a concept without a round that comes back is refused"
+    },
+    {
+      "id": "alive-at-first-sight",
+      "said": "It simply looks so dead. Everything looks rotten. The clouds are right there at the start.",
+      "rule": "The first picture outside of horror is inviting and full of life: one sees far, others are doing the thing already, something large moves, light has a direction. No storm, fog, cloud, puddle or wreck stands where one starts. What the storm is about waits where it is met.",
+      "for": ["map", "things", "critic"]
+    },
+    {
+      "id": "way-in-is-never-shut",
+      "said": "The sign does not go away and one cannot get into the plane.",
+      "rule": "Every window can be left with the mouse, a finger and a key, also in first person, and what stands behind it cannot be walked through blindly.",
+      "for": ["critic"]
+    },
+    {
+      "id": "platform-is-no-style",
+      "said": "You are confusing Roblox game design with Roblox geometry. The plane and the environment look like a children's toy set.",
+      "rule": "Belonging on Roblox comes from play, other players, progress, animation, feedback, pacing and a complete flow. Which style a game has is decided for its idea and by the words of the customer. Blocks, thick toy proportions, loud colours and plastic are one choice among many, never the default.",
+      "for": ["concept", "map", "things", "critic"],
+      "check": "the look is chosen for the idea and measured, blocks are no default"
+    }
+  ]
+}

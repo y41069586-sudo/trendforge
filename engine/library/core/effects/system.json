@@ -1,0 +1,129 @@
+{
+  "id": "core/effects",
+  "title": "Status effects, buffs and potions",
+  "summary": "Effects on players, enemies and things for some seconds, and bonuses as long as something lasts. Known: burn poison bleed slow frozen stun root silence weak shield immune haste leap strong regen rich lucky big tiny, own ones with kinds (potions, curses, food, drinks, weather, growing, shrinking). Of two slow ones the stronger counts, good and bad multiply, stacks up to most, a new body starts clean. Works beside blocks that set the speed themselves. Server :Give(who, key, seconds, by) with a player or a model, :Clear(who, key or nil for all bad ones), :Has(who, key or tag), :Total(who) with speed jump damage taken coins size luck health heal tags, :Factor(who, stat), :Bonus(who, source, {damage = 1.2}) for gear, classes, pets, skills, nil ends it. Signals Began(who, key, by), Ended(who, key). Attribute Effects as key:until:stacks. Signs at the bottom show what works on oneself.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal", "core/kit", "ui/style"],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Own effects",
+      "items": {
+        "type": "object",
+        "description": "One own effect, or one of the known ones changed",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Word for players"
+          },
+          "good": {
+            "type": "boolean",
+            "default": false,
+            "description": "Good for who has it"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0.1,
+            "max": 3600,
+            "default": 5,
+            "description": "How long"
+          },
+          "most": {
+            "type": "integer",
+            "min": 1,
+            "max": 20,
+            "default": 1,
+            "description": "Stacks at most"
+          },
+          "speed": {
+            "type": "number",
+            "min": 0,
+            "max": 5,
+            "default": 1,
+            "description": "Factor on walking"
+          },
+          "jump": {
+            "type": "number",
+            "min": 0,
+            "max": 5,
+            "default": 1,
+            "description": "Factor on jumping"
+          },
+          "damage": {
+            "type": "number",
+            "min": 0,
+            "max": 10,
+            "default": 1,
+            "description": "Factor on what one deals"
+          },
+          "taken": {
+            "type": "number",
+            "min": 0,
+            "max": 10,
+            "default": 1,
+            "description": "Factor on what one takes"
+          },
+          "coins": {
+            "type": "number",
+            "min": 1,
+            "max": 10,
+            "default": 1,
+            "description": "Factor on coins"
+          },
+          "size": {
+            "type": "number",
+            "min": 0.3,
+            "max": 4,
+            "default": 1,
+            "description": "Factor on the body"
+          },
+          "luck": {
+            "type": "number",
+            "min": 1,
+            "max": 10,
+            "default": 1,
+            "description": "Factor on luck"
+          },
+          "health": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Factor on the most health"
+          },
+          "heal": {
+            "type": "number",
+            "min": -100,
+            "max": 100,
+            "default": 0,
+            "description": "Health each second and stack, below 0 it hurts"
+          },
+          "tag": {
+            "type": "enum",
+            "values": ["none", "stun", "root", "silence"],
+            "default": "none",
+            "description": "stun: does nothing, root: stands, silence: no powers"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffffff",
+            "description": "Its colour"
+          }
+        }
+      }
+    },
+    "show": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show signs for running effects"
+    }
+  }
+}

@@ -13,25 +13,27 @@ function S:Start()
 	gui.ResetOnSpawn = false
 	gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	gui.Parent = player:WaitForChild("PlayerGui")
+	local plate = Instance.new("Frame")
+	plate.Name = "Plate"
+	plate.AnchorPoint = Vector2.new(1, 0)
+	plate.Position = UDim2.new(1, -12, 0, 74)
+	plate.Size = UDim2.fromOffset(196, 52)
+	S.style:Panel(plate)
+	plate.Visible = false
+	plate.Parent = gui
 	local text = Instance.new("TextLabel")
-	text.AnchorPoint = Vector2.new(1, 0)
-	text.Position = UDim2.new(1, -12, 0, 74)
-	text.Size = UDim2.fromOffset(196, 52)
-	S.style:Panel(text)
+	text.Name = "Words"
+	text.Position = UDim2.fromOffset(12, 6)
+	text.Size = UDim2.new(1, -24, 1, -12)
+	text.BackgroundTransparency = 1
 	S.style:Text(text, "value")
 	text.TextScaled = true
-	text.Visible = false
-	text.Parent = gui
+	text.Text = ""
+	text.Parent = plate
 	local cap = Instance.new("UITextSizeConstraint")
 	cap.MinTextSize = 12
 	cap.MaxTextSize = 20
 	cap.Parent = text
-	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft = UDim.new(0, 10)
-	pad.PaddingRight = UDim.new(0, 10)
-	pad.PaddingTop = UDim.new(0, 6)
-	pad.PaddingBottom = UDim.new(0, 6)
-	pad.Parent = text
 	-- A marker over the next gate, so the way is clear without a map.
 	local marker = Instance.new("BillboardGui")
 	marker.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -67,7 +69,7 @@ function S:Start()
 		-- A tall goal card reaches over on narrow screens, so stay below it.
 		local goal = (gui.Parent :: any):FindFirstChild("Goal", true)
 		local below = if goal and goal:IsA("Frame") and goal.Visible then goal.Size.Y.Offset + 16 else 0
-		text.Position = UDim2.new(1, -12, 0, math.max(74, below))
+		plate.Position = UDim2.new(1, -12, 0, math.max(74, below))
 		local route = player:GetAttribute("Route")
 		local started = player:GetAttribute("RunStart")
 		local last = player:GetAttribute("RunLast")
@@ -81,7 +83,7 @@ function S:Start()
 				else `Checkpoint {math.max(1, gate - 1)} of {count}`
 			text.Text = line .. "\n" .. S.rules.clock(math.max(0, workspace:GetServerTimeNow() - started))
 			text.TextColor3 = S.style.colors.ink
-			text.Visible = true
+			plate.Visible = true
 			marker.Adornee = model:FindFirstChild("Gate" .. gate) :: any
 			marker.Enabled = marker.Adornee ~= nil
 			shown = os.clock()
@@ -95,7 +97,7 @@ function S:Start()
 			else
 				text.Text = if first then calls[first.kind] else ""
 				text.TextColor3 = S.style.colors.ink
-				text.Visible = first ~= nil
+				plate.Visible = first ~= nil
 			end
 		end
 	end

@@ -1,0 +1,103 @@
+{
+  "note": "How our own ideas went when they were used, see src/record.ts. person: somebody saw or played it and said so. players: measured from real players. studio: a real playtest. simulated: only the rebuilt server, can warn and never prove. Taken over by hand, never out of a game of a customer.",
+  "rows": [
+    {
+      "at": "2026-12-30",
+      "from": "person",
+      "game": "Flying a damaged plane alone through a storm to a landing",
+      "cards": [
+        "tale",
+        "danger",
+        "vehicle"
+      ],
+      "good": false,
+      "happened": "Opened in Roblox Studio and called 1 out of 10: a sign that never went away, the plane could not be entered, it began right inside of a cloud and nothing looked like a Roblox game",
+      "so": "Begin on solid, bright ground with other people, the own figure and something to do. A vehicle is entered by hand and proven in a real playtest"
+    },
+    {
+      "at": "2026-12-30",
+      "from": "simulated",
+      "game": "Flying a damaged plane alone through a storm to a landing",
+      "cards": [
+        "rounds",
+        "tale",
+        "event"
+      ],
+      "good": false,
+      "happened": "Two visits of five minutes met the same things in the same order, 72 of 73. The journey was fixed, its dice only moved small numbers",
+      "so": "What is dealt anew has to be something the player meets: which places, dangers, helpers and finds come, not how strong they are"
+    },
+    {
+      "at": "2026-12-30",
+      "from": "simulated",
+      "game": "Being an ant among giant things in a garden",
+      "cards": [
+        "rounds",
+        "size"
+      ],
+      "good": false,
+      "happened": "Two visits of five minutes met the same things in the same order, nothing new at all. Size carried the first minutes and nothing replaced it",
+      "so": "Size is a beginning and no game. Let what lies around, who comes by and what is under attack change from visit to visit"
+    },
+    {
+      "at": "2026-12-30",
+      "from": "simulated",
+      "game": "Friends bring furniture down a mountain on trucks",
+      "cards": [
+        "rounds",
+        "company"
+      ],
+      "good": false,
+      "happened": "Two visits of five minutes met the same few things in the same order, only sixteen different ones",
+      "so": "Deal the load, the road and the trouble on it anew each time and say it before setting off, so that friends have something to plan"
+    },
+    {
+      "at": "2026-12-24",
+      "from": "person",
+      "game": "Building a huge castle out of parts of a keyboard",
+      "cards": [
+        "upgrades",
+        "own-place",
+        "goal"
+      ],
+      "good": true,
+      "happened": "Seen in preview pictures and approved: each upgrade changes what one sees from inside and from outside, the final aim stands there huge and can be walked into",
+      "so": "Show the final aim from the first second, and let every purchase change the place itself and not a number"
+    },
+    {
+      "at": "2026-12-24",
+      "from": "person",
+      "game": "Throwing an egg as far as possible with growing strength",
+      "cards": [
+        "mastery",
+        "break"
+      ],
+      "good": false,
+      "happened": "Called blank and disgusting at first: the hit felt the same however strong one was, and the world around was empty",
+      "so": "The first hit has to land perfectly. Each step of strength gets another answer in sound, camera, debris and in what breaks"
+    },
+    {
+      "at": "2026-12-24",
+      "from": "person",
+      "game": "Throwing sofas towards the sea",
+      "cards": [
+        "goal"
+      ],
+      "good": false,
+      "happened": "The idea was not understood: nobody could say from title and icon what one does and what one gets for it",
+      "so": "Title, icon and first picture have to say what one does and what one gets"
+    },
+    {
+      "at": "2026-12-24",
+      "from": "person",
+      "game": "Parks, villages and towns in several games",
+      "cards": [
+        "alive",
+        "arrival"
+      ],
+      "good": false,
+      "happened": "Called full and still empty: houses were just placed there, nothing showed what it is for and nobody was around",
+      "so": "Every building shows its use and somebody using it. Fewer things that belong together beat many that do not"
+    }
+  ]
+}

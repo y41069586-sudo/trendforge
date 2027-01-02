@@ -1,0 +1,27 @@
+--!strict
+local M = require("./shared")
+return function(t: any)
+	local list = { { name = "Day", seconds = 240 }, { name = "Night", seconds = 120 } }
+	t.test("phases come in turn and begin again", function()
+		t.expect(M.at(0, list).index).toBe(1)
+		t.expect(M.at(239, list).left).toBe(1)
+		t.expect(M.at(240, list).index).toBe(2)
+		t.expect(M.at(250, list).into).toBe(10)
+		t.expect(M.at(250, list).next).toBe(1)
+		t.expect(M.at(360, list).index).toBe(1)
+	end)
+	t.test("the sky passes over slowly", function()
+		t.expect(M.share(0, 8)).toBe(0)
+		t.expect(M.share(4, 8)).toBe(0.5)
+		t.expect(M.share(20, 8)).toBe(1)
+	end)
+	t.test("nobody is hurt without a warning and a way to a roof", function()
+		t.expect(M.warns(16, 240, 15)).toBe(false)
+		t.expect(M.warns(15, 240, 15)).toBe(true)
+		-- A short phase is not one long warning.
+		t.expect(M.warns(16, 30, 60)).toBe(false)
+		t.expect(M.cost(M.grace - 1, 4, 0.5)).toBe(0)
+		t.expect(M.cost(M.grace, 4, 0.5)).toBe(2)
+		t.expect(M.cost(100, 0, 0.5)).toBe(0)
+	end)
+end

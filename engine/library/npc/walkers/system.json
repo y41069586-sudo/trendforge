@@ -1,0 +1,14 @@
+{
+  "id": "npc/walkers",
+  "title": "Many simple creatures and people",
+  "summary": "Moves many creatures, animals, people or machines that are drawn smoothly on every device from models of world.site.models (npc/body: legs walk, they stagger and fall apart). Server :Add({model, limbs, at, speed, scale, name, fly, health, team, radius}) returns w with w.at, w.model and w.look, :Go(w, goal, near, done) walks straight or around what stands in the way, :Along(w, points, done), :Act(w, \"warn\" or \"recover\" or \"hurt\", seconds), :Face(w, at), :Put(w, at), :Remove(w, fell), :Of(model), :List(), :Walking(w). With health it can be hurt through core/targets. Slow and frozen of core/effects work on it. Base of waves, pets, guests, workers and guards.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/kit",
+    "core/targets",
+    "core/effects",
+    "npc/body",
+    "world/models"
+  ],
+  "config": {}
+}

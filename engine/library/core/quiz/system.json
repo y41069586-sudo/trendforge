@@ -1,0 +1,230 @@
+{
+  "id": "core/quiz",
+  "title": "Questions, sums and typing",
+  "summary": "Questions to everybody at once as a show (quick answers give more points, the solution is shown, results at the end), to one player at a door or in a talk, sums that fit a level, and texts to type as fast as one can. Kinds choose (buttons), say (typed, one slip in long words is forgiven) and type (typed exactly). Right answers never reach a device before the time. Gates open for a right answer. Server :Begin(), :Ask(player, question or nil, function(right, answer)) for riddles, shops and doors, :Make() a question, signals Began, Asked, Answered(player, right, seconds), Passed(player, gate), Over(list). Counts Answered, Gates.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/card",
+    "ui/results",
+    "economy/rewards",
+    "world/triggers"
+  ],
+  "config": {
+    "title": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Quiz",
+      "description": "Name of the show"
+    },
+    "questions": {
+      "type": "list",
+      "maxItems": 400,
+      "default": [],
+      "description": "Questions",
+      "items": {
+        "type": "object",
+        "description": "One question",
+        "fields": {
+          "ask": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The question or the text to type"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["choose", "say", "type"],
+            "default": "choose",
+            "description": "How one answers"
+          },
+          "right": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Right answers",
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "A right answer"
+            }
+          },
+          "wrong": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Wrong ones to choose from",
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "A wrong answer"
+            }
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 120,
+            "default": "",
+            "description": "A hint below"
+          }
+        }
+      }
+    },
+    "sums": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "description": "Part of the questions that are sums"
+    },
+    "level": {
+      "type": "integer",
+      "min": 1,
+      "max": 20,
+      "default": 2,
+      "description": "How hard sums are"
+    },
+    "rounds": {
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 8,
+      "description": "Questions of a show"
+    },
+    "seconds": {
+      "type": "number",
+      "min": 3,
+      "max": 300,
+      "default": 15,
+      "description": "For one question"
+    },
+    "reveal": {
+      "type": "number",
+      "min": 0.5,
+      "max": 20,
+      "default": 3,
+      "description": "Seconds with the solution"
+    },
+    "pause": {
+      "type": "number",
+      "min": 1,
+      "max": 600,
+      "default": 20,
+      "description": "Until the next show"
+    },
+    "points": {
+      "type": "integer",
+      "min": 1,
+      "max": 100000,
+      "default": 100,
+      "description": "For a right answer at once"
+    },
+    "auto": {
+      "type": "boolean",
+      "default": true,
+      "description": "Shows begin by themselves"
+    },
+    "minimum": {
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 1,
+      "description": "Players it needs"
+    },
+    "gates": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Gates",
+      "items": {
+        "type": "object",
+        "description": "A wall that asks",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "ask": {
+            "type": "string",
+            "maxLength": 200,
+            "default": "",
+            "description": "Its question, empty for any of the list"
+          },
+          "right": {
+            "type": "string",
+            "maxLength": 200,
+            "default": "",
+            "description": "Right answers with | between them"
+          },
+          "width": {
+            "type": "number",
+            "min": 2,
+            "max": 60,
+            "default": 10,
+            "description": "Studs"
+          },
+          "open": {
+            "type": "number",
+            "min": 1,
+            "max": 600,
+            "default": 8,
+            "description": "Seconds it stays open"
+          },
+          "color": {
+            "type": "color",
+            "default": "#a067e0",
+            "description": "Its colour"
+          }
+        }
+      }
+    },
+    "answer": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Answer:",
+      "description": "Before the solution"
+    },
+    "right": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You knew it",
+      "description": "Below"
+    },
+    "wrong": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Not this time",
+      "description": "Below"
+    },
+    "late": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "No answer",
+      "description": "Below"
+    },
+    "given": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Your answer is in",
+      "description": "Until the others are done"
+    },
+    "write": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Your answer",
+      "description": "In the empty field"
+    },
+    "open": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Answer",
+      "description": "Word at a gate"
+    }
+  }
+}

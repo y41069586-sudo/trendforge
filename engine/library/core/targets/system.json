@@ -1,0 +1,62 @@
+{
+  "id": "core/targets",
+  "title": "Damage and teams",
+  "summary": "One way to hurt everything: players, creatures, enemies of npc/foes, towers, crates, walls. All weapons, powers, traps and towers go through it, so teams, safe zones, shields, effects, numbers and who beat whom work everywhere. players says whether players hurt each other: none, teams or all. Server :Add(model, {health, team, name, radius}) makes a model breakable, :Hurt(who, amount, {by, kind, push, effect, seconds, crit}) returns damage and whether it fell, :Blast(position, radius, amount, info with lift), :Ray(from, way, range, by, thick) for shots, :Near(position, radius, by) nearest first, :List(by), :Heal, :Health, :Alive, :At, :Clear(from, to), :Restore(model), :Team(who, team), :Hostile(by, who). Add own answers to .Rules (fn(by, who) true, false or nil) and own factors to .Factors (fn(by, who, kind)). Signals Hurted(who, amount, by, kind), Fell(who, by, kind), also for falls within 8 seconds after a hit. Damage numbers and bars for the devices.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/effects",
+    "ui/style"
+  ],
+  "config": {
+    "players": {
+      "type": "enum",
+      "values": ["none", "teams", "all"],
+      "default": "none",
+      "description": "Do players hurt each other"
+    },
+    "safe": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Safe places",
+      "items": {
+        "type": "object",
+        "description": "A place where players cannot fight",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "radius": {
+            "type": "number",
+            "min": 4,
+            "max": 400,
+            "default": 40,
+            "description": "In studs"
+          }
+        }
+      }
+    },
+    "protect": {
+      "type": "number",
+      "min": 0,
+      "max": 30,
+      "default": 4,
+      "description": "Seconds nobody hurts who just came back"
+    },
+    "numbers": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show what a hit took"
+    },
+    "bars": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show what is left of damaged things"
+    }
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "id": "player/gear",
+  "title": "Equipment with rarity and levels",
+  "summary": "Things one wears and improves: weapons, armour, rings, tools, charms. Places (slots), rarities with a chance and a strength, a value rolled a little differently each time, levels for coins, a bag with an end, selling. Each piece changes health, damage, damage taken, speed, jump, coins or luck through core/effects, can sit on the body as a model and can give a weapon or power. A list shows worn ones first, then the strongest. Server :Give(player, key, rarity) returns its id, :Equip, :Upgrade, :Sell, :List(player), :Stats(player), prize kind gear, signals Got(player, key, rarity, id), Worn, Upgraded.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "slots": {
+      "type": "list",
+      "maxItems": 10,
+      "default": [
+        {
+          "key": "hand",
+          "name": "Hand",
+          "on": "hand"
+        },
+        {
+          "key": "head",
+          "name": "Head",
+          "on": "head"
+        },
+        {
+          "key": "body",
+          "name": "Body",
+          "on": "body"
+        },
+        {
+          "key": "charm",
+          "name": "Charm"
+        }
+      ],
+      "description": "Places",
+      "items": {
+        "type": "object",
+        "description": "A place",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "on": {
+            "type": "enum",
+            "values": ["none", "head", "body", "back", "hand", "left"],
+            "default": "none",
+            "description": "Where its model sits"
+          }
+        }
+      }
+    },
+    "rarities": {
+      "type": "list",
+      "maxItems": 10,
+      "default": [
+        {
+          "key": "common",
+          "name": "Common",
+          "color": "#b9c0c7",
+          "factor": 1,
+          "weight": 100
+        },
+        {
+          "key": "uncommon",
+          "name": "Uncommon",
+          "color": "#62c370",
+          "factor": 1.4,
+          "weight": 45
+        },
+        {
+          "key": "rare",
+          "name": "Rare",
+          "color": "#4da3ff",
+          "factor": 2,
+          "weight": 16
+        },
+        {
+          "key": "epic",
+          "name": "Epic",
+          "color": "#b36bff",
+          "factor": 3,
+          "weight": 4
+        },
+        {
+          "key": "legendary",
+          "name": "Legendary",
+          "color": "#ffb02e",
+          "factor": 4.5,
+          "weight": 0.8
+        }
+      ],
+      "description": "From common to rare",
+      "items": {
+        "type": "object",
+        "description": "How rare",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "color": {
+            "type": "color",
+            "default": "#cccccc",
+            "description": "Its colour"
+          },
+          "factor": {
+            "type": "number",
+            "min": 0.1,
+            "max": 100,
+            "default": 1,
+            "description": "How much stronger"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "default": 100,
+            "description": "How likely"
+          }
+        }
+      }
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 120,
+      "default": [],
+      "description": "Pieces",
+      "items": {
+        "type": "object",
+        "description": "One piece",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "slot": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Key of a place"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "sword",
+            "description": "Picture of ui/icon"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models, drawn around the middle of the limb"
+          },
+          "stats": {
+            "type": "object",
+            "description": "What it changes when common, as factors",
+            "fields": {
+              "health": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Most health"
+              },
+              "damage": {
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "default": 1,
+                "description": "What one deals"
+              },
+              "taken": {
+                "type": "number",
+                "min": 0,
+                "max": 10,
+                "default": 1,
+                "description": "What one takes, below 1 is armour"
+              },
+              "speed": {
+                "type": "number",
+                "min": 0.1,
+                "max": 5,
+                "default": 1,
+                "description": "Walking"
+              },
+              "jump": {
+                "type": "number",
+                "min": 0,
+                "max": 5,
+                "default": 1,
+                "description": "Jumping"
+              },
+              "coins": {
+                "type": "number",
+                "min": 1,
+                "max": 100,
+                "default": 1,
+                "description": "Coins one earns"
+              },
+              "luck": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Luck"
+              }
+            }
+          },
+          "givesKind": {
+            "type": "enum",
+            "values": ["blade", "gun", "power"],
+            "default": "blade",
+            "description": "Kind of what it gives"
+          },
+          "gives": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "Key of a weapon or power it gives"
+          },
+          "start": {
+            "type": "boolean",
+            "default": false,
+            "description": "Everybody begins with it"
+          }
+        }
+      }
+    },
+    "bag": {
+      "type": "integer",
+      "min": 1,
+      "max": 300,
+      "default": 40,
+      "description": "Most pieces"
+    },
+    "levels": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 10,
+      "description": "Highest level"
+    },
+    "step": {
+      "type": "number",
+      "min": 0,
+      "max": 2,
+      "default": 0.15,
+      "description": "Stronger with each level"
+    },
+    "spread": {
+      "type": "number",
+      "min": 0,
+      "max": 0.9,
+      "default": 0.15,
+      "description": "How much two of the same differ"
+    },
+    "cost": {
+      "type": "integer",
+      "min": 0,
+      "max": 1000000000,
+      "default": 50,
+      "description": "Coins for the first level of a common one"
+    },
+    "growth": {
+      "type": "number",
+      "min": 1,
+      "max": 5,
+      "default": 1.5,
+      "description": "Dearer with each level"
+    },
+    "back": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.4,
+      "description": "Share of that price when sold"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Gear",
+      "description": "Name of the window"
+    },
+    "hint": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "Open chests and beat enemies",
+      "description": "When there is nothing yet"
+    }
+  }
+}

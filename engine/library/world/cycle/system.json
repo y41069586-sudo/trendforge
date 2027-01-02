@@ -1,0 +1,129 @@
+{
+  "id": "world/cycle",
+  "title": "Day, night and weather",
+  "summary": "Time and weather that change the game, not only the picture: phases in turn (day, storm, night, morning), each with its light, its weather and what it does. coins raises earnings, danger makes the enemies of npc/foes faster and stronger, hurts costs health per second under the open sky, so a roof is worth something and whoever stays out for double coins decides to. Every phase is announced before it begins. The sky passes over slowly, rain and snow stop under a roof. Server :Now() phase, :Left() seconds, :Skip() goes on to the next one, :Open(player) true under the open sky. Signals Soon(phase, seconds), Began(phase), Ended(phase). Attributes on ReplicatedStorage.Trendforge: Phase, PhaseNumber (for a `when` of core/rules), PhaseEnds, PhaseNext. All players of a server share it. Good where people stay long: survival, farms, fishing, towns, horror nights. Leave it out in short rounds and in told stories, they set their own light.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/signal",
+    "ui/style",
+    "world/atmosphere"
+  ],
+  "config": {
+    "pass": {
+      "type": "number",
+      "min": 1,
+      "max": 30,
+      "default": 8,
+      "description": "Seconds in which one sky becomes the next"
+    },
+    "warn": {
+      "type": "number",
+      "min": 3,
+      "max": 60,
+      "default": 15,
+      "description": "Seconds before a phase in which everybody is told what comes"
+    },
+    "phases": {
+      "type": "list",
+      "minItems": 2,
+      "maxItems": 8,
+      "default": [
+        {
+          "name": "Day",
+          "look": "day",
+          "seconds": 240,
+          "weather": "none",
+          "coins": 1,
+          "danger": 1,
+          "hurts": 0,
+          "says": ""
+        },
+        {
+          "name": "Night",
+          "look": "night",
+          "seconds": 120,
+          "weather": "none",
+          "coins": 1.5,
+          "danger": 1.35,
+          "hurts": 0,
+          "says": "Night is coming. Everything pays more, but they get faster."
+        }
+      ],
+      "description": "What comes in turn, then again from the first",
+      "items": {
+        "type": "object",
+        "description": "Phase",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Shown name"
+          },
+          "look": {
+            "type": "enum",
+            "values": [
+              "day",
+              "vivid",
+              "dawn",
+              "dusk",
+              "night",
+              "horror",
+              "space",
+              "underwater"
+            ],
+            "default": "day",
+            "description": "Light of world/atmosphere"
+          },
+          "seconds": {
+            "type": "integer",
+            "min": 30,
+            "max": 1200,
+            "default": 180,
+            "description": "How long it lasts"
+          },
+          "weather": {
+            "type": "enum",
+            "values": [
+              "none",
+              "rain",
+              "storm",
+              "snow",
+              "ash"
+            ],
+            "default": "none",
+            "description": "What falls. storm is hard rain with thunder"
+          },
+          "coins": {
+            "type": "number",
+            "min": 1,
+            "max": 5,
+            "default": 1,
+            "description": "Factor on earned coins"
+          },
+          "danger": {
+            "type": "number",
+            "min": 0.5,
+            "max": 2,
+            "default": 1,
+            "description": "Factor on speed and force of the enemies of npc/foes"
+          },
+          "hurts": {
+            "type": "number",
+            "min": 0,
+            "max": 10,
+            "default": 0,
+            "description": "Health per second under the open sky. Only where the map has roofs within reach"
+          },
+          "says": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "What everybody reads before it begins: what changes and what one can do about it"
+          }
+        }
+      }
+    }
+  }
+}

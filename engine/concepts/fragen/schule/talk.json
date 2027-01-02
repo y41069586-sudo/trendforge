@@ -1,0 +1,240 @@
+{
+ "idea": "Eine Schule bei Nacht, in der irgendwas nicht stimmt. Richtig gruselig.",
+ "language": "de",
+ "answers": {},
+ "findings": {
+  "kind": {
+   "name": "Night round in which something has changed",
+   "what": "One is the caretaker, walks the same corridor again and again, compares classrooms with how they were by day, reports or repairs what is wrong and starts anew after a mistake.",
+   "feeling": "distrust of the own eyes",
+   "games": [
+    "c",
+    "d",
+    "e"
+   ],
+   "fits": "Something is not right here is the sentence itself, and a school repeats itself in every corridor."
+  },
+  "others": [
+   {
+    "name": "A forgotten school play that wants an audience",
+    "what": "Locked in with friends, one finds costumes and texts and has to perform the scenes on the stage exactly as they were once played, while the seats fill.",
+    "feeling": "stage fright turned real",
+    "games": [
+     "a"
+    ],
+    "fits": "Every school has a stage, and wrong is what the audience does."
+   },
+   {
+    "name": "The register: somebody too many in the class",
+    "what": "A teacher calls names in the dark, one answers for missing pupils, hides under tables and finds out who does not belong.",
+    "feeling": "being singled out",
+    "games": [
+     "b",
+     "f"
+    ],
+    "fits": "Calling names is a fear everybody knows from school."
+   }
+  ],
+  "because": "The customer says something is not right, not somebody hunts me. Noticing is therefore the game.",
+  "must": [
+   "An everyday place with a dull routine comes first, only that makes a small oddity frightening",
+   "One decides, and the decision has a loud consequence",
+   "Look closely, compare, talk about it: seeing is the real tool",
+   "Odd things are never the same twice, so another night is worth it",
+   "Light says what hour it is and where one is safe",
+   "Friends need each other to be sure"
+  ],
+  "never": [
+   "Oddities so tiny that one only guesses",
+   "Only one player may do something while the others watch",
+   "A monster that turns up without any reason"
+  ],
+  "chance": [
+   "Rules on the blackboard change overnight and one of them is a lie",
+   "One sees the same corridor by day full of noise and children and at night empty",
+   "What one reports wrongly really changes the school for the next round"
+  ],
+  "reports": [
+   {
+    "hands": "Read one short task, look closely at a thing",
+    "rule": "Hide until the count is over",
+    "feeling": "A harmless evening slowly goes wrong",
+    "sound": "A voice counts while one hides",
+    "light": "Bright rooms turn nearly black",
+    "camera": "Through the eyes",
+    "friends": "All go through the same story",
+    "back": "Another closed story in the same frame"
+   },
+   {
+    "hands": "Search outlined sacks with a held button",
+    "rule": "Shut doors and get out of its way",
+    "feeling": "A cheerful old thing is rotten here",
+    "light": "A small spot in black",
+    "friends": "They split up to search",
+    "back": "Again uncaught or alone"
+   },
+   {
+    "minute": "A lobby in orange light, then everybody holds a tool at once",
+    "hands": "Look at everybody, talk about it, decide",
+    "rule": "A wrong decision brings something after you",
+    "feeling": "Everybody is sure to have seen it first",
+    "friends": "They argue in the same narrow place",
+    "back": "The next run hides something unknown"
+   },
+   {
+    "minute": "One line explains the job, odd rules hang at the counter",
+    "hands": "Look, compare with the list, act",
+    "rule": "A list of odd rules says what is right",
+    "feeling": "A dull job gives rhythm, a new face breaks it",
+    "light": "Dark outside, bright inside",
+    "back": "Many more odd guests and endings"
+   },
+   {
+    "minute": "Behind a counter, a note announces somebody",
+    "hands": "Zoom, move sliders, try filters",
+    "rule": "Yes or no, a red or a green button",
+    "feeling": "Everybody wants to prove a good eye",
+    "light": "Bright plain room",
+    "back": "Curiosity about the next one"
+   },
+   {
+    "hands": "Carry a needed thing in the hands to a machine",
+    "rule": "Keep distance on shared paths",
+    "feeling": "More funny than cruel",
+    "light": "Strong lights by area at night",
+    "camera": "Behind the figure",
+    "friends": "One map, one set of tasks"
+   }
+  ],
+  "bright": 0.34,
+  "open": [
+   "Roblox search",
+   "Roblox pages",
+   "b: badges",
+   "b: shop",
+   "b: wiki",
+   "b: makers",
+   "a: badges",
+   "a: shop",
+   "a: wiki",
+   "c: badges",
+   "c: shop",
+   "c: wiki",
+   "d: badges",
+   "d: shop",
+   "d: wiki",
+   "e: badges",
+   "e: shop",
+   "e: wiki",
+   "f: badges",
+   "f: shop",
+   "f: wiki"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "wer",
+    "ask": "Wer bist du in dieser Schule?",
+    "why": "Davon hängt ab, warum du nachts dort bist und was du darfst",
+    "from": {
+     "list": "kind",
+     "n": 1
+    },
+    "own": "Ich bin der Geist",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Der neue Hausmeister in seiner ersten Woche",
+      "say": "Man ist der neue Hausmeister in seiner ersten Woche",
+      "changed": "Du hast einen Schlüsselbund und eine Runde, die du ablaufen musst"
+     },
+     {
+      "id": "o2",
+      "label": "Ein Schüler, der sein Handy vergessen hat",
+      "say": "Man ist ein Schüler, der heimlich sein Handy holen will",
+      "changed": "Du darfst nicht erwischt werden und kennst jeden Raum vom Tag"
+     }
+    ]
+   },
+   {
+    "id": "falsch",
+    "ask": "Was stimmt denn nicht?",
+    "why": "Danach richtet sich, wohin du die ganze Zeit schaust",
+    "from": {
+     "list": "must",
+     "n": 3
+    },
+    "own": "Die Uhren laufen rückwärts",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Dinge stehen anders als am Tag",
+      "say": "Dinge in den Räumen stehen anders als am Tag",
+      "changed": "Du merkst dir Klassenzimmer und vergleichst sie nachts"
+     },
+     {
+      "id": "o2",
+      "label": "Da sind Schüler, die es gar nicht gibt",
+      "say": "Nachts sitzen Schüler in der Klasse, die es gar nicht gibt",
+      "changed": "Du zählst Köpfe und prüfst die Klassenliste"
+     },
+     {
+      "id": "o3",
+      "label": "Durchsagen, die nicht sein können",
+      "say": "Aus den Lautsprechern kommen Durchsagen, die nicht sein können",
+      "changed": "Du hörst genau hin, welche Regel gelogen ist"
+     }
+    ]
+   },
+   {
+    "id": "fehler",
+    "ask": "Was passiert, wenn du dich irrst?",
+    "why": "Ein Fehler braucht eine Folge, sonst ist es egal",
+    "from": {
+     "list": "must",
+     "n": 2
+    },
+    "own": "Ich sitze plötzlich nachsitzen",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Die Nacht fängt von vorn an",
+      "say": "Nach einem Irrtum beginnt die Nacht von vorn",
+      "changed": "Du kommst jedes Mal ein Stück weiter, die Uhr zeigt es"
+     },
+     {
+      "id": "o2",
+      "label": "Etwas steht auf und kommt mir nach",
+      "say": "Nach einem Irrtum steht etwas auf und kommt einem nach",
+      "changed": "Du musst rennen und hast nur kurz, um einen Raum zu finden"
+     }
+    ]
+   },
+   {
+    "id": "freunde",
+    "ask": "Wie viele seid ihr?",
+    "why": "Zu zweit sieht man mehr, allein ist man unsicherer",
+    "from": {
+     "list": "must",
+     "n": 6
+    },
+    "own": "Einer von uns ist falsch",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Nur ich, allein ist es am schlimmsten",
+      "say": "Man spielt allein, und die Schule antwortet nur einem selbst",
+      "changed": "Alles ist auf deine Augen und Ohren gebaut"
+     },
+     {
+      "id": "o2",
+      "label": "Wir streiten zusammen, was falsch ist",
+      "say": "Mehrere entscheiden gemeinsam, was falsch ist, allein hilft ein Funkgerät",
+      "changed": "Ihr müsst euch einig sein, bevor ihr den Hebel zieht"
+     }
+    ]
+   }
+  ]
+ }
+}

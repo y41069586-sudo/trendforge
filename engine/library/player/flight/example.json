@@ -1,0 +1,31 @@
+{
+  "config": {
+    "kinds": [
+      {
+        "key": "wings",
+        "name": "Wings",
+        "model": "Wings"
+      },
+      {
+        "key": "carpet",
+        "name": "Carpet",
+        "model": "Carpet",
+        "on": "feet",
+        "speed": 70,
+        "lean": 8,
+        "fuel": 8,
+        "price": 200
+      }
+    ]
+  },
+  "models": {
+    "Wings": [
+      "slope0|-2,0.4,0.3|3,2,0.3|ffffff|SmoothPlastic",
+      "slope1|2,0.4,0.3|3,2,0.3|ffffff|SmoothPlastic"
+    ],
+    "Carpet": [
+      "box|0,0.1,0|4,0.2,6|a33b5e|Fabric",
+      "box|0,0.22,0|3,0.06,5|e0b64a|Fabric"
+    ]
+  }
+}

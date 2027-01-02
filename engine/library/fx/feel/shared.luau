@@ -9,6 +9,8 @@ M.tone = "rbxasset://sounds/volume_slider.ogg"
 M.boom = "rbxasset://sounds/impact_explosion_03.mp3"
 M.splash = "rbxasset://sounds/impact_water.mp3"
 M.thud = "rbxasset://sounds/action_jump_land.mp3"
+-- What a key or plate sounds like under a foot, the same free sounds buttons use.
+M.presses = { click = 15675059323, soft = 15675032796 }
 
 export type Look = {
 	-- semitone, delay in seconds, loudness
@@ -20,6 +22,7 @@ export type Look = {
 	heat: number,
 	flash: string?,
 	extra: string?,
+	warns: boolean?,
 	speed: number?,
 }
 local function look(
@@ -39,10 +42,10 @@ local function look(
 end
 M.cues = {
 	tick = look({ { 12, 0, 0.35 } }, 0, "ffffff", 0, 0, 0),
-	step = look({ { 0, 0, 0.7 }, { 7, 0.07, 0.6 } }, 6, "a6ff4d", 0, 0, 0.05),
+	step = look({ { 0, 0, 0.7 }, { 7, 0.07, 0.6 } }, 6, "", 0, 0, 0.05),
 	collect = look({ { 7, 0, 0.8 }, { 12, 0.05, 0.6 } }, 10, "ffd23f", 0, 0, 0.08),
 	coins = look({ { 12, 0, 0.7 }, { 16, 0.05, 0.6 }, { 19, 0.1, 0.6 } }, 14, "ffd23f", 0, 1, 0.1),
-	reward = look({ { 0, 0, 0.8 }, { 4, 0.08, 0.8 }, { 7, 0.16, 0.8 }, { 12, 0.24, 1 } }, 26, "a6ff4d", 0, 3, 0.2),
+	reward = look({ { 0, 0, 0.8 }, { 4, 0.08, 0.8 }, { 7, 0.16, 0.8 }, { 12, 0.24, 1 } }, 26, "", 0, 3, 0.2),
 	open = look(
 		{ { -12, 0, 1 }, { -5, 0.1, 0.8 }, { 0, 0.2, 0.8 }, { 7, 0.32, 0.9 } },
 		34,
@@ -73,9 +76,28 @@ M.cues = {
 		0.35,
 		{ flash = "ff3b30", extra = "thud", speed = 0.7 }
 	),
-	alert = look({ { 1, 0, 0.8 }, { 7, 0.09, 0.9 }, { 1, 0.18, 0.8 } }, 0, "ff5a4d", 0.3, -4, 0.7),
+	-- A fight has to be felt: air, a hit, a heavy hit, a giant that comes down.
+	swing = look({ { -12, 0, 0.12 } }, 0, "ffffff", 0, 0, 0.02),
+	hit = look({ { -5, 0, 0.35 } }, 0, "ffffff", 0.06, 0, 0.06, { extra = "thud", speed = 1.5 }),
+	smash = look({ { -12, 0, 0.6 }, { -5, 0.04, 0.4 } }, 0, "ffd23f", 0.22, 2, 0.12, { extra = "thud", speed = 0.9 }),
+	-- Thunder far away: no light in the eyes, no shaking, only the roll.
+	thunder = look({}, 0, "ffffff", 0, 0, 0.03, { extra = "boom", speed = 0.42 }),
+	slam = look({ { -24, 0, 0.8 } }, 24, "ffb36b", 0.6, -2, 0.3, { extra = "boom", speed = 1.2 }),
+	alert = look({ { 1, 0, 0.8 }, { 7, 0.09, 0.9 }, { 1, 0.18, 0.8 } }, 0, "ff5a4d", 0.3, -4, 0.7, { warns = true }),
 	fail = look({ { 3, 0, 0.8 }, { 0, 0.16, 0.8 }, { -4, 0.32, 0.8 }, { -9, 0.5, 0.9 } }, 0, "9aa3ad", 0.2, 0, 0),
 } :: { [string]: Look }
+
+-- Words over the world are bright on every ground: a dark colour keeps its tone
+-- and is lifted until light words with a dark rim are read before wood or night.
+function M.bright(r: number, g: number, b: number): (number, number, number)
+	local light = 0.3 * r + 0.59 * g + 0.11 * b
+	local up = if light >= 0.62 then 0 else (0.62 - light) / (1 - light)
+	return r + (1 - r) * up, g + (1 - g) * up, b + (1 - b) * up
+end
+-- How long a warning stands on the sign: as long as two slow readers need.
+function M.reads(text: string): number
+	return math.clamp(1.6 + #text * 0.09, 2.5, 6)
+end
 
 -- What the interface says, per voice. Each sound is free to use in any game: id,
 -- speed, loudness. Creators are Roblox itself and its partner library Pro Sound
@@ -291,5 +313,18 @@ function M.limit(perSecond: number)
 		tokens -= 1
 		return true
 	end
+end
+-- Whether one of the boards on the screen says these words already.
+function M.same(text: string, ...: any): boolean
+	local function plain(words: string): string
+		return (words:lower():gsub("%W", ""))
+	end
+	local mine = plain(text)
+	for _, other in { ... } :: { any } do
+		if type(other) == "string" and other ~= "" and plain(other) == mine then
+			return true
+		end
+	end
+	return false
 end
 return M

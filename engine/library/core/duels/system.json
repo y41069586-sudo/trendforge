@@ -1,0 +1,215 @@
+{
+  "id": "core/duels",
+  "title": "Duels",
+  "summary": "Two sides in an arena of their own: on two pads, or by asking somebody near (they say yes or no). Best of several rounds, getting ready, a clock, health full each round, a stake both put in, prizes, and back to where one was. Nobody from outside reaches in, whoever leaves loses, time over means the healthier side wins. 1 against 1 up to 5 against 5. Uses every weapon of core/targets; :Point(place, side) lets a race or an own rule decide a round instead. Server :Begin(place, listA, listB, stake), :Ask(player, other), :In(player), .Allowed(player) may be replaced, signals Began, Scored, Over(winners, losers, place). With meta/ranks it counts for the rating. Counts DuelsWon.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/card",
+    "ui/labels",
+    "ui/toolbar",
+    "core/effects",
+    "core/targets",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards"
+  ],
+  "config": {
+    "places": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Arenas",
+      "items": {
+        "type": "object",
+        "description": "One arena",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "a": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of a spot of an area (area.spots) of the red pad, empty for only by asking"
+          },
+          "b": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Name of a spot of an area (area.spots) of the blue pad"
+          },
+          "arenaA": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots) where red starts"
+          },
+          "arenaB": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots) where blue starts"
+          },
+          "size": {
+            "type": "integer",
+            "min": 1,
+            "max": 5,
+            "default": 1,
+            "description": "Most on each side"
+          },
+          "best": {
+            "type": "integer",
+            "min": 1,
+            "max": 15,
+            "default": 3,
+            "description": "Best of so many rounds"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 5,
+            "max": 900,
+            "default": 60,
+            "description": "Longest round"
+          },
+          "stake": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins each puts in, the winners get them all"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "For each winner",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ready": {
+      "type": "number",
+      "min": 0,
+      "max": 20,
+      "default": 3,
+      "description": "Seconds to get ready"
+    },
+    "leave": {
+      "type": "number",
+      "min": 10,
+      "max": 2000,
+      "default": 90,
+      "description": "So far from the arena is giving up"
+    },
+    "ask": {
+      "type": "boolean",
+      "default": true,
+      "description": "A button asks whoever stands near"
+    },
+    "button": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Duel",
+      "description": "Button"
+    },
+    "wants": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "wants a duel",
+      "description": "After the name"
+    },
+    "yes": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Fight",
+      "description": "Button"
+    },
+    "no": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "No",
+      "description": "Button"
+    },
+    "refused": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "said no",
+      "description": "After the name"
+    },
+    "full": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "All arenas are taken",
+      "description": "When none is free"
+    },
+    "poor": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Somebody cannot pay the stake",
+      "description": "At the pads"
+    },
+    "bestOf": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Best of",
+      "description": "Before the number"
+    },
+    "prepare": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Get ready",
+      "description": "Before each round"
+    },
+    "won": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You won",
+      "description": "Title"
+    },
+    "lost": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You lost",
+      "description": "Title"
+    },
+    "draw": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "A draw",
+      "description": "Title"
+    }
+  }
+}

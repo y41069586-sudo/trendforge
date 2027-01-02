@@ -1,0 +1,328 @@
+{
+  "id": "world/growing",
+  "title": "Plants and animals that grow",
+  "summary": "Gardens, farms, hatcheries, pens: everybody has a plot with places, puts seeds, saplings, eggs or young animals in, waters or feeds them, and they grow from stage to stage, also while the player is away. Then they are harvested for prizes, once or again and again. Watering makes it quicker, a rare one may come out as another kind (golden, crystal, giant) and is worth more, luck counts. What grows is chosen on a card at the place with price and time. Saved. Server :Plant(player, place, key), :Water(player, place), :Harvest(player, place), :Left(player, place) seconds, :Ripe(player), :Rain(seconds) waters all, :Faster(player, source, factor), :Seeds(player, key, n), prize kind seed, signals Planted, Ripened, Harvested(player, key, variant). Helpers of npc/workers can do the job harvest. Counts Harvested.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "ui/labels",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "What grows",
+      "items": {
+        "type": "object",
+        "description": "One kind",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "leaf",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#6fbf4a",
+            "description": "Its colour"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000000,
+            "default": 10,
+            "description": "Coins for one seed or young one"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 1,
+            "max": 604800,
+            "default": 60,
+            "description": "Until it is ripe when it is looked after"
+          },
+          "looks": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "How it looks from stage to stage, the last one is ripe",
+            "items": {
+              "type": "object",
+              "description": "One stage",
+              "fields": {
+                "model": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Model of world.site.models"
+                },
+                "scale": {
+                  "type": "number",
+                  "min": 0.1,
+                  "max": 10,
+                  "default": 1,
+                  "description": "Size"
+                }
+              }
+            }
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [
+              {
+                "kind": "coins",
+                "amount": 20
+              }
+            ],
+            "description": "Prizes of a harvest",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          },
+          "again": {
+            "type": "number",
+            "min": 0,
+            "max": 604800,
+            "default": 0,
+            "description": "Seconds until the next harvest from the same one, 0 when it is gone then"
+          },
+          "stage": {
+            "type": "integer",
+            "min": 1,
+            "max": 8,
+            "default": 1,
+            "description": "To which stage it goes back then"
+          }
+        }
+      }
+    },
+    "plots": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Plots, one for each player",
+      "items": {
+        "type": "object",
+        "description": "One plot",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "columns": {
+            "type": "integer",
+            "min": 1,
+            "max": 12,
+            "default": 3,
+            "description": "Places next to each other"
+          },
+          "rows": {
+            "type": "integer",
+            "min": 1,
+            "max": 12,
+            "default": 2,
+            "description": "Rows of places"
+          },
+          "gap": {
+            "type": "number",
+            "min": 2,
+            "max": 40,
+            "default": 6,
+            "description": "Studs between them"
+          },
+          "size": {
+            "type": "number",
+            "min": 1,
+            "max": 40,
+            "default": 4.5,
+            "description": "Studs of one place"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Direction in degrees"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model under each place, empty for a plain bed"
+          }
+        }
+      }
+    },
+    "bed": {
+      "type": "color",
+      "default": "#6b4a30",
+      "description": "Colour of a plain bed"
+    },
+    "variants": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Rare ones",
+      "items": {
+        "type": "object",
+        "description": "One of them",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "coat": {
+            "type": "enum",
+            "values": [
+              "none",
+              "Golden",
+              "Crystal",
+              "Prismatic"
+            ],
+            "default": "Golden",
+            "description": "How it looks"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "factor": {
+            "type": "number",
+            "min": 1,
+            "max": 1000,
+            "default": 3,
+            "description": "How many times its prizes"
+          },
+          "chance": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.05,
+            "description": "Chance, 0.05 is one in twenty"
+          }
+        }
+      }
+    },
+    "wet": {
+      "type": "number",
+      "min": 0,
+      "max": 86400,
+      "default": 40,
+      "description": "Seconds water lasts, 0 when nothing is watered"
+    },
+    "dry": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "How quickly it grows without water, 1 as quick as with it"
+    },
+    "plant": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Plant",
+      "description": "Button at an empty place"
+    },
+    "water": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Water",
+      "description": "Button for water or food"
+    },
+    "harvest": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Harvest",
+      "description": "Button when it is ripe"
+    },
+    "wait": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Growing",
+      "description": "While it grows"
+    },
+    "ask": {
+      "type": "string",
+      "maxLength": 50,
+      "default": "What shall grow here?",
+      "description": "Over the choice"
+    },
+    "free": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "Free plot",
+      "description": "Sign of a plot nobody has"
+    },
+    "owner": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "{name}'s plot",
+      "description": "Sign of a plot, {name} is who has it"
+    },
+    "others": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "This belongs to somebody else.",
+      "description": "At the plot of somebody else"
+    },
+    "none": {
+      "type": "string",
+      "maxLength": 90,
+      "default": "All plots are taken. You get the next free one.",
+      "description": "When all plots are taken"
+    }
+  }
+}

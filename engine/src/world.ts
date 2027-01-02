@@ -1,3 +1,4 @@
+import type { Crafted } from "./craft.ts";
 import { layouts, styles } from "./architecture.ts";
 import { activities, activityAssets, destinations } from "./activities.ts";
 import { districtAssets } from "./district.ts";
@@ -23,6 +24,7 @@ import {
   Site,
   areaCenter,
   buildSite,
+  facingOf,
   headingOf,
   siteProblems,
 } from "./site.ts";
@@ -34,7 +36,7 @@ import { z } from "zod";
 import { Thing } from "./things.ts";
 import { type Openings, arrange, dressing, yardMast } from "./layout.ts";
 const key = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,39}$/);
-const grid = z.int().min(-96).max(96);
+const grid = z.int().min(-240).max(240);
 const vec = z.tuple([z.number(), z.number(), z.number()]);
 const asset = z.object({
   key,
@@ -481,12 +483,14 @@ export function workspaceFor(
   keys: string[],
   font?: string,
   skins = false,
+  joined?: Record<string, Crafted>,
 ) {
   const catalog = validateWorld(w, keys);
   const map: Node = { $className: "Folder" };
   if (w.site) {
     buildSite(w, map, {
       skins,
+      joined,
       assets: catalog,
       sign: (text) => boardText(text, font),
       furnishings: (r) => furnishings(w, r, catalog),
@@ -497,11 +501,29 @@ export function workspaceFor(
     const [ox, , oz] = headingOf(area.turn);
     const out = (ox ? area.width : area.depth) / 2 - 8;
     const [x, y, z] = areaCenter(w.site, home);
+    // A floor plan says where one begins: the spot Start, looking the way it turns.
+    // The start area may name its own place: the spot Arrive.
+    const start =
+      area.role === "building"
+        ? area.building?.spots.Start
+        : area.spots?.Arrive;
+    if (start) {
+      const [ax, , az] = headingOf(area.turn);
+      const [sx, sz, high = 0, turn = 0] = start;
+      const look = ((area.turn * 90 + turn) * Math.PI) / 180;
+      return {
+        Map: map,
+        SpawnLocation: spawnAt(
+          [x - sx * az - sz * ax, y - 0.2 + high, z + sx * ax - sz * az],
+          [Math.sin(look), 0, -Math.cos(look)],
+        ),
+      };
+    }
     return {
       Map: map,
       SpawnLocation: spawnAt(
         [x + ox * out, y - 0.2, z + oz * out],
-        w.facing ?? area.turn,
+        headingOf(facingOf(w)),
       ),
     };
   }
@@ -865,12 +887,11 @@ export function workspaceFor(
     Map: map,
     SpawnLocation: spawnAt(
       [x, 16 * (w.rooms.find((r) => r.id === w.spawn)?.floor ?? 0) - 0.5, z],
-      w.facing ?? 0,
+      headingOf(w.facing ?? 0),
     ),
   };
 }
-function spawnAt(position: number[], turn: number) {
-  const [lookX, , lookZ] = headingOf(turn);
+function spawnAt(position: number[], [lookX, , lookZ]: number[]) {
   return {
     $className: "SpawnLocation",
     $properties: {

@@ -6,7 +6,7 @@ import { localized } from "@/lib/language";
  */
 import type { PlanDefinition } from "@/lib/types";
 
-const CORE = localized((de) => ([(de ? "Trend-Scanner mit Mechanik-Analyse" : "Trend scanner with mechanic analysis"), (de ? "Spiel-Generierung mit eigenem Theme" : "Game generation with your own theme"), (de ? "Veröffentlichen per Roblox OAuth" : "Publish via Roblox OAuth"), (de ? "Wöchentliche Empfehlung per E-Mail" : "Weekly email recommendation")]));
+export const CORE = localized((de) => ([(de ? "Trend-Scanner mit Mechanik-Analyse" : "Trend scanner with mechanic analysis"), (de ? "Spiel-Generierung mit eigenem Theme" : "Game generation with your own theme"), (de ? "Veröffentlichen per Roblox OAuth" : "Publish via Roblox OAuth"), (de ? "Wöchentliche Empfehlung per E-Mail" : "Weekly email recommendation")]));
 
 export const plans = localized((de): PlanDefinition[] => ([
   {
@@ -53,21 +53,21 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  * Price for a whole year when billed yearly. Fixed and divisible by 12, so the
  * per-month price is round too (Owner, Dec. 2026): 41 / 83 / 125 € a month.
  */
-export const yearlyPrice = (p: PlanDefinition) => p.price_yearly_eur;
+export const yearlyPrice = (p: PlanDefinition) => p.price_yearly_eur ?? p.price_eur * 12;
 
 /** What the yearly plan costs per month, e.g. Solo 492 € → 41 €. */
-export const yearlyPerMonth = (p: PlanDefinition) => cents(p.price_yearly_eur / 12);
+export const yearlyPerMonth = (p: PlanDefinition) => cents(yearlyPrice(p) / 12);
 
 /** Saving of the yearly plan against 12 monthly payments, in euros. */
 export const yearlySaving = (p: PlanDefinition) =>
-  cents(p.price_eur * 12 - p.price_yearly_eur);
+  cents(p.price_eur * 12 - yearlyPrice(p));
 
 /**
  * The discount the site advertises: the SMALLEST real discount of all plans,
  * rounded down, so "−16 %" is true for every plan (UWG: no inflated claims).
  */
 export const YEARLY_DISCOUNT_PERCENT = Math.floor(
-  Math.min(...plans.en.map((p) => (1 - p.price_yearly_eur / (p.price_eur * 12)) * 100)),
+  Math.min(...plans.en.map((p) => (1 - yearlyPrice(p) / (p.price_eur * 12)) * 100)),
 );
 
 export const getPlan = (id: string) => plans.en.find((p) => p.id === id) ?? null;

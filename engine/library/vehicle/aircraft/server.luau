@@ -4,6 +4,7 @@ function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["vehicle/aircraft"]
 	S.drive = ctx.systems["vehicle/car"]
+	S.ease = ctx.shared["vehicle/car"].ease
 	S.Landed = ctx.shared["core/signal"].new()
 end
 function S:Register(seat: Seat)
@@ -15,10 +16,15 @@ function S:Register(seat: Seat)
 	S.drive:Drive(
 		seat,
 		function(
-			v: { yaw: number, align: AlignOrientation, force: VectorForce },
-			input: { turn: number, gas: number, pitch: number },
+			v: { yaw: number, gas: number, turn: number, pitch: number, align: AlignOrientation, force: VectorForce },
+			hands: { turn: number, gas: number, pitch: number },
 			dt: number
 		)
+			-- An engine spools up, a wing follows the stick with a delay.
+			v.gas = S.ease(v.gas, hands.gas, 0.7, dt)
+			v.turn = S.ease(v.turn, hands.turn, 1.8, dt)
+			v.pitch = S.ease(v.pitch, hands.pitch, 1.8, dt)
+			local input = { gas = v.gas, turn = v.turn, pitch = v.pitch }
 			local velocity = seat.AssemblyLinearVelocity
 			local speed = math.max(0, seat.CFrame.LookVector:Dot(velocity))
 			local ignore: { Instance } = {}

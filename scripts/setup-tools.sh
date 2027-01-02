@@ -24,6 +24,14 @@ tool lune 0.11.2 lune-org/lune/releases/download/v0.11.2/lune-0.11.2-linux-x86_6
 tool luau-lsp 1.71.0 JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-linux-x86_64.zip
 [ -s "$dir/globalTypes.d.luau" ] ||
   get https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau "$dir/globalTypes.d.luau"
+# Die offizielle Roblox-Doku (Text CC BY 4.0, Beispiele MIT) zum Nachschlagen für die KI. Neu holen: Datei löschen.
+[ -s "$dir/manual.txt" ] || get https://create.roblox.com/docs/llms-full.txt "$dir/manual.txt"
+# Tabelle für die Suche nach Bedeutung (Model2Vec potion-base-8M, MIT), läuft ohne Netz und ohne Kosten.
+mkdir -p "$dir/meaning"
+for file in model.safetensors tokenizer.json; do
+  [ -s "$dir/meaning/$file" ] ||
+    get "https://huggingface.co/minishlab/potion-base-8M/resolve/bf8b056651a2c21b8d2565580b8569da283cab23/$file" "$dir/meaning/$file"
+done
 
 for part in "$root" "$root/engine"; do
   [ -d "$part/node_modules" ] || (cd "$part" && npm ci --no-audit --no-fund --loglevel=error) || failed=1

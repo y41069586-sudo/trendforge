@@ -111,7 +111,8 @@ export const traits: Trait[] = [
     label: "Something chases the players",
     words:
       /\bchas(?:e|es|ed|ing)\b|run from|escape (?:the|from)|don'?t get caught|hunts? you/i,
-    system: "npc/agent",
+    system: "npc/hunter",
+    say: "a maze where players fetch coins while a monster chases them",
   },
   {
     id: "pets",
@@ -167,8 +168,16 @@ export const traits: Trait[] = [
   {
     id: "fight",
     label: "Fighting with weapons or skills",
-    words: /\bfight|\bcombat|\bpvp\b|\bswords?\b|\bguns?\b|\bboss(?:es)?\b/i,
+    words: /\bfight|\bcombat|\bpvp\b|\bswords?\b|\bguns?\b/i,
     system: "player/combat",
+  },
+  {
+    id: "foes",
+    label: "Enemies and bosses",
+    words:
+      /\bboss(?:es)?\b|(?:defeat|slay|fight|kill|battle)\w* .{0,24}(?:enem(?:y|ies)|monsters?|mobs?|zombies?)\b|\bdungeons?\b/i,
+    system: "npc/foes",
+    say: "a land where players fight monsters and defeat the boss",
   },
   {
     id: "survive",
@@ -261,6 +270,25 @@ export const traits: Trait[] = [
     words:
       /leaderboards?|fastest on|top players?|become the (?:best|fastest|strongest|richest)/i,
     system: "meta/leaderboard",
+  },
+  {
+    id: "badges",
+    label: "Badges",
+    words: /\bbadges?\b/i,
+    system: "meta/badges",
+  },
+  {
+    id: "levels",
+    label: "Levels and ranks",
+    words: /\blevel(?:s| up|ing)\b|\bxp\b|\brank(?:s| up)\b/i,
+    system: "player/levels",
+  },
+  {
+    id: "secrets",
+    label: "Hidden things to find",
+    words:
+      /\bhidden (?:areas?|places?|items?|rooms?|treasures?|secrets?)|find (?:all )?(?:the )?secrets|easter eggs?|\bexplor/i,
+    system: "world/secrets",
   },
   {
     id: "sound",
@@ -728,8 +756,11 @@ const kinds: Record<string, string> = {
   drive: "racing",
   fly: "plane",
   fight: "battle arena",
+  battle: "monster fighting",
+  chase: "escape",
   survive: "survival",
   story: "story",
+  explore: "exploration",
 };
 /** Which activity of an idea a trait of a real game belongs to. */
 const acts: Record<string, string> = {
@@ -741,6 +772,8 @@ const acts: Record<string, string> = {
   course: "climb",
   drive: "drive",
   fight: "fight",
+  foes: "battle",
+  chase: "chase",
   survive: "survive",
 };
 /** Words Roblox can search for. Never the person's own text. */

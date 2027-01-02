@@ -1,3 +1,5 @@
+import { roughNames } from "./detail.ts";
+import { mend, polished, unmet } from "./mend.ts";
 import { forecast, rates } from "./forecast.ts";
 import { learn, recall, guidance } from "./memory.ts";
 import { factsOf, prepare, type Looking, type Prepared } from "./prepare.ts";
@@ -18,7 +20,24 @@ import { synthesize } from "./ownership.ts";
 import { intent, compareIntent, type Intent } from "./intent.ts";
 import { compileRoute } from "./route.ts";
 import { complete } from "./complete.ts";
+import { shorten, tellSteps } from "./steps.ts";
+import {
+  compareGame,
+  until,
+  designGame,
+  rememberLook,
+  lookAt,
+  moodOf,
+  wishes,
+  type Design,
+  type Studio,
+  type Verdict,
+} from "./blueprint.ts";
+import { gatherBar } from "./bar.ts";
+import type { Concept } from "./concept.ts";
+import { graft, type Core } from "./core.ts";
 import { dress, feeling } from "./style.ts";
+import type { StyleSheet } from "./stylesheet.ts";
 import { compileWorld, readBrief } from "./world-plan.ts";
 import { composeDraft, unknownPlaces } from "./room-plan.ts";
 import { loadPlaces } from "./places.ts";
@@ -37,6 +56,13 @@ import { direction, specialty } from "./direction.ts";
 import { reviewExperience } from "./experience-review.ts";
 import { adopt, measureWorld, readScene } from "./measure.ts";
 import { pictures } from "./world-pictures.ts";
+import { type Sense, walkThrough } from "./mind.ts";
+import type { Findings } from "./research.ts";
+import { canSee, afterLook, photograph, shotsOf, type Looked } from "./eyes.ts";
+import { held } from "./bets.ts";
+import { judged, playFun, reportOf } from "./fun.ts";
+import { rowsFrom } from "./record.ts";
+import { afterPlay, cure, playTen, reviewVisits } from "./stranger.ts";
 import { reviewWorld, type Finding as WorldFinding } from "./world-review.ts";
 import { repairWorld, type Attempt } from "./world-repair.ts";
 import { decision, audit, rubric } from "./quality.ts";
@@ -50,7 +76,7 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -73,28 +99,34 @@ import {
   type Scenario,
 } from "./spec.ts";
 import { writeProject, slugify } from "./build.ts";
-import {
-  libraryTestGate,
-  libraryLintGate,
-  runGates,
-  typeGate,
-  type GateResult,
-} from "./gates.ts";
+import { libraryGates, runGates, typeGate, type GateResult } from "./gates.ts";
 import { remember, searchSkills, reuse, reusableMechanic } from "./skills.ts";
 import { compileWith, inventGame, recallGame, type Lesson } from "./invent.ts";
+import { playerView, type PlayerView } from "./player-view.ts";
+import { direct as directAtBench, type Directed } from "./direct.ts";
+import {
+  goThrough,
+  grownRounds,
+  maxRounds,
+  tellGate,
+  worst,
+  type Passed,
+} from "./gate.ts";
+import { tellNumbers } from "./takes.ts";
 import { simulate } from "./simulation.ts";
 import { loadLibrary } from "./library.ts";
-import { searchLibrary, searchDocs } from "./reference.ts";
+import { searchLibrary } from "./capabilities.ts";
+import { searchDocs } from "./reference.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 export const Request = z
   .object({
-    prompt: z.string().trim().min(1).max(4000),
+    prompt: z.string().trim().min(1).max(20_000),
     trend: z.int().positive().optional(),
     twist: z.string().trim().min(5).max(500).optional(),
     budgetUsd: z.number().min(0).max(1000).default(0),
     maxHours: z.number().positive().max(24).default(4),
-    maxTokens: z.int().min(0).max(2000000).default(200000),
+    maxTokens: z.int().min(0).max(100_000_000).default(200000),
     repairs: z.int().min(0).max(5).default(2),
   })
   .strict()
@@ -191,6 +223,19 @@ export type Options = {
   }) => void;
   /** Study real games first and build from the completed idea. */
   look?: Looking;
+  /** The chosen concept. The model then leads the build and the prompt only says where it came from. */
+  concept?: Concept;
+  /** Build only its core, or the rest around a core that was approved. */
+  stage?: "core";
+  core?: Core;
+  /** A style sheet that is written already, otherwise the stylist writes one. */
+  sheet?: StyleSheet;
+  /** What the customer said about looks alone, whatever the game is. */
+  looks?: string;
+  /** What reading real games of this kind found out. */
+  found?: Findings;
+  /** What the wish means, thought through before the concept. */
+  sense?: Sense;
   onStage?: (stage: string) => void;
 };
 type BuildRequest = z.output<typeof Request>;
@@ -373,9 +418,20 @@ export async function generate(
   options: Options = {},
 ) {
   const asked = Request.parse(input);
-  const { model } = options;
+  const { model, concept } = options;
+  if (
+    concept &&
+    (!model?.protocol ||
+      asked.trend ||
+      asked.twist ||
+      options.loop ||
+      options.route ||
+      options.world ||
+      options.replayOnly)
+  )
+    throw Error("A concept is built by a model and brings its own twist");
   const prepared =
-    options.look && !asked.trend
+    options.look && !asked.trend && !concept
       ? await prepare(asked.prompt, {
           ...options.look,
           dir: join(options.base ?? root, "skills", "studies"),
@@ -392,7 +448,10 @@ export async function generate(
   const dir = join(options.base ?? join(root, "out"), id);
   mkdirSync(dir, { recursive: true });
   const save = (file: string, obj: unknown) =>
-    writeFileSync(join(dir, file), JSON.stringify(obj, null, 2));
+    writeFileSync(
+      join(dir, file),
+      typeof obj === "string" ? obj : JSON.stringify(obj, null, 2),
+    );
   const calls: Event[] = [];
   let round = 0,
     inputTokens = 0,
@@ -554,7 +613,9 @@ export async function generate(
       throw Error(
         "New prompt requires owner-approved model access. No paid call made.",
       );
+    // The concept is the direction. Older hints and suggestions would dilute it.
     if (
+      !concept &&
       directionPlan &&
       ![
         "mechanic",
@@ -572,7 +633,7 @@ export async function generate(
         ),
       };
     }
-    const hints = guidance(memory, agent);
+    const hints = concept ? [] : guidance(memory, agent);
     if (hints.length) {
       informed.add(agent);
       data = {
@@ -764,7 +825,38 @@ export async function generate(
         return notes[agent];
       }
       if (agent === "mechanic") return implementation.parse(answer);
-      if (["place-designer", "reader", "inventor"].includes(agent))
+      if (
+        [
+          "place-designer",
+          "reader",
+          "art-director",
+          "stylist",
+          "inventor",
+          "lead",
+          "keeper",
+          "critic",
+          "changer",
+          "sculptor",
+          "animator",
+          "sounder",
+          "welcomer",
+          "resident",
+          "listener",
+          "guest",
+          "tinker",
+          "viewer",
+          "judge",
+          "director",
+        ].includes(agent)
+      )
+        return answer;
+      // The blueprint flow draws in parts and checks every part itself.
+      if (
+        agent === "level-builder" &&
+        typeof data === "object" &&
+        data &&
+        "draw" in data
+      )
         return answer;
       const shape = roles[agent as Role].shape;
       const fields = z.record(z.string(), z.unknown()).parse(answer);
@@ -790,6 +882,38 @@ export async function generate(
     }
     return answer;
   }
+  let design: Design | undefined;
+  let looked: Looked<Design> = { rounds: 0, done: false, open: [] };
+  /** What a look asked for and nobody could do. */
+  let unmended: string[] = [];
+  let sculpted = false;
+  /** Ten minutes of a stranger, repeated once after a repair. */
+  let directed: Directed | undefined;
+  // Steps the game does not have yet, if nothing else is wrong with it.
+  let holes: string[] = [];
+  let shorter = false;
+  // How often the core went through the gate, and what held.
+  const gated: Passed[] = [];
+  let played: { dull: string[] } | undefined;
+  let verdict: Verdict | undefined;
+  const studio: Studio | undefined = concept && {
+    concept,
+    stage: options.stage,
+    core: options.core,
+    sheet: options.core?.sheet ?? options.sheet,
+    ...(options.looks ? { looks: options.looks } : {}),
+    found: options.found,
+    sense: options.sense,
+    said: [asked.prompt],
+    folder: join(skills, "abilities"),
+    dir,
+    build: id,
+    ask,
+    local,
+    save,
+    eyes: canSee(),
+  };
+  let blind: string | undefined;
   let pending: string[] = [];
   let status = "failed",
     place: string | undefined,
@@ -831,7 +955,8 @@ export async function generate(
     if (prepared) save("study.json", prepared);
     save("guidance.json", knowledge(prompt));
     plan = await local("mechanic-planning", () => analyze(req, analysis));
-    experts.push(...roster(req, plan, analysis));
+    if (concept) save("concept.json", concept);
+    else experts.push(...roster(req, plan, analysis));
     save("intent.json", plan);
     const understood = readBrief(localBrief);
     if (understood.homage || understood.notes.length)
@@ -892,7 +1017,7 @@ export async function generate(
     // What the engine learned before counts like a building block.
     const abilityDir = join(skills, "abilities");
     const recalled =
-      !draft && !options.replayOnly && !trend
+      !draft && !options.replayOnly && !trend && !concept
         ? await local("ability-search", () =>
             recallGame(
               abilityDir,
@@ -935,6 +1060,42 @@ export async function generate(
       Buffer.byteLength([prompt, twist].filter(Boolean).join(". ")),
     );
     save("estimate.json", estimateBeforeBuild);
+    if (studio) {
+      // Somebody who did not invent it plays it in their mind. A core is one
+      // action, what is around it is thought of when it carries.
+      if (studio.stage !== "core" && studio.sense && !studio.concept.ours) {
+        const { concept: whole, walk } = await walkThrough({
+          concept: studio.concept,
+          said: studio.said,
+          sense: studio.sense,
+          ask: (data) => ask("guest", data),
+          until,
+        });
+        studio.concept = whole;
+        studio.needs = walk.needs;
+        save("walk.json", walk);
+        save("concept.json", whole);
+      }
+      // Good games of this kind are looked at before anything is drawn.
+      if (canSee())
+        studio.bar = await local("bar", () =>
+          gatherBar(
+            // The sentence, not the whole talk: many small words fit any game.
+            [asked.prompt.split("\n")[0], studio.concept.pitch].join(". "),
+            join(dir, "bar"),
+            { ...options.look, frames: options.found?.frames },
+          ),
+        ).catch((error: unknown) => {
+          const why = error instanceof Error ? error.message : "no reason";
+          blind = "Not measured against real games: " + why.slice(0, 160);
+          return undefined;
+        });
+      design = await designGame(studio);
+      draft = design.spec;
+      mode = "concept";
+      learned.used = design.use;
+      learned.lessons = design.lessons;
+    }
     if (
       !draft &&
       model?.protocol &&
@@ -1167,6 +1328,7 @@ export async function generate(
         if (
           options.route ||
           mode === "local-world" ||
+          mode === "concept" ||
           mode === "model" ||
           mode === "test-model"
         ) {
@@ -1185,6 +1347,7 @@ export async function generate(
         if (
           options.route ||
           mode === "local-world" ||
+          mode === "concept" ||
           mode === "model" ||
           mode === "test-model"
         ) {
@@ -1194,8 +1357,11 @@ export async function generate(
               const next = complete(
                 structuredClone(valid),
                 [prompt, twist].filter(Boolean).join(". "),
+                concept && moodOf(concept),
+                concept && design && wishes(concept, design.blueprint),
               );
-              return parseSpec(next);
+              const checked = parseSpec(next);
+              return options.core ? graft(checked, options.core) : checked;
             } catch (error) {
               // The game as designed still counts, the report names what it lacks.
               incomplete = (error as Error).message;
@@ -1209,6 +1375,7 @@ export async function generate(
         if (
           model?.protocol &&
           mode !== "local-world" &&
+          mode !== "concept" &&
           spec.custom.some((m) => !m.checks?.length)
         )
           throw Error("Custom module missing checks");
@@ -1255,6 +1422,7 @@ export async function generate(
         // "Lobby" can name a route room. In local delivery grammar "rounds"
         // means repeated cooperative play and never requests matchmaking.
         const entry =
+          concept ||
           (options.route && localBrief === prompt) ||
           (delivery && plan.flow?.mode === "match")
             ? "direct"
@@ -1282,6 +1450,7 @@ export async function generate(
         const build = await local("build", () =>
           writeProject(spec!, join(dir, "project")),
         );
+        const library = libraryGates();
         gates = await local("place-gates", () => runGates(build));
         const seconds = spec.systems.find((s) => s.id === "core/state")?.config
           .seriesSeconds;
@@ -1309,12 +1478,7 @@ export async function generate(
           evidence: entryCheck?.evidence,
         });
         if (!process.env.RISEBRICK_TYPES) gates.push(typeGate(root, "runtime"));
-        gates.push(
-          ...(await local("library-gates", () => [
-            libraryLintGate(),
-            libraryTestGate(),
-          ])),
-        );
+        gates.push(...(await local("library-gates", () => library)));
         simulation = await local("simulation", () =>
           simulate(spec!, {
             ...gates.find((g) => g.gate === "rules")?.evidence,
@@ -1357,6 +1521,10 @@ export async function generate(
           "Studio playthrough and screenshots",
           "originality review",
         ];
+        if (design)
+          pending.push(
+            "Pace is assumed, not played: " + design.blueprint.numbers.why,
+          );
         for (const l of learned.lessons.filter((l) => !l.kept))
           pending.push("Not learned yet: " + l.title);
         if (incomplete)
@@ -1390,6 +1558,226 @@ export async function generate(
         for (const g of gates.filter((g) => !g.ok))
           for (const line of g.findings.length ? g.findings : ["No result"])
             issues.push(finding(g.gate, line));
+        // Every check above can pass and the third minute still be like the second.
+        if (
+          studio &&
+          design &&
+          !issues.length &&
+          studio.stage !== "core" &&
+          (!played || played.dull.length)
+        ) {
+          const checked = spec;
+          const visits = await local("stranger", () =>
+            playTen(build.placeFile!, checked),
+          );
+          const next = afterPlay(
+            !!played || round - looked.rounds >= req.repairs,
+            reviewVisits(visits),
+          );
+          played = next;
+          save("stranger-" + round + ".json", { findings: next.dull, visits });
+          pending.push(...next.pending);
+          for (const d of next.issues)
+            issues.push({ ...finding("stranger", d), suggestion: cure });
+        }
+        // Whoever designed it looks at the running game before anybody else does.
+        if (studio && design && !issues.length && !canSee())
+          pending.push(
+            "Nobody has looked at pictures of it (RISEBRICK_EYES is off)",
+          );
+        // First the director works on it with hands and eyes, then a critic judges.
+        if (studio && design && !issues.length && canSee() && !directed) {
+          // It hears what it was like to play, not only how it looks.
+          const checked = spec;
+          const felt = await local("tempers", async () =>
+            held(
+              judged(await playFun(build.placeFile!, checked, { minutes: 3 })),
+              design!.blueprint?.bets,
+            ),
+          ).catch((e: unknown) => {
+            pending.push(
+              "Nobody of different temper could play it: " +
+                (e instanceof Error ? e.message : String(e)).slice(0, 160),
+            );
+            return undefined;
+          });
+          if (felt)
+            save("felt-" + round + ".json", { ...reportOf(felt), ...felt });
+          directed = await directAtBench(studio, design, {
+            ...(felt
+              ? { played: felt, wanted: felt.weak.map((w) => w.text) }
+              : {}),
+          });
+          pending.push(
+            ...directed.open.map((t) => "Director: " + t),
+            ...(directed.felt?.weak ?? []).map((w) => "Play: " + w.text),
+          );
+          design = directed.design;
+          if (design.spec !== draft) {
+            draft = design.spec;
+            looked.rounds++;
+            round++;
+            continue;
+          }
+        }
+        if (studio && design && !issues.length && canSee() && !looked.done) {
+          const seen = await local("pictures", () =>
+            photograph(
+              build.placeFile!,
+              spec!,
+              join(dir, "looks", String(round)),
+            ),
+          ).catch((error: unknown) => {
+            // Broken tools say nothing about the game.
+            const why = error instanceof Error ? error.message : "no reason";
+            pending.push("No pictures could be taken: " + why.slice(0, 200));
+            return [];
+          });
+          looked.done ||= !seen.length;
+          const missing = shotsOf(spec).filter(
+            (s) => seen.length && !seen.some((p) => p.name === s.name),
+          );
+          if (missing.length)
+            pending.push(
+              "Not in any picture: " + missing.map((s) => s.shows).join("; "),
+            );
+          if (seen.length) {
+            const critique = await lookAt(
+              studio,
+              design,
+              spec,
+              seen,
+              looked.last,
+            );
+            save("critique-" + round + ".json", critique);
+            const next = afterLook(looked, design, seen, critique);
+            looked = next.looked;
+            if (next.change.length) {
+              const mended = await mend(studio, design, next.change);
+              design = mended.design;
+              unmended = mended.open;
+            } else design = next.design;
+            if (design!.spec !== draft) {
+              draft = design!.spec;
+              looked.rounds++;
+              round++;
+              continue;
+            }
+          }
+        }
+        // Whoever wrote the plan cannot sculpt. What still looks like a first try
+        // goes to the one who can, once, before the whole is compared.
+        if (studio && design && !issues.length && canSee() && !sculpted) {
+          sculpted = true;
+          const rough = roughNames(spec, design.fine);
+          if (rough.length) {
+            const mended = await mend(
+              studio,
+              design,
+              rough.map(({ name, why }) => ({
+                picture: "the thing alone",
+                seen: "It still looks like a first try",
+                why,
+                change: "Look at it alone and work it out",
+                weight: "must" as const,
+                part: "thing" as const,
+                thing: name,
+              })),
+            );
+            design = mended.design;
+            unmended.push(...mended.open);
+            if (JSON.stringify(design.spec) !== JSON.stringify(draft)) {
+              draft = design.spec;
+              looked.rounds++;
+              round++;
+              continue;
+            }
+          }
+        }
+        if (blind) pending.push(blind);
+        if (studio?.noPhotos)
+          pending.push(
+            "Drawn without photos of the real things: " + studio.noPhotos,
+          );
+        for (const f of looked.open)
+          pending.push(`Seen in ${f.picture}, still open: ${f.seen}`);
+        for (const what of unmended)
+          pending.push("Could not be mended: " + what);
+        for (const what of design?.rough ?? [])
+          pending.push("Still rough from close: " + what);
+        // A game that runs is not done as long as its idea is not in it.
+        if (studio && design && !issues.length) {
+          const result = await compareGame(studio, design, spec);
+          verdict = result.verdict;
+          holes = result.holes;
+          pending.push(...result.open);
+          for (const text of result.issues)
+            issues.push({
+              ...finding("concept", text),
+              suggestion: "Change the blueprint so that this is in the game",
+            });
+        }
+        // Complete is not good. A core is done once somebody who knows nothing gets it.
+        // What was built around an approved core stands before the same gate, for
+        // fewer rounds: new places must not make the first ten seconds worse. So does
+        // a game that was built in one go, it used to be handed over unseen.
+        if (studio && design && !issues.length && canSee()) {
+          const most = studio.stage === "core" ? maxRounds : grownRounds;
+          const passed = await goThrough(
+            studio,
+            {
+              place: build.placeFile!,
+              spec,
+              scenario:
+                design.blueprint.missing.find((m) => m.serves.includes("core"))
+                  ?.scenarios[0] ??
+                design.blueprint.proof.find((p) => p.point === "core")
+                  ?.scenario,
+              ...(studio.take?.numbers
+                ? { tried: tellNumbers(studio.take.numbers) }
+                : {}),
+              ...(design.fine ? { fine: design.fine } : {}),
+              bets: design.blueprint?.bets,
+              early: studio.stage === "core",
+            },
+            gated.length + 1,
+          );
+          gated.push(passed);
+          save("gate.json", { open: passed.open, rounds: gated });
+          writeFileSync(join(dir, "gate.md"), tellGate(gated, true) + "\n");
+          // How the ideas it was built from went. A person takes it over.
+          save(
+            "record.json",
+            rowsFrom(
+              gated,
+              studio.needs ?? studio.sense?.needs ?? [],
+              studio.concept.pitch,
+              new Date().toISOString().slice(0, 10),
+            ),
+          );
+          if (!passed.open && gated.length < most) {
+            const next = await directAtBench(studio, design, {
+              wanted: worst(passed),
+              ...(passed.life ? { life: passed.life } : {}),
+              rounds: 3,
+            });
+            design = next.design;
+            if (design.spec !== draft) {
+              draft = design.spec;
+              looked.rounds++;
+              round++;
+              continue;
+            }
+            pending.push(...next.open.map((t) => "Director: " + t));
+          }
+          if (!passed.open)
+            pending.push(
+              ...passed.rows
+                .filter((r) => !r.holds)
+                .map((r) => `Gate shut: ${r.what}. ${r.because}`),
+              "The bar stays. Change the core idea or what the rows of gate.md name",
+            );
+        }
         for (const note of review.notes) {
           if (note.severity !== "block") continue;
           issues.push({
@@ -1502,6 +1890,7 @@ export async function generate(
             );
           }
           status = "local-pass";
+          if (studio) rememberLook(studio, spec);
           place = build.placeFile;
           break;
         }
@@ -1514,9 +1903,35 @@ export async function generate(
         );
       }
       history.push(issues);
+      // Out of tries: rather a smaller game with whole steps than one with holes.
+      if (
+        model &&
+        studio?.steps &&
+        design &&
+        holes.length &&
+        // Three whole steps are the least a game has.
+        studio.steps.steps.length - holes.length >= 3 &&
+        !shorter &&
+        issues.every((i) => i.rule === "concept") &&
+        round - looked.rounds >= req.repairs
+      ) {
+        shorter = true;
+        const before = studio.steps;
+        studio.steps = await shorten({
+          concept: studio.concept,
+          steps: before,
+          lost: holes,
+          ask: studio.ask,
+          until,
+        });
+        save("steps.json", studio.steps);
+        writeFileSync(join(dir, "steps.md"), tellSteps(studio.steps));
+        options.onStage?.("shorter: " + holes.join(", "));
+        looked.rounds++;
+      }
       if (
         !model ||
-        round >= req.repairs ||
+        round - looked.rounds >= req.repairs ||
         issues.some((i) =>
           ["luau-tests", "selene (Bibliothek)"].includes(i.rule),
         )
@@ -1577,6 +1992,29 @@ export async function generate(
             (target as Record<string, unknown>)[last] = replacements[path];
           }
           draft = next;
+          continue;
+        }
+        // A whole designed game is too long to be sent back in one piece. Its plan
+        // and map go back the way they were written, with what is wrong.
+        const large = !!design && JSON.stringify(draft).length > 60000;
+        const missed = issues.filter(
+          (i) => i.rule === "concept" || (large && owner(i) !== "architect"),
+        );
+        if (studio && design && missed.length) {
+          const kept = design.polish ?? [];
+          design = await designGame(studio, {
+            design,
+            findings: missed.map((i) => i.text),
+          });
+          // The hand of the director is not lost because something was mended later.
+          if (kept.length) {
+            const { spec, lost } = polished(design.spec, kept);
+            design = { ...design, spec, polish: kept };
+            unmended = lost.map((l) => "it no longer fits: " + l);
+          }
+          draft = design.spec;
+          learned.used = design.use;
+          learned.lessons = [...learned.lessons, ...design.lessons];
           continue;
         }
         const role = owner(issues[0]);
@@ -1663,16 +2101,64 @@ export async function generate(
     training: false,
   };
   save("memory.json", memoryReport);
+  // What a player sees who has no special setting belongs into every report.
+  let view: PlayerView | undefined;
+  if (status === "local-pass" && place && canSee())
+    try {
+      const made = JSON.parse(
+        readFileSync(join(dir, "spec.json"), "utf8"),
+      ) as GameSpec;
+      if (made.world) view = await playerView(dirname(place), made, dir);
+      pending.push(...(view?.tooMuch ?? []).map((t) => "Phone: " + t));
+    } catch (error) {
+      pending.push(
+        "Nobody knows what a player without special settings sees: " +
+          (error instanceof Error ? error.message : "no reason").slice(0, 200),
+      );
+    }
+  // Checks say that it runs. Whether it is good enough to show somebody is
+  // only known after a look, and only if nothing important was left open.
+  const flaws = [
+    ...looked.open.filter((f) => f.weight === "must").map((f) => f.seen),
+    ...(design?.rough ?? []),
+    ...unmet(verdict?.points, options.stage === "core"),
+    ...(gated.at(-1)?.rows ?? [])
+      .filter((r) => !r.holds)
+      .map((r) => `${r.what}: ${r.because}`),
+  ];
+  const look = !concept
+    ? undefined
+    : !looked.last
+      ? ("unseen" as const)
+      : flaws.length
+        ? ("flawed" as const)
+        : ("good" as const);
   const report = {
     id,
     memory: memoryReport,
     routing,
     status,
+    /** Whether a customer may get it as finished. Otherwise it is a draft. */
+    ready: status === "local-pass" && (!look || look === "good"),
+    ...(look ? { look, flaws } : {}),
+    ...(gated.length
+      ? { gate: { open: gated.at(-1)!.open, rounds: gated.length } }
+      : {}),
     mode,
     place,
     coverage,
     mechanics,
     learned,
+    ...(concept
+      ? {
+          concept: {
+            title: concept.title,
+            comparison: verdict,
+            weeks: design?.weeks,
+            assumed: design?.blueprint.numbers.why,
+          },
+        }
+      : {}),
     quality: profile
       ? decision(
           id,
@@ -1682,6 +2168,7 @@ export async function generate(
           { build: id },
         )
       : undefined,
+    ...(view ? { player: view } : {}),
     studio: "ungesehen",
     server: "pending",
     publishable: false,

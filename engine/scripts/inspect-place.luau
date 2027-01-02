@@ -308,7 +308,8 @@ local function inspectSite()
 			(floor.CFrame.Position - want).Magnitude > 0.01
 			or math.abs(size.X - r.area.width) > 0.01
 			or math.abs(size.Z - r.area.depth) > 0.01
-			or not floor.CanCollide
+			-- The floor of a vehicle is drawn, this one only says where it is.
+			or floor.CanCollide == (r.area.role == "deck")
 		then
 			problem("Floor mismatch " .. r.id)
 		end

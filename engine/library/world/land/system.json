@@ -1,0 +1,10 @@
+{
+  "id": "world/land",
+  "title": "Land",
+  "summary": "Grows the land of a map out of Roblox terrain: smooth hills, mountains, shores and islands with grass, sand and rock, and real water with waves one can swim in. The heights come with the map (site.land), the builder adds this block by itself. Height(x, z) tells other blocks where the ground is, Ready fires when everything stands.",
+  "genres": ["any"],
+  "dependsOn": ["core/signal"],
+  "config": {
+    "pause": { "type": "number", "min": 0.002, "max": 0.05, "default": 0.012, "description": "Seconds of work between two breaks while the land grows" }
+  }
+}

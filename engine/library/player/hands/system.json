@@ -1,0 +1,20 @@
+{
+  "id": "player/hands",
+  "title": "Own hands",
+  "summary": "Whoever looks out of their own eyes sees their own Roblox hands do what they do: they reach for the thing, touch it, press into it, turn, pull, lift, cut, knead or take it, and let go again. Comes with world/touch, every prompt uses it on its own and reads the way from its verb: Press, Turn, Pull, Lift, Take, Cut, Knead, Push, Stir, Hold. Who presses again and again keeps the hands over the thing and uses them in turn, faster presses make shorter strokes. Client :Slip() shows a miss, late or wrong (the hand slides off with spread fingers), :Hit(way, point, normal) one stroke at a place, :Begin(way, point, normal) and :Let() a hold, :Carry(wide) both hands around something carried before the chest (nil lets go), :Grip(part, part) holds on to a wheel, a yoke or the bars of a cart until it is called without parts. sleeve and glove are the colours of the clothes in this game. Beings that are no people have none.",
+  "genres": ["any"],
+  "config": {
+    "sleeve": {
+      "type": "string",
+      "maxLength": 6,
+      "default": "",
+      "description": "Colour of the sleeves, empty takes what the player wears in this game"
+    },
+    "glove": {
+      "type": "string",
+      "maxLength": 6,
+      "default": "",
+      "description": "Colour of gloves, empty for bare hands"
+    }
+  }
+}

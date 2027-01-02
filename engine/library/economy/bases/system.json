@@ -1,0 +1,302 @@
+{
+  "id": "economy/bases",
+  "title": "Bases, income and stealing",
+  "summary": "Everybody has a base with stands. Things on them earn every second, also less of it while away; they come along a belt with a price and a rarity, and can be taken out of the base of somebody else: the thief carries it over the head, is slower, everybody may hit them and it is back, or they get home and it is theirs. A lock shuts the base for a while and rests then. All things are saved. For stealing games, pet or creature collections, museums, zoos, garages. Server :Give(player, key), :Take(player, slot), :Steal(player, owner, slot), :Lock(player), :Things(player) list and income, :Base(player), :Locked(player), .Allowed(thief, owner) may be replaced (beginners, friends), signals Got, Stolen(thief, owner, key), Delivered, Caught(by, thief, key), Sold. Counts Stolen, ThievesCaught.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "core/targets",
+    "economy/currency",
+    "economy/rewards",
+    "player/motion",
+    "world/models",
+    "world/triggers",
+    "ui/card",
+    "ui/labels"
+  ],
+  "config": {
+    "spots": {
+      "type": "string",
+      "maxLength": 800,
+      "description": "Names of spots, one base each, with spaces between. As many as players on a server."
+    },
+    "size": {
+      "type": "vector3",
+      "default": [26, 12, 34],
+      "description": "Width, height, length of a base"
+    },
+    "stands": {
+      "type": "integer",
+      "min": 2,
+      "max": 24,
+      "default": 8,
+      "description": "Things that fit"
+    },
+    "color": {
+      "type": "color",
+      "default": "#6b7a90",
+      "description": "Of the floor"
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 200,
+      "default": [],
+      "description": "Things",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffffff",
+            "description": "Its colour"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000000,
+            "description": "On the belt"
+          },
+          "income": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "description": "Coins a second"
+          },
+          "weight": {
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "default": 1,
+            "description": "How often it comes, 0 never"
+          }
+        }
+      }
+    },
+    "start": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [],
+      "description": "What a new player has",
+      "items": {
+        "type": "string",
+        "maxLength": 24,
+        "description": "Key of a thing"
+      }
+    },
+    "belt": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Name of a spot of an area (area.spots) where the belt begins, empty for none"
+    },
+    "beltEnd": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Name of a spot of an area (area.spots) where it ends"
+    },
+    "each": {
+      "type": "number",
+      "min": 0.5,
+      "max": 120,
+      "default": 4,
+      "description": "Seconds between two things"
+    },
+    "pace": {
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "default": 7,
+      "description": "Studs a second of the belt"
+    },
+    "hold": {
+      "type": "number",
+      "min": 0,
+      "max": 10,
+      "default": 1,
+      "description": "Seconds one holds the button to take"
+    },
+    "slow": {
+      "type": "number",
+      "min": 0.1,
+      "max": 1,
+      "default": 0.75,
+      "description": "Speed of a thief"
+    },
+    "lock": {
+      "type": "number",
+      "min": 1,
+      "max": 3600,
+      "default": 30,
+      "description": "Seconds it stays shut"
+    },
+    "rest": {
+      "type": "number",
+      "min": 0,
+      "max": 3600,
+      "default": 30,
+      "description": "Until it can be shut again"
+    },
+    "back": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Part of the price for selling"
+    },
+    "hours": {
+      "type": "number",
+      "min": 0,
+      "max": 72,
+      "default": 8,
+      "description": "Most hours that count while away"
+    },
+    "share": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "description": "Part of the income while away"
+    },
+    "home": {
+      "type": "boolean",
+      "default": true,
+      "description": "One begins in the own base"
+    },
+    "take": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Take",
+      "description": "Word at a thing"
+    },
+    "buy": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Buy",
+      "description": "Word at the belt"
+    },
+    "sell": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Sell",
+      "description": "Before the name"
+    },
+    "yes": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Sell it",
+      "description": "Button"
+    },
+    "no": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Keep it",
+      "description": "Button"
+    },
+    "lockName": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Lock",
+      "description": "Word at the button"
+    },
+    "locked": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Your base is locked",
+      "description": "Message"
+    },
+    "resting": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "The lock rests for",
+      "description": "Before the seconds"
+    },
+    "shut": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "This base is locked",
+      "description": "To a thief"
+    },
+    "hands": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You already carry something",
+      "description": "To a thief"
+    },
+    "gone": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Somebody was faster",
+      "description": "To a thief"
+    },
+    "full": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Your base is full",
+      "description": "Message"
+    },
+    "poor": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You need more coins",
+      "description": "Message"
+    },
+    "lost": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "They got it back",
+      "description": "To a thief"
+    },
+    "alarm": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "is stealing your",
+      "description": "Between the names"
+    },
+    "meanwhile": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "While you were away:",
+      "description": "Before the sum"
+    },
+    "free": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "A free base",
+      "description": "On the sign"
+    },
+    "none": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "All bases are taken",
+      "description": "Too many players"
+    }
+  }
+}

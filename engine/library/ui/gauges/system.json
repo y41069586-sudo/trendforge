@@ -1,0 +1,8 @@
+{
+  "id": "ui/gauges",
+  "title": "Instruments",
+  "summary": "Instruments that look like instruments, for cars, planes, ships, machines, reactors or anything else that is driven or watched. Client only, everything scales with its size. :Dial(parent, name, {to, from?, big, small, zones {{from, to, color}} in values, marks {text}?, title, needle?}) a round dial with a needle that swings, :Horizon(parent, name) earth and sky with :Set(pitch, roll), :Lever(parent, name, {notches, grip ball|wheel|wing|bar, color}) a slot with something to take hold of, :Lamp(parent, name, color), :Plan(parent, name, parts, base) a vehicle or a room seen from above with :Mark(id, position, sign, color, share) and :Clear(id). Each returns {frame, Set(value)}. :Board(gui, name, wide, high, role?) is a panel that keeps its proportions, :Put(node, board, x, y, wide, high) places something on it and :Words(board, name, x, y, wide, high, size, role?) letters that stay readable on a phone, board:Scale(factor).",
+  "genres": ["any"],
+  "dependsOn": ["ui/style", "ui/paint"],
+  "config": {}
+}

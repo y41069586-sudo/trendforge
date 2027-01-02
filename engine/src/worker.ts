@@ -1,3 +1,4 @@
+import { keyNames } from "./llm.ts";
 import {
   Credits,
   CreditError,
@@ -38,6 +39,7 @@ export type Job = {
 };
 export const milestones: Record<string, number> = {
   reference: 2,
+  "concept-designer": 3,
   designer: 5,
   architect: 12,
   "level-builder": 25,
@@ -118,7 +120,7 @@ export function worker(
     const env = { ...process.env };
     delete env.RISEBRICK_JOB_TOKEN;
     delete env.RISEBRICK_CREDIT_POLICY;
-    if (!job.request.budgetUsd) delete env.ANTHROPIC_API_KEY;
+    if (!job.request.budgetUsd) for (const n of keyNames) delete env[n];
     const child = fork(
       fileURLToPath(new URL("./job.ts", import.meta.url)),
       [],
@@ -135,8 +137,11 @@ export function worker(
       },
       Math.ceil(job.request.maxHours * 3600000),
     );
-    child.on("message", (m: Partial<Job>) => {
+    child.on("message", (m: Partial<Job> & { bank?: { n: number } }) => {
       if (job.status !== "running") return;
+      // All an order may cost is reserved here before it starts, and the build
+      // counts against it itself.
+      if (m.bank) return void child.send({ bank: m.bank.n, ok: true });
       if (m.stage) {
         job.stage = m.stage;
         job.logs.push(m.stage);

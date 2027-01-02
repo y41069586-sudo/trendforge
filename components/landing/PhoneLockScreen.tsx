@@ -159,7 +159,7 @@ export async function PhoneLockScreen({
                 <span className="absolute inset-x-[10px] top-full h-[7px] rounded-b-[16px] bg-[rgb(50_52_58/0.75)]" />
                 <div className="relative flex gap-[10px] rounded-[20px] bg-[rgb(46_48_54/0.86)] px-[12px] py-[11px] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.08)]">
                   <span className="grid size-[38px] shrink-0 place-items-center rounded-[9px] bg-[linear-gradient(160deg,#1a1f24,#0b0d10)] shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.12)]">
-                    <LogoMark className="size-[26px]" />
+                    <LogoMark className="h-[29px]" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex items-baseline justify-between gap-2 text-[14px] leading-[1.25]">

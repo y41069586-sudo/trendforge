@@ -1,7 +1,9 @@
 import { readRules } from "./rules.ts";
 import { openingConfig, planOpening } from "./opening.ts";
 import { feeling, isFear, type Feeling } from "./style.ts";
-import { placeStall, stallKind } from "./stall.ts";
+import { hideFinds } from "./secrets.ts";
+import { sightNames } from "./sights.ts";
+import { placeBoard, placeStall, stallKind } from "./stall.ts";
 import { slotPrice } from "./launch.ts";
 import { World } from "./world.ts";
 
@@ -37,6 +39,10 @@ export type Extras = {
   codes: boolean;
   events: boolean;
   trade: boolean;
+  levels: boolean;
+  badges: boolean;
+  board: boolean;
+  secrets: boolean;
 };
 
 const words = {
@@ -51,7 +57,111 @@ const words = {
   codes: "codes?",
   events: "(?:timed ?|zeit-?)?events?",
   trade: "trad(?:e|es|ing)|tauschen|tausch",
+  levels:
+    "level ?systems?|level ?ups?|aufleveln|xp|ranks?|ränge|rang|erfahrungspunkte|experience points",
+  badges: "badges?|abzeichen|medal(?:s|len)|medaillen",
+  board:
+    "leader ?boards?|bestenlisten?|ranglisten?|high ?scores?|rekordliste|scoreboards?",
+  secrets:
+    "secrets|geheimnisse|hidden (?:things|items|places|treasures?)|easter eggs?|versteckte[ns]? (?:dinge|sachen|schätze|orte|gegenstände)",
 } satisfies Record<keyof Extras, string>;
+
+const sky =
+  /(?<![\p{L}])(?:day[- ](?:and|&|\/|night)|day.?night|tag(?: und |-| & ?|\/)nacht|tageszeit(?:en)?|times? of day|night (?:falls|comes)|nachts?\b|at night|every night|jede nacht|weather|wetter|storm(?:s|y)?|sturm|st[uü]rm(?:e|isch)|gewitter|thunder ?storms?|rain(?:s|y)?|regen|snow ?storms?|schneest[uü]rm(?:e)?|blizzards?)(?![\p{L}])/iu;
+/**
+ * Time and weather that change the game, where the idea speaks of them: one sky
+ * for the usual, one that pays more and is harder.
+ */
+function planCycle(prompt: string, mood: Feeling, fights: boolean) {
+  const text = prompt.normalize("NFKC").toLowerCase();
+  const said = text.match(sky)?.[0];
+  if (
+    !said ||
+    new RegExp(
+      `(?:ohne|kein(?:e|en|em|er)?|no|without)(?: |-)+(?:[\\p{L}-]+,? +){0,4}${said}`,
+      "u",
+    ).test(text)
+  )
+    return undefined;
+  const fear = isFear(mood.tone);
+  const snow = /snow|schnee|blizzard|winter|arktis|arctic/.test(text);
+  const wet = /weather|wetter|storm|sturm|st[uü]rm|gewitter|rain|regen/.test(
+    text,
+  );
+  const night = /day|tag|night|nacht/.test(text) || !wet;
+  const harder = fights ? "and enemies get faster" : "and it gets darker";
+  const phase = (
+    name: string,
+    look: string,
+    seconds: number,
+    more: Record<string, unknown> = {},
+  ) => ({ name, look, seconds, weather: "none", coins: 1, danger: 1, ...more });
+  return {
+    phases: [
+      phase("Day", fear ? "dusk" : mood.tone.play > 0.3 ? "vivid" : "day", 210),
+      ...(wet
+        ? [
+            phase(snow ? "Snowstorm" : "Storm", "dusk", 75, {
+              weather: snow ? "snow" : "storm",
+              coins: 1.5,
+              danger: 1.15,
+              says: "A storm is coming. Everything pays 1.5x while it lasts.",
+            }),
+          ]
+        : []),
+      ...(night
+        ? [
+            phase("Night", fear ? "horror" : "night", 105, {
+              coins: 2,
+              danger: 1.35,
+              says: `Night is coming. Everything pays double ${harder}.`,
+            }),
+            phase("Morning", "dawn", 45, { says: "The sun comes up." }),
+          ]
+        : []),
+    ],
+  };
+}
+
+const drawing =
+  /(?<![\p{L}])(auras?|auren|rng|roll(?:s|ing)? for|w[uü]rfel(?:t|n) (?:um|für)|gacha|gl[uü]cks?r[aä]d|lucky wheel)(?![\p{L}])/iu;
+/** What is drawn where an idea speaks of auras or rolls: eleven, each rarer. */
+function planRolls(prompt: string) {
+  const text = prompt.normalize("NFKC").toLowerCase();
+  const said = text.match(drawing)?.[0];
+  if (
+    !said ||
+    new RegExp(
+      `(?:ohne|kein(?:e|en|em|er)?|no|without)(?: |-)+(?:[\\p{L}-]+,? +){0,4}${said}`,
+      "u",
+    ).test(text)
+  )
+    return undefined;
+  const list = [
+    ["Spark", 2, "ffe27a", "sparks", 1],
+    ["Breeze", 4, "b8f0e0", "sparks", 1.05],
+    ["Tide", 10, "4fc3ff", "ring", 1.1],
+    ["Moss", 25, "6fd06a", "sparks", 1.2],
+    ["Ember", 75, "ff7a3c", "flames", 1.35],
+    ["Frost", 250, "9fe4ff", "ring", 1.5],
+    ["Thunder", 1000, "ffe14a", "stars", 1.75],
+    ["Shadow", 4000, "5a4a7a", "smoke", 2],
+    ["Magma", 20000, "ff3b2e", "flames", 2.5],
+    ["Aurora", 100000, "7affc8", "stars", 3],
+    ["Eclipse", 1000000, "c07aff", "flames", 4],
+  ] as const;
+  return {
+    name: "Aura",
+    kinds: list.map(([name, odds, color, look, coins]) => ({
+      key: name.toLowerCase(),
+      name,
+      odds,
+      color,
+      look,
+      coins,
+    })),
+  };
+}
 
 /** What the idea itself says about each part: wanted, ruled out or nothing. */
 export function readWishes(prompt: string) {
@@ -148,6 +258,45 @@ const names: Record<Voice, string[]> = {
     "Lucky hour",
     "Power hour",
   ],
+};
+
+/** What people are called from level 1, 5, 10, 20 and 35 on. */
+const ranks: Record<Voice, string[]> = {
+  fear: ["Stranger", "Night owl", "Survivor", "Fearless", "Legend"],
+  play: ["Newbie", "Rookie", "Pro", "Champion", "Legend"],
+  future: ["Cadet", "Pilot", "Commander", "Star captain", "Legend"],
+  old: ["Squire", "Knight", "Baron", "Duke", "Legend"],
+  plain: ["Newcomer", "Regular", "Expert", "Master", "Legend"],
+};
+/** The first and the last badge of what is counted, and their picture. */
+const honours: Record<string, [string, string, string]> = {
+  Launches: ["Warmed up", "Endless throws", "rocket"],
+  Finds: ["Collector", "Full collection", "paw"],
+  Runs: ["First finish", "Never tired", "crown"],
+  Steps: ["On the move", "Never stands still", "shoe"],
+  Rebirths: ["Fresh start", "Like a phoenix", "star"],
+  Gathered: ["Full pockets", "Endless harvest", "bag"],
+  Upgrades: ["Builder", "Big business", "gear"],
+  Flights: ["First flight", "Captain", "rocket"],
+  Gates: ["Good start", "Knows every gate", "star"],
+  Wins: ["First win", "Unbeaten", "crown"],
+  Rules: ["Curious", "Machine expert", "gear"],
+  Defeats: ["First blows", "Nobody is left standing", "sword"],
+  Bosses: ["Giant slayer", "Living legend", "crown"],
+  Escapes: ["Narrow escape", "Nobody catches you", "shoe"],
+  Secrets: ["Sharp eyes", "Nothing stays hidden", "key"],
+};
+/** Heading of the board, by what it compares. */
+const boards: Record<string, string> = {
+  Earned: "Most coins earned",
+  Secrets: "Best explorers",
+  Bosses: "Most bosses beaten",
+  Escapes: "Most escapes",
+  Runs: "Most finishes",
+  Gates: "Most checkpoints",
+  Wins: "Most wins",
+  Rules: "Busiest players",
+  Launches: "Most launches",
 };
 
 /**
@@ -345,6 +494,65 @@ function income(spec: Draft) {
       label: (n) => `Buy ${n} upgrades`,
     });
   }
+  const kinds = (get("npc/foes")?.config?.kinds ?? []) as {
+    many: string;
+    coins: number;
+    boss?: boolean;
+  }[];
+  if (kinds.length) {
+    own(kinds[0].coins * 9);
+    const boss = kinds.find((k) => k.boss) as { name?: string } | undefined;
+    stats.push(
+      {
+        stat: "Defeats",
+        steps: [10, 100, 1000],
+        label: (n) => `Defeat ${short(n)} enemies`,
+      },
+      {
+        stat: "Bosses",
+        steps: [1, 5, 25],
+        label: (n) =>
+          `Beat the ${boss?.name ?? "boss"}${n > 1 ? ` ${n} times` : ""}`,
+      },
+    );
+  }
+  if (get("npc/giant"))
+    stats.push({
+      stat: "Escapes",
+      steps: [3, 30, 300],
+      label: (n) => `Get away ${short(n)} times`,
+    });
+  const mazes = (get("npc/hunter")?.config?.mazes ?? []) as { value: number }[];
+  if (mazes.length) {
+    own(mazes[0].value * 9);
+    const goods = get("npc/hunter")?.config?.goods as { many: string };
+    stats.push(
+      {
+        stat: "Gathered",
+        steps: [10, 100, 1000],
+        label: (n) => `Bring out ${short(n)} ${goods.many}`,
+      },
+      {
+        stat: "Escapes",
+        steps: [3, 25, 200],
+        label: (n) => `Get away ${short(n)} times`,
+      },
+    );
+  }
+  const hunt = get("world/secrets")?.config;
+  if (hunt) {
+    if (hunt.sealed) own(24);
+    const word = String(hunt.word ?? "secrets");
+    // Before they are hidden nobody knows how many fit on the map.
+    const finds = (hunt.finds ?? []) as { tier: number }[];
+    const n = finds.length || 8;
+    const first = finds.filter((f) => f.tier === 1).length;
+    stats.push({
+      stat: "Secrets",
+      steps: [2, first < n ? first : Math.ceil(n * 0.6), n],
+      label: (k) => (k === n ? `Find all ${k} ${word}` : `Find ${k} ${word}`),
+    });
+  }
   if (get("vehicle/flights")) {
     own(number("vehicle/flights", "base", 20) * 2);
     stats.push({
@@ -410,6 +618,7 @@ function tagline(spec: Draft) {
   if (night?.heart)
     return `Keep the ${night.heart} running through the ${night.danger}.`;
   if (has("core/contest")) return "Hold the rings with your team.";
+  if (isHunt(spec)) return "Look where nobody looks.";
   if (role("plot") && has("economy/tycoon"))
     return "Start small and build it up.";
   if (role("collect")) return "Fill your bag and unlock what is next.";
@@ -432,7 +641,17 @@ export function codesFor(title: string, unit: number) {
   ];
 }
 
-export function planExtras(spec: Draft, prompt: string, mood: Feeling) {
+/** Searching is what one does here, not a treat on the side. */
+const isHunt = (spec: Draft) =>
+  spec.systems.some((s) => s.id === "world/secrets" && s.config?.sealed);
+/** A game made from a concept only gets what its blueprint names. */
+export type Told = { only: (keyof Extras)[]; line?: string };
+export function planExtras(
+  spec: Draft,
+  prompt: string,
+  mood: Feeling,
+  told?: Told,
+) {
   const wish = readWishes(prompt);
   const has = (id: string) => spec.systems.some((s) => s.id === id);
   const { stats, unit } = income(spec);
@@ -452,20 +671,44 @@ export function planExtras(spec: Draft, prompt: string, mood: Feeling) {
     codes: wanted("codes", play && !fear),
     events: wanted("events", play && !fear && !calm),
     trade: has("economy/collection") && wanted("trade", play && !fear),
+    // Training and pilots have a level of their own, two would only confuse.
+    levels: wanted("levels", play && !fear),
+    badges: wanted("badges", play && !fear),
+    board: !!spec.world?.site && wanted("board", play && !fear),
+    // Whoever runs, throws or fights does not look behind a wall.
+    secrets:
+      !!spec.world?.site &&
+      wanted(
+        "secrets",
+        play &&
+          !fear &&
+          !has("player/launch") &&
+          !has("player/stride") &&
+          !has("vehicle/garage") &&
+          !has("core/contest") &&
+          !has("core/survive"),
+      ),
   };
+  if (told)
+    for (const key of Object.keys(extras) as (keyof Extras)[])
+      extras[key] = told.only.includes(key);
   if (!has("economy/collection")) extras.trade = false;
+  if (has("player/training") || has("vehicle/flights")) extras.levels = false;
+  if (!spec.world?.site) extras.board = extras.secrets = false;
+  if (isHunt(spec)) extras.secrets = true;
   return { extras, unit };
 }
 
 /** Adds everything the draft does not have yet. What is there stays as it is. */
 export function complete<
   T extends { systems: { id: string; config?: Record<string, unknown> }[] },
->(input: T, prompt: string, mood = feeling(prompt)): T {
+>(input: T, prompt: string, mood = feeling(prompt), told?: Told): T {
   const spec = input as unknown as Draft;
   const has = (id: string) => spec.systems.some((s) => s.id === id);
-  const { extras, unit } = planExtras(spec, prompt, mood);
-  const wish = readWishes(prompt);
-  const { stats, pays, earns } = income(spec);
+  const { extras, unit } = planExtras(spec, prompt, mood, told);
+  const wish = told ? {} : readWishes(prompt);
+  let { stats } = income(spec);
+  const { pays, earns } = income(spec);
   const voice = names[voiceOf(mood)];
   const add = (id: string, config: Record<string, unknown> = {}) => {
     const there = spec.systems.find((s) => s.id === id);
@@ -486,7 +729,11 @@ export function complete<
           mood.opening,
         );
         if (shots.length) {
-          const line = isFear(mood.tone) ? undefined : tagline(spec);
+          const line = told
+            ? told.line
+            : isFear(mood.tone)
+              ? undefined
+              : tagline(spec);
           const config = openingConfig(shots, line);
           if (scenes) scenes.config = { ...scenes.config, ...config };
           else add("camera/sequence", config);
@@ -495,12 +742,23 @@ export function complete<
       }
     }
   };
+  // The light of a told story belongs to its chapters.
+  if (!told && !spec.story?.length && !has("story/chapters") && earns) {
+    const cycle = planCycle(prompt, mood, has("npc/foes"));
+    if (cycle) add("world/cycle", cycle);
+    const rolls = planRolls(prompt);
+    if (rolls) add("economy/rolls", rolls);
+  }
   const money =
     extras.shop ||
     extras.goals ||
     extras.daily ||
     extras.codes ||
-    extras.events;
+    extras.events ||
+    extras.levels ||
+    extras.badges ||
+    extras.board ||
+    extras.secrets;
   // Coins nobody can spend are no reward.
   if (
     !money ||
@@ -645,6 +903,59 @@ export function complete<
         : [],
     });
   }
+  const site = spec.world?.site;
+  const look = {
+    main: color(mood.style.accent),
+    second: color(mood.style.second),
+  };
+  if (extras.board && spec.world && site && !site.models?.Board) {
+    const world = placeBoard(World.parse(spec.world), stallKind(mood), look);
+    if (world) spec.world = world;
+  }
+  // Hidden last, when everything they can lie behind stands.
+  if (extras.secrets && spec.world) {
+    const there = spec.systems.find((s) => s.id === "world/secrets");
+    const lead = isHunt(spec);
+    // A place at the end of a hard climb is a goal, nothing to search on.
+    const high = spec.world.rooms
+      .filter((r) => (r.area?.height ?? 0) > 12)
+      .map((r) => r.id);
+    const hiding = (there?.config?.finds as unknown[] | undefined)?.length
+      ? undefined
+      : hideFinds(World.parse(spec.world), {
+          count: lead ? 12 : 8,
+          tiers: lead ? 3 : 1,
+          place: mood.place ?? "Valley",
+          not: high,
+          names: sightNames,
+        });
+    if (hiding) {
+      spec.world = hiding.world;
+      add("world/secrets");
+      add("world/triggers");
+      add("world/models");
+      const system = spec.systems.find((s) => s.id === "world/secrets")!;
+      system.config = {
+        visit: neat(unit * 1.5),
+        ...(lead ? { respawn: 75 } : {}),
+        treasure: neat(unit * 6),
+        ...system.config,
+        ...(lead
+          ? {
+              need: Math.ceil(
+                hiding.finds.filter((f) => f.tier === 1).length * 0.6,
+              ),
+            }
+          : {}),
+        finds: hiding.finds.map((f) => ({
+          ...f,
+          coins: neat(unit * (lead ? 5 : 2) * [1, 2.5, 6][f.tier - 1]),
+        })),
+      };
+      stats = income(spec).stats;
+    } else if (lead && !(there?.config?.finds as unknown[])?.length)
+      throw Error("Nothing can be hidden on this map");
+  }
   const worth = [2, 8, 40];
   const goals = extras.goals
     ? [
@@ -673,8 +984,74 @@ export function complete<
     // A game without coins of its own pays for what it already counts.
     pays: pays.filter((p) => !earns || p.stat === "Runs" || p.stat === "Gates"),
   };
-  if (Object.values(rewards).some((list) => list.length))
+  if (
+    Object.values(rewards).some((list) => list.length) ||
+    extras.levels ||
+    extras.badges ||
+    extras.board
+  )
     add("economy/rewards", rewards);
+  if (extras.levels)
+    add("player/levels", {
+      // The first goal of each kind is worth the first level.
+      points: [
+        ...stats.map(({ stat, steps }) => ({
+          stat,
+          points: Number((100 / steps[0]).toPrecision(2)),
+        })),
+        { stat: "Minutes", points: 25 },
+      ],
+      coins: neat(unit * 2),
+      ranks: ranks[voiceOf(mood)].map((name, i) => ({
+        level: [1, 5, 10, 20, 35][i],
+        name,
+      })),
+    });
+  if (extras.badges) {
+    const badges = stats.flatMap(({ stat, steps, label }) =>
+      [steps[0], steps.at(-1)!].map((count, i) => ({
+        key: stat + (i ? "Last" : "First"),
+        name: honours[stat]?.[i] ?? label(count).slice(0, 26),
+        about: label(count),
+        stat,
+        count,
+        icon: honours[stat]?.[2] ?? "star",
+      })),
+    );
+    add("meta/badges", {
+      badges: [
+        ...badges,
+        {
+          key: "HourHere",
+          name: "At home here",
+          about: "Play for 60 minutes",
+          stat: "Minutes",
+          count: 60,
+          icon: "clock",
+        },
+      ].slice(0, 20),
+    });
+  }
+  if (extras.board) {
+    const main = isHunt(spec)
+      ? "Secrets"
+      : spec.systems.some((s) => s.id === "npc/foes")
+        ? "Bosses"
+        : has("npc/hunter")
+          ? "Gathered"
+          : earns
+            ? "Earned"
+            : stats[0].stat;
+    const level = extras.levels || has("player/training");
+    add("meta/leaderboard", {
+      title: boards[main] ?? "The best",
+      stat: main,
+      list: [
+        ...(level ? [{ name: "Level", attribute: "Level" }] : []),
+        { name: "Coins", attribute: "Coins" },
+      ],
+    });
+  }
   if (extras.events) {
     const launch = has("player/launch");
     add("core/events", {

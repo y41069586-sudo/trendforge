@@ -82,4 +82,9 @@ export function useInterview() {
     edit: setEditing,
   };
 }
-export type Interviewing = ReturnType<typeof useInterview>;
+export type Interviewing = Omit<ReturnType<typeof useInterview>, "start" | "stop" | "text" | "active"> & {
+  /** What an answer changes, in one sentence. */
+  effect?: (q: Question) => string | undefined;
+  /** False at the very first question of a running build. */
+  canBack?: boolean;
+};

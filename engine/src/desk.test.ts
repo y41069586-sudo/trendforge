@@ -3,7 +3,9 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { answer, desk, open } from "../scripts/desk.ts";
+import { fileURLToPath } from "node:url";
+import { agreed, answer, desk, open } from "../scripts/desk.ts";
+import { load, store } from "./session.ts";
 
 test("questions of the engine can be answered through files, tools included", async () => {
   const folder = mkdtempSync(join(tmpdir(), "risebrick-desk-"));
@@ -39,4 +41,20 @@ test("questions of the engine can be answered through files, tools included", as
   assert.deepEqual(JSON.parse((await reply).text), { name: "A" });
   assert.equal(open(folder), undefined);
   assert.throws(() => answer(folder, '{"final":1}'), /no open question/);
+});
+
+test("an interrupted build goes on with the concept it had chosen", () => {
+  const folder = mkdtempSync(join(tmpdir(), "risebrick-agreed-"));
+  assert.equal(agreed(folder, "a"), undefined);
+  const old = load(fileURLToPath(new URL("../concepts/wurf", import.meta.url)));
+  store(join(folder, "concepts", "1"), { ...old, idea: "a", chosen: 2 });
+  store(join(folder, "concepts", "2"), { ...old, idea: "b", chosen: 1 });
+  // Asked again before anything was chosen, that is no agreement.
+  store(join(folder, "concepts", "3"), {
+    ...old,
+    idea: "a",
+    chosen: undefined,
+  });
+  assert.equal(agreed(folder, "a")?.chosen, 2);
+  assert.equal(agreed(folder, "c"), undefined);
 });

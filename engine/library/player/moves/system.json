@@ -1,0 +1,166 @@
+{
+  "id": "player/moves",
+  "title": "Special moves",
+  "summary": "More ways to move, on the own device so they answer at once: double jump (or triple, times), dash, slide, wall jump, glide, slam down, grapple to where one aims. Each has a strength, rest, cost in air (a stamina that comes back), and is there from the start, comes with a level, is bought or found. The server knows who may what and how often and shows it to others. Server :Has(player, key), :Give(player, key, keep), prize kind move, signals Learned(player, key), Used(player, key, position). Client :Try(key) for own buttons.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "economy/currency",
+    "economy/prizes",
+    "player/motion",
+    "ui/dock",
+    "ui/style",
+    "ui/toolbar"
+  ],
+  "config": {
+    "moves": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [
+        {
+          "key": "double",
+          "name": "Double jump",
+          "kind": "double",
+          "power": 52
+        }
+      ],
+      "description": "Moves",
+      "items": {
+        "type": "object",
+        "description": "One move",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "kind": {
+            "type": "enum",
+            "values": [
+              "double",
+              "dash",
+              "slide",
+              "wall",
+              "glide",
+              "slam",
+              "grapple"
+            ],
+            "default": "double",
+            "description": "What it is"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "shoe",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#8fd3ff",
+            "description": "Its colour"
+          },
+          "power": {
+            "type": "number",
+            "min": 1,
+            "max": 500,
+            "default": 50,
+            "description": "Studs a second up, ahead or down; for glide how fast one sinks; for grapple also its reach"
+          },
+          "times": {
+            "type": "integer",
+            "min": 1,
+            "max": 10,
+            "default": 1,
+            "description": "Jumps in the air"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0.05,
+            "max": 3,
+            "default": 0.22,
+            "description": "Length of a dash or slide"
+          },
+          "cooldown": {
+            "type": "number",
+            "min": 0,
+            "max": 120,
+            "default": 0,
+            "description": "Seconds of rest"
+          },
+          "cost": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 0,
+            "description": "Air it takes"
+          },
+          "letter": {
+            "type": "string",
+            "maxLength": 1,
+            "default": "",
+            "description": "Key on a keyboard"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins, 0 is free"
+          },
+          "level": {
+            "type": "integer",
+            "min": 1,
+            "max": 100000,
+            "default": 1,
+            "description": "Level it needs"
+          },
+          "found": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only given by chests, finds or custom code"
+          }
+        }
+      }
+    },
+    "air": {
+      "type": "number",
+      "min": 1,
+      "max": 10000,
+      "default": 100,
+      "description": "Most air"
+    },
+    "regain": {
+      "type": "number",
+      "min": 0,
+      "max": 1000,
+      "default": 30,
+      "description": "Air a second"
+    },
+    "found": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Somewhere out there",
+      "description": "At moves one has to find"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Moves",
+      "description": "Name of the window"
+    }
+  }
+}

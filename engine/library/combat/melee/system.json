@@ -1,0 +1,165 @@
+{
+  "id": "combat/melee",
+  "title": "Swords, fists and blocking",
+  "summary": "Close combat: fists, swords, hammers, spears, claws. Blows in a row (combo) whose last one is stronger and throws further, an arc and a reach, a moment before it lands so it can be dodged, blocking that lessens hits from the front, and a parry in the first moment that stuns the attacker. Server :Give(player, key), :Take, :Has, signals Swung(player, key, hits), Parried(player, attacker). Weapons in the hand, touch and controller buttons. Who may hit whom: core/targets.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/targets",
+    "core/effects",
+    "player/motion",
+    "ui/toolbar",
+    "ui/style",
+    "fx/elements",
+    "world/models"
+  ],
+  "config": {
+    "weapons": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Weapons",
+      "items": {
+        "type": "object",
+        "description": "One weapon",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "sword",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#cfd8dc",
+            "description": "Colour in the bar"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models in the hand, or empty for fists"
+          },
+          "start": {
+            "type": "boolean",
+            "default": false,
+            "description": "Everybody has it from the start"
+          },
+          "damage": {
+            "type": "number",
+            "min": 0,
+            "max": 1000,
+            "default": 18,
+            "description": "Each blow"
+          },
+          "pace": {
+            "type": "number",
+            "min": 0.1,
+            "max": 5,
+            "default": 0.45,
+            "description": "Seconds between blows"
+          },
+          "windup": {
+            "type": "number",
+            "min": 0,
+            "max": 1.5,
+            "default": 0.15,
+            "description": "Seconds until it lands"
+          },
+          "reach": {
+            "type": "number",
+            "min": 2,
+            "max": 40,
+            "default": 7,
+            "description": "In studs"
+          },
+          "arc": {
+            "type": "number",
+            "min": 10,
+            "max": 360,
+            "default": 110,
+            "description": "In degrees"
+          },
+          "combo": {
+            "type": "integer",
+            "min": 1,
+            "max": 8,
+            "default": 3,
+            "description": "Blows in a row"
+          },
+          "finish": {
+            "type": "number",
+            "min": 1,
+            "max": 5,
+            "default": 1.6,
+            "description": "Factor of the last blow"
+          },
+          "push": {
+            "type": "number",
+            "min": 0,
+            "max": 200,
+            "default": 18,
+            "description": "How far it throws"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Effect of core/effects it causes, or empty"
+          },
+          "element": {
+            "type": "enum",
+            "values": [
+              "fire",
+              "ice",
+              "lightning",
+              "water",
+              "earth",
+              "wind",
+              "poison",
+              "light",
+              "dark",
+              "magic",
+              "slime",
+              "heart",
+              "confetti"
+            ],
+            "default": "light",
+            "description": "Look of a hit"
+          }
+        }
+      }
+    },
+    "guard": {
+      "type": "boolean",
+      "default": true,
+      "description": "Blocking and parrying"
+    },
+    "hold": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.7,
+      "description": "Share a block keeps away"
+    },
+    "parry": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.25,
+      "description": "Seconds in which a fresh block parries"
+    }
+  }
+}

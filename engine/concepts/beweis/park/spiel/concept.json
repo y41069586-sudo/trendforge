@@ -1,0 +1,126 @@
+{
+ "title": "Letzte Runde",
+ "pitch": "Bring nachts Bude für Bude den Strom in einen toten Freizeitpark zurück. Jedes Licht, das du anmachst, ruft den Nachtwächter.",
+ "audience": "Eins bis vier Freunde mit Kopfhörern, die gern zusammen flüstern und dann kreischen",
+ "mood": "scary",
+ "act": "hide",
+ "camera": "first-person",
+ "together": "helping",
+ "players": {
+  "min": 1,
+  "max": 4
+ },
+ "core": {
+  "seconds": 40,
+  "action": "An der Kurbel eines Fahrgeschäfts drehen, bis seine Lampen anspringen und die Orgel losgeht, dann loslassen, wegschleichen und im Versteck auf das Klirren der Schlüssel horchen.",
+  "feels": "Die Kurbel geht schwer, jede Umdrehung zündet eine Lampenreihe mehr. Je heller es wird, desto dringender willst du rennen und darfst nicht.",
+  "skill": "Wer geübt ist, hört am Klirren, aus welcher Gasse er kommt, dreht bis zur letzten Reihe und kennt schon den Weg, auf dem kein Kies liegt."
+ },
+ "start": [
+  {
+   "at": 0,
+   "what": "Du liegst unter einer Plane im Kassenhäuschen. Draußen geht ein Mann mit Laterne vorbei, seine Schlüssel klirren."
+  },
+  {
+   "at": 7,
+   "what": "Das Klirren wird leiser. Du schiebst die Plane weg und siehst das dunkle Riesenrad vor dem Mond."
+  },
+  {
+   "at": 12,
+   "what": "Vor dir steht das Kettenkarussell mit einer Kurbel. Du greifst sie und drehst."
+  },
+  {
+   "at": 22,
+   "what": "Die erste Lampenreihe springt an, eine verstimmte Orgel spielt, und die Laterne in der Ferne dreht um."
+  }
+ ],
+ "special": "Du musst Krach machen, um rauszukommen, und jeder Krach bringt ihn genau zu der Stelle, an der du gerade stehst.",
+ "surprise": "Er bleibt vor deinem Versteck stehen und hebt die Laterne. Da klingelt am anderen Ende des Parks der Wecker, den du vor einer Minute gestellt hast, und er dreht langsam den Kopf.",
+ "back": {
+  "today": "Drei Lichter im Schaltplan am Kassenhäuschen brennen schon, eins fehlt bis zur Achterbahn.",
+  "tomorrow": "Die Nacht ist gespeichert. Der Nachtwächter hat inzwischen neue Wege, denn er merkt sich, wo du dich versteckt hast.",
+  "week": "Im Fundbüro liegen Dinge von Gästen, die nie abgeholt wurden. Wer alle findet, weiß, auf wen er wartet."
+ },
+ "social": "Einer dreht, einer horcht am Kiesweg, zwei stehen beim Autoscooter bereit und reißen dort die Musik auf, wenn er zu nah kommt.",
+ "look": {
+  "place": "Ein Rummelplatz von 1962 am Waldrand, seit Jahren zu: Kassenhäuschen, Kettenkarussell, Spiegelkabinett, Autoscooter und dahinter das hölzerne Gerüst der Achterbahn",
+  "light": "Blauer Mond über allem, warme Glühbirnen nur dort, wo du den Strom zurückgeholt hast",
+  "colours": [
+   {
+    "name": "Glühbirnengelb",
+    "hex": "#ffb648"
+   },
+   {
+    "name": "Karussellrot",
+    "hex": "#a63a2e"
+   },
+   {
+    "name": "Mondblau",
+    "hex": "#2b3a55"
+   }
+  ],
+  "hero": "Der Nachtwächter: ein zu großer Mann im langen Mantel, krumm wie ein Haken, Laterne in der linken Hand, ein Ring mit hundert Schlüsseln am Gürtel",
+  "icon": "Eine Hand an der Kurbel im Vordergrund, dahinter das halb erleuchtete Karussell, und zwischen den Ketten die Laterne des Nachtwächters"
+ },
+ "sale": null,
+ "distance": {
+  "taken": [
+   "Man versteckt sich und horcht, bis der Verfolger weitergeht.",
+   "Aufgaben setzen Stück für Stück den Ausgang in Gang."
+  ],
+  "fresh": [
+   "Der Fortschritt selbst ist der Lärm, der ihn ruft.",
+   "Jedes angeschaltete Fahrgeschäft bleibt hell und macht den Weg sicherer und lauter zugleich.",
+   "Ein Wecker auf dem Pflaster ist der Freund für alle, die allein spielen.",
+   "Die Flucht ist eine Fahrt im ersten Wagen, während er neben den Schienen rennt."
+  ]
+ },
+ "risk": {
+  "what": "Wenn der Nachtwächter zu oft an derselben Stelle steht, wartet man nur im Versteck und es wird langweilig.",
+  "test": "Ein Karussell, zwei Verstecke und seine Runde bauen und messen, wie viele Sekunden man am Stück nichts tun kann."
+ },
+ "engine": {
+  "has": [
+   "npc/stalker",
+   "world/hiding",
+   "story/chapters",
+   "fx/scenes",
+   "audio/sound",
+   "world/lighting-zones",
+   "player/abilities",
+   "ui/notify"
+  ],
+  "write": [
+   {
+    "what": "Eine Kurbel, die man festhält und dreht und die Lampenreihe um Lampenreihe zündet und dabei lauter wird",
+    "size": "medium"
+   },
+   {
+    "what": "Ein Wecker, den man hinstellt und der den Verfolger nach einer Weile zu sich ruft",
+    "size": "small"
+   }
+  ]
+ },
+ "wishes": [
+  {
+   "wish": "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert",
+   "how": "Ein Rummelplatz bei Nacht, eins bis vier Spieler, allein ist er etwas langsamer."
+  },
+  {
+   "wish": "Jemand dreht nachts seine Runden durch den Park und kommt dorthin, wo Lärm ist",
+   "how": "Er geht feste Runden und verlässt sie für jede Kurbel, jeden Schritt auf Kies und jede Musik."
+  },
+  {
+   "wish": "Es soll so spannend sein, dass man die Luft anhält",
+   "how": "Man hört ihn immer, bevor man ihn sieht, und im Versteck hört man nur noch den eigenen Atem."
+  },
+  {
+   "wish": "Man flieht am Ende mit der Achterbahn, die erst wieder Strom braucht",
+   "how": "Vier Fahrgeschäfte geben ihren Strom weiter, der letzte Hebel schickt den ersten Wagen los."
+  },
+  {
+   "wish": "Freunde lenken ihn mit lauter Musik ab, allein stellt man dafür einen Wecker",
+   "how": "Freunde drehen am Autoscooter die Musik auf, wer allein ist, zieht einen Wecker auf und stellt ihn weit weg hin."
+  }
+ ]
+}

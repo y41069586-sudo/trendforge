@@ -1,0 +1,235 @@
+{
+  "id": "npc/squad",
+  "title": "An own army that takes orders",
+  "summary": "Soldiers, knights, robots, skeletons, a pack: units somebody buys or wins, that walk in formation, take orders and fight by themselves with everything core/targets knows. Orders on the bar: follow me, attack freely, go where I point and hold that place. Near ones strike, far ones shoot, each has health, comes back after a while and never hurts its own side. The window buys and sends home, all is saved. Also for guards, zombies one leads, drones, heroes of a duel. Server :Give(player, key), :Order(player, order, position) with follow hold attack go, :Units(player), :Bring(player), :Strong(player, source, factor) for upgrades, prize kind unit, signals Joined(player, key), Lost(player, key, by), Ordered(player, order). Attribute SquadOrder. Towers that stand are combat/towers, waves of enemies combat/waves.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "core/targets",
+    "economy/currency",
+    "economy/prizes",
+    "npc/walkers",
+    "ui/shelf",
+    "ui/toolbar",
+    "world/models"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Kinds of units",
+      "items": {
+        "type": "object",
+        "description": "One kind",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "sword",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#6ea8ff",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "limbs": {
+            "type": "string",
+            "maxLength": 400,
+            "default": "",
+            "description": "Ranges of its parts that move, as in npc/body"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "speed": {
+            "type": "number",
+            "min": 1,
+            "max": 60,
+            "default": 14,
+            "description": "Studs a second"
+          },
+          "health": {
+            "type": "number",
+            "min": 1,
+            "max": 1000000000,
+            "default": 80,
+            "description": "Health"
+          },
+          "damage": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 10,
+            "description": "Damage of a blow"
+          },
+          "reach": {
+            "type": "number",
+            "min": 1,
+            "max": 300,
+            "default": 5,
+            "description": "Studs, above ten it shoots"
+          },
+          "rate": {
+            "type": "number",
+            "min": 0.2,
+            "max": 30,
+            "default": 1.2,
+            "description": "Seconds between blows"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000000,
+            "default": 100,
+            "description": "Coins"
+          },
+          "room": {
+            "type": "integer",
+            "min": 1,
+            "max": 100,
+            "default": 1,
+            "description": "How much room it takes up"
+          }
+        }
+      }
+    },
+    "room": {
+      "type": "integer",
+      "min": 1,
+      "max": 200,
+      "default": 6,
+      "description": "Room for all units together"
+    },
+    "sight": {
+      "type": "number",
+      "min": 5,
+      "max": 300,
+      "default": 45,
+      "description": "How far they see enemies"
+    },
+    "leash": {
+      "type": "number",
+      "min": 5,
+      "max": 300,
+      "default": 30,
+      "description": "How far they go from where they belong when they follow or hold"
+    },
+    "back": {
+      "type": "number",
+      "min": 0,
+      "max": 3600,
+      "default": 12,
+      "description": "Seconds until a lost unit is back, 0 never"
+    },
+    "gap": {
+      "type": "number",
+      "min": 1,
+      "max": 30,
+      "default": 4.5,
+      "description": "Studs between them"
+    },
+    "start": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Units everybody begins with",
+      "items": {
+        "type": "string",
+        "maxLength": 24,
+        "description": "Key of a unit"
+      }
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Army",
+      "description": "Name of the window"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "shield",
+      "description": "Picture of ui/icon"
+    },
+    "order": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 25,
+      "description": "Place of its button"
+    },
+    "follow": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Follow",
+      "description": "Order"
+    },
+    "attack": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Attack",
+      "description": "Order"
+    },
+    "go": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Go there",
+      "description": "Order"
+    },
+    "buy": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Recruit",
+      "description": "Button"
+    },
+    "home": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Send home",
+      "description": "Button"
+    },
+    "full": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "No more room in your army.",
+      "description": "When there is no room"
+    },
+    "here": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Here",
+      "description": "Word for how many one has"
+    }
+  }
+}

@@ -3,6 +3,9 @@
  * files, so a full model build can be tried without an API key:
  *
  *   npm run desk -- start <folder> "<idea>"     runs the build, keep it open
+ *   npm run desk -- start <folder> <concepts> 2 builds concept 2 of a session
+ *   npm run desk -- start <folder> <concepts> 2 --core        only its core
+ *   npm run desk -- start <folder> <concepts> 2 --on <core>   the rest around an approved core
  *   npm run desk -- next <folder>               prints the next open question
  *   npm run desk -- next <folder> answer.json   answers it, prints the next one
  *
@@ -23,8 +26,11 @@ import {
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { coreOf } from "../src/core.ts";
 import { type Model, type Turn, sizeOf } from "../src/llm.ts";
-import { generate } from "../src/pipeline.ts";
+import { buildSentence } from "../src/sentence.ts";
+import { chosenOf, fileOf, load, type Session } from "../src/session.ts";
 
 const tokens = (text: string) => Math.ceil(Buffer.byteLength(text) / 3.6);
 /** Readers must never see half a file. */
@@ -54,7 +60,17 @@ export function desk(folder: string, note: (line: string) => void): Model {
       const { system, messages, tools } = JSON.parse(text) as Turn;
       const first = String(messages[0].content);
       const agent = (JSON.parse(first) as { agent: string }).agent;
-      const id = createHash("sha256").update(first).digest("hex").slice(0, 6);
+      // A build that goes on has a new folder, its questions are the same ones.
+      const same = createHash("sha256").update(
+        first.replace(
+          /-[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}|(?<=fitting\/)\d{13}/g,
+          "",
+        ),
+      );
+      // An answer belongs to the pictures it was given for, not to their names.
+      for (const [path] of first.matchAll(/\/[^"\\]+\.(?:png|jpe?g)(?=")/g))
+        if (existsSync(path)) same.update(readFileSync(path));
+      const id = same.digest("hex").slice(0, 6);
       const talk = `${agent.replace(/[^\w-]/g, "_")}-${id}`;
       const n = (messages.length + 1) / 2;
       const last = messages.at(-1)!.content;
@@ -115,7 +131,31 @@ export function answer(folder: string, text: string) {
   put(question.replace(".request.", ".answer."), text);
 }
 
-async function main([command, target, extra]: string[]) {
+/** The concepts this folder already agreed on for the same sentence. */
+export function agreed(base: string, idea: string): Session | undefined {
+  const folder = join(base, "concepts");
+  if (!existsSync(folder)) return undefined;
+  return readdirSync(folder)
+    .sort()
+    .reverse()
+    .map((name) => join(folder, name))
+    .filter((dir) => existsSync(fileOf(dir)))
+    .map((dir) => load(dir))
+    .find((s) => s.idea === idea && s.chosen !== undefined);
+}
+
+async function main(args: string[]) {
+  const { values: v, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      core: { type: "boolean" },
+      on: { type: "string" },
+      // What the customer wants to see, apart from what they want to play.
+      looks: { type: "string" },
+    },
+  });
+  const [command, target, extra, number] = positionals;
   if (!target || !["start", "next"].includes(command))
     throw Error('Use: start <folder> "<idea>" or next <folder> [answer.json]');
   const base = resolve(target);
@@ -123,23 +163,55 @@ async function main([command, target, extra]: string[]) {
   const log = join(base, "events.log");
   if (command === "start") {
     if (!extra) throw Error("Which game should be built?");
-    if (existsSync(log)) throw Error("This folder was used before");
+    if ((v.core || v.on) && !number)
+      throw Error("A core belongs to a chosen concept");
+    // An interrupted build goes on: what was answered is not asked again.
+    if (
+      existsSync(log) &&
+      /^END (?!failed)/.test(
+        readFileSync(log, "utf8").trim().split("\n").at(-1)!,
+      )
+    )
+      throw Error("This folder was used before");
+    const chosen = number ? chosenOf(resolve(extra), number) : undefined;
     mkdirSync(box, { recursive: true });
+    // What this build learned before it stopped is learned again from the same
+    // answers. Known from the start it would change the first questions.
+    const learned = join(base, "skills", "abilities");
+    if (existsSync(log) && existsSync(learned))
+      renameSync(learned, `${learned}-${Date.now()}`);
     const note = (line: string) => {
       appendFileSync(log, line + "\n");
       console.log(line);
     };
     try {
-      const { dir, report } = await generate(
-        { prompt: extra, maxTokens: 2_000_000, maxHours: 6, repairs: 3 },
+      const { dir, report } = await buildSentence(
+        {
+          prompt: chosen?.prompt ?? extra,
+          maxTokens: 2_000_000,
+          maxHours: 6,
+          repairs: 3,
+        },
         {
           base,
           model: desk(box, note),
           specialists: true,
+          ...(chosen
+            ? {
+                concept: chosen.concept,
+                found: chosen.found,
+                sense: chosen.sense,
+              }
+            : { look: {}, session: agreed(base, extra) }),
+          ...(v.looks ? { looks: v.looks } : {}),
+          ...(v.core ? { stage: "core" as const } : {}),
+          ...(v.on ? { core: coreOf(resolve(v.on)) } : {}),
           onStage: (stage) => note(`stage ${stage}`),
         },
       );
-      note(`END ${report.status} ${dir}`);
+      note(
+        `END ${report.status}${report.ready ? "" : " as a draft, " + (report.look ?? "not finished")} ${dir}`,
+      );
     } catch (error) {
       note(`END failed: ${(error as Error).message}`);
       process.exitCode = 1;

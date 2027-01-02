@@ -23,6 +23,99 @@ function project<T>(spec: GameSpec, run: (dir: string) => T): T {
 const world = (prompt: string) => compileWorld(prompt).world;
 
 describe("open worlds", { concurrency: true }, () => {
+  test("large squares outside are paved, lawns and earth are never a bare sheet", () => {
+    const reliefs = (stuff: string, laid?: string): string[] => {
+      const { world: w, assets } = structuredClone(
+        compileWorld("Two teams capture rings in a lava arena"),
+      );
+      w.site!.ground.material = "Slate";
+      for (const r of w.rooms) {
+        r.area!.material = stuff as never;
+        r.area!.round = undefined;
+        if (laid) r.area!.laid = laid as never;
+      }
+      return (
+        JSON.stringify(workspaceFor(w, assets)).match(/"Relief":"[a-z]+"/g) ??
+        []
+      );
+    };
+    assert.ok(reliefs("Slate").includes('"Relief":"cobbles"'));
+    assert.ok(reliefs("Marble").includes('"Relief":"tiles"'));
+    assert.ok(reliefs("Grass").every((r) => r === '"Relief":"meadow"'));
+    assert.ok(reliefs("Grass").length > 2);
+    assert.ok(reliefs("Ground", "none").includes('"Relief":"earth"'));
+    assert.ok(!reliefs("Slate", "none").includes('"Relief":"cobbles"'));
+  });
+  test("one huge room: its walls block no road, its ceiling lets the sun in, high shelves carry", () => {
+    const { world: w, assets } = structuredClone(
+      compileWorld("Two teams capture rings in a lava arena"),
+    );
+    w.rooms = w.rooms.slice(0, 1);
+    w.site!.routes = [];
+    const area = w.rooms[0].area!;
+    area.role = "start";
+    area.opens = undefined;
+    const slab = (size: number[]) => [`box|0,0,0|${size}|ffffff|Wood`];
+    Object.assign(w.site!.models!, {
+      Wall: slab([area.width, 30, 2]),
+      Ceiling: slab([60, 3, 60]),
+      Shelf: slab([20, 2, 20]),
+    });
+    const deep = area.depth;
+    const put = (model: string, x: number, z: number, y: number) => ({
+      model,
+      at: [x, z] as [number, number],
+      y,
+      turn: 0,
+      scale: 1,
+    });
+    area.set = [
+      put("Wall", 0, 1 - deep / 2, 0),
+      put("Ceiling", 0, 0, 90),
+      put("Shelf", 0, 0, 50),
+      put("Shelf", 0, 0, 20),
+    ] as typeof area.set;
+    area.spots = { Top: [0, 4, 53] };
+    const road = /blocks the way in/;
+    assert.match(siteProblems(w).join(), road);
+    area.spots.Arrive = [0, 8];
+    assert.doesNotMatch(siteProblems(w).join(), road);
+    const text = JSON.stringify(workspaceFor(w, assets));
+    const own = (name: string) =>
+      text.split(`"${name}_P0":`)[1].split('"$attributes"')[0];
+    assert.match(own("Set1"), /"CastShadow":false/);
+    assert.doesNotMatch(own("Set0"), /"CastShadow":false/);
+    assert.doesNotMatch(own("Set2"), /"CanCollide":false/);
+    assert.match(own("Set3"), /"CanCollide":false/);
+  });
+  test("a second world behind a tunnel needs no road, one enters at its first spot", () => {
+    const { world: w, assets } = structuredClone(
+      compileWorld("Two teams capture rings in a lava arena"),
+    );
+    w.rooms = w.rooms.slice(0, 2);
+    w.links = [];
+    w.site!.routes = [];
+    w.site!.surround = "void";
+    const [one, two] = w.rooms.map((r) => r.area!);
+    one.role = "start";
+    two.role = "landmark";
+    w.spawn = w.rooms[0].id;
+    for (const a of [one, two]) {
+      Object.assign(a, { height: 0, turn: 0, opens: undefined, set: [] });
+      delete a.adjoins;
+    }
+    const lost = /cannot be reached/;
+    Object.assign(w.rooms[0], { x: 0, z: 0 });
+    Object.assign(w.rooms[1], { x: 0, z: 60 });
+    assert.match(siteProblems(w).join(), lost);
+    one.spots = { Arrive: [0, 0, 0, 0] };
+    two.spots = { TunnelOut: [-20, 4, 0, 90] };
+    assert.doesNotMatch(siteProblems(w).join(), lost);
+    const map = JSON.stringify(workspaceFor(w, assets));
+    // The way out of the tunnel is where a story sends people.
+    const way = map.slice(map.lastIndexOf('"Waypoint":'));
+    assert.match(way.slice(0, 200), /"CFrame":\[-20,3\.3,484,/);
+  });
   test("teams, survival and moving courses are read, foreign games stay open", () => {
     const arena = readBrief("Two teams capture rings in a lava arena");
     assert.deepEqual(
@@ -133,6 +226,23 @@ describe("open worlds", { concurrency: true }, () => {
     assert.deepEqual(world("Obby in Candy"), world("Obby in Candy"));
   });
 
+  test("an island has a coast, islands around it and a sea without an end", () => {
+    const beach = parseSpec(compileWorld("Collect shells on a beach"));
+    assert.equal(beach.world!.site!.surround, "sea");
+    const { Map: map } = workspaceFor(
+      beach.world!,
+      beach.assets,
+    ) as unknown as {
+      Map: { Landscape: object };
+    };
+    const names = Object.keys(map.Landscape);
+    assert.equal(names.filter((k) => /^Sea\d*$/.test(k)).length, 9);
+    assert.ok(names.filter((k) => k.startsWith("Cape")).length >= 4);
+    const islets = new Set(
+      names.flatMap((k) => k.match(/^Islet\d+/)?.[0] ?? []),
+    );
+    assert.equal(islets.size, 7);
+  });
   test("a place for one activity is closed by walls and giants of its world", () => {
     const around = (prompt: string) => world(prompt).site!.surround;
     assert.equal(around("Collect mushrooms in a magic forest"), "cliffs");
@@ -246,6 +356,46 @@ describe("open worlds", { concurrency: true }, () => {
     );
   });
 
+  test("areas that are one place may touch, all others keep a distance", () => {
+    const w = structuredClone(world("Obby over lava"));
+    const [a, b] = w.rooms;
+    // Edge to edge: the second one begins where the first one ends.
+    b.x = a.x + (a.area!.width + b.area!.width) / 2 / w.site!.step;
+    b.z = a.z;
+    const close = () =>
+      siteProblems(w).filter((p) => p.includes(`${a.id} and ${b.id} are`));
+    assert.equal(close().length, 1);
+    a.area!.adjoins = true;
+    assert.equal(close().length, 1, "One alone decides nothing");
+    b.area!.adjoins = true;
+    assert.deepEqual(close(), []);
+    b.x -= 1;
+    assert.equal(close().length, 1, "Even one place never lies in itself");
+  });
+  test("a floor high up may have a bridge, the ground may not", () => {
+    const w = structuredClone(world("Obby over lava"));
+    const goal = w.rooms.at(-1)!.area!;
+    w.site!.models = {
+      ...w.site!.models,
+      Bridge: ["box|0,1,0|8,1,40|c9cdce|Metal"],
+    };
+    goal.set = [{ model: "Bridge", at: [0, goal.depth / 2] }] as never;
+    const edge = () =>
+      siteProblems(w).filter((p) => p.includes("edge of the area")).length;
+    assert.equal(edge(), 1);
+    goal.stands = "drawn";
+    assert.equal(edge(), 0);
+    // A jetty leaves the last place for the sea, never for the next place.
+    delete goal.stands;
+    w.site!.surround = "sea";
+    assert.equal(edge(), 0);
+    const spawn = w.rooms[0].area!;
+    spawn.set = [{ model: "Bridge", at: [0, spawn.depth / 2] }] as never;
+    goal.set = [];
+    w.rooms[1].z = w.rooms[0].z + 1;
+    w.rooms[1].x = w.rooms[0].x;
+    assert.equal(edge(), 1);
+  });
   test("mixed worlds pass every gate and stay in budget", () => {
     const spec = parseSpec(
       compileWorld(

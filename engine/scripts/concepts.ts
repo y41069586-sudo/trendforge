@@ -1,6 +1,9 @@
 /**
  * Three concepts before anything is built:
  *
+ *   npm run concepts -- ask <folder> "<idea>" --desk      reads at least six real games, then asks at most five questions
+ *   npm run concepts -- answer <folder> "1b 2a 3=eigene Worte" --desk     later "verfolgung+ dunkel-", needs no model
+ *   npm run concepts -- start <folder> --desk             three concepts from the talk in this folder
  *   npm run concepts -- start <folder> "<idea>" --desk    ask back with --ask, or --answers file
  *   npm run concepts -- pick <folder> "mische 1 und 3" --desk
  *   npm run concepts -- pick <folder> 2                   needs no model
@@ -17,17 +20,24 @@ import type { Ask } from "../src/concept.ts";
 import type { Answers } from "../src/interview.ts";
 import { anthropic } from "../src/llm.ts";
 import { meter } from "../src/meter.ts";
-import { prepare } from "../src/prepare.ts";
+import { conceive, understand } from "../src/sentence.ts";
 import {
-  conceptFacts,
   describe,
   fileOf,
   load,
   needsModel,
   pick,
-  round,
   store,
 } from "../src/session.ts";
+import {
+  groundFor,
+  loadTalk,
+  outlineFor,
+  readAnswers,
+  said,
+  storeTalk,
+  tellTalk,
+} from "../src/talk.ts";
 import { askBack } from "../src/terminal.ts";
 import { desk } from "./desk.ts";
 
@@ -43,14 +53,15 @@ const { values: v, positionals } = parseArgs({
 });
 const [command, target, text] = positionals;
 const usage =
-  'start <Ordner> "<Idee>" | pick <Ordner> "<Antwort>" | show <Ordner>';
+  'ask <Ordner> "<Idee>" | answer <Ordner> "1b 2a" | start <Ordner> ["<Idee>"] | pick <Ordner> "<Antwort>" | show <Ordner>';
 
 async function main() {
-  if (!target || !["start", "pick", "show"].includes(command))
+  if (!target || !["ask", "answer", "start", "pick", "show"].includes(command))
     throw Error(usage);
   const folder = resolve(target);
   if (command === "show") return console.log(describe(load(folder)));
-  if (!text) throw Error(usage);
+  const heard = loadTalk(folder);
+  if (!text && !(command === "start" && heard)) throw Error(usage);
   const skills = fileURLToPath(new URL("../skills", import.meta.url));
   const note = (entry: string) => {
     mkdirSync(folder, { recursive: true });
@@ -78,6 +89,36 @@ async function main() {
     }));
   };
   try {
+    if (command === "ask") {
+      if (!ask) throw Error(needsModel);
+      // The first answer comes with the next command, so nobody waits here.
+      const made = await understand(text, ask, folder, { note, asks: true });
+      console.log("\n" + tellTalk(made));
+      return note(
+        made.asking
+          ? 'END Fragen gestellt. Weiter mit: answer <Ordner> "1b 2a ..."'
+          : "END Keine Fragen ohne Recherche. Weiter mit start",
+      );
+    }
+    if (command === "answer") {
+      if (!heard?.asking) throw Error("In diesem Ordner wurde nichts gefragt");
+      let next = readAnswers(heard, text);
+      const about = heard.outline && said({ ...next, turned: {} });
+      const before = heard.outline && said({ ...heard, turned: {} });
+      if (!next.outline || String(about) !== String(before)) {
+        if (!ask) throw Error(needsModel);
+        const { outline: _, ...open } = next;
+        // What the customer answered stays, even if the next step fails.
+        storeTalk(folder, open);
+        next = {
+          ...open,
+          outline: await outlineFor(open, groundFor(next)!, ask),
+        };
+      }
+      storeTalk(folder, next);
+      console.log("\n" + tellTalk(next));
+      return note('END Gemerkt. Mit "+" oder "-" ändern oder weiter mit start');
+    }
     if (command === "pick") {
       const session = await pick(load(folder), text, ask);
       store(folder, session);
@@ -89,32 +130,19 @@ async function main() {
         ? (JSON.parse(readFileSync(v.answers, "utf8")) as Answers)
         : undefined;
       // Five questions are a talk, twelve are a form.
-      if (v.ask) answers = await askBack(text, answers, 5);
-      const prepared = await prepare(text, {
-        answers,
-        dir: join(skills, "studies"),
-        ...(process.env.RISEBRICK_LOOK === "off"
-          ? { get: () => Promise.reject(Error("switched off")) }
-          : {}),
-      });
-      if (prepared.notes.some((n) => n.startsWith("Roblox could not")))
-        console.log(
-          "Hinweis: Roblox war nicht erreichbar. Es zählt nur das Wissen aus den 500 angesehenen Spielen.",
-        );
-      const session = await round(
-        {
-          idea: text,
-          ...(answers ? { answers } : {}),
-          wish: {
-            said: [prepared.asked || text],
-            ...(prepared.reference ? { named: prepared.reference.title } : {}),
-          },
-          facts: conceptFacts(prepared),
-          concepts: [],
-          critiques: [],
-          refused: [],
-        },
+      if (v.ask && !heard) answers = await askBack(text, answers, 5);
+      const session = await conceive(
+        heard?.idea ?? text,
         ask,
+        {
+          answers,
+          dir: join(skills, "studies"),
+          ...(process.env.RISEBRICK_LOOK === "off"
+            ? { get: () => Promise.reject(Error("switched off")) }
+            : {}),
+        },
+        heard,
+        false,
       );
       store(folder, session);
     }

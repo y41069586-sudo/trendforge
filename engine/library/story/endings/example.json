@@ -1,0 +1,57 @@
+{
+  "config": {
+    "endings": [
+      {
+        "key": "kind",
+        "title": "The Kind One",
+        "text": "You gave the lamp back, and the village lit every window for you.",
+        "hint": "Somebody misses something.",
+        "when": [
+          {
+            "fact": "helped"
+          }
+        ],
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "key": "dark",
+        "title": "In the Dark",
+        "text": "You kept the lamp. It burns, but nobody comes to see it.",
+        "hint": "Keep what you find."
+      }
+    ],
+    "choices": [
+      {
+        "key": "lamp",
+        "question": "The old lamp belongs to somebody.",
+        "spot": "ChoiceA",
+        "options": [
+          {
+            "text": "Give it back",
+            "fact": "helped"
+          },
+          {
+            "text": "Keep it",
+            "fact": "greed"
+          }
+        ]
+      }
+    ],
+    "end": "EndA"
+  },
+  "spots": {
+    "ChoiceA": [
+      -88,
+      0
+    ],
+    "EndA": [
+      -88,
+      10
+    ]
+  }
+}

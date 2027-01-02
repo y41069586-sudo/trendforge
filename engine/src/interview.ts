@@ -58,6 +58,20 @@ export const languageOf = (text: string): Language =>
     ? "de"
     : "en";
 
+const strikes =
+  "(?:kämpf|bekämpf|besieg|erleg|vernicht|schlag|fight|battl|defeat|slay|beat|kill|punch|smash|bash)\\w*";
+const enemies =
+  "(?:gegner|feind(?:e|en)?\\b|monster\\w*|enem(?:y|ies)|creatures?|kreaturen|beasts?|foes?\\b|mobs?\\b|boss(?:e|es|en)?\\b|zombies?|untote|undead|skelet\\w+|schleim\\w*|slimes?|blobs?|robot\\w*|bots?\\b|drohnen?|drones?|aliens?|außerirdisch\\w*|golems?|trolls?|ogers?|ogres?|riesen\\b|giants\\b|spinnen?|spiders?|insekten|geister\\w*|gespenst\\w*|ghosts?|pilz(?:e|en|monster)|mushrooms?|dämonen?|demons?|teufel\\w*|imps?\\b|drachen?|dragons?|schnee(?:mann|männer\\w*)|snowm[ae]n|yetis?|big ?foots?|schneemonster|pirat\\w*|pirates?|goblins?|kobold\\w*|orks?|orcs?|räuber|bandit\\w*|mumien?|mumm(?:y|ies)|ritter\\w*|knights?|soldaten|soldiers?|lebkuchen\\w*|gingerbread\\w*|cookies?)";
+/** Fighting against somebody the game brings, not against other players. */
+export const fightsFoes = new RegExp(
+  `\\b${strikes}[^.!?]{0,50}?\\b${enemies}|\\b${enemies}[^.!?]{0,24}?\\b(?:kämpf|bekämpf|besieg|erleg|vernicht)\\w*|\\b${enemies} to (?:fight|defeat|slay|beat)|\\b(?:hunt|jag[et])\\w* (?:\\p{L}+ )?${enemies}|\\bboss ?(?:fights?|battles?|kampf|kämpfe)|\\bdungeons?\\b|\\bverlies|hack (?:and|n|&) slash`,
+  "u",
+);
+
+/** Somebody of the game comes after the player, who has to get away. */
+export const chasesPlayers =
+  /verfolg\w*|\bgejagt|\bjagt (?:dich|euch|uns|sie|alle|die spieler|spieler)|\bjag(?:t|en)\b[^.!?]{0,20}\b(?:hinterher|die spieler)|\b(?:dich|euch|uns) (?:\p{L}+ ){1,3}jag(?:t|en)\b|\b(?:lauf\w*|renn\w*) vor [^.!?]{1,30}\bweg\b|\bweglaufen\b|\bescape (?:from )?(?:your|the|an?|my) (?:\p{L}+ ){0,2}(?:dad(?:dy)?|mom|grand\p{L}+|granny|teacher|neighbou?r|principal|nanny|clown|killer|monster|zombies?|dragon|robot|golem|ghost|giant|yeti)\b|\bfliehe?n?\b|\bflücht\w*|\bentkomm\w*|\bentwisch\w*|\bchas(?:e|es|ed|ing)\b(?! (?:(?:your|their|his|her|my|our|the|an?|new|more) )*(?:dreams?|goals?|high ?scores?|records?|points|coins|fame|money|cash|success|wins|trophies|waves?|sunsets?)\b)|\bhunts? (?:you|them|players?|us|everyone|the players?)\b|\bhunted\b|\bhunting (?:you|them|players?)\b|\brun(?:s|ning)? away from|\bflee(?:s|ing)?\b|\bget away from|\bescap(?:e|es|ing) from\b|\blabyrinth\w*|\bmazes?\b|\bcatches? (?:you|them|players)\b/u;
+
 const acts = {
   launch:
     /\b(?:throw|toss|hurl|yeet|kick|launch|shoot|fire|cast|drop)|\bw[ei]rf|\bwurf|\bschmei|\btritt|schleuder|katapult|\babschie|\bangel|fallen ?lassen|\blass\w* .*fallen/,
@@ -72,7 +86,11 @@ const acts = {
   fly: /flugzeug|flughafen|flugsimulator|\bfly\b|\bplanes?\b|airport|flight/,
   fight:
     /\barena|teamkampf|team battle|erober|capture|\bpvp\b|\bkampf|kämpf|\bbattle|\bfight|deathmatch|\bduel/,
+  battle: fightsFoes,
+  chase: chasesPlayers,
   survive: /überleb|survival|\bsurviv|durchhalten|\bshelter|zuflucht/,
+  explore:
+    /\bexplor|erkund|entdeck|schatzsuche|treasure hunt|\bsecrets\b|geheimnisse/,
   story: /\bstory\b|geschichte|kapitel|chapter|\bcutscene/,
 };
 type Act = keyof typeof acts;
@@ -92,7 +110,16 @@ export function readIdea(prompt: string): Idea {
   const text = prompt.normalize("NFKC").toLowerCase();
   return {
     text,
-    acts: (Object.keys(acts) as Act[]).filter((a) => acts[a].test(text)),
+    acts: (Object.keys(acts) as Act[]).filter(
+      (a) =>
+        acts[a].test(text) &&
+        // Against monsters is not against each other, unless both are said.
+        !(
+          a === "fight" &&
+          fightsFoes.test(text) &&
+          !/team|pvp|duel/.test(text)
+        ),
+    ),
     like: /\bre-?(?:create|build|make)\b|\bclone\b|\bcopy\b|kopier|nachbauen|\bso (?:etwas|was) wie\b|\b(?:game|something|spiel) (?:like|wie)\b/.test(
       text,
     ),
@@ -168,6 +195,27 @@ const doings: Partial<Record<Act, Choice>> = {
     "In einer Arena kämpfen zwei Teams um Ringe.",
     "Two teams fight for rings in an arena.",
   ),
+  explore: c(
+    "explore",
+    "Geheimnisse und versteckte Orte entdecken",
+    "Discover secrets and hidden places",
+    "Spieler erkunden seltsame Orte und finden versteckte Geheimnisse.",
+    "Players explore strange places and find hidden secrets.",
+  ),
+  battle: c(
+    "battle",
+    "Gegen Monster und einen Boss kämpfen",
+    "Fight monsters and a boss",
+    "Spieler besiegen Monster und am Ende einen riesigen Boss.",
+    "Players defeat monsters and a giant boss at the end.",
+  ),
+  chase: c(
+    "chase",
+    "Dinge aus einem Labyrinth holen, während ein Jäger umgeht",
+    "Fetch things out of a maze while a hunter is about",
+    "Ein Monster verfolgt die Spieler in einem Labyrinth, aus dem sie Münzen holen.",
+    "A monster chases the players in a maze from which they fetch coins.",
+  ),
   survive: c(
     "survive",
     "Gemeinsam einen Sturm überleben",
@@ -184,13 +232,16 @@ const some = (ids: Act[]) =>
 /** What goes well with what players already do. */
 const pairs: Partial<Record<Act, Act[]>> = {
   stride: ["gather", "build", "drive"],
-  gather: ["build", "climb", "drive", "survive"],
+  gather: ["battle", "explore", "build", "climb", "drive", "survive"],
   build: ["gather", "drive", "climb", "fly"],
-  climb: ["gather", "build", "drive"],
+  climb: ["gather", "explore", "build", "drive"],
   drive: ["build", "gather", "climb"],
   fly: ["build", "gather", "drive"],
   fight: ["gather", "climb", "build"],
   survive: ["gather", "build", "climb"],
+  explore: ["battle", "chase", "gather", "climb", "drive"],
+  chase: ["battle", "explore", "climb"],
+  battle: ["explore", "gather", "climb"],
 };
 const lookOf: [RegExp, Pair][] = [
   [/weltraum|weltall|space|\bmond\b|\bmoon\b/, ["Mond", "Moon"]],
@@ -223,6 +274,16 @@ const tails: Partial<Record<Act, Pair[]>> = {
     ["Schatz", "Hoard"],
     ["Jäger", "Hunters"],
   ],
+  battle: [
+    ["Jagd", "Slayers"],
+    ["Legende", "Legends"],
+    ["Schlacht", "Raid"],
+  ],
+  chase: [
+    ["Flucht", "Escape"],
+    ["Labyrinth", "Maze"],
+    ["Jagd", "Getaway"],
+  ],
   climb: [
     ["Sprung", "Leap"],
     ["Turm", "Tower"],
@@ -242,6 +303,11 @@ const tails: Partial<Record<Act, Pair[]>> = {
     ["Arena", "Arena"],
     ["Ringe", "Rings"],
     ["Duell", "Clash"],
+  ],
+  explore: [
+    ["Geheimnis", "Secrets"],
+    ["Pfad", "Trail"],
+    ["Fund", "Find"],
   ],
   survive: [
     ["Sturm", "Storm"],
@@ -313,6 +379,8 @@ const rules: Rule[] = [
             "drive",
             "survive",
             "fight",
+            "battle",
+            "explore",
           ]),
   },
   {
@@ -447,7 +515,9 @@ const rules: Rule[] = [
                 "The style is medieval.",
               ),
             ],
-            i.acts.some((a) => a === "drive" || a === "fight") ? ["calm"] : [],
+            i.acts.some((a) => ["drive", "fight", "battle"].includes(a))
+              ? ["calm"]
+              : [],
           ),
   },
   {
@@ -654,6 +724,182 @@ const rules: Rule[] = [
     },
   },
   {
+    id: "tale",
+    ask: [
+      "Soll es eine Geschichte geben, die man bis zum Ende durchspielt?",
+      "Should there be a story people play through to the end?",
+    ],
+    why: [
+      "Mit Geschichte bekommt das Spiel Kapitel, Aufgaben und ein Ende.",
+      "A story brings chapters, tasks and an ending.",
+    ],
+    own: ["Worum es gehen soll", "What it is about"],
+    when: (i) =>
+      !i.fear || i.acts.includes("story")
+        ? undefined
+        : [
+            c(
+              "yes",
+              "Ja, mit Aufgaben und einem Ende",
+              "Yes, with tasks and an ending",
+              "Mit einer Geschichte in Kapiteln, voller Aufgaben, die man bis zum Ende durchspielt.",
+              "With a story in chapters, full of tasks, that people play through to the end.",
+            ),
+            c("no", "Nein, einfach losspielen", "No, just play"),
+          ],
+  },
+  {
+    id: "team",
+    ask: ["Wer erlebt die Geschichte?", "Who goes through the story?"],
+    why: [
+      "Entscheidet über die Lobby am Anfang und ob Freunde sich helfen.",
+      "Decides the lobby at the start and whether friends help one another.",
+    ],
+    own: ["Zum Beispiel: genau zu zweit", "For example: exactly two"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      /lobby|freund|friend|allein|alone|solo|zu (?:zweit|dritt|viert)|co-?op/.test(
+        i.text,
+      )
+        ? undefined
+        : [
+            c(
+              "friends",
+              "Bis zu 4 Freunde, Treffpunkt ist eine Lobby",
+              "Up to 4 friends who meet in a lobby",
+              "Am Anfang steht eine Lobby, in der man Freunde einlädt und zu viert startet.",
+              "It begins in a lobby where players invite friends and leave in groups of four.",
+            ),
+            c(
+              "alone",
+              "Jeder für sich allein",
+              "Everybody alone",
+              "Jeder spielt die Geschichte allein.",
+              "Everybody plays the story alone.",
+            ),
+          ],
+  },
+  {
+    id: "voice",
+    ask: ["Wie wird erzählt?", "How is it told?"],
+    why: [
+      "Eine Stimme gibt Aufgaben, Untertitel lesen auch Leute ohne Ton.",
+      "A voice gives the tasks, subtitles reach people without sound.",
+    ],
+    own: ["Wer spricht, und wie?", "Who speaks, and how?"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      /stimme|voice|spricht|sprech|erzähler|narrator|untertitel|subtitle/.test(
+        i.text,
+      )
+        ? undefined
+        : [
+            c(
+              "spoken",
+              "Eine Stimme mit Untertiteln",
+              "A voice with subtitles",
+              "Eine Stimme spricht mit den Spielern, dazu gibt es Untertitel.",
+              "A voice speaks to the players, with subtitles.",
+            ),
+            c(
+              "read",
+              "Nur Text zum Lesen",
+              "Only text to read",
+              "Erzählt wird nur mit Text, ohne Stimme.",
+              "It is told in text only, without a voice.",
+            ),
+          ],
+  },
+  {
+    id: "danger",
+    ask: ["Was macht den Spielern Angst?", "What scares the players?"],
+    why: [
+      "Entscheidet, wer durch das Spiel läuft und was man gegen ihn tun kann.",
+      "Decides who walks through the game and what helps against it.",
+    ],
+    own: ["Beschreibe dein Wesen", "Describe your creature"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      !i.fear ||
+      /monster|wesen|creature|killer|jäger|hunter|verfolg|jumpscare/.test(
+        i.text,
+      )
+        ? undefined
+        : [
+            c(
+              "hunter",
+              "Ein Wesen jagt sie, sie verstecken sich",
+              "A creature hunts them, they hide",
+              "Ein Wesen jagt die Spieler, sie können sich verstecken, dazu ein paar Jumpscares.",
+              "A creature hunts the players, they can hide, with a few jumpscares.",
+            ),
+            c(
+              "place",
+              "Der Ort selbst, niemand jagt sie",
+              "The place itself, nobody hunts them",
+              "Der Ort selbst ist unheimlich, niemand jagt die Spieler.",
+              "The place itself is eerie, nobody hunts the players.",
+            ),
+          ],
+  },
+  {
+    id: "length",
+    ask: ["Wie lange dauert ein Durchlauf?", "How long is one playthrough?"],
+    why: [
+      "Bestimmt Zahl und Größe der Kapitel.",
+      "Decides the number and size of the chapters.",
+    ],
+    own: ["Zum Beispiel: 30 Minuten", "For example: 30 minutes"],
+    when: (i) =>
+      !i.acts.includes("story") || /minut|stunde|hour/.test(i.text)
+        ? undefined
+        : [
+            c(
+              "short",
+              "10 bis 15 Minuten",
+              "10 to 15 minutes",
+              "Ein Durchlauf dauert 10 bis 15 Minuten.",
+              "One playthrough takes 10 to 15 minutes.",
+            ),
+            c(
+              "long",
+              "20 bis 30 Minuten",
+              "20 to 30 minutes",
+              "Ein Durchlauf dauert 20 bis 30 Minuten.",
+              "One playthrough takes 20 to 30 minutes.",
+            ),
+          ],
+  },
+  {
+    id: "ending",
+    ask: ["Wie geht es aus?", "How does it end?"],
+    why: [
+      "Ein geheimes Ende gibt einen Grund, noch einmal zu spielen.",
+      "A secret ending is a reason to play again.",
+    ],
+    own: ["Dein Ende", "Your ending"],
+    when: (i) =>
+      !i.acts.includes("story") ||
+      /\bende\b|\bending|gewinn|\bwin\b|entkomm|escape/.test(i.text)
+        ? undefined
+        : [
+            c(
+              "secret",
+              "Man gewinnt, und wer alles findet, sieht mehr",
+              "People win, and who finds everything sees more",
+              "Am Ende gewinnt man, wer alles gefunden hat, sieht ein geheimes Ende.",
+              "People win at the end, who found everything sees a secret ending.",
+            ),
+            c(
+              "one",
+              "Man gewinnt, ein klares Ende",
+              "People win, one clear ending",
+              "Am Ende gewinnt man.",
+              "People win at the end.",
+            ),
+          ],
+  },
+  {
     id: "rule",
     ask: [
       "Was ist das Besondere an deinem Spiel?",
@@ -800,8 +1046,8 @@ const rules: Rule[] = [
     id: "extras",
     ask: ["Was soll nicht rein?", "What should stay out?"],
     why: [
-      "Laden, Tagesgeschenk, Codes, Zeit-Events und Tauschen baut Risebrick von allein ein, wenn sie passen.",
-      "Risebrick adds shop, daily gift, codes, timed events and trading on its own where they fit.",
+      "Laden, Level, Abzeichen, Bestenliste, versteckte Funde, Tagesgeschenk, Codes, Zeit-Events und Tauschen baut Risebrick von allein ein, wenn sie passen.",
+      "Risebrick adds shop, levels, badges, leaderboard, hidden finds, daily gift, codes, timed events and trading on its own where they fit.",
     ],
     own: ["Was noch wegbleiben soll", "Anything else to leave out"],
     many: true,
@@ -824,6 +1070,20 @@ const rules: Rule[] = [
               "No codes",
               "Ohne Codes.",
               "Without codes.",
+            ),
+            c(
+              "secrets",
+              "Keine versteckten Funde",
+              "Nothing hidden",
+              "Ohne versteckte Dinge.",
+              "Without hidden things.",
+            ),
+            c(
+              "board",
+              "Keine Bestenliste",
+              "No leaderboard",
+              "Ohne Bestenliste.",
+              "Without a leaderboard.",
             ),
             c(
               "daily",
@@ -964,7 +1224,8 @@ const clean = (own: string) =>
     .replace(/["“”„'«»<>\n\r]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 200);
+    // Own words are the best part of an answer, they are not cut in the middle.
+    .slice(0, 600);
 /** The idea with every answer as a sentence. This is what gets built. */
 export function withAnswers(
   prompt: string,
@@ -1003,3 +1264,22 @@ export function withAnswers(
 }
 const omit = (answers: Answers, asked: Map<string, unknown>) =>
   Object.fromEntries(Object.entries(answers).filter(([id]) => !asked.has(id)));
+
+/** One round of a talk as the website gets it: no source, no reading, no name. */
+export type Round = {
+  round: number;
+  questions: (Question & { changed: Record<string, string> })[];
+  answers: Answers;
+  /** There from the second round on: what the game becomes. */
+  sentences?: string[];
+  dials?: {
+    id: string;
+    label: string;
+    more: string;
+    less: string;
+  }[];
+  /** What we decided and the customer did not say. Each one can be refused. */
+  points?: { id: string; what: string; because: string }[];
+  /** After that nobody waits any longer and the engine decides. */
+  minutes: number;
+};

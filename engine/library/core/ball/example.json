@@ -1,0 +1,28 @@
+{
+  "config": {
+    "fields": [
+      {
+        "key": "pitch",
+        "name": "The pitch",
+        "middle": "Pitch",
+        "goalA": "GoalA",
+        "goalB": "GoalB",
+        "radius": 14,
+        "wide": 8,
+        "high": 5,
+        "limit": 2,
+        "seconds": 60,
+        "each": [
+          {
+            "amount": 10
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "Pitch": [18, 18],
+    "GoalA": [7, 18],
+    "GoalB": [29, 18]
+  }
+}

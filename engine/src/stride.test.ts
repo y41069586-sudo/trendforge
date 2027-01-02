@@ -38,9 +38,19 @@ describe("steps that make faster", { concurrency: true }, () => {
       assert.equal(readStride(no), false, no);
     const speed = readBrief("Every step makes you faster, run through stages");
     assert.deepEqual([speed.activities, speed.open], [["stride"], []]);
-    // Being hunted is not part of it and is said.
-    const hunted = readBrief("+1 speed per step while a monster chases you");
-    assert(hunted.open.length, "a chaser is not built and must stay open");
+    // Being hunted is built from behind, really in the game and not only read.
+    const hunted = "+1 speed per step while a monster chases you";
+    assert.deepEqual(readBrief(hunted).activities, ["stride"]);
+    assert.deepEqual(readBrief(hunted).open, []);
+    assert(
+      compileWorld(hunted).systems.some((s) => s.id === "npc/giant"),
+      "a chaser that is not reported as open must be in the plan",
+    );
+    // Whoever has no body here stays open and is said.
+    assert.match(
+      readBrief("+1 speed per step while a tsunami chases you").open.join(),
+      /chaser: tsunami/,
+    );
     // A camera flight is a scene, no airport.
     assert.deepEqual(
       readBrief("An obby. The game opens with a camera flight.").activities,

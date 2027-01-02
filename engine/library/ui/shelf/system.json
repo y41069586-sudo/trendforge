@@ -1,0 +1,8 @@
+{
+  "id": "ui/shelf",
+  "title": "Windows from the server",
+  "summary": "Windows with a button in the menu, rows with a picture, words and buttons, without an own client: shops, collections, upgrades, crews, quests, settings of any own mechanic. The server tells what each player sees and hears what they press. Server :Window(id, {label, icon, title, order, high, empty, badge = function(player) returns a mark}, answer(player, row, button) returns true when it was done) in Init or Start, :Fill(player, id, {{key, title, about, icon, color, acts = {{key, text, main, off, about}}}}) whenever something changes, :Open(player, id) at a stand in the world. Only buttons that are shown can be pressed. Small things in the middle of the play are ui/card.",
+  "genres": ["any"],
+  "dependsOn": ["core/net", "ui/dock", "ui/style"],
+  "config": {}
+}

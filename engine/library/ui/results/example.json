@@ -1,0 +1,24 @@
+{
+  "config": {
+    "podium": "Podium",
+    "prizes": [
+      {
+        "gives": [
+          {
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "gives": [
+          {
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  "spots": {
+    "Podium": [0, -26]
+  }
+}

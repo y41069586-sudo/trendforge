@@ -11,6 +11,7 @@
     "bagStep": { "type": "integer", "min": 1, "max": 100, "default": 6, "description": "Units added per upgrade" },
     "bagPrice": { "type": "integer", "min": 5, "max": 10000, "default": 40, "description": "Price of the first bag upgrade" },
     "unlockPrice": { "type": "integer", "min": 10, "max": 1000000, "default": 180, "description": "Price of the first locked area. Each further one costs three times as much." },
-    "respawn": { "type": "number", "min": 1, "max": 120, "default": 7, "description": "Seconds until a node grows back" }
+    "respawn": { "type": "number", "min": 1, "max": 120, "default": 7, "description": "Seconds until a node grows back" },
+    "sealed": { "type": "string", "maxLength": 40, "default": "", "description": "Id of an unlock area that another system opens, such as world/secrets" }
   }
 }

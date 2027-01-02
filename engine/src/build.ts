@@ -1,3 +1,4 @@
+import { licencesFor } from "./outside.ts";
 import { timeout } from "./deadline.ts";
 import { fileURLToPath } from "node:url";
 /**
@@ -15,6 +16,10 @@ import { fileURLToPath } from "node:url";
  */
 import { productionRules } from "./workshop.ts";
 import { cargoRule } from "./formula.ts";
+import { addFigures, type Figures } from "./figures.ts";
+import { fitted } from "./simple.ts";
+import type { Crafted } from "./craft.ts";
+import { storyProblems } from "./story.ts";
 import { workspaceFor, assetsFor } from "./world.ts";
 import { execFileSync } from "node:child_process";
 import {
@@ -29,11 +34,11 @@ import {
 import { join } from "node:path";
 import {
   loadLibrary,
-  resolveConfig,
+  namedModels, resolveConfig,
   resolveOrder,
   type LibrarySystem,
 } from "./library.ts";
-import type { GameSpec } from "./spec.ts";
+import { modelsOf, type GameSpec } from "./spec.ts";
 
 const RUNTIME_DIR = fileURLToPath(new URL("../runtime/", import.meta.url));
 
@@ -44,10 +49,14 @@ export type BuildResult = {
   rewardSource?: string;
   accountSource?: string;
   ready?: { minimum: number; capacity: number };
+  /** What was sculpted for it and what stayed parts. */
+  figures?: Figures;
   /** An open world with areas and routes. */
   site?: boolean;
   /** File with the scenarios to play. */
   scenarios?: string;
+  /** Models that stand in each area, in the order of their parts (Set0, Set1 …). */
+  drawn?: Record<string, string[]>;
 };
 
 export function slugify(title: string): string {
@@ -63,10 +72,11 @@ export function slugify(title: string): string {
 
 /** Writes the Rojo project for a spec. Pure file output, no external tools. */
 export function writeProject(
-  spec: GameSpec,
+  planned: GameSpec,
   projectDir: string,
   library = loadLibrary(),
 ): BuildResult {
+  let spec = planned;
   const order = resolveOrder(
     spec.systems.map((s) => s.id),
     library,
@@ -79,6 +89,16 @@ export function writeProject(
     configs[id] = resolveConfig(system.config, requested.get(id) ?? {}, id);
   }
 
+  // A name without a model stops the system in the middle of the game.
+  const drawn = modelsOf(spec);
+  const missing = order.flatMap((id) =>
+    namedModels({ type: "object", fields: (library.get(id) as LibrarySystem).config, description: "" }, configs[id], id),
+  ).filter((m) => !drawn[m.name]);
+  if (missing.length)
+    throw Error(missing.slice(0, 12).map((m) => `${m.path}: no model ${m.name} in world.site.models`).join("; "));
+
+  const untold = storyProblems(spec);
+  if (untold.length) throw Error(untold.slice(0, 12).join("; "));
   const partyCap = configs["core/party"]?.capacity;
   const ready = spec.entry ? {
     minimum: spec.multiplayer?.min ?? 1,
@@ -128,6 +148,35 @@ export function writeProject(
     throw Error("Stations require activity buildings and ui/hud without story/objectives");
   }
 
+  // What the joiner makes of walls and doors while the world is drawn.
+  let joined: Record<string, Crafted> = {};
+  // What a sculpted thing shows, its simple form shows as well.
+  const full = spec.world
+    ? fitted(spec, (s) => {
+        joined = {};
+        return workspaceFor(s.world!, s.assets, configs["ui/style"]?.title as string, "world/skin" in configs, joined);
+      })
+    : undefined;
+  if (full) spec = full.spec;
+  const workspace = full?.made;
+  // Floors and wallpapers name their pattern, one system draws it. Without it the
+  // rooms would be bare in the game, whatever a preview shows. And a map with many
+  // lamps gets the system that keeps phones from drawing all of them.
+  const land = JSON.stringify(workspace ?? {});
+  const lights = land.match(/"\$className":"(Point|Spot|Surface)Light"/g)?.length ?? 0;
+  for (const [id, wanted, own] of [
+    ["world/studs", land.includes('"Relief":'), { blocks: false }],
+    ["world/land", land.includes('"Land":{"$className":"Folder"'), {}],
+    ["world/lamps", lights > 24, {}],
+    ["world/clouds", !!spec.world?.site?.clouds, { ...spec.world?.site?.clouds }],
+  ] as const) {
+    if (!wanted || configs[id] || !library.has(id)) continue;
+    for (const dep of resolveOrder([id], library)) {
+      if (!order.includes(dep)) order.push(dep);
+      configs[dep] ??= resolveConfig((library.get(dep) as LibrarySystem).config, dep === id ? own : {}, dep);
+    }
+  }
+
   if (
     existsSync(projectDir) &&
     readdirSync(projectDir).length &&
@@ -170,14 +219,17 @@ export function writeProject(
   writeFileSync(
     join(projectDir, "custom-tests.json"),
     JSON.stringify(
-      spec.custom.map(({ name, side, checks, isolated }) => ({
+      spec.custom.map(({ name, side, checks, isolated, config }) => ({
+        ...(config ? { config } : {}),
         isolated,
         name,
         side,
         checks: checks ?? [],
+        // Nothing to assert here: the whole game starts it in the boot, client
+        // and scenario gates. The small run knows few services of Roblox and
+        // would refuse good code.
+        covered: !checks?.length && !isolated,
         // Its scenario runs Start on the full emulated server instead of stubs.
-        // Nothing to assert here: scenarios and the client gate run it in full.
-        covered: !checks?.length && !isolated && (side === "client" || !!spec.scenarios?.some((s) => s.covers === name)),
         played: !checks?.some((c) => c.kind === "count") && !!spec.scenarios?.some((s) => s.covers === name),
       })),
     ),
@@ -189,13 +241,22 @@ export function writeProject(
     const dir = join(src, custom.side, "Systems", "custom");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, `${custom.name}.luau`), custom.source);
+    if (custom.config) configs[id] = custom.config;
     fullOrder.push(id);
   }
+
+  // Rojo makes a StringValue of it: the licence of foreign work goes where the work goes.
+  const licences = licencesFor(order, library);
+  if (licences) writeFileSync(join(src, "shared", "Licences.txt"), licences);
 
   writeFileSync(join(projectDir, ".risebrick"), "generated");
   const config = {
     assets: assetsFor(spec.assets),
-    world: spec.world,
+    // Recipes are for the workshop, the game gets the finished figures.
+    world: spec.world?.site?.figures
+      ? { ...spec.world, site: { ...spec.world.site, figures: undefined } }
+      : spec.world,
+    models: spec.drawn?.models,
     multiplayer: spec.multiplayer,
     story: spec.story,
     meta: {
@@ -204,7 +265,7 @@ export function writeProject(
       genres: spec.meta.genres,
       theme: spec.meta.theme,
     },
-    monetization: spec.monetization,
+    monetization: spec.monetization ?? { gamePasses: [], products: [] },
     order: fullOrder,
     systems: configs,
   };
@@ -212,6 +273,9 @@ export function writeProject(
     join(src, "shared", "Config.json"),
     JSON.stringify(config, null, 2),
   );
+  // Figures designed for this game, and everything else that stands in it. Without
+  // Blender the figures stay parts, the joiner needs nothing.
+  const figures = configs["world/figures"] ? addFigures(spec, projectDir, joined, configs) : undefined;
 
   const project = {
     name: slugify(spec.meta.title),
@@ -219,12 +283,19 @@ export function writeProject(
       $className: "DataModel",
       ReplicatedStorage: { Trendforge: { $path: "src/shared" } },
       ServerScriptService: { Trendforge: { $path: "src/server" } },
+      // Shadows and lamps are set in the file, a script cannot do it. Soft is the flat
+      // light of earlier years, everything else takes the exact one.
+      Lighting: {
+        $properties: {
+          Technology: "Future",
+          LightingStyle: configs["world/atmosphere"]?.style === "soft" ? "Soft" : "Realistic",
+          PrioritizeLightingQuality: Number(configs["world/atmosphere"]?.depth ?? 0) >= 0.6,
+        },
+      },
       StarterPlayer: {
         StarterPlayerScripts: { Trendforge: { $path: "src/client" } },
       },
-      Workspace: spec.world
-        ? workspaceFor(spec.world, spec.assets, configs["ui/style"]?.title as string, "world/skin" in configs)
-        : {
+      Workspace: workspace ?? {
             Baseplate: {
               $className: "Part",
               $properties: {
@@ -256,6 +327,7 @@ export function writeProject(
   const scenarios = spec.scenarios?.length ? join(projectDir, "scenarios.json") : undefined;
   if (scenarios) writeFileSync(scenarios, JSON.stringify(spec.scenarios, null, 2));
   return {
+    figures,
     scenarios,
     projectDir,
     placeFile: join(projectDir, "game.rbxlx"),
@@ -264,6 +336,9 @@ export function writeProject(
     accountSource,
     ready,
     site: !!spec.world?.site,
+    drawn: Object.fromEntries(
+      (spec.world?.rooms ?? []).map((r) => [r.id, (r.area?.set ?? []).map((s) => s.model)]),
+    ),
   };
 }
 

@@ -46,7 +46,9 @@ function M.accept(state: any, cfg: any, now: number, serial: any): boolean
 	return true
 end
 
-function M.allowed(state: any, topic: string): boolean
-	return not state or state == "alive" or topic == "party"
+-- Whoever is out of a round only watches. What changes nothing in the round,
+-- like buying or taking a present, still answers.
+function M.allowed(state: any, topic: string, watching: boolean?): boolean
+	return not state or state == "alive" or topic == "party" or watching == true
 end
 return M

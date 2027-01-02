@@ -1,0 +1,53 @@
+{
+  "config": {
+    "pool": [
+      {
+        "key": "earn",
+        "text": "Earn 200 coins",
+        "stat": "Earned",
+        "goal": 200,
+        "gives": [
+          {
+            "amount": 50
+          }
+        ]
+      },
+      {
+        "key": "beat",
+        "text": "Beat 20 enemies",
+        "stat": "Beaten",
+        "goal": 20,
+        "gives": [
+          {
+            "amount": 80
+          }
+        ]
+      },
+      {
+        "key": "dance",
+        "text": "Dance 3 times",
+        "stat": "Emotes",
+        "goal": 3,
+        "gives": [
+          {
+            "kind": "item",
+            "key": "Wood",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "key": "play",
+        "text": "Win 5 rounds",
+        "span": "week",
+        "stat": "Wins",
+        "goal": 5,
+        "gives": [
+          {
+            "amount": 500
+          }
+        ]
+      }
+    ]
+  }
+}

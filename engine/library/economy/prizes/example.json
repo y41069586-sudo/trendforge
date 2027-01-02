@@ -1,0 +1,24 @@
+{
+  "config": {
+    "looks": [
+      {
+        "kind": "item",
+        "key": "Wood",
+        "name": "Wood",
+        "icon": "wood"
+      },
+      {
+        "kind": "item",
+        "key": "Iron",
+        "name": "Iron",
+        "icon": "gear"
+      },
+      {
+        "kind": "item",
+        "key": "OldKey",
+        "name": "Old key",
+        "icon": "key"
+      }
+    ]
+  }
+}

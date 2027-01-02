@@ -1,0 +1,369 @@
+{
+ "idea": "Ein kleines Restaurant, das ich mit Freunden führe.",
+ "language": "de",
+ "answers": {
+  "art": {
+   "picks": [
+    "o1"
+   ]
+  },
+  "essen": {
+   "picks": [
+    "o2"
+   ]
+  },
+  "ort": {
+   "picks": [
+    "o1"
+   ]
+  },
+  "arbeit": {
+   "picks": [
+    "o1"
+   ]
+  },
+  "schief": {
+   "picks": [
+    "o1"
+   ]
+  }
+ },
+ "findings": {
+  "kind": {
+   "name": "One evening shift with passing hands",
+   "what": "One evening lasts some minutes, orders hang as pictures at the hatch, one cuts, one watches the stove, one carries, plates go from hand to hand, then all look together at what the evening brought.",
+   "feeling": "laughing under pressure and then proud",
+   "games": [
+    "d",
+    "g",
+    "c"
+   ],
+   "fits": "The wish says small and with friends, that is exactly a shift together."
+  },
+  "others": [
+   {
+    "name": "Regular guests whom one gets to know",
+    "what": "One cooks calmly for few guests, remembers what each one likes and wins them over, their stories bring recipes and things for the room.",
+    "feeling": "warm like coming home",
+    "games": [
+     "e",
+     "f"
+    ],
+    "fits": "Small means that one can know everybody."
+   },
+   {
+    "name": "Restaurant on the move",
+    "what": "The little kitchen stands on a boat or cart, every day it stops elsewhere, one buys what grows there and invents a menu out of it.",
+    "feeling": "curious",
+    "games": [
+     "a",
+     "d"
+    ],
+    "fits": "Friends divide shopping, driving and cooking."
+   }
+  ],
+  "because": "With friends is the heart of the sentence. A shift gives everybody work in the same minute, and small keeps everything in calling distance.",
+  "must": [
+   "Food is made with real grips: roll, spread, stir, turn, and one sees on the dish what one did",
+   "The dish is large and the brightest thing in the picture",
+   "Orders hang in the world as pictures or boards, not as a list of text",
+   "Work splits by itself into fetching, cooking and serving, so many hands help",
+   "Mishaps look funny and are quickly made good",
+   "One small goal per day, then a visible change of the house",
+   "Guests are characters who return and react",
+   "The room shows warmth: a glow at the stove, wood, cloth"
+  ],
+  "never": [
+   "Rooms that stay plain and half empty for the first hour",
+   "A place that in the end works without the player",
+   "Friends who only visit but have nothing to do",
+   "A kitchen in which one person alone does everything"
+  ],
+  "chance": [
+   "Friends pass dishes through a real hatch and call to each other, the bell is the most important sound of the game",
+   "Guests have names, favourite tables and stories which continue on the next evening",
+   "The restaurant is small and stays small: it gets fuller, warmer and more personal instead of taller"
+  ],
+  "reports": [
+   {
+    "minute": "Walk to the stalls, buy, mix the first dough",
+    "hands": "Drop things into the mixer, slide a pan into the oven, wait for the ring",
+    "rule": "What the mixer makes out of the things is a surprise",
+    "feeling": "Food is huge and the brightest thing in the room",
+    "light": "Bright, stripes and warm wood",
+    "camera": "Behind the figure",
+    "friends": "Visitors are other players and guests",
+    "back": "The recipe book has empty pages and stalls fill again"
+   },
+   {
+    "hands": "Choose a piece, set turn and slope, join, ride",
+    "rule": "Guests judge with money what one has built",
+    "feeling": "Every decision is tested with the own body",
+    "light": "Bright and friendly",
+    "camera": "Behind the figure",
+    "back": "A taller slide and a bigger park"
+   },
+   {
+    "minute": "Behind the counter a colleague talks, the first task is to take an order",
+    "hands": "Take an order, cook, serve, grab anything and throw it",
+    "rule": "Everything can be grabbed and answers",
+    "feeling": "A familiar place in which all is allowed",
+    "light": "Clean and bright, toys carry the colour",
+    "camera": "Through the eyes or behind the figure",
+    "round": "A shift lasts about a quarter of an hour",
+    "friends": "In the shared mode hits only push",
+    "back": "Small tasks point to the next toy"
+   },
+   {
+    "minute": "A short film, then one stands at a rusty pot and signs name the next action",
+    "hands": "Carry crates, stir in circles until the soup glows, hand out bowls",
+    "rule": "The queue does not end, the evening comes",
+    "feeling": "Warm handwork, and a large number that really falls",
+    "sound": "A commanding voice at the beginning",
+    "light": "Dusty outside, a warm glow at the kitchen",
+    "camera": "Through the eyes, the pot fills the picture",
+    "friends": "Work splits by itself into fetching, stirring, serving",
+    "back": "One absurdly large goal for everybody"
+   },
+   {
+    "minute": "At a table with dough, rolling pin and sauce bottles, one line explains the grip",
+    "hands": "Roll the dough, draw the sauce, push it into the oven, carry it to the table",
+    "rule": "Look at each guest while cooking",
+    "feeling": "Making food by hand feels good and goes wrong in funny ways",
+    "light": "Friendly by day in cream, red and brown",
+    "camera": "Through the eyes close above the work",
+    "round": "A chapter lasts about a quarter of an hour",
+    "friends": "Nobody, it is played alone",
+    "back": "Each day has a goal"
+   },
+   {
+    "minute": "One stands in a plain room with a kitchen line, a goal asks for five dishes",
+    "hands": "Take orders out of speech bubbles, cook, clear plates",
+    "rule": "Dishes burn if nobody looks",
+    "feeling": "An own place whose front one designs",
+    "light": "Soft real light, violet at night",
+    "camera": "Behind the figure, rather high",
+    "friends": "They visit, like and help",
+    "back": "A star rating and surprises among the guests",
+    "trouble": "Rooms look half empty at the beginning"
+   },
+   {
+    "minute": "Choose a job in the chain",
+    "hands": "Do the own step and pass it on",
+    "rule": "The shop only runs when the chain holds",
+    "feeling": "Everyone matters and mishaps are funny",
+    "light": "Red brick and brown planks, warm",
+    "camera": "Behind the figure",
+    "round": "Each job takes only seconds to understand",
+    "friends": "Jobs depend on each other",
+    "back": "The own house grows with the pay"
+   }
+  ],
+  "bright": 0.6,
+  "open": [
+   "Roblox search",
+   "Roblox pages"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "art",
+    "ask": "Was ist der Spaß in deinem Restaurant?",
+    "why": "Davon hängt ab, was ihr jede Minute tut",
+    "from": {
+     "list": "kind",
+     "n": 1
+    },
+    "own": "Ganz neue Gerichte erfinden",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Alle Hände voll zu tun, und wir lachen dabei",
+      "say": "Eine Schicht ist wild, und Freunde helfen sich lachend durch",
+      "changed": "Bestellungen kommen schneller, als einer allein kann"
+     },
+     {
+      "id": "o2",
+      "label": "In Ruhe kochen und die Stammgäste kennenlernen",
+      "say": "Man kocht in Ruhe und lernt wenige Stammgäste kennen",
+      "changed": "Gäste haben Namen und Lieblingsplätze und erzählen weiter"
+     },
+     {
+      "id": "o3",
+      "label": "Mit einer kleinen Küche herumfahren",
+      "say": "Die Küche ist ein Wagen, der jeden Tag woanders hält",
+      "changed": "Du kaufst vor Ort ein und kochst, was es dort gibt"
+     }
+    ]
+   },
+   {
+    "id": "essen",
+    "ask": "Was kommt bei euch auf den Teller?",
+    "why": "Das Essen ist das Größte im Bild, danach richten sich Geräte und Geruch",
+    "from": {
+     "list": "must",
+     "n": 2
+    },
+    "own": "Das Essen von meiner Oma",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Nudeln, Pizza, alles mit viel Käse",
+      "say": "Es gibt frische Nudeln und Pizza mit viel Käse",
+      "changed": "Du knetest, rollst und schiebst in einen glühenden Ofen"
+     },
+     {
+      "id": "o2",
+      "label": "Suppen und Teigtaschen aus dampfenden Töpfen",
+      "say": "Es gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen",
+      "changed": "Du faltest mit der Hand und rührst in großen Kesseln"
+     },
+     {
+      "id": "o3",
+      "label": "Frühstück den ganzen Tag",
+      "say": "Es gibt den ganzen Tag Frühstück mit Eiern und Pfannkuchen",
+      "changed": "Du wirfst Pfannkuchen hoch und fängst sie wieder"
+     }
+    ]
+   },
+   {
+    "id": "ort",
+    "ask": "Wo steht es?",
+    "why": "Der Ort bestimmt Licht, Gäste und was man durchs Fenster sieht",
+    "from": {
+     "list": "must",
+     "n": 8
+    },
+    "own": "Unter einer Brücke",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Am Hafen, im Winter mit beschlagenen Fenstern",
+      "say": "Das Restaurant steht im Winter am Hafen, die Fenster sind beschlagen",
+      "changed": "Draußen ist es blau und kalt, drinnen leuchtet der Ofen"
+     },
+     {
+      "id": "o2",
+      "label": "In einer engen Gasse in der Stadt bei Nacht",
+      "say": "Das Restaurant steht in einer engen Gasse, es regnet nachts",
+      "changed": "Schilder spiegeln sich in Pfützen, Gäste klopfen den Regen ab"
+     },
+     {
+      "id": "o3",
+      "label": "Auf dem Land unter einem großen Baum",
+      "say": "Das Restaurant steht auf dem Land, Tische stehen unter einem großen Baum",
+      "changed": "Gäste sitzen draußen, abends hängt ihr Lichter in den Baum"
+     }
+    ]
+   },
+   {
+    "id": "arbeit",
+    "ask": "Wie teilt ihr euch die Arbeit?",
+    "why": "Allein muss es auch gehen, zu mehreren soll jeder gebraucht werden",
+    "from": {
+     "list": "must",
+     "n": 4
+    },
+    "own": "Der Jüngste ist der Chef",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Jeder nimmt, was gerade brennt",
+      "say": "Jeder springt dahin, wo es brennt, allein kommen weniger Gäste",
+      "changed": "Niemand hat eine feste Aufgabe, ihr ruft euch zu"
+     },
+     {
+      "id": "o2",
+      "label": "Jeder hat seinen Platz, und wir tauschen jeden Abend",
+      "say": "Jeder hat für einen Abend einen festen Platz, allein hilft ein Kellner",
+      "changed": "Jeder Platz hat eigene Griffe, morgen bist du woanders"
+     }
+    ]
+   },
+   {
+    "id": "schief",
+    "ask": "Was passiert, wenn etwas schiefgeht?",
+    "why": "Fehler dürfen lustig sein oder wehtun, das ändert die ganze Stimmung",
+    "from": {
+     "list": "must",
+     "n": 5
+    },
+    "own": "Der Koch schimpft auf Italienisch",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Es wird richtig albern",
+      "say": "Wenn etwas schiefgeht, wird es albern, und alle lachen",
+      "changed": "Der Teig klebt an der Decke, und ein Gast bekommt ihn auf den Hut"
+     },
+     {
+      "id": "o2",
+      "label": "Der Gast ist enttäuscht, und ich will es besser machen",
+      "say": "Wenn etwas schiefgeht, ist der Gast enttäuscht und kommt später wieder",
+      "changed": "Er lässt etwas stehen, und du siehst genau, was ihm fehlte"
+     }
+    ]
+   }
+  ]
+ },
+ "outline": {
+  "sentences": [
+   "Du führst mit Freunden ein winziges Restaurant am Hafen, draußen ist Winter, drinnen beschlagen die Fenster.",
+   "Ihr faltet Teigtaschen mit der Hand, rührt in dampfenden Suppentöpfen und reicht die Schüsseln durch eine Klappe.",
+   "Jeden Abend kommen mehr hungrige Gäste, als einer allein schafft, und jeder springt dahin, wo es gerade brennt.",
+   "Allein kommen weniger Gäste, mit Freunden ruft ihr euch zu, und wenn etwas schiefgeht, klebt der Teig an der Decke.",
+   "Nach der Schicht zählt ihr am warmen Ofen das Geld und stellt etwas Neues in den Raum, das morgen jeder sieht."
+  ],
+  "dials": [
+   {
+    "id": "tempo",
+    "label": "Stress",
+    "more": {
+     "say": "Die Schicht soll stressiger sein",
+     "changed": "Mehr Gäste auf einmal und Töpfe, die überkochen"
+    },
+    "less": {
+     "say": "Die Schicht soll ruhiger sein",
+     "changed": "Weniger Gäste, die länger warten"
+    }
+   },
+   {
+    "id": "quatsch",
+    "label": "Quatsch",
+    "more": {
+     "say": "Es soll noch alberner sein",
+     "changed": "Teigtaschen lassen sich werfen und fangen"
+    },
+    "less": {
+     "say": "Es soll weniger albern sein",
+     "changed": "Fehler sieht man nur auf dem Teller"
+    }
+   },
+   {
+    "id": "einrichten",
+    "label": "Einrichten",
+    "more": {
+     "say": "Man soll den Raum mehr einrichten können",
+     "changed": "Du stellst Lampen, Tische und Bilder selbst hin"
+    },
+    "less": {
+     "say": "Einrichten soll nebenbei passieren",
+     "changed": "Der Raum füllt sich mit Geschenken der Gäste"
+    }
+   },
+   {
+    "id": "gaeste",
+    "label": "Gäste mit Geschichte",
+    "more": {
+     "say": "Die Gäste sollen mehr erzählen",
+     "changed": "Fischer und Lotsin kommen wieder und merken sich dich"
+    },
+    "less": {
+     "say": "Die Gäste sollen nur essen",
+     "changed": "Mehr Kochen, weniger Reden"
+    }
+   }
+  ]
+ }
+}

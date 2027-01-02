@@ -155,7 +155,10 @@ export function readTone(
   const add = (by: Partial<Tone> = {}) => {
     for (const a of axes) tone[a] += by[a] ?? 0;
   };
-  for (const a of more.activities ?? []) add(doing[a]);
+  // What one does brings half its fun along when the words ask for fear.
+  const grave = tone.dread > 0.5 ? 0.5 : 1;
+  for (const a of more.activities ?? [])
+    add({ ...doing[a], play: (doing[a]?.play ?? 0) * grave });
   add(placed[more.place ?? ""]);
   // Interiors and stories without a telling word still have a genre.
   const genre = intent(prompt).flow?.options[0]?.genre;
@@ -253,7 +256,7 @@ export const contrast = (a: string, b: string) => {
   return (x + 0.05) / (y + 0.05);
 };
 /** Keeps the hue and moves the lightness until the pair is readable. */
-function readable(color: string, on: string, least: number) {
+export function readable(color: string, on: string, least: number) {
   const [h, s, l] = hsl(color);
   const up = luminance(on) < 0.18;
   for (let i = 0; i <= 20; i++) {

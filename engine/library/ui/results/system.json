@@ -1,0 +1,86 @@
+{
+  "id": "ui/results",
+  "title": "Podium and results",
+  "summary": "Who won: a table for everybody with places (the same value shares a place, one sees the own line always), the three best on a podium in the world where they cheer, prizes by place. Server :Show({{who = player, name, value, note}}, {title, least = true when small is good, to = players, gives = false, podium = false}) returns the list with places, signal Shown. Used by roles, judging, quiz and ball; own rounds call it at their end.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "ui/card",
+    "ui/labels",
+    "economy/prizes",
+    "player/motion"
+  ],
+  "config": {
+    "title": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Results",
+      "description": "Head of the table"
+    },
+    "rows": {
+      "type": "integer",
+      "min": 3,
+      "max": 12,
+      "default": 8,
+      "description": "Lines"
+    },
+    "seconds": {
+      "type": "number",
+      "min": 1,
+      "max": 60,
+      "default": 7,
+      "description": "How long"
+    },
+    "podium": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Name of a spot of an area (area.spots), empty for no podium"
+    },
+    "prizes": {
+      "type": "list",
+      "maxItems": 10,
+      "default": [],
+      "description": "First, second, third place and so on",
+      "items": {
+        "type": "object",
+        "description": "For a place",
+        "fields": {
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "What it gets",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

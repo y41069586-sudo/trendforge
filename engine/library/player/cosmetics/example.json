@@ -1,0 +1,41 @@
+{
+  "config": {
+    "items": [
+      {
+        "key": "spark",
+        "name": "Spark trail",
+        "price": 50
+      },
+      {
+        "key": "flame",
+        "name": "Flame aura",
+        "kind": "aura",
+        "element": "fire",
+        "price": 120
+      },
+      {
+        "key": "boss",
+        "name": "The Boss",
+        "kind": "title",
+        "color": "#ff5544",
+        "stat": "Wins",
+        "goal": 10,
+        "goalText": "Win rounds"
+      },
+      {
+        "key": "cone",
+        "name": "Party cone",
+        "kind": "hat",
+        "model": "Cone",
+        "found": true,
+        "goalText": "From the gold chest"
+      }
+    ]
+  },
+  "models": {
+    "Cone": [
+      "round|0,0.4,0|1,0.8,1|ff6fa8|SmoothPlastic",
+      "ball|0,1,0|0.5,0.5,0.5|ffffff|SmoothPlastic"
+    ]
+  }
+}

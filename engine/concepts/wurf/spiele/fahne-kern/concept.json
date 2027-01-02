@@ -1,0 +1,127 @@
+{
+  "title": "Hier war ich",
+  "pitch": "Wirf deine Fahne so weit du kannst, und wo sie steckt, darfst du den anderen eine Gemeinheit in die Flugbahn bauen.",
+  "audience": "Leute, die Freunde gern ärgern und Bestweiten jagen",
+  "mood": "playful",
+  "act": "launch",
+  "camera": "side",
+  "together": "rivals",
+  "players": {
+    "min": 2,
+    "max": 8
+  },
+  "core": {
+    "seconds": 12,
+    "action": "Du ziehst den Arm zurück, stellst den Winkel ein und lässt eine Fahne mit schwerem Fuß los.",
+    "feels": "Die Fahne flattert laut, bohrt sich mit einem satten Plopp in den Boden und zittert nach.",
+    "skill": "Geübte lesen die Hindernisse der anderen und werfen absichtlich gegen ein Trampolin, um weiter zu kommen."
+  },
+  "start": [
+    {
+      "at": 0,
+      "what": "Du stehst am linken Rand einer langen Wiese, hinter dir schnarcht ein Schiedsrichter."
+    },
+    {
+      "at": 3,
+      "what": "Ein Bogen zeigt den Winkel, du lässt los."
+    },
+    {
+      "at": 7,
+      "what": "Deine Fahne steckt bei 62 Metern, dein Name steht groß darauf."
+    },
+    {
+      "at": 10,
+      "what": "Drei Karten klappen auf: Ventilator, Kuh, Trampolin. Du stellst eine davon neben deine Fahne."
+    },
+    {
+      "at": 18,
+      "what": "Der nächste Spieler wirft, und deine Kuh fängt seine Fahne mit dem Maul."
+    }
+  ],
+  "special": "Meine Kuh hat seinen Weltrekord gefressen.",
+  "surprise": "Eine Fahne prallt von einem Trampolin ab, wird vom Ventilator zurückgeblasen und landet hinter der Startlinie. Der Schiedsrichter misst minus vier Meter und hält die Tafel hoch.",
+  "back": {
+    "today": "Nach zehn Würfen ist die Wiese voll mit Unfug und jeder Wurf sieht anders aus als der davor.",
+    "tomorrow": "Deine weiteste Fahne steht morgen noch als Geist auf der Wiese, bis du sie überholst.",
+    "week": "Jede Woche gibt es drei andere Hindernisse, die alten kommen ins Museum am Rand."
+  },
+  "social": "Jeder baut mit an der Bahn, die alle benutzen müssen. Man lacht über Pech, das ein anderer vor zwei Minuten hingestellt hat.",
+  "look": {
+    "place": "Eine endlose Dorfwiese von der Seite, wie ein Wandteppich, mit Kirmes am Anfang.",
+    "light": "Heller Vormittag mit klaren Umrissen.",
+    "colours": [
+      {
+        "name": "Fahnenorange",
+        "hex": "#ff8a1f"
+      },
+      {
+        "name": "Wiese",
+        "hex": "#8cc152"
+      },
+      {
+        "name": "Kreide",
+        "hex": "#f7f3e8"
+      }
+    ],
+    "hero": "Eine Fahne auf einem schweren Eisenfuß mit deinem Gesicht darauf.",
+    "icon": "Eine Kuh mit einer orangefarbenen Fahne im Maul, dahinter ein wütender Werfer."
+  },
+  "sale": {
+    "items": [
+      {
+        "what": "Muster und Formen für die eigene Fahne",
+        "gives": "cosmetic"
+      },
+      {
+        "what": "Ein zweiter Platz im Museum für deine liebste Fahne",
+        "gives": "slot"
+      }
+    ],
+    "fair": "Hindernisse bekommt jeder umsonst und gleich viele."
+  },
+  "distance": {
+    "taken": [
+      "Weite wird in Metern gemessen und mit anderen verglichen."
+    ],
+    "fresh": [
+      "Wer weit wirft, verändert die Bahn für alle danach.",
+      "Der Blick von der Seite zeigt die ganze Flugbahn samt Hindernissen.",
+      "Es gibt Weiten unter null."
+    ]
+  },
+  "risk": {
+    "what": "Zu viele Hindernisse machen jeden Wurf zum Zufall, dann zählt Können nicht mehr.",
+    "test": "Acht Hindernisse von Hand auf eine Wiese stellen und zehn Leute werfen lassen. Üben muss die Weiten sichtbar verbessern."
+  },
+  "engine": {
+    "has": [
+      "player/launch",
+      "camera/modes",
+      "core/state",
+      "fx/feel",
+      "ui/hud",
+      "meta/leaderboard",
+      "core/save"
+    ],
+    "write": [
+      {
+        "what": "Flugbahn, die an gebauten Hindernissen abprallt",
+        "size": "medium"
+      },
+      {
+        "what": "Hindernis aus drei Karten wählen und an der Fahne aufstellen",
+        "size": "small"
+      }
+    ]
+  },
+  "wishes": [
+    {
+      "wish": "Ein Wurfspiel, bei dem man etwas ganz weit wirft",
+      "how": "Die Fahne fliegt, die Weite steht in Metern daran."
+    },
+    {
+      "wish": "Lustig und mit anderen Spielern",
+      "how": "Bis zu acht Leute bauen sich gegenseitig Unfug in die Bahn."
+    }
+  ]
+}

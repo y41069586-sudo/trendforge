@@ -1,0 +1,201 @@
+{
+  "id": "world/placing",
+  "title": "Own plot to furnish and decorate",
+  "summary": "Every player gets a plot of their own and furnishes it: a base, a house, a garden, a shop, a room, a museum, an aquarium. Things come from a box, a clear copy follows the pointer, the finger or the middle of the screen, green where it fits, turns in quarters and stands on a grid. What stands can be moved, turned and put back into the box, nothing owned is ever lost, also when an update changes sizes. Flat things lie under others. Everything is saved and built again on whatever plot is free next time. The server checks whose plot it is, what one owns, the room and the limit. When all plots are taken the next player gets the first that becomes free. Everybody sees and visits all plots. Server :Give(player, key, n) for rewards, :Buy(player, key), :Place(player, key, x, z, turn), :Move(player, id, x, z, turn), :Take(player, id), :Home(player) with things and has, :PlotOf(player) for its floor, :Visit(player, whose). Signals Claimed(player, floor, index), Placed(player, key, id), Moved, Taken(player, key, id), Bought(player, key). Client :Hold(key), :Pick(), :Stop(). Attributes Plot on players, Owner and OwnerName on the floor of a plot, Thing on every model that stands. What things do (earn, grow, serve) is code that listens to Placed and Taken. Not for building block by block.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/save",
+    "core/net",
+    "world/models",
+    "ui/style",
+    "ui/dock",
+    "ui/icon"
+  ],
+  "config": {
+    "spots": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Spots of the map where plots lie, as many as players fit on a server. Leave wide times cell studs of even ground around each",
+      "items": {
+        "type": "string",
+        "maxLength": 30,
+        "description": "Name of a spot of an area (area.spots)"
+      }
+    },
+    "wide": {
+      "type": "integer",
+      "min": 4,
+      "max": 40,
+      "default": 14,
+      "description": "Cells of a plot from left to right"
+    },
+    "deep": {
+      "type": "integer",
+      "min": 4,
+      "max": 40,
+      "default": 14,
+      "description": "Cells from front to back"
+    },
+    "cell": {
+      "type": "number",
+      "min": 1,
+      "max": 8,
+      "default": 3,
+      "description": "Studs of a cell"
+    },
+    "most": {
+      "type": "integer",
+      "min": 5,
+      "max": 200,
+      "default": 60,
+      "description": "Things on one plot at most"
+    },
+    "floor": {
+      "type": "color",
+      "default": "#8a7a5e",
+      "description": "Floor of the plots"
+    },
+    "material": {
+      "type": "enum",
+      "values": [
+        "SmoothPlastic",
+        "Plaster",
+        "Concrete",
+        "Brick",
+        "Cobblestone",
+        "Marble",
+        "Slate",
+        "Wood",
+        "WoodPlanks",
+        "Carpet",
+        "CeramicTiles",
+        "Metal",
+        "DiamondPlate",
+        "Ice",
+        "Grass",
+        "Sand",
+        "Rock",
+        "Fabric"
+      ],
+      "default": "WoodPlanks",
+      "description": "What the floor is made of"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Build",
+      "description": "Word on the button"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Your things",
+      "description": "Heading of the window"
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "crate",
+      "description": "Picture of ui/icon on the button"
+    },
+    "changeTitle": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "Change your plot",
+      "description": "Line for changing what stands"
+    },
+    "wallet": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show the coins in the window, when things have a price"
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 80,
+      "default": [],
+      "description": "Everything that can stand on a plot",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Short name for code and the save, never change it later"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "",
+            "description": "One line for who does not have it yet"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "crate",
+            "description": "Picture of ui/icon"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "wide": {
+            "type": "integer",
+            "min": 1,
+            "max": 12,
+            "default": 1,
+            "description": "Cells from left to right"
+          },
+          "deep": {
+            "type": "integer",
+            "min": 1,
+            "max": 12,
+            "default": 1,
+            "description": "Cells from front to back"
+          },
+          "flat": {
+            "type": "boolean",
+            "default": false,
+            "description": "Lies on the floor and others stand on it: rugs, paths, ponds"
+          },
+          "most": {
+            "type": "integer",
+            "min": 1,
+            "max": 200,
+            "default": 20,
+            "description": "How many one may own"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins, 0 when it is not for sale"
+          },
+          "start": {
+            "type": "integer",
+            "min": 0,
+            "max": 20,
+            "default": 0,
+            "description": "How many a new player has"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.2,
+            "max": 8,
+            "default": 1,
+            "description": "Size, made smaller when it would be larger than its cells"
+          }
+        }
+      }
+    }
+  }
+}

@@ -69,30 +69,89 @@ local function burst(at: Vector3, color: Color3, count: number)
 	TweenService:Create(light, TweenInfo.new(0.5), { Brightness = 0 }):Play()
 	Debris:AddItem(holder, 1.4)
 end
-local function float(at: Vector3, text: string, color: Color3)
+-- Words that still hang in the air: the next ones go below them, and a sentence
+-- stays as long as it takes to read it.
+local hanging: { { at: Vector3, line: number, till: number, text: string, gui: Instance?, warns: boolean } } = {}
+-- Words that would only repeat or drown what the screen says already.
+local function drowned(text: string): boolean
+	return player:GetAttribute("Watching") ~= nil
+		or player:GetAttribute("Hidden") == true
+		or player:GetAttribute("Gripping") == true
+		or S.rules.same(text, player:GetAttribute("Now"), player:GetAttribute("Focus"), player:GetAttribute("Objective"))
+end
+local function float(at: Vector3, text: string, color: Color3, warns: boolean)
+	local now = os.clock()
+	local long = math.clamp(0.9 + (#text - 8) * 0.045, if warns then 2.4 else 0.9, 2.8)
+	local line = 0
+	for _, other in hanging do
+		if other.till > now and other.text == text and (other.at - at).Magnitude < 40 then
+			return
+		end
+	end
+	for i = #hanging, 1, -1 do
+		local other = hanging[i]
+		if other.till < now or (warns and other.warns) then
+			-- One warning at a time, the new one is the one that counts.
+			if other.gui and other.till >= now then
+				other.gui:Destroy()
+			end
+			table.remove(hanging, i)
+		elseif (other.at - at).Magnitude < 12 then
+			line = math.max(line, other.line + 1)
+		end
+	end
+	line %= 4
+	local entry: any = { at = at, line = line, till = now + long, text = text, warns = warns }
+	table.insert(hanging, entry)
 	local holder = Instance.new("Attachment")
 	holder.WorldPosition = at + Vector3.new(0, 3, 0)
 	holder.Parent = workspace.Terrain
 	local gui = Instance.new("BillboardGui")
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	entry.gui = gui
 	gui.Size = UDim2.fromOffset(220, 44)
 	gui.AlwaysOnTop = true
 	gui.LightInfluence = 0
 	gui.Adornee = holder
+	gui.SizeOffset = Vector2.new(0, -line)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
 	S.style:Loose(label, "title")
 	label.TextSize = if #text > 6 then 20 else 30
 	label.Text = text
-	label.TextColor3 = color
+	-- Bright on every ground: a dark red on brown wood is read by nobody.
+	label.TextColor3 = Color3.new(S.rules.bright(color.R, color.G, color.B))
+	if warns then
+		-- A warning stands on a plate of its own and jumps out once.
+		label.AnchorPoint = Vector2.new(0.5, 0.5)
+		label.Position = UDim2.fromScale(0.5, 0.5)
+		label.Size = UDim2.fromOffset(math.clamp(#text * 13 + 30, 90, 420), 38)
+		label.TextSize = 25
+		label.TextWrapped = false
+		label.BackgroundTransparency = 0.12
+		label.BackgroundColor3 = color:Lerp(Color3.new(0, 0, 0), 0.62)
+		label.TextColor3 = Color3.fromRGB(255, 246, 228)
+		gui.Size = UDim2.fromOffset(420, 44)
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(0, 8)
+		round.Parent = label
+		local scale = Instance.new("UIScale")
+		scale.Scale = 0.6
+		scale.Parent = label
+		TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
 	label.Parent = gui
 	gui.Parent = player:WaitForChild("PlayerGui")
-	local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-	TweenService:Create(gui, info, { StudsOffset = Vector3.new(0, 4, 0) }):Play()
-	TweenService:Create(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	Debris:AddItem(gui, 1)
-	Debris:AddItem(holder, 1)
+	-- Short words fly up, a sentence hardly moves while somebody reads it.
+	local rise = if #text > 12 then 1 else 4
+	TweenService:Create(gui, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffset = Vector3.new(0, rise, 0) }):Play()
+	local still = if #text > 12 then long - 0.5 else 0
+	task.delay(still, function()
+		TweenService:Create(label, TweenInfo.new(long - still, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextTransparency = 1, TextStrokeTransparency = 1, BackgroundTransparency = 1 }):Play()
+	end)
+	Debris:AddItem(gui, long + 0.1)
+	Debris:AddItem(holder, long + 0.1)
 end
 -- The thing that was used lights up for a moment.
 local function glow(part: Instance, color: Color3)
@@ -179,18 +238,24 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 		lastCollect = now
 		lift = S.rules.climb(streak)
 	end
-	for _, n in look.notes do
-		play(S.rules.tone, S.rules.speed(n[1] + lift), n[3] * S.cfg.effects, n[2])
+	-- A sound made for this game takes the place of the notes.
+	local own = S.systems["audio/scape"]
+	if not (own and own:Answer(name, at)) then
+		for _, n in look.notes do
+			play(S.rules.tone, S.rules.speed(n[1] + lift), n[3] * S.cfg.effects, n[2])
+		end
+		if look.extra then
+			play(S.rules[look.extra], look.speed or 1, 0.5 * S.cfg.effects)
+		end
 	end
-	if look.extra then
-		play(S.rules[look.extra], look.speed or 1, 0.5 * S.cfg.effects)
-	end
-	local color = Color3.fromHex(look.color)
+	-- Without a colour of its own a moment takes the one of the game.
+	local color = if look.color == "" then S.style.colors.accent else Color3.fromHex(look.color)
 	if at and look.burst > 0 then
 		burst(at, color, look.burst)
 	end
-	if at and text then
-		float(at, text, color)
+	-- Nobody plays yet while the title stands, words in the world would hang behind it.
+	if at and text and player:GetAttribute("RisebrickTitle") ~= true and not drowned(text) then
+		float(at, text, color, look.warns == true)
 	end
 	if part then
 		glow(part, color)
@@ -200,12 +265,61 @@ function S:Cue(name: string, at: Vector3?, text: string?, part: Instance?)
 	end
 	kick(look.zoom, look.shake)
 	heat = S.rules.warm(heat, look.heat)
-	S.Played:Fire(name)
+	S.Played:Fire(name, text)
 end
 -- One note, for things that sound under the feet.
 function S:Note(halfTones: number, volume: number)
 	local low = if S.cfg.voice == "dread" then -12 else 0
 	play(S.rules.tone, S.rules.speed(halfTones + low), volume * S.cfg.effects)
+end
+-- Something is pressed at a place: a key, a plate, a tile. Fast presses never
+-- cut each other off, and no two of them sound exactly the same.
+-- `kind` is click or soft, `body` thud, splash or bell, `note` half tones above.
+local spots: { { part: Part, sound: Sound } } = {}
+local turn = 0
+local vary = Random.new()
+local function sound3d(id: string, speed: number, volume: number, at: Vector3)
+	if volume <= 0.01 then
+		return
+	end
+	if #spots < 18 then
+		local part = Instance.new("Part")
+		part.Name = "PressSound"
+		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+		part.Transparency, part.Size = 1, Vector3.new(0.1, 0.1, 0.1)
+		part.Parent = workspace
+		local sound = Instance.new("Sound")
+		sound.RollOffMinDistance, sound.RollOffMaxDistance = 26, 130
+		sound.Parent = part
+		table.insert(spots, { part = part, sound = sound })
+	end
+	turn = turn % 18 + 1
+	local one = spots[math.min(turn, #spots)]
+	one.part.Position = at
+	if one.sound.SoundId ~= id then
+		one.sound.SoundId = id
+	end
+	one.sound.PlaybackSpeed, one.sound.Volume = speed, volume
+	one.sound.TimePosition = 0
+	one.sound:Play()
+end
+-- One note from a place, for somebody who hums or a thing that rings far away.
+function S:Tone(halfTones: number, volume: number, at: Vector3)
+	sound3d(S.rules.tone, S.rules.speed(halfTones), volume * S.cfg.effects, at)
+end
+function S:Press(at: Vector3, options: any)
+	local loud = (options.volume or 0.5) * S.cfg.effects
+	local a = vary:NextNumber(0.94, 1.07)
+	local pitch = (options.pitch or 1) * a
+	sound3d("rbxassetid://" .. string.format("%.0f", S.rules.presses[options.kind or "click"]), pitch, loud, at)
+	if options.body == "thud" then
+		sound3d(S.rules.thud, pitch * 1.5, loud * 0.35, at)
+	elseif options.body == "splash" then
+		sound3d(S.rules.splash, pitch * 2.4, loud * 0.22, at)
+	end
+	if options.note or options.body == "bell" then
+		sound3d(S.rules.tone, S.rules.speed((options.note or 0) + (if options.body == "bell" then 12 else 0)) * a, loud * 0.4, at)
+	end
 end
 -- Widens the view by some degrees, for speed.
 local plain: number? = nil
@@ -295,6 +409,7 @@ end
 function S:Init(cfg: any, ctx: any)
 	S.cfg = cfg
 	S.rules = ctx.shared["fx/feel"]
+	S.systems = ctx.systems
 	S.style = ctx.systems["ui/style"]
 	S.mood = cfg.mood
 	S.voice = S.rules.voices[cfg.voice]
@@ -350,7 +465,9 @@ function S:Start()
 		heat = S.rules.cool(heat, now - last, floor)
 		last = now
 		local beat = 60 / S.rules.moods[S.mood].bpm
-		if S.cfg.music > 0 and player:GetAttribute("Quiet") ~= true then
+		-- A place with a sound of its own needs no notes behind it.
+		local own = S.systems["audio/scape"]
+		if S.cfg.music > 0 and not (own and own:Grounded()) and player:GetAttribute("Quiet") ~= true then
 			for _, n in S.rules.bar(S.mood, bar, heat) do
 				play(S.rules.tone, S.rules.speed(n.semitone), n.gain * S.cfg.music, n.beat * beat)
 			end

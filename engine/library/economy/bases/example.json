@@ -1,0 +1,45 @@
+{
+  "config": {
+    "spots": "BaseA BaseB BaseC",
+    "size": [18, 10, 20],
+    "stands": 6,
+    "kinds": [
+      {
+        "key": "duck",
+        "name": "Duck",
+        "model": "Duck",
+        "price": 20,
+        "income": 1,
+        "weight": 10
+      },
+      {
+        "key": "gold",
+        "name": "Golden duck",
+        "model": "Duck",
+        "scale": 1.3,
+        "color": "#ffd24a",
+        "price": 400,
+        "income": 15
+      }
+    ],
+    "start": ["duck"],
+    "belt": "BeltA",
+    "beltEnd": "BeltB",
+    "lock": 3,
+    "rest": 3
+  },
+  "spots": {
+    "BaseA": [-24, -34],
+    "BaseB": [0, -26],
+    "BaseC": [24, -36],
+    "BeltA": [-16, 4],
+    "BeltB": [16, 4]
+  },
+  "models": {
+    "Duck": [
+      "ball|0,1,0|2,1.7,2.4|f6c945|SmoothPlastic",
+      "ball|0,2.2,-0.9|1.2,1.2,1.2|f6c945|SmoothPlastic",
+      "box|0,2.1,-1.6|0.6,0.25,0.6|f08a24|SmoothPlastic"
+    ]
+  }
+}

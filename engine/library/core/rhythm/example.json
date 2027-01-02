@@ -1,0 +1,37 @@
+{
+  "config": {
+    "songs": [
+      {
+        "key": "tune",
+        "name": "First Steps",
+        "seconds": 6,
+        "bpm": 120,
+        "gives": [
+          {
+            "kind": "coins",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "key": "drum",
+        "name": "Drums",
+        "lanes": 2,
+        "notes": "1.2.1.2.11221a..",
+        "steps": 2
+      }
+    ],
+    "spots": [
+      {
+        "spot": "DanceA",
+        "song": ""
+      }
+    ]
+  },
+  "spots": {
+    "DanceA": [
+      30,
+      -72
+    ]
+  }
+}

@@ -1,0 +1,366 @@
+{
+  "id": "world/dig",
+  "title": "Ground that is dug away",
+  "summary": "Ground made of cells that is really dug away: mines, tunnels, sand, snow, a field to search. Only cells with an open side exist, what lies behind appears when one digs, so it goes deep without weight. Layers by depth with own hardness, rare things inside with honest chances, each gives prizes. Better picks in order, bought in a window. The field comes back whole after a while or when too much is open, everybody in it is lifted out. Server :Dig(player, part, power), :Reset(field), :Pick(player), signals Dug(player, key, depth), Fresh(field). Counts Dug, attribute Depth.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "economy/prizes",
+    "economy/rewards",
+    "player/motion",
+    "ui/dock",
+    "ui/style",
+    "ui/toolbar",
+    "fx/feel"
+  ],
+  "config": {
+    "fields": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [],
+      "description": "Fields",
+      "items": {
+        "type": "object",
+        "description": "One field",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots), its middle"
+          },
+          "wide": {
+            "type": "integer",
+            "min": 1,
+            "max": 60,
+            "default": 10,
+            "description": "Cells across"
+          },
+          "long": {
+            "type": "integer",
+            "min": 1,
+            "max": 60,
+            "default": 10,
+            "description": "Cells along"
+          },
+          "deep": {
+            "type": "integer",
+            "min": 1,
+            "max": 1000,
+            "default": 40,
+            "description": "Cells down"
+          },
+          "top": {
+            "type": "number",
+            "min": -50,
+            "max": 2000,
+            "default": 0,
+            "description": "Its top above the spot: deep times cell stands on the ground as a hill, 0 needs a pit in the map"
+          }
+        }
+      }
+    },
+    "layers": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [
+        {
+          "key": "soil",
+          "name": "Soil"
+        }
+      ],
+      "description": "Layers from the top down",
+      "items": {
+        "type": "object",
+        "description": "One layer",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "from": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "default": 0,
+            "description": "Depth in cells where it begins"
+          },
+          "hard": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1000000000,
+            "default": 20,
+            "description": "How much it takes"
+          },
+          "color": {
+            "type": "color",
+            "default": "#8a6242",
+            "description": "Its colour"
+          },
+          "material": {
+            "type": "enum",
+            "values": [
+              "Ground",
+              "Grass",
+              "Sand",
+              "Slate",
+              "Rock",
+              "Snow",
+              "Ice",
+              "Mud",
+              "Basalt",
+              "Limestone",
+              "Sandstone",
+              "Concrete",
+              "Wood",
+              "SmoothPlastic"
+            ],
+            "default": "Ground",
+            "description": "Its surface"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 3,
+            "default": [],
+            "description": "Prizes",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ores": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "What hides inside",
+      "items": {
+        "type": "object",
+        "description": "Something rare",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "from": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "default": 2,
+            "description": "Depth where it begins"
+          },
+          "till": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000,
+            "default": 0,
+            "description": "Depth where it ends, 0 never"
+          },
+          "chance": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.03,
+            "description": "Share of the cells"
+          },
+          "hard": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1000000000,
+            "default": 40,
+            "description": "How much it takes"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffd34d",
+            "description": "Its colour"
+          },
+          "material": {
+            "type": "enum",
+            "values": [
+              "SmoothPlastic",
+              "Metal",
+              "Neon",
+              "Glass",
+              "Foil",
+              "Slate",
+              "Ice",
+              "Marble"
+            ],
+            "default": "Metal",
+            "description": "Its surface"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 3,
+            "default": [],
+            "description": "Prizes",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "picks": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [
+        {
+          "key": "shovel",
+          "name": "Shovel"
+        }
+      ],
+      "description": "Tools from weak to strong",
+      "items": {
+        "type": "object",
+        "description": "One tool",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "color": {
+            "type": "color",
+            "default": "#b9c0c7",
+            "description": "Its colour"
+          },
+          "power": {
+            "type": "number",
+            "min": 0.1,
+            "max": 1000000000,
+            "default": 10,
+            "description": "Each stroke"
+          },
+          "rest": {
+            "type": "number",
+            "min": 0.08,
+            "max": 3,
+            "default": 0.35,
+            "description": "Seconds between strokes"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins, 0 is free"
+          }
+        }
+      }
+    },
+    "cell": {
+      "type": "number",
+      "min": 2,
+      "max": 16,
+      "default": 5,
+      "description": "Size of a cell"
+    },
+    "reach": {
+      "type": "number",
+      "min": 4,
+      "max": 60,
+      "default": 16,
+      "description": "Studs"
+    },
+    "every": {
+      "type": "integer",
+      "min": 0,
+      "max": 86400,
+      "default": 900,
+      "description": "Seconds until a field is new, 0 only when it is full"
+    },
+    "most": {
+      "type": "integer",
+      "min": 200,
+      "max": 20000,
+      "default": 5000,
+      "description": "Most open cells of a field"
+    },
+    "soon": {
+      "type": "string",
+      "maxLength": 80,
+      "default": "The ground closes in a few seconds",
+      "description": "Before it is new"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Picks",
+      "description": "Name of the window"
+    }
+  }
+}

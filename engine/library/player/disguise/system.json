@@ -1,0 +1,182 @@
+{
+  "id": "player/disguise",
+  "title": "Turning into things",
+  "summary": "Players turn into things or animals: hide and seek with props, a potion that makes a frog, jobs as a dog. They look like any model of the world, walk as it, may be faster or weaker, and come back by the same button or when somebody hits them. Chosen in a window, free, bought or from a level. Server :Turn(player, key or nil) for story and rounds, :As(player), .Allowed(player) may be replaced so only hiders can, signal Turned(player, key). Attribute Disguise.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/save",
+    "core/effects",
+    "economy/currency",
+    "world/models",
+    "ui/dock",
+    "ui/style"
+  ],
+  "config": {
+    "kinds": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Shapes",
+      "items": {
+        "type": "object",
+        "description": "One shape",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "One short line for players"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "crate",
+            "description": "Picture of ui/icon"
+          },
+          "color": {
+            "type": "color",
+            "default": "#c9a06a",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "turn": {
+            "type": "number",
+            "min": -180,
+            "max": 180,
+            "default": 0,
+            "description": "Turned by degrees"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 0,
+            "description": "Coins, 0 is free"
+          },
+          "level": {
+            "type": "integer",
+            "min": 1,
+            "max": 100000,
+            "default": 1,
+            "description": "Level it needs"
+          },
+          "stats": {
+            "type": "object",
+            "description": "What changes, as factors",
+            "fields": {
+              "health": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Most health"
+              },
+              "damage": {
+                "type": "number",
+                "min": 0,
+                "max": 100,
+                "default": 1,
+                "description": "What one deals"
+              },
+              "taken": {
+                "type": "number",
+                "min": 0,
+                "max": 10,
+                "default": 1,
+                "description": "What one takes, below 1 is armour"
+              },
+              "speed": {
+                "type": "number",
+                "min": 0.1,
+                "max": 5,
+                "default": 1,
+                "description": "Walking"
+              },
+              "jump": {
+                "type": "number",
+                "min": 0,
+                "max": 5,
+                "default": 1,
+                "description": "Jumping"
+              },
+              "coins": {
+                "type": "number",
+                "min": 1,
+                "max": 100,
+                "default": 1,
+                "description": "Coins one earns"
+              },
+              "luck": {
+                "type": "number",
+                "min": 0.1,
+                "max": 100,
+                "default": 1,
+                "description": "Luck"
+              }
+            }
+          }
+        }
+      }
+    },
+    "rest": {
+      "type": "number",
+      "min": 0,
+      "max": 600,
+      "default": 2,
+      "description": "Seconds until the next change"
+    },
+    "reveal": {
+      "type": "boolean",
+      "default": true,
+      "description": "A hit ends it"
+    },
+    "element": {
+      "type": "enum",
+      "values": ["magic", "slime", "light", "heart", "confetti"],
+      "default": "magic",
+      "description": "Look of the change"
+    },
+    "turn": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Turn",
+      "description": "Button"
+    },
+    "back": {
+      "type": "string",
+      "maxLength": 14,
+      "default": "Be yourself",
+      "description": "Button to come back"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Shapes",
+      "description": "Name of the window"
+    }
+  }
+}

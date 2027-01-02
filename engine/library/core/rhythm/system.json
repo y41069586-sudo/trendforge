@@ -1,0 +1,283 @@
+{
+  "id": "core/rhythm",
+  "title": "Keys on the beat",
+  "summary": "Notes run to a line in two to six lanes, one hits them on the beat with keys, fingers or a controller. Judged as perfect, good, late or missed, with a combo, stars, a best of each song and prizes. Songs are written as rows of text, or made from a few numbers by themselves with an own melody, so a game needs no music files; a licensed track can lie under it. Alone, side by side with others who see each other's points, or as the way to do something else: dance, cast, cook, row, open, fight. Server :Begin(player or list or \"all\", song, done(player, result)), :Stop(player), :Playing(player), signals Began(player, song), Done(player, song, {score, share, combo, stars}), Beat(song, n) on the server for lights and dancers. Attribute Rhythm.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/effects",
+    "core/kit",
+    "core/net",
+    "core/save",
+    "core/signal",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "ui/style",
+    "world/triggers"
+  ],
+  "config": {
+    "songs": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "The songs",
+      "items": {
+        "type": "object",
+        "description": "One song",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "bpm": {
+            "type": "number",
+            "min": 40,
+            "max": 260,
+            "default": 110,
+            "description": "Beats a minute"
+          },
+          "lanes": {
+            "type": "integer",
+            "min": 2,
+            "max": 6,
+            "default": 4,
+            "description": "Lanes"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 4000,
+            "default": "",
+            "description": "Steps of a quarter beat... each letter is one step: 1 to 6 a note in that lane, a to f two notes in this lane and the next, . nothing, spaces do not count. Empty and it writes itself"
+          },
+          "steps": {
+            "type": "integer",
+            "min": 1,
+            "max": 4,
+            "default": 2,
+            "description": "Steps in a beat"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 5,
+            "max": 240,
+            "default": 30,
+            "description": "Length of one that writes itself"
+          },
+          "hard": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.4,
+            "description": "How full one that writes itself is, 0 to 1"
+          },
+          "seed": {
+            "type": "integer",
+            "min": 0,
+            "max": 100000,
+            "default": 1,
+            "description": "Another number, another melody"
+          },
+          "sound": {
+            "type": "string",
+            "maxLength": 60,
+            "default": "",
+            "description": "rbxassetid of a track with a license, empty for the own tones"
+          },
+          "offset": {
+            "type": "number",
+            "min": -5,
+            "max": 30,
+            "default": 0,
+            "description": "Seconds until its first beat"
+          },
+          "gives": {
+            "type": "list",
+            "maxItems": 5,
+            "default": [],
+            "description": "Prizes for two stars, double for three",
+            "items": {
+              "type": "object",
+              "description": "One prize",
+              "fields": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 20,
+                  "default": "coins",
+                  "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+                },
+                "key": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "default": "",
+                  "description": "Its key, empty for coins and points"
+                },
+                "amount": {
+                  "type": "number",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 1,
+                  "description": "How much, seconds for an effect"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "spots": {
+      "type": "list",
+      "maxItems": 30,
+      "default": [],
+      "description": "Places where one starts a song",
+      "items": {
+        "type": "object",
+        "description": "One place",
+        "fields": {
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "song": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "Key of the song, empty to choose"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "Play",
+            "description": "Button"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model that stands there, empty for none"
+          }
+        }
+      }
+    },
+    "speed": {
+      "type": "number",
+      "min": 0.5,
+      "max": 5,
+      "default": 1.6,
+      "description": "Seconds a note is seen before its beat"
+    },
+    "perfect": {
+      "type": "number",
+      "min": 0.01,
+      "max": 0.3,
+      "default": 0.055,
+      "description": "Seconds off that are still perfect"
+    },
+    "good": {
+      "type": "number",
+      "min": 0.02,
+      "max": 0.5,
+      "default": 0.12,
+      "description": "Seconds off that are still good"
+    },
+    "late": {
+      "type": "number",
+      "min": 0.03,
+      "max": 0.8,
+      "default": 0.2,
+      "description": "Seconds off that still count"
+    },
+    "two": {
+      "type": "number",
+      "min": 0.05,
+      "max": 1,
+      "default": 0.55,
+      "description": "Share of points for two stars"
+    },
+    "three": {
+      "type": "number",
+      "min": 0.05,
+      "max": 1,
+      "default": 0.85,
+      "description": "Share for three stars"
+    },
+    "volume": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "Loudness of the tones"
+    },
+    "words": {
+      "type": "list",
+      "maxItems": 4,
+      "default": [
+        "Perfect",
+        "Good",
+        "Late",
+        "Miss"
+      ],
+      "description": "Words for perfect, good, late, missed",
+      "items": {
+        "type": "string",
+        "maxLength": 20,
+        "description": "Word"
+      }
+    },
+    "stand": {
+      "type": "boolean",
+      "default": true,
+      "description": "Players stand still while they play"
+    },
+    "combo": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Combo",
+      "description": "Word"
+    },
+    "stars": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Stars",
+      "description": "Word"
+    },
+    "best": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Best",
+      "description": "Word"
+    },
+    "stop": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Stop",
+      "description": "Button"
+    },
+    "choose": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Choose a song",
+      "description": "Title when one chooses"
+    },
+    "again": {
+      "type": "string",
+      "maxLength": 16,
+      "default": "Again",
+      "description": "Button"
+    },
+    "ready": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Get ready",
+      "description": "Words before it begins"
+    }
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "about": "What people ask for, in German and English, and which installed systems a developer would want to be shown. Written before the search that is measured with it. tune may be looked at while the search is improved, test is only for measuring.",
+  "tune": [
+    {
+      "ask": "Spieler sollen ihre Haustiere miteinander tauschen können",
+      "want": ["economy/trade"]
+    },
+    {
+      "ask": "A shop where players buy upgrades with coins",
+      "want": ["economy/shop"]
+    },
+    {
+      "ask": "Ein Monster verfolgt mich durch das Haus",
+      "want": ["npc/stalker", "npc/hunter", "npc/agent"]
+    },
+    {
+      "ask": "Tag und Nacht wechseln und nachts stürmt es",
+      "want": ["world/cycle"]
+    },
+    {
+      "ask": "Mit dem Auto durch die Stadt fahren",
+      "want": ["vehicle/roadcar", "vehicle/garage", "vehicle/car"]
+    },
+    {
+      "ask": "Ein Rucksack für die Sachen, die man findet",
+      "want": ["player/inventory"]
+    },
+    {
+      "ask": "Tägliche Belohnung und Codes zum Eintippen",
+      "want": ["economy/rewards"]
+    },
+    {
+      "ask": "Zwei Teams kämpfen um Ringe",
+      "want": ["core/contest"]
+    },
+    {
+      "ask": "Spielstand speichern, damit beim nächsten Mal alles noch da ist",
+      "want": ["core/save"]
+    },
+    {
+      "ask": "Kamerafahrt am Anfang, die man überspringen kann",
+      "want": ["camera/sequence", "fx/scenes"]
+    },
+    {
+      "ask": "Verstecken im Schrank, wenn das Monster kommt",
+      "want": ["world/hiding", "world/building"]
+    },
+    {
+      "ask": "Bestenliste auf einer Tafel",
+      "want": ["meta/leaderboard"]
+    },
+    {
+      "ask": "Spieler drehen an Aura-Rollen mit seltenen Chancen",
+      "want": ["economy/rolls"]
+    },
+    {
+      "ask": "A conversation with a villager where my answers matter",
+      "want": ["npc/dialogue"]
+    },
+    {
+      "ask": "Boss fight with sword",
+      "want": ["npc/foes", "player/combat"]
+    },
+    {
+      "ask": "Ein Hindernislauf mit Kontrollpunkten",
+      "want": ["world/checkpoints"]
+    },
+    {
+      "ask": "fly a plane and land it",
+      "want": ["vehicle/aircraft", "vehicle/flights", "vehicle/deck"]
+    },
+    {
+      "ask": "Ausdauer beim Rennen und eine Taschenlampe",
+      "want": ["player/abilities"]
+    },
+    {
+      "ask": "doors that need a key or a code",
+      "want": ["world/doors"]
+    },
+    {
+      "ask": "Ein Ladebildschirm zwischen den Kapiteln",
+      "want": ["ui/loading"]
+    },
+    {
+      "ask": "Mitspieler wiederbeleben, wenn sie am Boden liegen",
+      "want": ["player/health"]
+    },
+    {
+      "ask": "Geheime Orte entdecken",
+      "want": ["world/secrets"]
+    },
+    {
+      "ask": "Abzeichen für besondere Leistungen",
+      "want": ["meta/badges"]
+    },
+    {
+      "ask": "a tycoon with a machine that makes money",
+      "want": ["economy/tycoon"]
+    },
+    {
+      "ask": "Eine Lobby, in der sich Gruppen bilden und zusammen losfahren",
+      "want": ["core/departures"]
+    },
+    {
+      "ask": "Game Pass für doppelte Münzen",
+      "want": ["monetization/passes", "player/perks"]
+    },
+    {
+      "ask": "Runden mit Zeitlimit und danach ein Ergebnis",
+      "want": ["core/state"]
+    },
+    {
+      "ask": "Ein Erzähler spricht und darunter stehen Untertitel",
+      "want": ["audio/voice"]
+    },
+    {
+      "ask": "Der Himmel voller Wolken",
+      "want": ["world/clouds"]
+    },
+    {
+      "ask": "train my strength at a gym",
+      "want": ["player/training"]
+    },
+    {
+      "ask": "Ohne Inventar und ohne Shop, nur ein Lauf mit Kontrollpunkten",
+      "want": ["world/checkpoints"],
+      "not": ["player/inventory", "economy/shop"]
+    },
+    {
+      "ask": "Kein Kampf, die Spieler sollen nur erkunden und Geheimnisse finden",
+      "want": ["world/secrets"],
+      "not": ["player/combat", "npc/foes"]
+    },
+    {
+      "ask": "a story without a monster, just things to read and doors to open",
+      "want": ["story/chapters", "world/doors", "story/objectives"],
+      "not": ["npc/stalker", "npc/hunter", "npc/giant"]
+    },
+    {
+      "ask": "Spieler weben gemeinsam ein Netz aus Licht, das Töne fängt",
+      "none": true
+    },
+    {
+      "ask": "Time runs backwards for one player only and they meet their own earlier self",
+      "none": true
+    },
+    {
+      "ask": "Die Räume sollen bei jedem Versuch anders angeordnet sein",
+      "want": ["world/rooms"]
+    },
+    {
+      "ask": "An endless hotel whose corridors are random every run",
+      "want": ["world/rooms"]
+    },
+    {
+      "ask": "Ein Dungeon, der jedes Mal neu zusammengewürfelt wird",
+      "want": ["world/rooms"]
+    },
+    {
+      "ask": "A procedurally generated maze of offices",
+      "want": ["world/rooms"]
+    },
+    {
+      "ask": "Spieler richten ihr eigenes Haus mit Möbeln ein",
+      "want": ["world/placing"]
+    },
+    {
+      "ask": "Let players decorate their own garden and save it",
+      "want": ["world/placing"]
+    },
+    {
+      "ask": "Jeder bekommt ein Grundstück und stellt Sachen darauf",
+      "want": ["world/placing"]
+    },
+    {
+      "ask": "A museum where each player places their exhibits",
+      "want": ["world/placing"]
+    },
+    {
+      "ask": "Alle stimmen ab, welches Minispiel als Nächstes kommt",
+      "want": ["core/minigames"]
+    },
+    {
+      "ask": "Short party games one after the other, last one standing wins",
+      "want": ["core/minigames"]
+    },
+    {
+      "ask": "Runden mit Naturkatastrophen, wer überlebt gewinnt",
+      "want": ["core/minigames", "world/disasters"]
+    },
+    {
+      "ask": "Players vote between three obstacle rounds",
+      "want": ["core/minigames"]
+    },
+    {"ask": "Münzen schweben in der Welt und man sammelt sie im Vorbeilaufen ein", "want": ["world/pickups"]},
+    {"ask": "Windmühlen und Zahnräder, die sich drehen", "want": ["world/machines"]},
+    {"ask": "Seeds that grow while the player is away", "want": ["world/growing"]},
+    {"ask": "Gäste bestellen etwas und verlieren die Geduld", "want": ["npc/guests"]},
+    {"ask": "Helpers that carry and sell by themselves", "want": ["npc/workers"]},
+    {"ask": "Eine eigene Armee, der man Befehle gibt", "want": ["npc/squad"]},
+    {"ask": "Every few minutes a flood or an earthquake hits the map", "want": ["world/disasters"]},
+    {"ask": "Rätsel mit Hebeln in der richtigen Reihenfolge", "want": ["world/puzzles"]},
+    {"ask": "Spot what is different in the hallway", "want": ["world/anomalies"]},
+    {"ask": "Eine Straße, die nie endet, endlos weiterfahren", "want": ["world/endless"]},
+    {"ask": "Angeln mit Köder und verschieden seltenen Fischen", "want": ["world/fishing"]},
+    {"ask": "Players draw a picture on a canvas", "want": ["world/canvas"]},
+    {"ask": "Auf einem Pferd durch die Welt reiten", "want": ["vehicle/ride"]},
+    {"ask": "A roller coaster with carts people ride", "want": ["vehicle/rails"]},
+    {"ask": "Autos tunen und lackieren, mit Tank", "want": ["vehicle/tuning"]},
+    {"ask": "Eine Minimap mit Markierungen", "want": ["ui/map"]},
+    {"ask": "Take photos of animals for an album", "want": ["camera/photos"]},
+    {"ask": "Im Takt der Musik tanzen, Pfeile treffen", "want": ["core/rhythm"]},
+    {"ask": "Several endings depending on what players did", "want": ["story/endings"]},
+    {"ask": "Ein Detektivspiel mit Hinweisen und Beweisen", "want": ["story/clues"]},
+    {"ask": "Players found a clan and level it together", "want": ["core/clans"]}
+  ],
+  "test": [
+    {
+      "ask": "Gegenstände einsammeln und im Inventar stapeln",
+      "want": ["player/inventory"]
+    },
+    {
+      "ask": "Man soll seine Funde mit Freunden handeln",
+      "want": ["economy/trade"]
+    },
+    {
+      "ask": "Ein Verkäufer bietet Verbesserungen für Geld an",
+      "want": ["economy/shop"]
+    },
+    {
+      "ask": "Something big runs after us while we climb the course",
+      "want": ["npc/giant"]
+    },
+    {
+      "ask": "Das Wetter wird schlechter und es beginnt zu regnen",
+      "want": ["world/cycle", "world/atmosphere"]
+    },
+    {
+      "ask": "Rennstrecke mit drei Runden",
+      "want": ["world/checkpoints", "vehicle/garage"]
+    },
+    {
+      "ask": "Ranks that everybody can see above the head",
+      "want": ["player/levels"]
+    },
+    {
+      "ask": "Rebirth: von vorne anfangen für einen dauerhaften Bonus",
+      "want": ["player/rebirth"]
+    },
+    {
+      "ask": "Ein Ei weit in den Himmel werfen",
+      "want": ["player/launch"]
+    },
+    {
+      "ask": "jumpscare when the door opens",
+      "want": ["fx/jumpscare"]
+    },
+    {
+      "ask": "Das Herz klopft schneller, wenn Gefahr näher kommt",
+      "want": ["fx/dread"]
+    },
+    {
+      "ask": "Echte Hügel, Strand und Wasser zum Schwimmen",
+      "want": ["world/land"]
+    },
+    {
+      "ask": "A conveyor belt moves boxes",
+      "want": ["world/movers"]
+    },
+    {
+      "ask": "Die Spieler sind Ameisen",
+      "want": ["player/creature"]
+    },
+    {
+      "ask": "Knöpfe und Hebel im Cockpit bedienen",
+      "want": ["vehicle/controls"]
+    },
+    {
+      "ask": "Menschen laufen auf dem Gehweg und Autos halten an",
+      "want": ["world/traffic"]
+    },
+    {
+      "ask": "A screen full of instruments for the submarine",
+      "want": ["ui/gauges", "vehicle/screens"]
+    },
+    {
+      "ask": "Jeden Abend ein kurzes Ereignis für alle Server gleichzeitig",
+      "want": ["core/events"]
+    },
+    {
+      "ask": "Uniform anziehen, wenn die Schicht beginnt",
+      "want": ["player/outfit"]
+    },
+    {
+      "ask": "Lights flicker in the corridor",
+      "want": ["world/lighting-zones", "world/lamps", "world/building"]
+    },
+    {
+      "ask": "Ein Pfeil oder Weg zeigt mir, wo ich hin muss",
+      "want": ["ui/guide"]
+    },
+    {
+      "ask": "watch my friends after I am out",
+      "want": ["core/party"]
+    },
+    {
+      "ask": "Sammeltiere, die jede Sekunde Münzen verdienen",
+      "want": ["economy/collection"]
+    },
+    {
+      "ask": "Pakete zusammen ausliefern",
+      "want": ["economy/logistics"]
+    },
+    {
+      "ask": "the crew has to repair leaks and fires before the ship sinks",
+      "want": ["core/troubles"]
+    },
+    {
+      "ask": "Ein Hauptmenü mit Titel und Start-Knopf",
+      "want": ["ui/menu"]
+    },
+    {
+      "ask": "Jeder Schritt macht mich schneller",
+      "want": ["player/stride"]
+    },
+    {
+      "ask": "Developer product that gives coins exactly once",
+      "want": ["monetization/products"]
+    },
+    {
+      "ask": "Eine Geschichte in Kapiteln mit Türen und Zetteln",
+      "want": ["story/chapters"]
+    },
+    {
+      "ask": "Ragdoll nach einem Sturz, ohne Waffen",
+      "not": ["player/combat", "npc/foes"]
+    },
+    {
+      "ask": "Kein Tausch zwischen Spielern, aber eine Sammlung von Tieren",
+      "want": ["economy/collection"],
+      "not": ["economy/trade"]
+    },
+    {
+      "ask": "racing but no leaderboard and no pets",
+      "want": ["world/checkpoints", "vehicle/garage", "vehicle/car"],
+      "not": ["meta/leaderboard", "economy/collection"]
+    },
+    {
+      "ask": "Gerüche als Farben sehen, die der Wind verweht",
+      "none": true
+    },
+    {
+      "ask": "Two players share one body, one steers the legs and the other the arms",
+      "none": true
+    },
+    {
+      "ask": "Das Publikum wirft Buchstaben, aus denen eine Brücke entsteht",
+      "none": true
+    },
+    {"ask": "Ein Motorrad, mit dem man übers Land fährt", "want": ["vehicle/ride"]},
+    {"ask": "A train that stops at stations", "want": ["vehicle/rails"]},
+    {"ask": "Kompass oben am Bildschirm", "want": ["ui/map"]},
+    {"ask": "Show the last goal again in slow motion", "want": ["camera/photos"]},
+    {"ask": "Ein Verein mit Namen und Code zum Beitreten", "want": ["core/clans"]},
+    {"ask": "A notebook that keeps the notes one finds", "want": ["story/clues"]},
+    {"ask": "Meteore und steigende Lava", "want": ["world/disasters"]},
+    {"ask": "Employees work in my shop", "want": ["npc/workers"]}
+  ]
+}

@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Answers } from "./interview.ts";
-import { askBack } from "./terminal.ts";
+import { askBack, replyHere } from "./terminal.ts";
 import { fixture } from "./fixture.ts";
-import { generate, example, estimate } from "./pipeline.ts";
+import { example, estimate } from "./pipeline.ts";
+import { buildSentence } from "./sentence.ts";
 import { anthropic } from "./llm.ts";
+import { chosenOf } from "./session.ts";
 const { values: v, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -24,8 +26,14 @@ const { values: v, positionals } = parseArgs({
     ask: { type: "boolean" },
     answers: { type: "string" },
     offline: { type: "boolean" },
+    concept: { type: "string" },
   },
 });
+// --concept concepts/wurf:1 builds a chosen concept, the prompt is its idea.
+const chosen = v.concept
+  ? chosenOf(...(v.concept.split(/:(?=\d+$)/) as [string, string?]))
+  : undefined;
+if (chosen) positionals.push(chosen.prompt);
 if (positionals.length !== 1) throw Error('npm run engine -- "<prompt>"');
 if (v["test-model"] && (v.paid || v.trend))
   throw Error("Test model only supports offline reference prompts");
@@ -47,7 +55,8 @@ const looks = !v.offline && !reference && !v.loop && !v.route;
 let answers: Answers | undefined = v.answers
   ? (JSON.parse(readFileSync(v.answers, "utf8")) as Answers)
   : undefined;
-if (v.ask && looks && !v.estimate) {
+// A model finds its own questions while it reads, see src/talk.ts.
+if (v.ask && looks && !v.estimate && !v.paid) {
   answers = await askBack(request.prompt, answers);
 }
 if (v.estimate) {
@@ -65,13 +74,18 @@ if (v.estimate) {
     ),
   );
 } else {
-  const { dir, report } = await generate(request, {
+  const { dir, report } = await buildSentence(request, {
     loop: v.loop,
     route: v.route,
     world: v.world,
     specialists: true,
+    concept: chosen?.concept,
+    found: chosen?.found,
+    sense: chosen?.sense,
     visual: v.visual,
     ...(looks ? { look: { answers } } : {}),
+    ...(v.ask && v.paid ? { reply: replyHere } : {}),
+    note: (text) => console.error(text),
     model: v.paid ? anthropic() : reference ? fixture(reference) : undefined,
   });
   console.log(
@@ -90,6 +104,13 @@ if (v.estimate) {
       "changes kept,",
       report.world.open.length,
       "findings open",
+    );
+  if (report.look)
+    console.log(
+      report.ready
+        ? "Looked at and good"
+        : "DRAFT, not finished (" + report.look + ")",
+      ...(report.flaws ?? []).map((f) => "\n- " + f),
     );
   if (report.status !== "local-pass") {
     console.error(report.issues[0]?.text);

@@ -1,0 +1,1314 @@
+{
+ "title": "Letzte Runde",
+ "said": [
+  "Ein Horrorspiel in einem alten Freizeitpark, allein oder zu viert.\nJemand dreht nachts seine Runden durch den Park und kommt dorthin, wo Lärm ist\nEs soll so spannend sein, dass man die Luft anhält\nMan flieht am Ende mit der Achterbahn, die erst wieder Strom braucht\nFreunde lenken ihn mit lauter Musik ab, allein stellt man dafür einen Wecker"
+ ],
+ "language": "de",
+ "current": 8,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Letzte Runde",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "rows",
+    "repeat": 40,
+    "minutes": 15,
+    "slow": {
+     "progress": 3,
+     "coins": 0
+    },
+    "fast": {
+     "progress": 7,
+     "coins": 0
+    },
+    "why": "A new player turns about four seconds, hides for thirty and gets three rows. A practised group turns at two machines while a clock rings and gets seven.",
+    "goals": [
+     {
+      "what": "Rows of a machine",
+      "by": "progress",
+      "values": [
+       8,
+       14
+      ],
+      "again": false,
+      "gives": "The chain carousel turns and plays, then the little wheel",
+      "in": "hand-machines.rows"
+     },
+     {
+      "what": "Turns until the next row",
+      "by": "repeats",
+      "values": [
+       1.5
+      ],
+      "again": true,
+      "gives": "Another row of bulbs",
+      "in": "hand-machines.swing"
+     }
+    ]
+   },
+   "digest": "42072b38e8ec8928"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "The crate one hides in, plank by plank, The costume box with its curta",
+   "say": "A fright costs one row now and a slow crank is quieter, so listening and letting go early pays and the first ride comes alive before one gets tired of it. The crates get single planks, bands and a rope, one looks at them from close every time.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "CrateHide"
+     ],
+     "what": "The crate one hides in, plank by plank",
+     "set": [
+      "box|0,0.25,0|6,0.5,5.4|4b4a45|Wood",
+      "box|-2.75,3.9,-2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|-2.75,3.9,2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|2.75,3.9,-2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|2.75,3.9,2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|-3,1.15,0|0.22,1.26,4.6|77614a|WoodPlanks|0,0,0",
+      "box|3,1.15,0|0.22,1.26,4.6|6b5641|WoodPlanks|0,0,0",
+      "box|0,1.15,2.65|5.2,1.26,0.22|826b52|WoodPlanks|0,0,-1",
+      "box|-1.7,1.15,-2.65|2,1.26,0.22|725c46|WoodPlanks|0,0,1",
+      "box|-3,2.57,0|0.22,1.26,4.6|6b5641|WoodPlanks|0,0,1",
+      "box|3,2.57,0|0.22,1.26,4.6|826b52|WoodPlanks|0,0,1",
+      "box|0,2.57,2.65|5.2,1.26,0.22|725c46|WoodPlanks|0,0,0",
+      "box|-1.7,2.57,-2.65|2,1.26,0.22|7d664e|WoodPlanks|0,0,0",
+      "box|-3,3.99,0|0.22,1.26,4.6|826b52|WoodPlanks|0,0,-1",
+      "box|3,3.99,0|0.22,1.26,4.6|725c46|WoodPlanks|0,0,-1",
+      "box|0,3.99,2.65|5.2,1.26,0.22|7d664e|WoodPlanks|0,0,1",
+      "box|-3,5.41,0|0.22,1.26,4.6|725c46|WoodPlanks|0,0,0",
+      "box|3,5.41,0|0.22,1.26,4.6|7d664e|WoodPlanks|0,0,0",
+      "box|0,5.41,2.65|5.2,1.26,0.22|77614a|WoodPlanks|0,0,0",
+      "box|-1.7,5.41,-2.65|2,1.26,0.22|6b5641|WoodPlanks|0,0,-2",
+      "box|-3,6.83,0|0.22,1.26,4.6|7d664e|WoodPlanks|0,0,1",
+      "box|3,6.83,0|0.22,1.26,4.6|77614a|WoodPlanks|0,0,1",
+      "box|0,6.83,2.65|5.2,1.26,0.22|6b5641|WoodPlanks|0,0,-1",
+      "box|-1.7,6.83,-2.65|2,1.26,0.22|826b52|WoodPlanks|0,0,0",
+      "box|-1.75,3.9,-2.72|1.9,0.9,0.18|826b52|WoodPlanks|0,0,-7",
+      "box|1.05,3.9,-2.95|0.56,7.1,0.2|77614a|WoodPlanks|0,20,0",
+      "box|1.67,3.9,-3.17|0.56,7.1,0.2|6b5641|WoodPlanks|0,20,0",
+      "box|2.29,3.9,-3.39|0.56,7.1,0.2|826b52|WoodPlanks|0,20,0",
+      "box|1.65,6.2,-3.32|1.9,0.4,0.16|5f4c39|Wood|0,20,0",
+      "box|1.65,1.6,-3.32|1.9,0.4,0.16|5f4c39|Wood|0,20,0",
+      "box|0.62,1.6,-2.86|0.5,0.5,0.12|3c4043|Metal",
+      "ball|0.62,1.72,-2.96|0.14,0.14,0.14|8a8f92|Metal",
+      "box|0.62,6.2,-2.86|0.5,0.5,0.12|3c4043|Metal",
+      "ball|0.62,6.32,-2.96|0.14,0.14,0.14|8a8f92|Metal",
+      "box|2.35,3.9,-3.62|0.22,1.6,0.34|a63a2e|Metal|0,20,0",
+      "box|2.3,4.6,-3.5|0.4,0.22,0.3|a63a2e|Metal|0,20,0",
+      "box|2.3,3.2,-3.5|0.4,0.22,0.3|a63a2e|Metal|0,20,0",
+      "box|-2.75,0.9,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|-2.75,7,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|2.75,0.9,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|2.75,7,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|-2.4,7.85,0|1.08,0.3,5.7|6b5641|WoodPlanks|0,0,2",
+      "box|-1.2,7.85,0|1.08,0.3,5.7|826b52|WoodPlanks|0,1,2",
+      "box|0,7.85,0|1.08,0.3,5.7|725c46|WoodPlanks|0,0,2",
+      "box|1.2,7.85,0|1.08,0.3,5.7|7d664e|WoodPlanks|0,-1,2",
+      "box|2.4,7.85,0|1.08,0.3,5.7|77614a|WoodPlanks|0,0,2",
+      "box|0,8.08,-1.7|5.6,0.18,0.5|5f4c39|Wood|0,0,2",
+      "box|0,8.08,1.7|5.6,0.18,0.5|5f4c39|Wood|0,0,2",
+      "round|1.2,8.35,0.5|1.5,0.28,1.5|b79a62|Fabric",
+      "round|1.25,8.6,0.5|1.15,0.26,1.15|a98c56|Fabric",
+      "box|2,7.6,2.2|0.16,1.6,0.16|b79a62|Fabric|8,0,6",
+      "box|-3.14,5.4,0|0.04,1,2.6|a63a2e|SmoothPlastic",
+      "box|-3.16,5.4,0|0.05,0.55,0.3|cdbf9c|SmoothPlastic",
+      "box|-3.16,5.4,0.7|0.05,0.55,0.3|cdbf9c|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "CostumeBox"
+     ],
+     "what": "The costume box with its curtain",
+     "set": [
+      "box|0,0.25,0|5.4,0.5,5.2|3e3c37|Wood",
+      "round|-2.45,4.6,-2.25|0.5,8.6,0.5|5a4334|Wood",
+      "round|-2.45,4.6,2.25|0.5,8.6,0.5|5a4334|Wood",
+      "box|-2.5,1.9,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|-2.5,4.6,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|-2.5,7.3,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|-2.62,3.25,0|0.12,0.2,4.2|8a6d33|Metal",
+      "round|2.45,4.6,-2.25|0.5,8.6,0.5|5a4334|Wood",
+      "round|2.45,4.6,2.25|0.5,8.6,0.5|5a4334|Wood",
+      "box|2.5,1.9,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|2.5,4.6,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|2.5,7.3,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|2.62,3.25,0|0.12,0.2,4.2|8a6d33|Metal",
+      "box|-1.8,4.6,2.35|1.1,8.3,0.2|574b40|WoodPlanks",
+      "box|-0.6,4.6,2.35|1.1,8.3,0.2|61533f|WoodPlanks",
+      "box|0.6,4.6,2.35|1.1,8.3,0.2|4f443a|WoodPlanks",
+      "box|1.8,4.6,2.35|1.1,8.3,0.2|5b4d3f|WoodPlanks",
+      "box|0,9.05,0|5.8,0.35,5.6|7a2b22|Wood",
+      "box|0,9.35,0|5.2,0.3,5|a63a2e|Wood",
+      "round|-2.4,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "round|-1.6,8.55,-2.62|0.62,0.9,0.16|cdbf9c|Fabric",
+      "round|-0.8,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "round|0,8.55,-2.62|0.62,0.9,0.16|cdbf9c|Fabric",
+      "round|0.8,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "round|1.6,8.55,-2.62|0.62,0.9,0.16|cdbf9c|Fabric",
+      "round|2.4,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "roundX|0,8,-2.4|4.8,0.16,0.16|8a6d33|Metal",
+      "round|-2.2,4.1,-2.38|0.52,7.4,0.42|5d6250|Fabric|0,0,1",
+      "round|-1.78,4.1,-2.18|0.52,7.4,0.42|4f5445|Fabric|0,0,1",
+      "round|-1.36,4.1,-2.38|0.52,7.4,0.42|5d6250|Fabric|0,0,1",
+      "round|-0.94,4.1,-2.18|0.52,7.4,0.42|4f5445|Fabric|0,0,1",
+      "round|-0.52,4.1,-2.38|0.52,7.4,0.42|5d6250|Fabric|0,0,1",
+      "round|-0.1,4.1,-2.18|0.52,7.4,0.42|4f5445|Fabric|0,0,1",
+      "round|1.55,4.1,-2.43|0.46,7.4,0.42|5d6250|Fabric|0,0,-2",
+      "round|1.91,4.1,-2.23|0.46,7.4,0.42|4f5445|Fabric|0,0,-2",
+      "round|2.27,4.1,-2.43|0.46,7.4,0.42|5d6250|Fabric|0,0,-2",
+      "round|1.95,3.6,-2.62|1.3,0.3,0.7|8a6d33|Fabric",
+      "box|2.1,4.4,-2.75|0.3,1.5,0.35|a63a2e|Metal",
+      "round|-3.05,6.9,0.4|0.14,0.14,0.14|8a6d33|Metal",
+      "box|-3.05,5,0.4|0.5,3.4,1.5|7c3b4a|Fabric|0,0,3",
+      "box|-3.1,3.2,0.4|0.62,0.7,1.8|6a303e|Fabric|0,0,3",
+      "box|-3.12,6.2,0.4|0.6,0.5,1.9|8a6d33|Fabric|0,0,3",
+      "ball|-1.4,10.3,0.2|1.5,1.6,1.4|cdbf9c|SmoothPlastic",
+      "ball|-1.68,10.45,-0.42|0.3,0.36,0.2|1c1a18|SmoothPlastic",
+      "ball|-1.12,10.45,-0.42|0.3,0.36,0.2|1c1a18|SmoothPlastic",
+      "ball|-1.4,10.1,-0.56|0.3,0.28,0.3|a63a2e|SmoothPlastic",
+      "box|-1.4,9.8,-0.46|0.6,0.12,0.14|7a2b22|SmoothPlastic"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "The crate one hides in, plank by plank",
+     "from": "11 Teile, 9.2 hoch, 6.7 × 6.4 breit",
+     "to": "54 Teile, 8.7 hoch, 6.3 × 6.7 breit"
+    },
+    {
+     "what": "The costume box with its curtain",
+     "from": "13 Teile, 10.9 hoch, 6.3 × 5.5 breit",
+     "to": "47 Teile, 11.1 hoch, 6.3 × 5.8 breit"
+    }
+   ],
+   "digest": "7839a16e31a6078a"
+  },
+  {
+   "n": 3,
+   "from": 2,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "Lamps he puts out when he catches you, How far the crank is heard, How",
+   "say": "Without the old form one sees single planks, a brace, bands and a seat of the carousel on top, so the crate belongs to this fair. Both hiding places are closed at the back now. A fright costs one row and a slow crank is quiet, so practice pays before one gets tired.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "MachineRules",
+      "config",
+      "lose"
+     ],
+     "what": "Lamps he puts out when he catches you",
+     "set": 1
+    },
+    {
+     "at": [
+      "custom",
+      "MachineRules",
+      "config",
+      "loud"
+     ],
+     "what": "How far the crank is heard",
+     "set": [
+      46,
+      2
+     ]
+    },
+    {
+     "at": [
+      "custom",
+      "MachineRules",
+      "config",
+      "machines"
+     ],
+     "what": "How many rows of lamps every ride has",
+     "set": [
+      "Carousel;Chain carousel;6;SwingTop;13;17;wheel",
+      "Wheel;Little wheel;5;WheelTurn;9;12;wheel"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "Lamps he puts out when he catches you",
+     "from": "2",
+     "to": "1"
+    },
+    {
+     "what": "How far the crank is heard",
+     "from": "62, 3",
+     "to": "46, 2"
+    },
+    {
+     "what": "How many rows of lamps every ride has",
+     "from": "Carousel;Chain carousel;8;SwingTop;13;17;wheel, Wheel;Little wheel;6;WheelTurn;…",
+     "to": "Carousel;Chain carousel;6;SwingTop;13;17;wheel, Wheel;Little wheel;5;WheelTurn;…"
+    }
+   ],
+   "digest": "20ae1bcf54f37673"
+  },
+  {
+   "n": 4,
+   "from": 3,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "The crate with brace, bands and a seat on top, The costume box, closed",
+   "say": "A brace, closed walls behind the planks and a carousel seat on top make it a crate of this fair and a place one can trust to hide in.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "CrateHide"
+     ],
+     "what": "The crate with brace, bands and a seat on top",
+     "set": [
+      "box|0,0.25,0|6,0.5,5.4|4b4a45|Wood",
+      "box|-2.75,3.9,-2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|-2.75,3.9,2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|2.75,3.9,-2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|2.75,3.9,2.45|0.5,7.4,0.5|5f4c39|Wood",
+      "box|-3,1.15,0|0.22,1.26,4.6|77614a|WoodPlanks|0,0,0",
+      "box|3,1.15,0|0.22,1.26,4.6|6b5641|WoodPlanks|0,0,0",
+      "box|0,1.15,2.65|5.2,1.26,0.22|826b52|WoodPlanks|0,0,-1",
+      "box|-1.7,1.15,-2.65|2,1.26,0.22|725c46|WoodPlanks|0,0,1",
+      "box|-3,2.57,0|0.22,1.26,4.6|6b5641|WoodPlanks|0,0,1",
+      "box|3,2.57,0|0.22,1.26,4.6|826b52|WoodPlanks|0,0,1",
+      "box|0,2.57,2.65|5.2,1.26,0.22|725c46|WoodPlanks|0,0,0",
+      "box|-1.7,2.57,-2.65|2,1.26,0.22|7d664e|WoodPlanks|0,0,0",
+      "box|-3,3.99,0|0.22,1.26,4.6|826b52|WoodPlanks|0,0,-1",
+      "box|3,3.99,0|0.22,1.26,4.6|725c46|WoodPlanks|0,0,-1",
+      "box|0,3.99,2.65|5.2,1.26,0.22|7d664e|WoodPlanks|0,0,1",
+      "box|-3,5.41,0|0.22,1.26,4.6|725c46|WoodPlanks|0,0,0",
+      "box|3,5.41,0|0.22,1.26,4.6|7d664e|WoodPlanks|0,0,0",
+      "box|0,5.41,2.65|5.2,1.26,0.22|77614a|WoodPlanks|0,0,0",
+      "box|-1.7,5.41,-2.65|2,1.26,0.22|6b5641|WoodPlanks|0,0,-2",
+      "box|-3,6.83,0|0.22,1.26,4.6|7d664e|WoodPlanks|0,0,1",
+      "box|3,6.83,0|0.22,1.26,4.6|77614a|WoodPlanks|0,0,1",
+      "box|0,6.83,2.65|5.2,1.26,0.22|6b5641|WoodPlanks|0,0,-1",
+      "box|-1.7,6.83,-2.65|2,1.26,0.22|826b52|WoodPlanks|0,0,0",
+      "box|0,3.9,2.8|5.4,7.2,0.1|2f2720|Wood",
+      "box|-2.88,3.9,0|0.1,7.2,4.6|2f2720|Wood",
+      "box|-3.2,3.9,0|0.16,0.55,7.6|5f4c39|Wood|-52,0,0",
+      "box|2.88,3.9,0|0.1,7.2,4.6|2f2720|Wood",
+      "box|3.2,3.9,0|0.16,0.55,7.6|5f4c39|Wood|52,0,0",
+      "box|-1.75,3.9,-2.72|1.9,0.9,0.18|826b52|WoodPlanks|0,0,-7",
+      "box|1.05,3.9,-2.95|0.56,7.1,0.2|77614a|WoodPlanks|0,20,0",
+      "box|1.67,3.9,-3.17|0.56,7.1,0.2|6b5641|WoodPlanks|0,20,0",
+      "box|2.29,3.9,-3.39|0.56,7.1,0.2|826b52|WoodPlanks|0,20,0",
+      "box|1.65,6.2,-3.32|1.9,0.4,0.16|5f4c39|Wood|0,20,0",
+      "box|1.65,1.6,-3.32|1.9,0.4,0.16|5f4c39|Wood|0,20,0",
+      "box|0.62,1.6,-2.86|0.5,0.5,0.12|3c4043|Metal",
+      "ball|0.62,1.72,-2.96|0.14,0.14,0.14|8a8f92|Metal",
+      "box|0.62,6.2,-2.86|0.5,0.5,0.12|3c4043|Metal",
+      "ball|0.62,6.32,-2.96|0.14,0.14,0.14|8a8f92|Metal",
+      "box|2.35,3.9,-3.62|0.22,1.6,0.34|a63a2e|Metal|0,20,0",
+      "box|2.3,4.6,-3.5|0.4,0.22,0.3|a63a2e|Metal|0,20,0",
+      "box|2.3,3.2,-3.5|0.4,0.22,0.3|a63a2e|Metal|0,20,0",
+      "box|-2.75,0.9,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|-2.75,7,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|2.75,0.9,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|2.75,7,-2.74|0.62,0.5,0.1|3c4043|Metal",
+      "box|-2.4,7.85,0|1.08,0.3,5.7|6b5641|WoodPlanks|0,0,2",
+      "box|-1.2,7.85,0|1.08,0.3,5.7|826b52|WoodPlanks|0,1,2",
+      "box|0,7.85,0|1.08,0.3,5.7|725c46|WoodPlanks|0,0,2",
+      "box|1.2,7.85,0|1.08,0.3,5.7|7d664e|WoodPlanks|0,-1,2",
+      "box|2.4,7.85,0|1.08,0.3,5.7|77614a|WoodPlanks|0,0,2",
+      "box|0,8.08,-1.7|5.6,0.18,0.5|5f4c39|Wood|0,0,2",
+      "box|0,8.08,1.7|5.6,0.18,0.5|5f4c39|Wood|0,0,2",
+      "round|1.2,8.35,0.5|1.5,0.28,1.5|b79a62|Fabric",
+      "round|1.25,8.6,0.5|1.15,0.26,1.15|a98c56|Fabric",
+      "box|2,7.6,2.2|0.16,1.6,0.16|b79a62|Fabric|8,0,6",
+      "box|-1.3,8.7,-0.9|1.9,0.2,1.7|a63a2e|SmoothPlastic|0,18,6",
+      "box|-1.05,9.35,-0.1|1.8,1.2,0.2|a63a2e|SmoothPlastic|-12,18,6",
+      "box|-1.05,9.35,-0.24|1.2,0.6,0.06|cdbf9c|SmoothPlastic|-12,18,6",
+      "round|-2.15,7.7,-3|0.1,0.3,0.24|8a8f92|Metal|0,0,0",
+      "round|-2.09,7.34,-3|0.1,0.3,0.24|8a8f92|Metal|0,90,0",
+      "round|-2.15,6.98,-3|0.1,0.3,0.24|8a8f92|Metal|0,0,0",
+      "round|-2.09,6.62,-3|0.1,0.3,0.24|8a8f92|Metal|0,90,0",
+      "round|-2.15,6.26,-3|0.1,0.3,0.24|8a8f92|Metal|0,0,0",
+      "box|-3.14,5.4,0|0.04,1,2.6|a63a2e|SmoothPlastic",
+      "box|-3.16,5.4,0|0.05,0.55,0.3|cdbf9c|SmoothPlastic",
+      "box|-3.16,5.4,0.7|0.05,0.55,0.3|cdbf9c|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "CostumeBox"
+     ],
+     "what": "The costume box, closed at the back",
+     "set": [
+      "box|0,0.25,0|5.4,0.5,5.2|3e3c37|Wood",
+      "round|-2.45,4.6,-2.25|0.5,8.6,0.5|5a4334|Wood",
+      "round|-2.45,4.6,2.25|0.5,8.6,0.5|5a4334|Wood",
+      "box|-2.5,1.9,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|-2.5,4.6,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|-2.5,7.3,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|-2.62,3.25,0|0.12,0.2,4.2|8a6d33|Metal",
+      "round|2.45,4.6,-2.25|0.5,8.6,0.5|5a4334|Wood",
+      "round|2.45,4.6,2.25|0.5,8.6,0.5|5a4334|Wood",
+      "box|2.5,1.9,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|2.5,4.6,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|2.5,7.3,0|0.2,2.5,4|61533f|WoodPlanks",
+      "box|2.62,3.25,0|0.12,0.2,4.2|8a6d33|Metal",
+      "box|0,4.6,2.42|4.8,8.4,0.12|2c2723|Wood",
+      "box|-1.8,4.6,2.32|1.1,8.3,0.16|574b40|WoodPlanks",
+      "box|-0.6,4.6,2.32|1.1,8.3,0.16|61533f|WoodPlanks",
+      "box|0.6,4.6,2.32|1.1,8.3,0.16|4f443a|WoodPlanks",
+      "box|1.8,4.6,2.32|1.1,8.3,0.16|5b4d3f|WoodPlanks",
+      "box|0,9.05,0|5.8,0.35,5.6|7a2b22|Wood",
+      "box|0,9.35,0|5.2,0.3,5|a63a2e|Wood",
+      "round|-2.4,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "round|-1.6,8.55,-2.62|0.62,0.9,0.16|cdbf9c|Fabric",
+      "round|-0.8,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "round|0,8.55,-2.62|0.62,0.9,0.16|cdbf9c|Fabric",
+      "round|0.8,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "round|1.6,8.55,-2.62|0.62,0.9,0.16|cdbf9c|Fabric",
+      "round|2.4,8.55,-2.62|0.62,0.9,0.16|a63a2e|Fabric",
+      "roundX|0,8,-2.4|4.8,0.16,0.16|8a6d33|Metal",
+      "round|-2.2,4.1,-2.38|0.52,7.4,0.42|5d6250|Fabric|0,0,1",
+      "round|-1.78,4.1,-2.18|0.52,7.4,0.42|4f5445|Fabric|0,0,1",
+      "round|-1.36,4.1,-2.38|0.52,7.4,0.42|5d6250|Fabric|0,0,1",
+      "round|-0.94,4.1,-2.18|0.52,7.4,0.42|4f5445|Fabric|0,0,1",
+      "round|-0.52,4.1,-2.38|0.52,7.4,0.42|5d6250|Fabric|0,0,1",
+      "round|-0.1,4.1,-2.18|0.52,7.4,0.42|4f5445|Fabric|0,0,1",
+      "round|1.55,4.1,-2.43|0.46,7.4,0.42|5d6250|Fabric|0,0,-2",
+      "round|1.91,4.1,-2.23|0.46,7.4,0.42|4f5445|Fabric|0,0,-2",
+      "round|2.27,4.1,-2.43|0.46,7.4,0.42|5d6250|Fabric|0,0,-2",
+      "round|1.95,3.6,-2.62|1.3,0.3,0.7|8a6d33|Fabric",
+      "box|2.1,4.4,-2.75|0.3,1.5,0.35|a63a2e|Metal",
+      "round|-3.05,6.9,0.4|0.14,0.14,0.14|8a6d33|Metal",
+      "box|-3.05,5,0.4|0.5,3.4,1.5|7c3b4a|Fabric|0,0,3",
+      "box|-3.1,3.2,0.4|0.62,0.7,1.8|6a303e|Fabric|0,0,3",
+      "box|-3.12,6.2,0.4|0.6,0.5,1.9|8a6d33|Fabric|0,0,3",
+      "ball|-1.4,10.3,0.2|1.5,1.6,1.4|cdbf9c|SmoothPlastic",
+      "ball|-1.68,10.45,-0.42|0.3,0.36,0.2|1c1a18|SmoothPlastic",
+      "ball|-1.12,10.45,-0.42|0.3,0.36,0.2|1c1a18|SmoothPlastic",
+      "ball|-1.4,10.1,-0.56|0.3,0.28,0.3|a63a2e|SmoothPlastic",
+      "box|-1.4,9.8,-0.46|0.6,0.12,0.14|7a2b22|SmoothPlastic"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "The crate with brace, bands and a seat on top",
+     "from": "54 Teile, 8.7 hoch, 6.3 × 6.7 breit",
+     "to": "67 Teile, 10 hoch, 6.6 × 6.7 breit"
+    },
+    {
+     "what": "The costume box, closed at the back",
+     "from": "47 Teile, 11.1 hoch, 6.3 × 5.8 breit",
+     "to": "48 Teile, 11.1 hoch, 6.3 × 5.8 breit"
+    }
+   ],
+   "digest": "d4ff3bb3b31d7f3d"
+  },
+  {
+   "n": 5,
+   "from": 4,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "How far the crank is heard",
+   "say": "A middle value: fast turning is heard far again, one still can turn slowly and stay alone.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "MachineRules",
+      "config",
+      "loud"
+     ],
+     "what": "How far the crank is heard",
+     "set": [
+      56,
+      2
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "How far the crank is heard",
+     "from": "46",
+     "to": "56"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 4
+   },
+   "digest": "602f75697c12d591"
+  },
+  {
+   "n": 6,
+   "from": 5,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "What the night watchman learns",
+   "say": "He learns now, and he says it in the words of the park: first he remembers the crate one used, so one has to find another way, then he searches longer, then he walks faster. That changes what one does and not only how hard it is.",
+   "edits": [
+    {
+     "at": [
+      "systems",
+      "npc/stalker",
+      "config",
+      "learn"
+     ],
+     "what": "What the night watchman learns",
+     "set": [
+      {
+       "after": 3,
+       "what": "remember",
+       "text": "He knows that crate now. Hide somewhere else"
+      },
+      {
+       "after": 8,
+       "what": "patient",
+       "text": "He takes his time now. Stay down longer"
+      },
+      {
+       "after": 13,
+       "what": "quick",
+       "text": "He walks faster now. Turn shorter"
+      }
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "What the night watchman learns",
+     "from": "–",
+     "to": "[{\"after\":3,\"what\":\"remember\",\"text\":\"He knows that crate now. Hide somewhere e…"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 4
+   },
+   "digest": "66475abee0b5b2e3"
+  },
+  {
+   "n": 7,
+   "from": 6,
+   "wish": "Die Regie hat hingeschaut",
+   "title": "The bench: slats, cast iron, one slat broken",
+   "say": "From two steps away one looks at single slats, cast iron with scrolls, one slat broken off and an old paper on it. It tells how long nobody sat there.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "ParkBench"
+     ],
+     "what": "The bench: slats, cast iron, one slat broken",
+     "set": [
+      "box|0,1.72,-0.95|6.2,0.16,0.38|7d6650|WoodPlanks|0,0,0",
+      "box|-1.05,1.72,-0.49|3.9,0.16,0.38|7d6650|WoodPlanks",
+      "box|1.95,1.5,-0.49|2,0.16,0.36|86705a|WoodPlanks|0,4,-16",
+      "box|0,1.72,-0.03|6.2,0.16,0.38|86705a|WoodPlanks|0,1,0",
+      "box|0,1.75,0.43|6.06,0.16,0.38|74604b|WoodPlanks|0,-1,0",
+      "box|0,1.72,0.89|6.2,0.16,0.38|7d6650|WoodPlanks|0,0,0",
+      "box|0,2.45,1.32|6.1,0.44,0.14|6d5744|WoodPlanks|11,0,0",
+      "box|0,3.05,1.44|6.1,0.44,0.14|86705a|WoodPlanks|11,0,1",
+      "box|-0.35,3.65,1.56|5.4,0.44,0.14|74604b|WoodPlanks|11,0,-1.5",
+      "box|2.72,3.5,1.6|0.7,0.3,0.14|74604b|WoodPlanks|11,0,-24",
+      "box|-2.45,0.12,-0.85|0.34,0.22,0.7|4d5558|CorrodedMetal",
+      "box|-2.45,0.12,1.25|0.34,0.22,0.7|4d5558|CorrodedMetal",
+      "round|-2.45,0.85,-0.8|0.22,1.6,0.22|3f474a|Metal|8,0,0",
+      "round|-2.45,0.85,1.15|0.22,1.6,0.22|3f474a|Metal|-9,0,0",
+      "box|-2.45,1.56,0.15|0.24,0.2,2.4|3f474a|Metal",
+      "box|-2.45,2.75,1.42|0.22,2.5,0.2|3f474a|Metal|11,0,0",
+      "box|-2.45,2.52,-0.05|0.3,0.16,2.3|5a4334|Wood",
+      "round|-2.45,2.1,-1|0.18,0.9,0.18|3f474a|Metal",
+      "roundX|-2.45,2.42,-1.18|0.24,0.5,0.5|4d5558|Metal",
+      "roundX|-2.45,2.42,-1.18|0.26,0.22,0.22|2a2f31|Metal",
+      "roundX|-2.45,0.95,0.2|0.16,0.95,0.95|4d5558|CorrodedMetal",
+      "roundX|-2.45,0.95,0.2|0.18,0.66,0.66|23282a|Metal",
+      "ball|-2.45,1.82,-0.95|0.12,0.08,0.12|8a8f92|Metal",
+      "ball|-2.45,1.82,-0.03|0.12,0.08,0.12|8a8f92|Metal",
+      "ball|-2.45,1.82,0.89|0.12,0.08,0.12|8a8f92|Metal",
+      "box|2.45,0.12,-0.85|0.34,0.22,0.7|4d5558|CorrodedMetal",
+      "box|2.45,0.12,1.25|0.34,0.22,0.7|4d5558|CorrodedMetal",
+      "round|2.45,0.85,-0.8|0.22,1.6,0.22|3f474a|Metal|8,0,0",
+      "round|2.45,0.85,1.15|0.22,1.6,0.22|3f474a|Metal|-9,0,0",
+      "box|2.45,1.56,0.15|0.24,0.2,2.4|3f474a|Metal",
+      "box|2.45,2.75,1.42|0.22,2.5,0.2|3f474a|Metal|11,0,0",
+      "box|2.45,2.52,-0.05|0.3,0.16,2.3|5a4334|Wood",
+      "round|2.45,2.1,-1|0.18,0.9,0.18|3f474a|Metal",
+      "roundX|2.45,2.42,-1.18|0.24,0.5,0.5|4d5558|Metal",
+      "roundX|2.45,2.42,-1.18|0.26,0.22,0.22|2a2f31|Metal",
+      "roundX|2.45,0.95,0.2|0.16,0.95,0.95|4d5558|CorrodedMetal",
+      "roundX|2.45,0.95,0.2|0.18,0.66,0.66|23282a|Metal",
+      "ball|2.45,1.82,-0.95|0.12,0.08,0.12|8a8f92|Metal",
+      "ball|2.45,1.82,-0.03|0.12,0.08,0.12|8a8f92|Metal",
+      "ball|2.45,1.82,0.89|0.12,0.08,0.12|8a8f92|Metal",
+      "box|-1.5,1.84,0.1|1.1,0.04,0.8|cfc6ae|Fabric|0,24,0",
+      "box|-1.42,1.87,0.16|0.8,0.03,0.12|5d584d|SmoothPlastic|0,24,0",
+      "ball|0.9,1.84,0.7|0.36,0.05,0.26|7a4a26|Fabric|0,40,6",
+      "ball|2.1,0.06,-1.2|0.4,0.05,0.28|8a5a2c|Fabric|0,10,0"
+     ]
+    }
+   ],
+   "shown": [
+    {
+     "what": "The bench: slats, cast iron, one slat broken",
+     "from": "10 Teile, 4 hoch, 6 × 2.9 breit",
+     "to": "44 Teile, 4 hoch, 6.2 × 3.2 breit"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 4
+   },
+   "digest": "930d586aca164b3f"
+  },
+  {
+   "n": 8,
+   "from": 7,
+   "wish": "Wenn es eine Geschichte gibt, sollen die Fahrgeschäfte an bleiben und ihr sagen, wann sie laufen",
+   "title": "Die Fahrgeschäfte gehören zur Geschichte",
+   "say": "Ohne Geschichte ist alles wie vorher. Mit einer Geschichte bleiben die Fahrgeschäfte an, sobald alle Lampen brennen, und sie sagen der Geschichte, dass es weitergeht.",
+   "edits": [
+    {
+     "at": [
+      "custom",
+      "HandMachines",
+      "source"
+     ],
+     "what": "Die Fahrgeschäfte sagen, wann sie laufen",
+     "find": "\tS.story = ctx.systems[\"story/chapters\"]\n",
+     "put": "\tS.story = ctx.systems[\"story/chapters\"]\n\tS.Done = ctx.shared[\"core/signal\"].new()\n"
+    },
+    {
+     "at": [
+      "custom",
+      "HandMachines",
+      "source"
+     ],
+     "what": "Jedes meldet sich, sobald alle Lampen brennen",
+     "find": "\t-- No scene here: whoever is hunted must not lose their eyes to a camera.\n",
+     "put": "\tS.Done:Fire(m.rule.spot)\n\t-- No scene here: whoever is hunted must not lose their eyes to a camera.\n"
+    },
+    {
+     "at": [
+      "custom",
+      "HandMachines",
+      "source"
+     ],
+     "what": "In einer Geschichte bleibt an, was an ist",
+     "find": "\t\t\tif now >= dawn then",
+     "put": "\t\t\tif now >= dawn and not S.story then"
+    },
+    {
+     "at": [
+      "custom",
+      "HandMachines",
+      "source"
+     ],
+     "what": "In einer Geschichte steht man wieder dort, wo man erwischt wurde",
+     "find": "\t\tlocal spot = if S.home ~= \"\" and S.house then",
+     "put": "\t\tlocal spot = if S.home ~= \"\" and S.house and not S.story then"
+    },
+    {
+     "at": [
+      "custom",
+      "HandMachines",
+      "source"
+     ],
+     "what": "Wer später weiterspielt, findet die Lichter vor, die schon brannten",
+     "find": "\tif S.beast then\n\t\tS.beast.Caught:Connect(loses)\n",
+     "put": "\tif S.story then\n\t\tS.story.Began:Connect(function(chapter: number, step: number)\n\t\t\tif step ~= 1 then\n\t\t\t\treturn\n\t\t\tend\n\t\t\t-- What earlier chapters brought back to life is lit, a new story begins dark.\n\t\t\tlocal lit_: { [string]: boolean } = {}\n\t\t\tfor i = 1, chapter - 1 do\n\t\t\t\tfor _, one in S.story.cfg.chapters[i].steps do\n\t\t\t\t\tif one.kind == \"wait\" and one.system == \"custom/HandMachines\" then\n\t\t\t\t\t\tlit_[one.only] = true\n\t\t\t\t\tend\n\t\t\t\tend\n\t\t\tend\n\t\t\tdawn = 0\n\t\t\tfor _, m in machines do\n\t\t\t\tif lit_[m.rule.spot] or chapter == 1 then\n\t\t\t\t\tdrop(m)\n\t\t\t\t\tm.done = lit_[m.rule.spot] == true\n\t\t\t\t\tm.rows = if m.done then m.rule.rows else 0\n\t\t\t\t\tm.turn, m.speed = 0, 0\n\t\t\t\t\tm.prompt.Enabled = not m.done\n\t\t\t\t\tshow(m)\n\t\t\t\tend\n\t\t\tend\n\t\tend)\n\tend\n\tif S.beast then\n\t\tS.beast.Caught:Connect(loses)\n"
+    }
+   ],
+   "shown": [
+    {
+     "what": "Die Fahrgeschäfte sagen, wann sie laufen",
+     "from": "S.story = ctx.systems[\"story/chapters\"]",
+     "to": "S.story = ctx.systems[\"story/chapters\"]\n\tS.Done = ctx.shared[\"core/signal\"].new()",
+     "code": true
+    },
+    {
+     "what": "Jedes meldet sich, sobald alle Lampen brennen",
+     "from": "-- No scene here: whoever is hunted must not lose their eyes to a camera.",
+     "to": "S.Done:Fire(m.rule.spot)\n\t-- No scene here: whoever is hunted must not lose their eyes to a camera.",
+     "code": true
+    },
+    {
+     "what": "In einer Geschichte bleibt an, was an ist",
+     "from": "if now >= dawn then",
+     "to": "if now >= dawn and not S.story then",
+     "code": true
+    },
+    {
+     "what": "In einer Geschichte steht man wieder dort, wo man erwischt wurde",
+     "from": "local spot = if S.home ~= \"\" and S.house then",
+     "to": "local spot = if S.home ~= \"\" and S.house and not S.story then",
+     "code": true
+    },
+    {
+     "what": "Wer später weiterspielt, findet die Lichter vor, die schon brannten",
+     "from": "if S.beast then\n\t\tS.beast.Caught:Connect(loses)",
+     "to": "if S.story then\n\t\tS.story.Began:Connect(function(chapter: number, step: number)\n\t\t\tif step ~= 1 then\n\t\t\t\treturn\n\t\t\tend\n\t\t\t-- What earlier chapters brought back…",
+     "code": true
+    }
+   ],
+   "checks": {
+    "gates": 15,
+    "scenarios": 4
+   },
+   "digest": "9cd59ed4a40a1ef2"
+  }
+ ],
+ "kept": [
+  {
+   "what": "Der Kern",
+   "at": [
+    [
+     "custom",
+     "MachineRules",
+     "source"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "machines"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "loud"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "swing"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "lose"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "home"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "clocks"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "delay"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "rest"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "lead"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "say"
+    ],
+    [
+     "custom",
+     "MachineRules",
+     "config",
+     "rows"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "source"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "machines"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "loud"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "swing"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "lose"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "home"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "clocks"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "delay"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "rest"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "lead"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "say"
+    ],
+    [
+     "custom",
+     "HandMachines",
+     "config",
+     "rows"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "source"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "machines"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "loud"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "swing"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "lose"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "home"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "clocks"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "delay"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "rest"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "lead"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "say"
+    ],
+    [
+     "custom",
+     "MachineView",
+     "config",
+     "rows"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "kind"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "walk"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "run"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "sight"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "hearing"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "reach"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "warn"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "patience"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "grace"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "flicker"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "carries"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "round"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "heard"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "loud"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "voice"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "mood"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "camera"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "music"
+    ],
+    [
+     "systems",
+     "fx/feel",
+     "config",
+     "effects"
+    ],
+    [
+     "systems",
+     "ui/hud",
+     "config",
+     "accent"
+    ],
+    [
+     "systems",
+     "player/abilities",
+     "config",
+     "capacity"
+    ],
+    [
+     "systems",
+     "player/abilities",
+     "config",
+     "speed"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "preset"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "brightness"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "fog"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "tint"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "air"
+    ],
+    [
+     "world",
+     "rooms",
+     "Square",
+     "area"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "SwingBase"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "SwingTop"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "WheelBase"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "WheelTurn"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "TicketBooth"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "DuckGallery"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CandyStall"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ShowWagon"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "PatchTent"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "FenceA"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "FenceB"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "FenceC"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "PeeledPosterWall"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CutFenceWire"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "OldGate"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ParkBench"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "DeadLamp"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "DeadGarland"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "TinBin"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CrateStack"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Puddle"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "LostBalloon"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "LoneTree"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ColdTeaCup"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "LostChildShoe"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "OpenToolRoll"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "WornBoards"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CoasterFrame"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "GreatWheel"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "LeafHeap"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "OldFlyers"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CrankStand"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CrankBox"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CrankArm"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CrankHands"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "AlarmClock"
+    ],
+    [
+     "scenarios",
+     "First seconds"
+    ],
+    [
+     "scenarios",
+     "Fast is loud and brings him here"
+    ],
+    [
+     "scenarios",
+     "Caught costs two rows, not the night"
+    ],
+    [
+     "scenarios",
+     "A clock calls him away"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CrateHide"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CostumeBox"
+    ],
+    [
+     "systems",
+     "npc/stalker",
+     "config",
+     "learn"
+    ]
+   ],
+   "n": 1,
+   "since": 8,
+   "core": true
+  }
+ ]
+}

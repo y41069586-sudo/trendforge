@@ -26,6 +26,11 @@ local function send(force: boolean)
 	lastSend = now
 	S.net:Request("drive", d)
 end
+-- What the hands do right now, for a wheel or stick that shall move along.
+function S:Held(): (number, number, number)
+	local h = held
+	return (h.Go or 0) - (h.Brake or 0), (h.Right or 0) - (h.Left or 0), (h.Climb or 0) - (h.Dive or 0)
+end
 local function bind(enabled: boolean)
 	for i, v in buttons do
 		local key = tostring(v.key)

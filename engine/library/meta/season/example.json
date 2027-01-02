@@ -1,0 +1,44 @@
+{
+  "config": {
+    "points": [
+      {
+        "stat": "Wins",
+        "points": 50
+      },
+      {
+        "stat": "Earned",
+        "points": 0.1
+      }
+    ],
+    "levels": [
+      {
+        "free": {
+          "amount": 50
+        },
+        "paid": {
+          "amount": 200
+        }
+      },
+      {
+        "free": {
+          "kind": "item",
+          "key": "Wood",
+          "amount": 5
+        },
+        "paid": {
+          "kind": "effect",
+          "key": "rich",
+          "amount": 300
+        }
+      },
+      {
+        "free": {
+          "amount": 150
+        },
+        "paid": {
+          "amount": 600
+        }
+      }
+    ]
+  }
+}

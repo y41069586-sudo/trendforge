@@ -10,6 +10,8 @@ prompt.ObjectText = "Team start"
 prompt.RequiresLineOfSight = false
 prompt.HoldDuration = 0.35
 prompt.MaxActivationDistance = 10
+-- The plate lies at the feet and no system runs yet, so the plain button is lifted into view.
+prompt.UIOffset = Vector2.new(0, -90)
 
 local ready: { [Player]: boolean } = {}
 local last: { [Player]: number } = {}

@@ -1,0 +1,713 @@
+{
+ "ability": {
+  "id": "trick-course",
+  "title": "Throwing over a course that everybody fills with obstacles",
+  "say": "All throw over one straight course. Where a throw lands its owner builds one obstacle that stands in the way of everybody.",
+  "words": [
+   "throw a flag",
+   "flag throwing",
+   "throw as far",
+   "build obstacles for others",
+   "fahnenwerfen",
+   "fahne werfen",
+   "weitwurf mit hindernissen",
+   "hindernisse für andere bauen"
+  ],
+  "answers": [],
+  "needs": [],
+  "systems": [
+   {
+    "id": "core/save",
+    "config": {}
+   },
+   {
+    "id": "world/triggers",
+    "config": {}
+   },
+   {
+    "id": "world/models",
+    "config": {}
+   },
+   {
+    "id": "player/motion",
+    "config": {}
+   },
+   {
+    "id": "fx/feel",
+    "config": {}
+   },
+   {
+    "id": "ui/style",
+    "config": {}
+   }
+  ],
+  "models": {
+   "CourseFlag": [
+    "round|0,0.7,0|3,1.4,3|4a505a|Metal",
+    "round|0,4.8,0|0.55,7.4,0.55|8a5a36|Wood",
+    "ball|0,8.7,0|1,1,1|f1c24b|Metal",
+    "box|1.8,6.9,0|3.4,3,0.25|ff8a1f|Fabric|0,10,0",
+    "box|4.6,6.9,-0.2|2.6,2.8,0.25|ff8a1f|Fabric|0,-14,0"
+   ],
+   "CourseNet": [
+    "round|-4,4.5,0|0.8,9,0.8|8a5a36|Wood",
+    "round|4,4.5,0|0.8,9,0.8|8a5a36|Wood",
+    "roundX|0,8.8,0|8.6,0.6,0.6|8a5a36|Wood",
+    "box|0,6.6,0.4|8,0.3,0.3|f7f3e8|Fabric",
+    "box|0,4.6,0.8|8,0.3,0.3|f7f3e8|Fabric",
+    "box|0,2.6,0.4|8,0.3,0.3|f7f3e8|Fabric",
+    "box|-2,4.7,0.6|0.3,8,0.3|f7f3e8|Fabric",
+    "box|0,4.7,0.6|0.3,8,0.3|f7f3e8|Fabric",
+    "box|2,4.7,0.6|0.3,8,0.3|f7f3e8|Fabric"
+   ],
+   "CourseSpring": [
+    "round|0,0.4,0|8,0.8,8|4a505a|Metal",
+    "round|0,1.1,0|5,0.4,5|c9d2d9|Metal",
+    "round|0,1.7,0|5,0.4,5|c9d2d9|Metal",
+    "round|0,2.4,0|9,0.6,9|ff8a1f|SmoothPlastic",
+    "round|0,2.8,0|5,0.2,5|f7f3e8|SmoothPlastic"
+   ],
+   "CourseBlower": [
+    "box|0,0.5,0|6,1,5|4a505a|Metal",
+    "round|0,3,0|1,5,1|4a505a|Metal",
+    "roundZ|0,6.6,0|8,8,2|c9d2d9|Metal",
+    "roundZ|0,6.6,-1.1|6.8,6.8,0.3|4a505a|Metal",
+    "box|0,6.6,-1.4|6,1.2,0.3|f7f3e8|SmoothPlastic|0,0,30",
+    "box|0,6.6,-1.4|6,1.2,0.3|f7f3e8|SmoothPlastic|0,0,120",
+    "ball|0,6.6,-1.6|1.6,1.6,1|ff8a1f|Metal"
+   ]
+  },
+  "areas": [],
+  "tune": {
+   "item": {
+    "value": "CourseFlag",
+    "says": "Model everybody throws, its parts of Fabric change colour"
+   },
+   "course": {
+    "value": "",
+    "says": "Area the course leads to, empty for the farthest one"
+   },
+   "line": {
+    "value": 12,
+    "says": "Studs from the middle of the start area to the throwing line"
+   },
+   "length": {
+    "value": 300,
+    "says": "Studs of the course from the line to its end"
+   },
+   "reach": {
+    "value": 160,
+    "says": "Studs of a perfect throw over an empty course"
+   },
+   "swing": {
+    "value": 2.6,
+    "says": "Seconds the arm needs from flat to steep and back"
+   },
+   "shown": {
+    "value": 1,
+    "says": "Displayed units per stud"
+   },
+   "things": {
+    "value": [
+     "CourseNet",
+     "CourseSpring",
+     "CourseBlower"
+    ],
+    "says": "Models of the obstacles, three of them are offered every week"
+   },
+   "effects": {
+    "value": [
+     "catch",
+     "bounce",
+     "blow"
+    ],
+    "says": "What each obstacle does with a throw, same order: catch, bounce, blow, kick, lift or boost"
+   },
+   "labels": {
+    "value": [
+     "Net",
+     "Spring",
+     "Blower"
+    ],
+    "says": "Names of the obstacles on the screen, same order"
+   },
+   "most": {
+    "value": 8,
+    "says": "Obstacles that may stand at once, the oldest leaves first"
+   },
+   "round": {
+    "value": 420,
+    "says": "Seconds until the course is cleared and the best throw wins"
+   },
+   "days": {
+    "value": 7,
+    "says": "Days until three other obstacles are offered"
+   },
+   "unlocks": {
+    "value": [
+     3,
+     10,
+     25,
+     50,
+     80,
+     110,
+     140
+    ],
+    "says": "Throws after which the own thing gets a new colour"
+   },
+   "keeper": {
+    "value": "",
+    "says": "Model that sleeps beside the line and measures, empty for none"
+   },
+   "museum": {
+    "value": "",
+    "says": "Area where the obstacles of other weeks stand, empty for none"
+   },
+   "lead": {
+    "value": 0,
+    "says": "1 if this is the main goal of the game and may own the goal on the screen"
+   },
+   "say": {
+    "value": [
+     "Swing",
+     "Let go!",
+     "ft",
+     "Throw farther than everybody else",
+     "Record: %d ft by %s",
+     "No record yet",
+     "Throw first, then build",
+     "Your throw is still flying",
+     "%s of %s",
+     "%s of %s ate the record of %s",
+     "Choose a card and put it there",
+     "Below zero!",
+     "%s wins with %d ft, the course is cleared",
+     "New colour for your flag",
+     "zZz",
+     "Obstacles of other weeks"
+    ],
+    "says": "Every text on the screen, in this order: aim, let go, unit, goal, record, no record, throw first, still flying, owner sign, eaten record, choose a card, below zero, round won, new colour, sleeping keeper, museum"
+   }
+  },
+  "modules": [
+   {
+    "name": "CourseRules",
+    "side": "shared",
+    "purpose": "Computes the flight over a course with obstacles the same way everywhere.",
+    "source": "--!strict\n-- Flight of a thrown thing over a straight course full of obstacles, seen from\n-- the side: x along the course, y up. No services, so every side agrees.\nlocal M = {}\nexport type Thing = { x: number, effect: string }\nexport type Hit = { t: number, i: number }\nexport type Path = { points: { { number } }, hits: { Hit }, x: number, y: number, time: number, eaten: number? }\n\nM.gravity = 60\nM.back = 34\n-- How far to both sides and how high an obstacle reaches.\nM.zones = {\n\tcatch = { 4.5, 9 },\n\tbounce = { 6, 3 },\n\tblow = { 11, 48 },\n\tkick = { 4, 8 },\n\tlift = { 5, 34 },\n\tboost = { 5, 9 },\n} :: { [string]: { number } }\n\n-- The arm swings from flat to steep and back. Who waits throws with full power.\nfunction M.angle(seconds: number, swing: number): number\n\treturn 45 - 33 * math.cos(seconds / swing * math.pi * 2)\nend\nfunction M.power(seconds: number, swing: number): number\n\treturn math.clamp(seconds / (swing * 0.23), 0.3, 1)\nend\nfunction M.speed(reach: number): number\n\treturn math.sqrt(reach * M.gravity)\nend\n\nfunction M.fly(angle: number, speed: number, things: { Thing }, length: number, skip: string?): Path\n\tlocal a = math.rad(angle)\n\tlocal vx, vy = math.cos(a) * speed, math.sin(a) * speed\n\tlocal x, y, t = 0, 4, 0\n\tlocal dt = 1 / 60\n\tlocal points: { { number } } = { { x, y } }\n\tlocal hits: { Hit } = {}\n\tlocal used: { [number]: number } = {}\n\tlocal eaten: number? = nil\n\tlocal n = 0\n\twhile t < 14 and not eaten do\n\t\tlocal air = 0\n\t\tfor i, thing in things do\n\t\t\tlocal zone = M.zones[thing.effect]\n\t\t\tif thing.effect == skip or not zone or math.abs(x - thing.x) > zone[1] or y > zone[2] then\n\t\t\t\tcontinue\n\t\t\tend\n\t\t\tlocal before = used[i] or 0\n\t\t\tif thing.effect == \"blow\" then\n\t\t\t\tvx -= 125 * dt\n\t\t\telseif thing.effect == \"lift\" then\n\t\t\t\tair += 130\n\t\t\telseif thing.effect == \"catch\" then\n\t\t\t\teaten = i\n\t\t\telseif thing.effect == \"bounce\" then\n\t\t\t\tif vy >= 0 or before >= 3 then\n\t\t\t\t\tcontinue\n\t\t\t\tend\n\t\t\t\tvy = math.clamp(-vy * 0.86, 38, 78)\n\t\t\t\tvx *= 1.06\n\t\t\t\tbefore += 1\n\t\t\telseif before == 0 then\n\t\t\t\tbefore = 1\n\t\t\t\tif thing.effect == \"kick\" then\n\t\t\t\t\tvx = -vx * 0.7\n\t\t\t\t\tvy = 42\n\t\t\t\telse\n\t\t\t\t\tvx = math.abs(vx) * 0.9 + 6\n\t\t\t\t\tvy = 40\n\t\t\t\tend\n\t\t\telse\n\t\t\t\tcontinue\n\t\t\tend\n\t\t\tif (used[i] or -1) < before then\n\t\t\t\ttable.insert(hits, { t = t, i = i })\n\t\t\t\tused[i] = before\n\t\t\tend\n\t\tend\n\t\tif eaten then\n\t\t\tbreak\n\t\tend\n\t\tvy += (air - M.gravity) * dt\n\t\tx += vx * dt\n\t\ty += vy * dt\n\t\tt += dt\n\t\tn += 1\n\t\tif x > length or x < -M.back then\n\t\t\tx = math.clamp(x, -M.back, length)\n\t\t\tvx = 0\n\t\tend\n\t\tif n % 6 == 0 then\n\t\t\ttable.insert(points, { x, math.max(0, y) })\n\t\tend\n\t\tif y <= 0 then\n\t\t\tbreak\n\t\tend\n\tend\n\ty = if eaten then math.min(y, 5) else 0\n\ttable.insert(points, { x, y })\n\treturn { points = points, hits = hits, x = x, y = y, time = t, eaten = eaten }\nend\n\n-- Where on the path, and which way it goes there.\nfunction M.at(points: { { number } }, t: number, time: number): (number, number, number, number)\n\tlocal last = #points\n\tlocal s = t / 0.1 + 1\n\tlocal i = math.clamp(math.floor(s), 1, math.max(1, last - 1))\n\tlocal a, b = points[i], points[math.min(last, i + 1)]\n\tlocal k = s - i\n\tif i == last - 1 then\n\t\t-- The last piece is shorter than the others.\n\t\tk = (t - (i - 1) * 0.1) / math.max(0.01, time - (i - 1) * 0.1)\n\tend\n\tk = math.clamp(k, 0, 1)\n\treturn a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, b[1] - a[1], b[2] - a[2]\nend\nfunction M.write(points: { { number } }): string\n\tlocal out = {}\n\tfor i, p in points do\n\t\tout[i] = string.format(\"%.1f,%.1f\", p[1], p[2])\n\tend\n\treturn table.concat(out, \";\")\nend\nfunction M.read(text: string): { { number } }\n\tlocal points = {}\n\tfor x, y in text:gmatch(\"(-?[%d%.]+),(-?[%d%.]+)\") do\n\t\ttable.insert(points, { tonumber(x) or 0, tonumber(y) or 0 })\n\tend\n\treturn points\nend\n-- The first free place at or behind x, so obstacles never stand in each other.\nfunction M.free(x: number, things: { Thing }, first: number, length: number): number\n\tx = math.clamp(x, first, length - 6)\n\tfor _ = 1, #things + 1 do\n\t\tlocal near = false\n\t\tfor _, thing in things do\n\t\t\tif math.abs(thing.x - x) < 9 then\n\t\t\t\tx = thing.x + 9\n\t\t\t\tnear = true\n\t\t\tend\n\t\tend\n\t\tif not near then\n\t\t\tbreak\n\t\tend\n\tend\n\treturn x\nend\n-- Which obstacles this week brings. The others rest in the museum.\nfunction M.week(week: number, count: number, shown: number): { number }\n\tlocal set = {}\n\tfor i = 1, math.min(count, shown) do\n\t\tset[i] = (week * shown + i - 1) % count + 1\n\tend\n\treturn set\nend\nfunction M.rank(throws: number, unlocks: { number }): number\n\tlocal n = 0\n\tfor _, need in unlocks do\n\t\tif throws >= need then\n\t\t\tn += 1\n\t\tend\n\tend\n\tlocal last, before = unlocks[#unlocks], unlocks[#unlocks - 1] or 0\n\tif last and throws > last then\n\t\tn += (throws - last) // math.max(1, last - before)\n\tend\n\treturn n\nend\nreturn M\n"
+   },
+   {
+    "name": "CourseThrow",
+    "side": "server",
+    "purpose": "Lets everybody throw over one course and build one obstacle after each throw.",
+    "source": "--!strict\n-- Everybody throws over the same course. Where a throw lands its owner may build\n-- one obstacle, and from then on it stands in the way of everybody.\nlocal Players = game:GetService(\"Players\")\nlocal S = {} :: any\n\nlocal FIRST = 16\nlocal RANGE = 13\nlocal GIVE_UP = 12\nlocal WAKE = 6\ntype Built = { x: number, effect: string, kind: number, owner: Player, model: Model }\ntype Aim = { at: number, depth: number }\nlocal folder: Folder\nlocal built: { Built } = {}\nlocal aims: { [Player]: Aim } = {}\nlocal flying: { [Player]: boolean } = {}\nlocal spots: { [Player]: number } = {}\nlocal flags: { [Player]: { last: Model?, best: Model? } } = {}\nlocal rounds: { [Player]: number } = {}\nlocal record, holder = 0, \"\"\nlocal ends = 0\nlocal woke = 0\n\nlocal function clock(): number\n\treturn workspace:GetServerTimeNow()\nend\nlocal function text(i: number, ...: any): string\n\tlocal line = tostring(S.say[i] or \"\")\n\treturn if select(\"#\", ...) == 0 then line else string.format(line, ...)\nend\nlocal function meters(x: number): number\n\treturn math.floor(x * S.shown + 0.5)\nend\nlocal function count(p: Player, name: string)\n\tp:SetAttribute(name, (tonumber(p:GetAttribute(name)) or 0) + 1)\nend\nlocal function rootOf(p: Player): BasePart?\n\tlocal root = p.Character and p.Character:FindFirstChild(\"HumanoidRootPart\")\n\treturn if root and root:IsA(\"BasePart\") then root else nil\nend\nlocal function refuse(p: Player, reason: string, line: string)\n\tp:SetAttribute(\"ThrowReason\", reason)\n\tcount(p, \"ThrowDenied\")\n\tS.feel:Cue(p, \"deny\", { text = line })\nend\n\n-- A place on the course. Depth goes away from the camera.\nlocal function place(x: number, y: number, depth: number): Vector3\n\treturn S.origin + S.ahead * x + S.away * depth + Vector3.new(0, y, 0)\nend\nlocal function facing(at: Vector3, to: Vector3): CFrame\n\treturn CFrame.lookAt(at, at + to)\nend\n-- The heavy end goes first.\nlocal function pose(x: number, y: number, vx: number, vy: number, depth: number): CFrame\n\treturn facing(place(x, y, depth), S.away) * CFrame.Angles(0, 0, math.atan2(vx, -vy))\nend\nlocal function sign(parent: Instance, line: string, high: number, wide: number): TextLabel\n\tlocal board = Instance.new(\"BillboardGui\")\n\tboard.Name = \"Sign\"\n\tboard.Size = UDim2.fromScale(wide, wide * 0.24)\n\tboard.StudsOffsetWorldSpace = Vector3.new(0, high, 0)\n\tboard.MaxDistance = 260\n\tboard.LightInfluence = 0\n\tlocal label = Instance.new(\"TextLabel\")\n\tlabel.Size = UDim2.fromScale(1, 1)\n\tlabel.BackgroundTransparency = 1\n\tlabel.TextScaled = true\n\tlabel.Text = line\n\tS.style:Sign(label)\n\tlabel.Parent = board\n\tboard.Parent = parent\n\treturn label\nend\nlocal function ghostly(model: Model)\n\tfor _, part in model:GetDescendants() do\n\t\tif part:IsA(\"BasePart\") and part.Transparency < 1 then\n\t\t\tpart.Transparency = 0.6\n\t\tend\n\tend\nend\n-- The own item, its cloth in the colour somebody has thrown for.\nlocal function item(p: Player): Model\n\tlocal model: Model = S.models:Make(S.item, { loose = true })\n\tlocal rank = tonumber(p:GetAttribute(\"Rank\")) or 0\n\tfor _, part in model:GetDescendants() do\n\t\tif part:IsA(\"BasePart\") then\n\t\t\tpart.CanCollide = false\n\t\t\tpart.CanQuery = false\n\t\t\tpart.CanTouch = false\n\t\t\tif rank > 0 and part.Material == Enum.Material.Fabric then\n\t\t\t\tpart.Color = Color3.fromHSV((0.08 + rank * 0.19) % 1, 0.72, 1)\n\t\t\tend\n\t\tend\n\tend\n\t-- The face of the thrower on the cloth.\n\tlocal board = Instance.new(\"BillboardGui\")\n\tboard.Size = UDim2.fromScale(3.4, 3.4)\n\tboard.StudsOffsetWorldSpace = Vector3.new(0, 8.4, 0)\n\tboard.MaxDistance = 160\n\tlocal face = Instance.new(\"ImageLabel\")\n\tface.Size = UDim2.fromScale(1, 1)\n\tface.BackgroundTransparency = 1\n\tface.Image = `rbxthumb://type=AvatarHeadShot&id={p.UserId}&w=150&h=150`\n\tface.Parent = board\n\tboard.Parent = model.PrimaryPart\n\treturn model\nend\nlocal function planted(p: Player, x: number, ghost: boolean): Model\n\tlocal model = item(p)\n\tmodel.Name = (if ghost then \"Ghost\" else \"Flag\") .. p.UserId\n\tmodel:PivotTo(facing(place(x, 0, if ghost then 5 else 2), S.away) * CFrame.Angles(0, 0, -0.12))\n\tsign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5, 13)\n\tif ghost then\n\t\tghostly(model)\n\tend\n\tmodel.Parent = folder\n\treturn model\nend\nlocal function objective()\n\tS.root:SetAttribute(\"Record\", meters(record))\n\tif S.lead then\n\t\tS.root:SetAttribute(\"Objective\", text(4))\n\t\tS.root:SetAttribute(\"Hint\", if holder == \"\" then text(6) else text(5, meters(record), holder))\n\tend\nend\nlocal function board(line: string)\n\tif S.measure then\n\t\tS.measure.Text = line\n\t\tS.root:SetAttribute(\"Board\", line)\n\t\twoke = clock()\n\tend\nend\nlocal function standing(): { any }\n\tlocal list = {}\n\tfor i, thing in built do\n\t\tlist[i] = { x = thing.x, effect = thing.effect }\n\tend\n\treturn list\nend\n\nlocal function remove(i: number)\n\tlocal old = table.remove(built, i)\n\tif old then\n\t\told.model:Destroy()\n\tend\n\tS.root:SetAttribute(\"Things\", #built)\nend\nfunction S:Build(p: Player, card: number)\n\tlocal x = spots[p]\n\tif not x then\n\t\treturn refuse(p, \"Throw first\", text(7))\n\tend\n\tlocal kind = S.set[card]\n\tif not kind then\n\t\treturn\n\tend\n\tspots[p] = nil\n\tp:SetAttribute(\"CanBuild\", nil)\n\tif #built >= S.most then\n\t\tremove(1)\n\tend\n\tx = S.rules.free(x, standing(), FIRST, S.length)\n\tlocal model: Model = S.models:Make(S.things[kind], {})\n\tmodel.Name = \"Thing\"\n\tmodel:PivotTo(facing(place(x, 0, 0), -S.ahead))\n\tlocal handle = model:FindFirstChildWhichIsA(\"BasePart\", true)\n\tif handle then\n\t\tsign(handle, text(9, S.labels[kind], p.DisplayName), 9, 12)\n\tend\n\tmodel.Parent = folder\n\ttable.insert(built, { x = x, effect = S.effects[kind], kind = kind, owner = p, model = model })\n\tS.root:SetAttribute(\"Things\", #built)\n\tp:SetAttribute(\"BuiltAt\", meters(x))\n\tcount(p, \"Built\")\n\tS.motion:Play(p, \"drop\")\n\tS.feel:Cue(\"all\", \"open\", { at = place(x, 3, 0) })\nend\n\nlocal function reward(p: Player)\n\tlocal throws = (tonumber(p:GetAttribute(\"Throws\")) or 0) + 1\n\tp:SetAttribute(\"Throws\", throws)\n\tlocal rank = S.rules.rank(throws, S.unlocks)\n\tif rank > (tonumber(p:GetAttribute(\"Rank\")) or 0) then\n\t\tp:SetAttribute(\"Rank\", rank)\n\t\tS.feel:Cue(p, \"reward\", { text = text(14) })\n\tend\nend\nlocal function landed(p: Player, path: any, free: number, model: Model)\n\tlocal x = path.x\n\tlocal best = tonumber(p:GetAttribute(\"BestAt\"))\n\tp:SetAttribute(\"LastThrow\", meters(x))\n\trounds[p] = math.max(rounds[p] or -math.huge, x)\n\tboard(`{p.DisplayName}: {meters(x)} {text(3)}`)\n\tlocal eater: Built? = if path.eaten then built[path.eaten] else nil\n\tif eater then\n\t\tcount(eater.owner, \"Victims\")\n\t\tlocal lost = best and free > best\n\t\tif lost or free > record then\n\t\t\tcount(p, \"RecordEaten\")\n\t\t\tS.feel:Cue(\"all\", \"fail\", {\n\t\t\t\tat = place(x, 4, 0),\n\t\t\t\ttext = text(10, S.labels[eater.kind], eater.owner.DisplayName, p.DisplayName),\n\t\t\t})\n\t\t\tS.motion:Play(eater.owner, \"cheer\")\n\t\telse\n\t\t\tS.feel:Cue(p, \"fail\", { at = place(x, 4, 0) })\n\t\tend\n\telseif x < 0 then\n\t\tcount(p, \"Below\")\n\t\tS.feel:Cue(\"all\", \"fail\", { at = place(x, 2, 0), text = text(12) })\n\telse\n\t\tS.feel:Cue(p, if best and x > best then \"finish\" else \"gate\", { at = place(x, 1, 0) })\n\tend\n\tlocal mine = flags[p]\n\tif not mine then\n\t\t-- Left while it was in the air.\n\t\tmodel:Destroy()\n\t\treturn\n\tend\n\tif mine.last then\n\t\tmine.last:Destroy()\n\tend\n\tsign(model.PrimaryPart :: Instance, `{p.DisplayName}  {meters(x)} {text(3)}`, 11.5, 13)\n\tmine.last = model\n\tif not best or x > best then\n\t\tp:SetAttribute(\"BestAt\", x)\n\t\tp:SetAttribute(\"BestThrow\", meters(x))\n\t\tif mine.best then\n\t\t\tmine.best:Destroy()\n\t\tend\n\t\tmine.best = planted(p, x, true)\n\tend\n\tif x > record then\n\t\trecord, holder = x, p.DisplayName\n\t\tobjective()\n\tend\n\treward(p)\n\tS.save:Update(p, function(d: any): boolean\n\t\tlocal old = d.course or {}\n\t\td.course = {\n\t\t\tbest = math.max(old.best or x, x),\n\t\t\tthrows = (old.throws or 0) + 1,\n\t\t}\n\t\treturn true\n\tend)\n\tspots[p] = x\n\tp:SetAttribute(\"CanBuild\", true)\n\tS.feel:Cue(p, \"collect\", { text = text(11) })\nend\nlocal function let(p: Player, aim: Aim)\n\tlocal held = clock() - aim.at\n\tlocal angle = S.rules.angle(held, S.swing)\n\tlocal speed = S.rules.speed(S.reach) * S.rules.power(held, S.swing)\n\tlocal things = standing()\n\tlocal path = S.rules.fly(angle, speed, things, S.length)\n\t-- What it would have been without anything that eats.\n\tlocal free = if path.eaten then S.rules.fly(angle, speed, things, S.length, \"catch\").x else path.x\n\tlocal model = item(p)\n\tmodel.Name = \"Flying\" .. p.UserId\n\tmodel:SetAttribute(\"Path\", S.rules.write(path.points))\n\tmodel:SetAttribute(\"Time\", path.time)\n\tmodel:SetAttribute(\"Depth\", aim.depth)\n\tmodel:SetAttribute(\"Owner\", p.UserId)\n\tmodel:SetAttribute(\"Start\", clock())\n\tmodel:PivotTo(pose(0, 4, 1, 1, aim.depth))\n\tmodel.Parent = folder\n\tS.motion:Play(p, \"throw\")\n\tS.feel:Cue(p, \"step\")\n\t-- Obstacles are looked up now, they may be gone when it lands.\n\tlocal owners = table.clone(built)\n\tlocal start = clock()\n\tlocal next = 1\n\twhile clock() - start < path.time do\n\t\tlocal t = clock() - start\n\t\twhile path.hits[next] and path.hits[next].t <= t do\n\t\t\tlocal thing = owners[path.hits[next].i]\n\t\t\tif thing.owner ~= p then\n\t\t\t\tcount(thing.owner, \"Pranks\")\n\t\t\tend\n\t\t\tS.feel:Cue(\"all\", if thing.effect == \"blow\" then \"alert\" else \"open\", { at = place(thing.x, 4, 0) })\n\t\t\tnext += 1\n\t\tend\n\t\tlocal x, y, vx, vy = S.rules.at(path.points, t, path.time)\n\t\tmodel:PivotTo(pose(x, y, vx, vy, aim.depth))\n\t\ttask.wait(0.1)\n\tend\n\tmodel.Name = \"Flag\" .. p.UserId\n\tmodel:SetAttribute(\"Path\", nil)\n\tmodel:PivotTo(facing(place(path.x, path.y, 0), S.away) * CFrame.Angles(0, 0, if path.eaten then 1.35 else 0.24))\n\t-- Stuck in the ground it trembles for a moment.\n\tlocal still = model:GetPivot()\n\tfor i = 1, if path.eaten then 0 else 8 do\n\t\tmodel:PivotTo(still * CFrame.Angles(0, 0, math.sin(i * 2.2) * 0.22 * (1 - i / 9)))\n\t\ttask.wait(0.06)\n\tend\n\tmodel:PivotTo(still)\n\tflying[p] = nil\n\tif path.eaten then\n\t\t-- The list may have moved on since the throw.\n\t\tlocal at = table.find(built, owners[path.eaten])\n\t\tpath.eaten = at\n\tend\n\tif p.Parent then\n\t\tlanded(p, path, free, model)\n\telse\n\t\tmodel:Destroy()\n\tend\nend\nlocal function drop(p: Player)\n\tif aims[p] then\n\t\taims[p] = nil\n\t\tp:SetAttribute(\"Aiming\", nil)\n\t\tS.motion:Stop(p)\n\tend\nend\nfunction S:Press(p: Player)\n\tlocal aim = aims[p]\n\tif flying[p] then\n\t\treturn refuse(p, \"Still flying\", text(8))\n\telseif aim then\n\t\taims[p] = nil\n\t\tflying[p] = true\n\t\tp:SetAttribute(\"Aiming\", nil)\n\t\ttask.spawn(let, p, aim)\n\t\treturn\n\tend\n\tlocal root = rootOf(p)\n\tif not root then\n\t\treturn\n\tend\n\tlocal depth = math.clamp((root.Position - S.origin):Dot(S.away), -4, 4)\n\taims[p] = { at = clock(), depth = depth }\n\tp:SetAttribute(\"Aiming\", clock())\n\tS.motion:Play(p, \"windup\")\n\tS.feel:Cue(p, \"tick\", { text = text(2) })\nend\n\nlocal function finish()\n\tlocal winner: Player?, best = nil, -math.huge\n\tfor p, x in rounds do\n\t\tif x > best and p.Parent then\n\t\t\twinner, best = p, x\n\t\tend\n\tend\n\tif winner then\n\t\tcount(winner, \"RoundsWon\")\n\t\tS.motion:Play(winner, \"cheer\")\n\t\tS.feel:Cue(\"all\", \"finish\", { text = text(13, winner.DisplayName, meters(best)) })\n\tend\n\ttable.clear(rounds)\n\twhile #built > 0 do\n\t\tremove(1)\n\tend\n\tends = clock() + S.round\n\tS.root:SetAttribute(\"RoundEnds\", ends)\nend\n\nlocal function pad(name: string, at: Vector3, size: Vector3, color: Color3): Part\n\tlocal part = Instance.new(\"Part\")\n\tpart.Name = name\n\tpart.Anchored = true\n\tpart.CanCollide = false\n\tpart.CanTouch = false\n\tpart.Size = size\n\tpart.Color = color\n\tpart.Material = Enum.Material.SmoothPlastic\n\tpart.CFrame = facing(at, S.away)\n\tpart.Parent = folder\n\treturn part\nend\nlocal function area(id: string): Vector3\n\tlocal model = S.map:WaitForChild(id)\n\treturn ((model:FindFirstChild(\"Waypoint\") or model:FindFirstChild(\"Floor\")) :: BasePart).Position\nend\n\nfunction S:Init(cfg: any, ctx: any)\n\tS.rules = ctx.shared[\"custom/CourseRules\"]\n\tS.zones = ctx.systems[\"world/triggers\"]\n\tS.models = ctx.systems[\"world/models\"]\n\tS.motion = ctx.systems[\"player/motion\"]\n\tS.feel = ctx.systems[\"fx/feel\"]\n\tS.style = ctx.systems[\"ui/style\"]\n\tS.save = ctx.systems[\"core/save\"]\n\tS.root = game:GetService(\"ReplicatedStorage\"):WaitForChild(\"Trendforge\")\n\tS.map = workspace:WaitForChild(\"Map\")\n\tfor key, value in cfg do\n\t\tS[key] = value\n\tend\n\tS.lead = cfg.lead == 1\n\tlocal home = area(ctx.world.spawn)\n\t-- The course goes to the named area, on other maps to the farthest one.\n\tlocal to = home + Vector3.new(0, 0, 1)\n\tif cfg.course ~= \"\" then\n\t\tto = area(cfg.course)\n\telse\n\t\tfor _, room in ctx.world.rooms do\n\t\t\tlocal at = area(room.id)\n\t\t\tif ((at - home) * Vector3.new(1, 0, 1)).Magnitude > ((to - home) * Vector3.new(1, 0, 1)).Magnitude then\n\t\t\t\tto = at\n\t\t\tend\n\t\tend\n\tend\n\tS.ahead = ((to - home) * Vector3.new(1, 0, 1)).Unit\n\tS.away = Vector3.new(0, 1, 0):Cross(S.ahead)\n\tS.origin = home + S.ahead * cfg.line\n\tS.museumAt = if cfg.museum ~= \"\" then area(cfg.museum) else nil\n\tS.save.Ready:Connect(function(p: Player)\n\t\tlocal old = (S.save:Get(p) or {}).course\n\t\tif not old then\n\t\t\treturn\n\t\tend\n\t\tp:SetAttribute(\"Throws\", math.max(old.throws, tonumber(p:GetAttribute(\"Throws\")) or 0))\n\t\tp:SetAttribute(\"Rank\", S.rules.rank(old.throws, S.unlocks))\n\t\tif old.best and old.best > (tonumber(p:GetAttribute(\"BestAt\")) or -math.huge) then\n\t\t\tp:SetAttribute(\"BestAt\", old.best)\n\t\t\tp:SetAttribute(\"BestThrow\", meters(old.best))\n\t\t\t-- The best throw of other days stands there until it is beaten.\n\t\t\tlocal mine = flags[p]\n\t\t\tif mine and folder then\n\t\t\t\tif mine.best then\n\t\t\t\t\tmine.best:Destroy()\n\t\t\t\tend\n\t\t\t\tmine.best = planted(p, old.best, true)\n\t\t\tend\n\t\tend\n\tend)\nend\nfunction S:Start()\n\tfolder = Instance.new(\"Folder\")\n\tfolder.Name = \"ThrowCourse\"\n\tfolder:SetAttribute(\"Origin\", S.origin)\n\tfolder:SetAttribute(\"Ahead\", S.ahead)\n\tfolder:SetAttribute(\"Away\", S.away)\n\tfolder.Parent = workspace\n\tlocal function join(p: Player)\n\t\tflags[p] = flags[p] or {}\n\tend\n\tPlayers.PlayerAdded:Connect(join)\n\tfor _, p in Players:GetPlayers() do\n\t\tjoin(p)\n\tend\n\tPlayers.PlayerRemoving:Connect(function(p)\n\t\tdrop(p)\n\t\tlocal mine = flags[p]\n\t\tif mine and mine.last then\n\t\t\tmine.last:Destroy()\n\t\tend\n\t\tif mine and mine.best then\n\t\t\tmine.best:Destroy()\n\t\tend\n\t\tflags[p], rounds[p], spots[p], flying[p] = nil, nil, nil, nil\n\tend)\n\n\tlocal white = Color3.fromRGB(247, 243, 232)\n\tlocal line = pad(\"ThrowMark\", place(0, 0.45, 0), Vector3.new(2, 0.3, 14), white)\n\tlocal throw = S.zones:Prompt(line, text(1), function(p: Player)\n\t\tS:Press(p)\n\tend, RANGE, 0)\n\tthrow.RequiresLineOfSight = false\n\t-- Marks every fifty units, like chalk on grass.\n\tlocal step = 50 / S.shown\n\tfor i = 1, math.floor(S.length / step) do\n\t\tlocal mark = pad(\"Mark\" .. i, place(i * step, 0.35, 0), Vector3.new(1, 0.2, 16), white)\n\t\tsign(mark, `{i * 50} {text(3)}`, 2.4, 9)\n\tend\n\n\tS.set = S.rules.week(math.floor(os.time() / 86400 / S.days), #S.things, 3)\n\tlocal keys = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three }\n\tlocal pads = { Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonY, Enum.KeyCode.ButtonB }\n\tfor i, kind in S.set do\n\t\tlocal at = place((i - 2) * 7 - 2, 0, 9)\n\t\tlocal card = pad(\"Card\" .. i, at + Vector3.new(0, 3.2, 0), Vector3.new(5.6, 6.4, 0.5), white)\n\t\tlocal shown: Model = S.models:Make(S.things[kind], { scale = 0.34 })\n\t\tshown.Name = \"Shown\" .. i\n\t\tshown:PivotTo(facing(at + Vector3.new(0, 1.3, 0) - S.away * 1.4, -S.ahead - S.away))\n\t\tshown.Parent = folder\n\t\tsign(card, S.labels[kind], 4.4, 6.4)\n\t\tlocal prompt = S.zones:Prompt(card, S.labels[kind], function(p: Player)\n\t\t\tS:Build(p, i)\n\t\tend, RANGE + 4, 0)\n\t\tprompt.RequiresLineOfSight = false\n\t\tprompt.KeyboardKeyCode = keys[i]\n\t\tprompt.GamepadKeyCode = pads[i]\n\tend\n\tif S.museumAt then\n\t\tlocal n = 0\n\t\tfor kind, name in S.things do\n\t\t\tif not table.find(S.set, kind) then\n\t\t\t\tn += 1\n\t\t\t\tlocal at = S.museumAt + S.ahead * ((n - 2) * 13)\n\t\t\t\tlocal stand = pad(\"Stand\" .. n, at + Vector3.new(0, 0.7, 0), Vector3.new(10, 1.4, 10), white)\n\t\t\t\tlocal old: Model = S.models:Make(name, { scale = 0.8 })\n\t\t\t\told.Name = \"Old\" .. n\n\t\t\t\told:PivotTo(facing(at + Vector3.new(0, 1.4, 0), -S.ahead - S.away))\n\t\t\t\told.Parent = folder\n\t\t\t\tsign(stand, S.labels[kind], 10, 9)\n\t\t\tend\n\t\tend\n\t\tsign(pad(\"MuseumSign\", S.museumAt + Vector3.new(0, 0.2, 0), Vector3.new(1, 0.1, 1), white), text(16), 15, 16)\n\tend\n\tif S.keeper ~= \"\" then\n\t\tlocal model: Model = S.models:Make(S.keeper, {})\n\t\tmodel.Name = \"Keeper\"\n\t\tmodel:PivotTo(facing(place(-15, 0, 7), S.ahead - S.away))\n\t\tmodel.Parent = folder\n\tend\n\tS.measure = sign(pad(\"Measure\", place(-15, 0.1, 7), Vector3.new(1, 0.1, 1), white), text(15), 11, 13)\n\tS.root:SetAttribute(\"Things\", 0)\n\tobjective()\n\tends = clock() + S.round\n\tS.root:SetAttribute(\"RoundEnds\", ends)\n\twhile true do\n\t\ttask.wait(0.5)\n\t\tfor p, aim in aims do\n\t\t\tlocal root = rootOf(p)\n\t\t\tif not root or clock() - aim.at > GIVE_UP or (root.Position - S.origin).Magnitude > RANGE + 6 then\n\t\t\t\tdrop(p)\n\t\t\tend\n\t\tend\n\t\tif woke > 0 and clock() - woke > WAKE then\n\t\t\twoke = 0\n\t\t\tS.measure.Text = text(15)\n\t\tend\n\t\tif clock() >= ends and next(flying) == nil then\n\t\t\tfinish()\n\t\tend\n\tend\nend\nreturn S\n"
+   },
+   {
+    "name": "CourseView",
+    "side": "client",
+    "purpose": "Shows the course from the side, the swinging arm and the flight.",
+    "source": "--!strict\n-- The course from the side like a tapestry: camera, swinging arm and smooth\n-- flight. The server alone decides where a throw ends.\nlocal Players = game:GetService(\"Players\")\nlocal player: Player\nlocal S = {} :: any\nlocal FAR = 64\nlocal arrow: BillboardGui\nlocal needle: Frame\nlocal dots: { Frame } = {}\nlocal focus: Vector3? = nil\nlocal stay = 0\nlocal active = false\n\nlocal function clock(): number\n\treturn workspace:GetServerTimeNow()\nend\nlocal function gauge()\n\tarrow = Instance.new(\"BillboardGui\")\n\tarrow.Name = \"ThrowArrow\"\n\tarrow.Size = UDim2.fromScale(26, 26)\n\tarrow.AlwaysOnTop = true\n\tarrow.LightInfluence = 0\n\tarrow.ResetOnSpawn = false\n\tarrow.Enabled = false\n\tlocal function bar(size: UDim2, color: Color3): Frame\n\t\tlocal frame = Instance.new(\"Frame\")\n\t\tframe.AnchorPoint = Vector2.new(0.5, 0.5)\n\t\tframe.Size = size\n\t\tframe.BackgroundColor3 = color\n\t\tframe.BorderSizePixel = 0\n\t\tlocal corner = Instance.new(\"UICorner\")\n\t\tcorner.CornerRadius = UDim.new(1, 0)\n\t\tcorner.Parent = frame\n\t\tframe.Parent = arrow\n\t\treturn frame\n\tend\n\tfor i = 1, 9 do\n\t\tlocal a = math.rad(12 + (i - 1) * 8.25)\n\t\tlocal dot = bar(UDim2.fromScale(0.03, 0.03), Color3.new(1, 1, 1))\n\t\tdot.Position = UDim2.fromScale(0.5 + math.cos(a) * 0.45, 0.5 - math.sin(a) * 0.45)\n\t\tdots[i] = dot\n\tend\n\tneedle = bar(UDim2.fromScale(0.3, 0.045), Color3.fromRGB(255, 138, 31))\n\tarrow.Parent = player:WaitForChild(\"PlayerGui\")\nend\nlocal function aim(root: BasePart)\n\tlocal began = player:GetAttribute(\"Aiming\") :: number?\n\tarrow.Enabled = began ~= nil\n\tif not began then\n\t\treturn\n\tend\n\tarrow.Adornee = root\n\tlocal t = math.max(0, clock() - began)\n\tlocal angle = S.rules.angle(t, S.swing)\n\tlocal long = 0.14 + 0.26 * S.rules.power(t, S.swing)\n\tlocal a = math.rad(angle)\n\tneedle.Size = UDim2.fromScale(long, 0.045)\n\tneedle.Position = UDim2.fromScale(0.5 + math.cos(a) * (long / 2 + 0.05), 0.5 - math.sin(a) * (long / 2 + 0.05))\n\tneedle.Rotation = -angle\n\tfor i, dot in dots do\n\t\tdot.BackgroundTransparency = if math.abs(12 + (i - 1) * 8.25 - angle) < 6 then 0 else 0.55\n\tend\nend\nlocal function flights(folder: Instance, origin: Vector3, ahead: Vector3, away: Vector3): Vector3?\n\tlocal mine: Vector3? = nil\n\tfor _, model in folder:GetChildren() do\n\t\tlocal path = model:GetAttribute(\"Path\") :: string?\n\t\tif not path or not model:IsA(\"Model\") then\n\t\t\tcontinue\n\t\tend\n\t\tlocal points = S.paths[model]\n\t\tif not points then\n\t\t\tpoints = S.rules.read(path)\n\t\t\tS.paths[model] = points\n\t\tend\n\t\tlocal time = (model:GetAttribute(\"Time\") :: number?) or 1\n\t\tlocal t = math.clamp(clock() - ((model:GetAttribute(\"Start\") :: number?) or clock()), 0, time)\n\t\tlocal x, y, vx, vy = S.rules.at(points, t, time)\n\t\tlocal depth = (model:GetAttribute(\"Depth\") :: number?) or 0\n\t\tlocal at = origin + ahead * x + away * depth + Vector3.new(0, y, 0)\n\t\tmodel:PivotTo(CFrame.lookAt(at, at + away) * CFrame.Angles(0, 0, math.atan2(vx, -vy)))\n\t\tif model:GetAttribute(\"Owner\") == player.UserId then\n\t\t\tmine = at\n\t\tend\n\tend\n\treturn mine\nend\nlocal function frame(dt: number)\n\tlocal folder = workspace:FindFirstChild(\"ThrowCourse\")\n\tlocal camera = workspace.CurrentCamera\n\tlocal root = player.Character and player.Character:FindFirstChild(\"HumanoidRootPart\")\n\tif not folder or not camera or not root or not root:IsA(\"BasePart\") then\n\t\treturn\n\tend\n\tlocal origin = folder:GetAttribute(\"Origin\") :: Vector3?\n\tlocal ahead = folder:GetAttribute(\"Ahead\") :: Vector3?\n\tlocal away = folder:GetAttribute(\"Away\") :: Vector3?\n\tif not origin or not ahead or not away then\n\t\treturn\n\tend\n\taim(root)\n\tlocal mine = flights(folder, origin, ahead, away)\n\tif S.scene and S.scene:IsPlaying() then\n\t\treturn\n\tend\n\tlocal off = root.Position - origin\n\tlocal along = off:Dot(ahead)\n\tlocal inside = along > -48 and along < S.length + 30 and math.abs(off:Dot(away)) < 26\n\tif not inside and not mine then\n\t\tif active then\n\t\t\tactive = false\n\t\t\tfocus = nil\n\t\t\tcamera.CameraType = Enum.CameraType.Custom\n\t\tend\n\t\treturn\n\tend\n\tactive = true\n\tif mine then\n\t\tstay = clock() + 1.6\n\t\tS.seen = mine\n\tend\n\tlocal to = if clock() < stay and S.seen then S.seen else root.Position\n\tlocal flat = origin + ahead * (to - origin):Dot(ahead) + Vector3.new(0, math.clamp(to.Y - origin.Y, 0, 60) * 0.7 + 9, 0)\n\tlocal now = if focus then focus:Lerp(flat, 1 - math.exp(-dt * (if mine then 9 else 4))) else flat\n\tfocus = now\n\tcamera.CameraType = Enum.CameraType.Scriptable\n\tcamera.FieldOfView = 46\n\tcamera.CFrame = CFrame.lookAt(now - away * FAR + Vector3.new(0, 6, 0), now)\nend\nlocal function cards()\n\tlocal folder = workspace:FindFirstChild(\"ThrowCourse\")\n\tif not folder then\n\t\treturn\n\tend\n\t-- Three keys light up only for whoever may build.\n\tlocal may = player:GetAttribute(\"CanBuild\") == true\n\tfor i = 1, 3 do\n\t\tlocal card = folder:FindFirstChild(\"Card\" .. i)\n\t\tlocal prompt = card and card:FindFirstChildOfClass(\"ProximityPrompt\")\n\t\tif card and card:IsA(\"BasePart\") and prompt then\n\t\t\tprompt.Enabled = may\n\t\t\tcard.Material = if may then Enum.Material.Neon else Enum.Material.SmoothPlastic\n\t\t\tcard.Transparency = if may then 0 else 0.35\n\t\tend\n\tend\nend\n\nfunction S:Init(cfg: any, ctx: any)\n\tplayer = Players.LocalPlayer\n\tS.rules = ctx.shared[\"custom/CourseRules\"]\n\tS.scene = ctx.systems[\"camera/sequence\"]\n\tS.swing, S.length = cfg.swing, cfg.length\n\tS.paths = setmetatable({}, { __mode = \"k\" })\nend\nfunction S:Start()\n\tgauge()\n\tgame:GetService(\"RunService\").RenderStepped:Connect(frame)\n\twhile true do\n\t\ttask.wait(0.2)\n\t\tcards()\n\tend\nend\nreturn S\n"
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "A well aimed throw goes far and stays where it lands",
+    "covers": "CourseThrow",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "LastThrow",
+      "op": "min",
+      "value": 130
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "BestThrow",
+      "op": "min",
+      "value": 130
+     },
+     {
+      "do": "expect",
+      "attribute": "Record",
+      "op": "min",
+      "value": 130
+     }
+    ]
+   },
+   {
+    "name": "An obstacle of somebody else eats a record",
+    "covers": "CourseThrow",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "join",
+      "who": "Ben"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.5
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.1
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "LastThrow",
+      "op": "max",
+      "value": 120
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/Card1"
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ben",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "expect",
+      "who": "Ben",
+      "attribute": "RecordEaten",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Victims",
+      "op": "is",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "One card after every throw and none before",
+    "covers": "CourseThrow",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/Card2"
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "ThrowReason",
+      "op": "is",
+      "value": "Throw first"
+     },
+     {
+      "do": "expect",
+      "attribute": "Things",
+      "op": "is",
+      "value": 0
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/Card2"
+     },
+     {
+      "do": "expect",
+      "attribute": "Things",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/Card1"
+     },
+     {
+      "do": "expect",
+      "attribute": "Things",
+      "op": "is",
+      "value": 1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "ThrowDenied",
+      "op": "is",
+      "value": 2
+     }
+    ]
+   },
+   {
+    "name": "A throw lands on the own obstacle and gets farther",
+    "covers": "CourseThrow",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "LastThrow",
+      "op": "max",
+      "value": 175
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/Card2"
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 7
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "LastThrow",
+      "op": "min",
+      "value": 200
+     }
+    ]
+   },
+   {
+    "name": "Blown back behind the line it counts below zero",
+    "covers": "CourseThrow",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.1
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "LastThrow",
+      "op": "max",
+      "value": 60
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/Card2"
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 1.05
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 4.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/Card3"
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.1
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 5
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "LastThrow",
+      "op": "max",
+      "value": -1
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Below",
+      "op": "is",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "name": "Nobody throws again while the own one flies",
+    "covers": "CourseThrow",
+    "steps": [
+     {
+      "do": "join",
+      "who": "Ann"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.5
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "wait",
+      "seconds": 0.4
+     },
+     {
+      "do": "use",
+      "who": "Ann",
+      "at": "Workspace/ThrowCourse/ThrowMark"
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "ThrowReason",
+      "op": "is",
+      "value": "Still flying"
+     },
+     {
+      "do": "wait",
+      "seconds": 4
+     },
+     {
+      "do": "expect",
+      "who": "Ann",
+      "attribute": "Throws",
+      "op": "is",
+      "value": 1
+     }
+    ]
+   }
+  ]
+ },
+ "proof": {
+  "build": "ein-wurfspiel-bei-dem-man-etwas-ganz-weit--2bc10f76-1d29-48da-8c94-fc4ca22d2703",
+  "asked": "All players throw over one straight course, whenever they like. The first press swings the arm between flat and steep, the second lets go. The thing flies in an arc, sticks where it lands and carries name and distance. Then three cards stand open, exactly one obstacle is built at the landing place and works for everybody from now on: one eats low throws, one bounces them on, one blows them back, others kick, lift or boost. The same situation always gives the same flight, so good players use obstacles on purpose. If something eats a throw that would have been a best, everybody reads whose obstacle ate whose record. A throw blown behind the line counts below zero and wakes a sleeping keeper with a board. The best throw of a player stays as a ghost and is saved. At most a few obstacles stand at once, after some minutes the farthest throw of the round wins and the course is cleared. Every week offers three other obstacles, the others stand in a museum. The camera looks at the course from the side and follows the own throw.",
+  "attempts": 1,
+  "date": "2026-12-24T07:58:44.370Z",
+  "games": [
+   {
+    "prompt": "Hier war ich",
+    "gates": [
+     "selene",
+     "luau-lsp",
+     "rojo",
+     "place",
+     "entry",
+     "custom",
+     "rules",
+     "boot",
+     "client",
+     "start",
+     "site",
+     "scenario"
+    ],
+    "scenarios": 6
+   },
+   {
+    "prompt": "Throw an egg as far as possible and bring home the monsters it finds in a neon city.",
+    "gates": [
+     "selene",
+     "luau-lsp",
+     "rojo",
+     "place",
+     "entry",
+     "custom",
+     "rules",
+     "boot",
+     "client",
+     "start",
+     "site",
+     "extras",
+     "scenario"
+    ],
+    "scenarios": 6
+   }
+  ],
+  "status": "Passed every local check in two games. Not seen in Roblox Studio."
+ }
+}

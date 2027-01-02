@@ -1,0 +1,26 @@
+--!strict
+local M = require("./shared")
+return function(t: any)
+	local cfg = { first = 100, growth = 2 }
+	t.test("points become levels and the rest stays", function()
+		local level, left, up = M.add(1, 90, 5, cfg)
+		t.expect(level).toBe(1)
+		t.expect(left).toBe(95)
+		t.expect(up).toBe(0)
+		level, left, up = M.add(1, 95, 210, cfg)
+		t.expect(level).toBe(3)
+		t.expect(left).toBe(5)
+		t.expect(up).toBe(2)
+	end)
+	t.test("the rank is the highest one reached", function()
+		local ranks = { { level = 1, name = "New" }, { level = 5, name = "Scout" } }
+		t.expect(M.rank(4, ranks)).toBe("New")
+		t.expect(M.rank(5, ranks)).toBe("Scout")
+		t.expect(M.rank(3, {})).toBe("")
+	end)
+	t.test("several levels at once pay for each of them", function()
+		t.expect(M.pay(1, 2, 20)).toBe(20)
+		t.expect(M.pay(1, 4, 20)).toBe(120)
+		t.expect(M.pay(3, 3, 20)).toBe(0)
+	end)
+end

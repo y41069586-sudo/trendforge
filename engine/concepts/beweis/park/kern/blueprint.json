@@ -1,0 +1,406 @@
+{
+  "theme": "A dead fairground at night that wakes up lamp by lamp and calls its watchman",
+  "genres": [
+    "horror",
+    "stealth"
+  ],
+  "loop": "Grab a heavy crank and turn it faster and faster, row after row of bulbs comes on, hear the keys change direction, let go, slip into the nearest booth, hold still until the keys fade, and turn on.",
+  "progression": [
+    "First machine: eight rows of bulbs on the chain carousel, he hears it from further away with every row",
+    "Second machine stands closer to his round and has fewer places to hide",
+    "Practised players turn at the speed he does not hear yet, or send him to the other end with an alarm clock",
+    "A new night begins with him a little faster"
+  ],
+  "sessionMinutes": 15,
+  "feedback": {
+    "body": "The whole body leans into the crank, it goes hard at first and then swings, in the hiding place the figure crouches still.",
+    "sound": "The crank creaks once per quarter turn, an out of tune organ gets up to pitch with the speed, his keys ring with every step he takes.",
+    "camera": "First person, the view sways with every turn and holds its breath in the hiding place behind a narrow gap.",
+    "numbers": "A row of bulbs comes on with every one and a half turns, below the crank stands how many rows burn and from how far he hears it."
+  },
+  "decisions": [
+    {
+      "what": "The crank is held, not clicked",
+      "choice": "Holding the button gives the crank swing. Speed is light and noise at once: twice as fast is four times as far to hear.",
+      "because": "So one decides every second how greedy to be. That decision is the game.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "Noise brings him exactly here",
+      "choice": "Every machine tells the watchman where it stands as far as it is heard. He walks there, looks around and stops in front of the places to hide.",
+      "because": "One has to make noise to get out, and noise brings him to where one stands.",
+      "serves": [
+        "special",
+        "core"
+      ]
+    },
+    {
+      "what": "Light stays",
+      "choice": "Every row that burns stays lit after letting go, and warms the square around it. Being caught puts out two rows, never all.",
+      "because": "Work is visible from everywhere and never lost completely.",
+      "serves": [
+        "fresh1",
+        "core"
+      ]
+    },
+    {
+      "what": "A clock for whoever is alone",
+      "choice": "Two alarm clocks lie on the counters. Set down anywhere they ring after twelve seconds and call him there.",
+      "because": "The surprise of the concept, and nobody needs friends for it.",
+      "serves": [
+        "special",
+        "skill"
+      ]
+    },
+    {
+      "what": "His keys",
+      "choice": "He walks a fixed round past seven places and his keys ring with every step, from where he is. They get faster when he comes.",
+      "because": "Whoever listens knows from which alley he comes, that is what one learns.",
+      "serves": [
+        "skill",
+        "hero"
+      ]
+    },
+    {
+      "what": "A yard under the sky one can hide in",
+      "choice": "One fenced square of 128 by 112 studs with paths between booths, four places to hide, never more than 14 steps from a crank.",
+      "because": "Hiding has to be in reach before he hunts for the first time.",
+      "serves": [
+        "core",
+        "place"
+      ]
+    },
+    {
+      "what": "First person",
+      "choice": "View from the eyes, the crank in the hands, his lantern between the booths.",
+      "because": "The concept wants to hold its breath, and that works only from the inside.",
+      "serves": [
+        "camera"
+      ]
+    },
+    {
+      "what": "Only two kinds of light",
+      "choice": "Cold moon over everything, warm bulbs only where somebody turned. His lantern is the only thing that moves.",
+      "because": "Every warm lamp then means: I did that.",
+      "serves": [
+        "light",
+        "place"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "One area Square, role building under the open sky (all rooms air), 128 wide and 112 deep, height 0, inside a crooked board fence, front is -z. Rooms: Booths (front strip with ticket booth, shooting gallery and candy stall), Midway (the middle with the chain carousel), WheelYard (back right with a small Ferris wheel for children), Alley (back left between wagon and tent). The chain carousel is the hero of the square: a column with mirrors and painted panels, a round roof like a tent and swings on chains, its crank box with a red handle in front of it. The little wheel has six gondolas and its own red crank. Ticket booth beside the spawn with a tarpaulin and a plan of the park, shooting gallery with tin ducks, candy stall with a striped awning, a showman's wagon with steps, a tent, a photo wall, benches, bins, a stack of crates, lamp posts with dead bulbs, a string of dead bulbs between posts, puddles, one lost balloon, a wooden roller coaster frame rising behind the fence with the moon next to the big wheel far away. Four hiding places with red handles: photo cabin, wardrobe of the candy stall, crate behind the tent, costume box at the wagon. The path the watchman walks is worn smooth, beside it lies high gravel. Spots: Carousel, CarouselCrank, Wheel, WheelCrank, Booth, ClockA on the counter of the gallery, ClockB on the steps of the wagon, Round1 to Round7 along his way.",
+    "serves": [
+      "place",
+      "hero",
+      "core",
+      "light"
+    ]
+  },
+  "systems": [
+    {
+      "id": "world/building",
+      "config": {},
+      "serves": [
+        "place",
+        "core"
+      ]
+    },
+    {
+      "id": "world/hiding",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "npc/stalker",
+      "config": {
+        "kind": {
+          "name": "The Watchman",
+          "model": "Watchman",
+          "limbs": "",
+          "scale": 1
+        },
+        "walk": 8,
+        "run": 17,
+        "sight": 40,
+        "hearing": 1,
+        "reach": 5,
+        "warn": 1.3,
+        "patience": 4,
+        "grace": 8,
+        "flicker": true,
+        "carries": "keys",
+        "round": [
+          "Round1",
+          "Round2",
+          "Round3",
+          "Round4",
+          "Round5",
+          "Round6",
+          "Round7"
+        ],
+        "heard": 110,
+        "loud": 0.45
+      },
+      "serves": [
+        "hero",
+        "special",
+        "skill"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "voice": "dread",
+        "mood": "tense",
+        "camera": 0.8,
+        "music": 0,
+        "effects": 0.8
+      },
+      "serves": [
+        "core",
+        "mood"
+      ]
+    },
+    {
+      "id": "fx/dread",
+      "config": {},
+      "serves": [
+        "mood"
+      ]
+    },
+    {
+      "id": "fx/jumpscare",
+      "config": {},
+      "serves": [
+        "mood"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "accent": "#ffb648"
+      },
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "ui/notify",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "player/abilities",
+      "config": {
+        "capacity": 300,
+        "speed": 22
+      },
+      "serves": [
+        "skill"
+      ]
+    },
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "horror",
+        "brightness": 1.15,
+        "fog": 0.3,
+        "tint": "#dfe6f5",
+        "air": "#2b3a55"
+      },
+      "serves": [
+        "light",
+        "mood"
+      ]
+    }
+  ],
+  "style": {},
+  "extras": [],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [
+    {
+      "id": "hand-machines",
+      "tune": {
+        "machines": [
+          "Carousel;Chain carousel;8;SwingTop;13;17;wheel",
+          "Wheel;Little wheel;6;WheelTurn;9;12;wheel"
+        ],
+        "loud": [
+          62,
+          3
+        ],
+        "swing": [
+          0.55,
+          1.4,
+          1.5
+        ],
+        "lose": 2,
+        "home": "Booth",
+        "clocks": [
+          "ClockA",
+          "ClockB"
+        ],
+        "delay": [
+          12,
+          9,
+          130
+        ],
+        "rest": 26,
+        "lead": 1,
+        "say": [
+          "Turn",
+          "Take the clock",
+          "Set it down",
+          "Turn the crank. Let go before he comes",
+          "He hears you from %d studs",
+          "He heard that. Hide!",
+          "%d of %d rows burn",
+          "%s is alive again",
+          "Caught. He put the lights out again",
+          "He is gone. Go on",
+          "The clock rings in %d",
+          "The park remembers. Next night",
+          "Somebody turns already"
+        ],
+        "rows": [
+          8,
+          14
+        ]
+      },
+      "serves": [
+        "core",
+        "special",
+        "skill",
+        "fresh1"
+      ]
+    }
+  ],
+  "missing": [],
+  "numbers": {
+    "unit": "rows",
+    "repeat": 40,
+    "minutes": 15,
+    "slow": {
+      "progress": 3,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 7,
+      "coins": 0
+    },
+    "why": "A new player turns about four seconds, hides for thirty and gets three rows. A practised group turns at two machines while a clock rings and gets seven.",
+    "goals": [
+      {
+        "what": "Rows of a machine",
+        "by": "progress",
+        "values": [
+          8,
+          14
+        ],
+        "again": false,
+        "gives": "The chain carousel turns and plays, then the little wheel",
+        "in": "hand-machines.rows"
+      },
+      {
+        "what": "Turns until the next row",
+        "by": "repeats",
+        "values": [
+          1.5
+        ],
+        "again": true,
+        "gives": "Another row of bulbs",
+        "in": "hand-machines.swing"
+      }
+    ]
+  },
+  "steps": [],
+  "scenarios": [],
+  "proof": [
+    {
+      "point": "core",
+      "scenario": "First seconds"
+    },
+    {
+      "point": "special",
+      "scenario": "Fast is loud and brings him here"
+    },
+    {
+      "point": "skill",
+      "scenario": "A clock calls him away"
+    }
+  ],
+  "open": [
+    {
+      "point": "start",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "surprise",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "today",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "tomorrow",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "week",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "social",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "colours",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh2",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh3",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh4",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish2",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish3",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish4",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish5",
+      "why": "Comes with the build-out after the core is approved."
+    }
+  ]
+}

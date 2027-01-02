@@ -1,0 +1,682 @@
+{
+ "theme": "A yellow removal truck under the balconies of a steep old town by the sea",
+ "genres": [
+  "driving",
+  "physics",
+  "party"
+ ],
+ "loop": "Roll down the steep street, steer the truck under the shadow of what people push over their balconies, lean into the bends so that the pile you caught stays up, and carry what is still on board into your own house at the harbour.",
+ "progression": [
+  "The first pieces are a chair and a lamp on a straight road, a bend comes only when something lies on the truck",
+  "Heavy pieces caught early make the pile calm, light ones on top make it high: whoever understands that brings home twice as much",
+  "Every ride fills the own house at the harbour, a full floor puts another floor on top that everybody sees",
+  "Later rides throw closer together and mix in more wardrobes and bathtubs"
+ ],
+ "sessionMinutes": 15,
+ "feedback": {
+  "body": "The truck drops into its springs when something lands, the harder the heavier it is. The pile leans a moment after the truck and swings back.",
+  "sound": "A whistle falls in pitch before the landing, then a wooden thud, a clang or a soft puff. The pile creaks before it gives way, a crash behind when a piece is gone.",
+  "camera": "High behind the truck so that road, balconies and pile are in the picture. It leans a little into bends, dips with a landing and looks back for a moment after a loss.",
+  "numbers": "Each catch says plus its worth, a perfect one Volltreffer. The worth on the truck stands on a cardboard sign, at the harbour it counts into the house."
+ },
+ "decisions": [
+  {
+   "what": "The truck rolls by itself",
+   "choice": "There is no gas and no brake in the core. The street is steep, the truck rolls at an even pace and the player only steers left and right.",
+   "because": "The hands are free for the two things that are the game: the shadow in front and the pile behind.",
+   "serves": [
+    "core",
+    "start"
+   ]
+  },
+  {
+   "what": "Shadow before furniture",
+   "choice": "1.7 seconds before it lands a round shadow with a coral rim lies on the road, somebody on a balcony has the piece on the railing and a whistle begins.",
+   "because": "One can see where to be, so a miss is one's own.",
+   "serves": [
+    "core",
+    "skill"
+   ]
+  },
+  {
+   "what": "Middle or edge",
+   "choice": "A piece caught in the middle of the bed lies straight and says Volltreffer. Caught at the edge it lies askew and the pile leans to that side from then on.",
+   "because": "Catching is not yes or no. Who comes early stands under the middle.",
+   "serves": [
+    "skill",
+    "core"
+   ]
+  },
+  {
+   "what": "The pile is honest",
+   "choice": "Its lean comes from the bend, from how askew things lie and from how high it is. Heavy things below make it calm, light ones high up make it swing. Steering the way it falls catches it again.",
+   "because": "What is special is that the own pile decides the ride, so it must follow rules one can learn.",
+   "serves": [
+    "special",
+    "skill",
+    "fresh2"
+   ]
+  },
+  {
+   "what": "It warns before it drops",
+   "choice": "From a bit more than half of what it can take the pile creaks and the top piece jumps. Only at the full lean the topmost piece goes, one at a time, never all.",
+   "because": "Between creak and crash there is a second to do something.",
+   "serves": [
+    "special",
+    "skill"
+   ]
+  },
+  {
+   "what": "Gone is gone",
+   "choice": "What falls off bursts on the cobbles into its boards and cushions behind the truck and counts nothing.",
+   "because": "The customer decided it, and it makes the last piece on top worth looking after.",
+   "serves": [
+    "wish3",
+    "special"
+   ]
+  },
+  {
+   "what": "A piano before the end",
+   "choice": "Shortly before the harbour a piano is pushed from a roof. It is worth the most, lands on top of everything and plays a note with every swing.",
+   "because": "The last bends are the ones one remembers and tells.",
+   "serves": [
+    "surprise",
+    "mood"
+   ]
+  },
+  {
+   "what": "Everybody drives the own truck",
+   "choice": "Up to four trucks roll down side by side, five to eight players make a second row behind. A shadow belongs to whoever is under it. Trucks that touch push each other softly aside.",
+   "because": "The customer wants one truck each and the same ride, so one laughs at the pile next door.",
+   "serves": [
+    "wish4",
+    "social"
+   ]
+  },
+  {
+   "what": "The first second is a ride",
+   "choice": "Whoever joins sits at the wheel already and rolls. The first chair is in the air before second four and lands in the middle of the road.",
+   "because": "Nobody has to find a truck, a queue or a menu first.",
+   "serves": [
+    "start",
+    "core"
+   ]
+  },
+  {
+   "what": "The own house",
+   "choice": "At the harbour stands a row of narrow houses that are open to the street. What arrives is carried in and stands there, floor by floor. A full floor puts the next one on top.",
+   "because": "The customer left open what it is for. A house one sees from the last bend shows without a number how much one brought.",
+   "serves": [
+    "wish1",
+    "fresh3",
+    "today"
+   ]
+  },
+  {
+   "what": "Again is one step away",
+   "choice": "One arrives next to the own house with the empty truck in front of it. One press and it stands at the top again, alone it leaves at once, with others after five seconds.",
+   "because": "Yet another ride has to be cheaper than going home.",
+   "serves": [
+    "today",
+    "social"
+   ]
+  },
+  {
+   "what": "Three colours with one meaning",
+   "choice": "Yellow is only on trucks of players, coral only where something is about to fall, sea blue is where one wants to go. The town is cream, sand and faded green.",
+   "because": "At 36 studs a second nobody reads, one sees colours.",
+   "serves": [
+    "colours",
+    "light"
+   ]
+  }
+ ],
+ "ground": {
+  "from": "own",
+  "draw": "One area Quay, role start, 176 wide and 128 deep, turn 0, on the ground at height 0, surround sea. The street of the ability arrives in the middle of its north edge (0, -64), 44 wide, leave a strip 48 wide free from there to z -10. Pale warm cobbles, a stone quay edge in the south with bollards, ropes, two small fishing boats in the water, coils of rope, crates of lemons, a low harbour wall with a stair. Along the north edge on both sides of the street end eight narrow plots 18 wide and 14 deep, x -80, -62, -44, -26 left of the street is too close so use x -76, -58, -40 left, 40, 58, 76 right, and x -76, 76 at z -20 turned to the square, each a flat stone base; the ability builds the houses there, so nothing stands on them: spots Home1 to Home8 in their middle, front to the square. Spots Truck1 to Truck8 in front of them. Spot Arrive at (0, -30) looking south to the sea. Landmark: an old round harbour tower with a blue tiled roof at the west end, seen from the whole street, a crane of wood beside it with a net of furniture. A small cafe corner with table, chairs, parasol and coffee machine. The traces of the sheet stand here: SplitPianoStool beside the street end, SofaCushionPile under the crane, ScrapedDoorFrame on the wall of the cafe, TapeRollCrate beside the plots, OldBathtubPlanter with flowers at the stair. Views of the sheet: start behind truck, before first bend, harbour square. The hero and everything the ability needs as own models, front to -z, feet at y 0: RemovalTruck, a small round yellow truck 7 wide, 15 long, cab 7 high in front, a flat open bed 6.4 wide and 8 long whose floor is at y 3, low side boards, bench seat, steering wheel, round lamps, straps, mudguards, scratched bumper, one driver sits in it, four wheels as an own model TruckWheel 2.6 high; furniture with real detail: KitchenChair, VelvetSofa, StandingLamp, ClawBathtub, PaintedWardrobe, RoofPiano, each as large as people need it on a truck 6.4 wide. Town houses 26 wide and 22 deep with their front to -z: TownHouseTall 44 high with balconies at y 17 and y 29, TownHouseWide 32 high with one long balcony at y 17 and an awning over a shop, TownHouseOld 38 high with shutters, a balcony at y 17 and a roof terrace. Balconies stand out 5 from the front and are 10 wide, with railings, plants, drying clothes, doors that stand open, no bare wall on any side one sees. HomeFloor, one floor of an own house 16 wide, 10 high, 12 deep, open at the front with a floor, back wall with wallpaper, a window, a lamp, a small stair, and HomeRoof with a gable, chimney and a round window. StreetLamp, FlowerCart and ClothesLine 44 wide for the street.",
+  "serves": [
+   "place",
+   "hero",
+   "light",
+   "colours"
+  ]
+ },
+ "systems": [
+  {
+   "id": "core/net",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "core/save",
+   "config": {},
+   "serves": [
+    "today"
+   ]
+  },
+  {
+   "id": "world/triggers",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "world/models",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "world/atmosphere",
+   "config": {
+    "preset": "vivid",
+    "brightness": 1.1,
+    "fog": 0.15,
+    "clouds": 0.4,
+    "tint": "#fff4e2"
+   },
+   "serves": [
+    "light",
+    "mood"
+   ]
+  },
+  {
+   "id": "player/motion",
+   "config": {},
+   "serves": [
+    "core",
+    "special"
+   ]
+  },
+  {
+   "id": "fx/feel",
+   "config": {
+    "mood": "bright",
+    "camera": 0.8,
+    "music": 0.25,
+    "effects": 1,
+    "voice": "toy"
+   },
+   "serves": [
+    "core",
+    "mood"
+   ]
+  },
+  {
+   "id": "ui/hud",
+   "config": {
+    "accent": "#ffc21a",
+    "stats": "top"
+   },
+   "serves": [
+    "core",
+    "skill"
+   ]
+  },
+  {
+   "id": "ui/notify",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  }
+ ],
+ "style": {},
+ "extras": [],
+ "monetization": {
+  "gamePasses": [],
+  "products": []
+ },
+ "motion": [
+  {
+   "thing": "Removal truck",
+   "real": "An old small truck that rolls downhill without gas. The wheels turn exactly as fast as the road goes by, the front wheels turn first, then the nose, the body leans to the outside of the bend a moment later.",
+   "by": "wheels",
+   "count": 4,
+   "weight": 0.7,
+   "starts": "The brake sighs, the nose dips, it creeps and only after two seconds has its pace",
+   "turns": "Front wheels first, then the nose, the body rolls outwards by some degrees and comes back once",
+   "stops": "Rolls out over the quay, nods forward into its springs, rocks back and the engine ticks",
+   "loaded": "Sits lower with every piece, reacts a bit later and dips deeper over bumps",
+   "limit": "At the curb the tyres rub and hop, it never leaves the road, it is pushed back with a jolt that the pile feels",
+   "heard": "Rolling tyres on cobbles all the time, brakes at the end, a jolt at the curb"
+  },
+  {
+   "thing": "Pile on the truck",
+   "real": "A stack of loose furniture on a moving bed. The lowest piece stands nearly still, each higher one follows a bit later and further, like a tall cake on a tray.",
+   "by": "slides",
+   "count": 0,
+   "weight": 0.5,
+   "starts": "First the top lags behind, then the whole pile follows",
+   "turns": "Bows to the outside of the bend and swings back past its middle once",
+   "stops": "Nods forward together with the truck, then settles from bottom to top",
+   "loaded": "Heavy below makes it slow and calm, every light piece on top makes it higher and nervous",
+   "limit": "Creaks and the top piece hops from half of what it can take, at the full lean the top piece slides off and only that one",
+   "heard": "Wood creaks faster the further it leans, straps groan, a crash behind when something is gone"
+  },
+  {
+   "thing": "Furniture in the air",
+   "real": "Something heavy pushed over a railing: it tips over the edge, turns slowly once and falls faster and faster, it never floats.",
+   "by": "rolls",
+   "count": 0,
+   "weight": 0.5,
+   "starts": "Stands on the railing, rocks twice, then tips over",
+   "turns": "Turns half around in the air around its long side",
+   "stops": "Hits the bed, squashes the springs, hops once and lies. On the road it bursts into its parts, they roll downhill and stay",
+   "loaded": "A bathtub and a wardrobe fall straight, a lamp turns more",
+   "limit": "Whoever is not under its shadow does not get it, the shadow closes to a small ring before it hits",
+   "heard": "A whistle that falls in pitch, then thud, clang or puff, depending on what it is"
+  },
+  {
+   "thing": "People on the balconies",
+   "real": "Somebody who shoves a heavy sofa over a railing: feet back, both hands on it, lean in, shove, then grab the railing and look after it.",
+   "by": "hands",
+   "count": 2,
+   "weight": 0.4,
+   "starts": "Bend the knees and put both hands on the piece",
+   "turns": "Follow the truck with head and shoulders",
+   "stops": "Hold on to the railing, then one arm goes up and waves",
+   "loaded": "For a bathtub the whole body leans, a lamp goes with one arm",
+   "limit": "Nobody ever falls: they let go when the piece tips and stay behind the railing",
+   "heard": "A short Achtung call and a groan before the shove"
+  }
+ ],
+ "use": [],
+ "missing": [
+  {
+   "id": "falling-load",
+   "title": "Rolling down a way and catching what is thrown",
+   "play": "The server builds one long way downhill from `way`: pairs of length and turn, falling evenly from `drop` studs to the ground, ending at spot `arrive`. It has a road, curbs, ground below it and models `sides` along both edges, whose balconies are named with heights. Whoever joins sits at once in an own vehicle at the top and rolls. Up to `rows` vehicles roll side by side, others in a row behind. They roll by themselves, a player only steers left and right with the normal controls of a seat. Before a piece lands, a round shadow lies on the road, somebody on a balcony has it on the railing and it whistles. Who is under the shadow when it lands has it on the bed: in the middle it lies straight, at the edge askew. A pile leans outwards in bends, more the higher and the more askew it is, less with heavy things below; steering the way it falls catches it. It creaks, then the topmost piece falls off and breaks, one at a time. The last piece before the end is a special one from a roof. At the end the worth of what is on board fills the own open house of the player there, floor by floor, it is kept. A press puts one back to the top, with others after a countdown. Own rules, no physics: the server decides, the driver steers without delay. Camera high behind the vehicle. Attributes on the player for tests and a player without eyes: Ride (seconds, 0 at the end), Load, Pieces, Lost, Lean from -1 to 1, Catch, SteerTo from -1 to 1 for the next shadow, Brought, Floors.",
+   "why": "The library has cars that drive and things one throws, nothing that rolls down a way by itself, is steered under falling things and carries them as a pile that leans, warns and loses its top.",
+   "serves": [
+    "core",
+    "skill",
+    "special",
+    "start"
+   ],
+   "tune": {
+    "vehicle": {
+     "value": "RemovalTruck",
+     "says": "Model everybody drives, its front is -z, the bed lies behind the cab"
+    },
+    "wheel": {
+     "value": "TruckWheel",
+     "says": "Model of one wheel, its axle along x"
+    },
+    "bed": {
+     "value": [
+      3.2,
+      6.4,
+      8,
+      3
+     ],
+     "says": "Floor of the bed above the road, its width, its length, and how far behind the middle of the vehicle its middle lies"
+    },
+    "way": {
+     "value": [
+      170,
+      0,
+      80,
+      45,
+      70,
+      0,
+      95,
+      -60,
+      60,
+      0,
+      85,
+      50,
+      50,
+      0,
+      90,
+      -55,
+      75,
+      0,
+      120,
+      85,
+      45,
+      0,
+      110,
+      -80,
+      60,
+      0,
+      80,
+      45,
+      40,
+      0,
+      90,
+      -50,
+      50,
+      0,
+      85,
+      20,
+      150,
+      0
+     ],
+     "says": "The way as pairs: studs, and degrees it turns on them, plus is right"
+    },
+    "drop": {
+     "value": 150,
+     "says": "Studs the start lies higher than the end"
+    },
+    "speed": {
+     "value": 36,
+     "says": "Studs per second a vehicle rolls"
+    },
+    "road": {
+     "value": 44,
+     "says": "Width of the road in studs"
+    },
+    "sides": {
+     "value": [
+      "TownHouseTall",
+      "TownHouseWide",
+      "TownHouseOld"
+     ],
+     "says": "Models along both edges, front to the road, somebody stands on their balconies"
+    },
+    "balcony": {
+     "value": [
+      17,
+      5
+     ],
+     "says": "Height of the balconies over the road and how far they stand out"
+    },
+    "extras": {
+     "value": [
+      "StreetLamp",
+      "FlowerCart",
+      "ClothesLine"
+     ],
+     "says": "Models between the houses, the last one hangs across the road"
+    },
+    "arrive": {
+     "value": "Arrive",
+     "says": "Spot where the way ends"
+    },
+    "homes": {
+     "value": "Home",
+     "says": "Spots of the own houses begin with this name, then a number"
+    },
+    "pieces": {
+     "value": [
+      "KitchenChair",
+      "VelvetSofa",
+      "StandingLamp",
+      "ClawBathtub",
+      "PaintedWardrobe"
+     ],
+     "says": "Models that are thrown, the first one comes first"
+    },
+    "names": {
+     "value": [
+      "Stuhl",
+      "Sofa",
+      "Lampe",
+      "Badewanne",
+      "Schrank"
+     ],
+     "says": "What they are called on the screen, same order"
+    },
+    "worth": {
+     "value": [
+      1,
+      3,
+      2,
+      4,
+      5
+     ],
+     "says": "Worth of each piece, same order"
+    },
+    "weight": {
+     "value": [
+      0.5,
+      1.4,
+      0.4,
+      2,
+      1.7
+     ],
+     "says": "Weight of each piece, same order"
+    },
+    "height": {
+     "value": [
+      0.6,
+      0.7,
+      1.3,
+      0.8,
+      1.5
+     ],
+     "says": "How much each piece raises the pile, same order"
+    },
+    "often": {
+     "value": [
+      3,
+      3,
+      2,
+      2,
+      2
+     ],
+     "says": "How often each piece comes against the others, same order"
+    },
+    "last": {
+     "value": "RoofPiano",
+     "says": "Model of the special last piece, empty for none"
+    },
+    "lastIs": {
+     "value": [
+      6,
+      1.2,
+      0.8,
+      0.86
+     ],
+     "says": "Worth, weight and height of the last piece, and the part of the way at which it lands"
+    },
+    "every": {
+     "value": [
+      2.1,
+      4
+     ],
+     "says": "Seconds between two landings, shortest and longest"
+    },
+    "livelier": {
+     "value": [
+      25,
+      60,
+      110
+     ],
+     "says": "Things one was thrown in all after which they come closer together, a step each"
+    },
+    "ahead": {
+     "value": 1.7,
+     "says": "Seconds a shadow is seen before something lands"
+    },
+    "catch": {
+     "value": [
+      0.3,
+      0.1
+     ],
+     "says": "How far from the middle a piece is still caught and what counts as perfect, 1 is half the road"
+    },
+    "lean": {
+     "value": [
+      2.2,
+      0.55,
+      1
+     ],
+     "says": "How hard a bend pushes the pile out, how much steering takes back, and the lean at which the top falls"
+    },
+    "rows": {
+     "value": 4,
+     "says": "Vehicles side by side, more make another row"
+    },
+    "floor": {
+     "value": [
+      10,
+      30,
+      60
+     ],
+     "says": "Worth brought home in all that fills the first, second and third floor of the own house, then the last step again"
+    },
+    "floorModel": {
+     "value": "HomeFloor",
+     "says": "Model of one floor of the own house, open in front"
+    },
+    "roofModel": {
+     "value": "HomeRoof",
+     "says": "Model on top of the own house"
+    },
+    "wait": {
+     "value": 5,
+     "says": "Seconds others get to come along after somebody wants to ride again"
+    },
+    "say": {
+     "value": [
+      "+%d",
+      "Volltreffer! +%d",
+      "%s kaputt",
+      "Lenk unter den Schatten!",
+      "Gegenlenken!",
+      "Angekommen: %d",
+      "Noch mal runter",
+      "Neues Stockwerk!",
+      "Los in %d",
+      "Ein Klavier!",
+      "Dein Haus"
+     ],
+     "says": "Words: caught, perfect, broken, first help, warning, arrival, the button, a full floor, countdown, the last piece, the sign of the own house"
+    }
+   },
+   "scenarios": [
+    "First seconds",
+    "A pile that is steered well arrives",
+    "A pile nobody looks after loses its top",
+    "What arrives stands in the own house",
+    "Two ride side by side"
+   ]
+  }
+ ],
+ "numbers": {
+  "unit": "Umzugspunkte",
+  "repeat": 6,
+  "minutes": 15,
+  "slow": {
+   "progress": 1,
+   "coins": 0
+  },
+  "fast": {
+   "progress": 2,
+   "coins": 0
+  },
+  "why": "A round is steering under a shadow and holding the pile, about ten of them in a ride of 58 seconds with the way back up. The ride takes 44 seconds, arriving and starting again 14. Measured on the toy that won, somebody new arrives with a worth of 10, somebody practised with 15, plus the piano for 6 most of the time.",
+  "goals": [
+   {
+    "what": "Floors of the own house",
+    "by": "progress",
+    "values": [
+     10,
+     30,
+     60
+    ],
+    "again": true,
+    "gives": "A floor full of what one caught, and the next floor on top of the house",
+    "in": "falling-load.floor"
+   },
+   {
+    "what": "Livelier balconies",
+    "by": "repeats",
+    "values": [
+     25,
+     60,
+     110
+    ],
+    "again": false,
+    "gives": "Things come down closer together and heavier ones among them, more to catch in one ride",
+    "in": "falling-load.livelier"
+   }
+  ]
+ },
+ "bets": [
+  {
+   "measure": "attention",
+   "value": 35,
+   "because": "Somebody who steers against the creaking pile arrived with 15 on the toy, somebody new with 10, somebody who does nothing with under 3.",
+   "otherwise": "The pile pushes harder in bends, lean first value from 2.2 to 2.6"
+  },
+  {
+   "measure": "careless",
+   "value": 3,
+   "because": "Whoever ignores the creak loses about 2.4 pieces in 44 seconds, and only had few on board.",
+   "otherwise": "Bends push harder or the pile gets higher with each piece"
+  },
+  {
+   "measure": "warning",
+   "value": 1.5,
+   "because": "A shadow lies on the road 1.7 seconds before the landing, bends are seen far ahead.",
+   "otherwise": "Shadows appear earlier, ahead from 1.7 to 2.1"
+  },
+  {
+   "measure": "first",
+   "value": 8,
+   "because": "The first chair lands at second five in the middle of the straight road, where the truck already is.",
+   "otherwise": "The first piece comes earlier and falls right in front"
+  },
+  {
+   "measure": "gains",
+   "value": 8,
+   "because": "Something lands every 3 seconds and even a beginner gets half of it.",
+   "otherwise": "Pieces come closer together, every from 2.1 to 1.7"
+  },
+  {
+   "measure": "choice",
+   "value": 1,
+   "because": "While rolling there is always the next shadow and mostly a pile that wants the other way, at the harbour one may look at the own house or ride again.",
+   "otherwise": "Two shadows fall at the same time, a near light piece and a far heavy one"
+  }
+ ],
+ "steps": [],
+ "scenarios": [],
+ "proof": [
+  {
+   "point": "core",
+   "scenario": "First seconds"
+  },
+  {
+   "point": "skill",
+   "scenario": "A pile that is steered well arrives"
+  },
+  {
+   "point": "special",
+   "scenario": "A pile nobody looks after loses its top"
+  }
+ ],
+ "open": [
+  {
+   "point": "tomorrow",
+   "why": "The house keeps its floors, but nothing new waits on the next day yet"
+  },
+  {
+   "point": "week",
+   "why": "The upper part of the mountain with heavier things comes with the whole game"
+  },
+  {
+   "point": "sale",
+   "why": "Colours, horns and stickers for the truck come with the whole game"
+  },
+  {
+   "point": "camera",
+   "why": "Comes with the build-out after the core is approved."
+  },
+  {
+   "point": "fresh1",
+   "why": "Comes with the build-out after the core is approved."
+  },
+  {
+   "point": "wish2",
+   "why": "Comes with the build-out after the core is approved."
+  }
+ ]
+}

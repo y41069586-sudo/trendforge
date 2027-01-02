@@ -50,7 +50,9 @@ export async function startSupabase() {
       }
       if (path.startsWith("/storage/v1/object/sign/") && req.method === "GET") {
         const file = files.get(url.searchParams.get("token"));
-        return file ? res.writeHead(200).end(file) : send(400, { message: "Invalid token" });
+        const name = url.searchParams.get("download");
+        const heads = name ? { "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}` } : {};
+        return file ? res.writeHead(200, heads).end(file) : send(400, { message: "Invalid token" });
       }
       if (!full && key !== keys.publishable) return send(401, { message: "Invalid API key" });
       if (path === "/auth/v1/signup") {

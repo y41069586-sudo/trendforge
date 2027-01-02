@@ -1,0 +1,121 @@
+{
+  "id": "world/clouds",
+  "title": "A sky full of clouds",
+  "summary": "Fills the air with drawn clouds in banks at several heights, near ones and towers far away, that drift with the wind, never end however far somebody flies, and swallow whoever flies into one in white mist. For everything that flies, floats, climbs or falls. The map says it in site.clouds, the builder adds this block by itself. Client only: :Inside() is 0 to 1, how deep the camera is in a cloud.",
+  "genres": ["any"],
+  "dependsOn": ["world/models"],
+  "config": {
+    "banks": {
+      "type": "list",
+      "minItems": 1,
+      "maxItems": 5,
+      "default": [
+        {
+          "models": [],
+          "from": 120,
+          "to": 240,
+          "much": 0.6,
+          "small": 2,
+          "large": 5,
+          "near": 0,
+          "reach": 1100
+        }
+      ],
+      "description": "Layers of clouds, from the lowest to the highest",
+      "items": {
+        "type": "object",
+        "description": "Bank",
+        "fields": {
+          "models": {
+            "type": "list",
+            "maxItems": 4,
+            "default": [],
+            "description": "Models of world.site.models. Without it every model with cloud in its name",
+            "items": { "type": "string", "description": "Model" }
+          },
+          "from": {
+            "type": "number",
+            "min": -400,
+            "max": 2000,
+            "default": 120,
+            "description": "Studs up, lowest cloud"
+          },
+          "to": {
+            "type": "number",
+            "min": -400,
+            "max": 2400,
+            "default": 240,
+            "description": "Studs up, highest cloud"
+          },
+          "much": {
+            "type": "number",
+            "min": 0.05,
+            "max": 1,
+            "default": 0.6,
+            "description": "How full it is, 1 is overcast"
+          },
+          "small": {
+            "type": "number",
+            "min": 0.2,
+            "max": 20,
+            "default": 2,
+            "description": "Smallest scale"
+          },
+          "large": {
+            "type": "number",
+            "min": 0.2,
+            "max": 24,
+            "default": 5,
+            "description": "Largest scale"
+          },
+          "near": {
+            "type": "number",
+            "min": 0,
+            "max": 2000,
+            "default": 0,
+            "description": "Studs around the middle of the map that stay free, for a start on the ground"
+          },
+          "reach": {
+            "type": "number",
+            "min": 200,
+            "max": 2000,
+            "default": 1100,
+            "description": "How far one sees them"
+          }
+        }
+      }
+    },
+    "wind": {
+      "type": "list",
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [3, 1],
+      "description": "Studs a second along x and z",
+      "items": {
+        "type": "number",
+        "min": -30,
+        "max": 30,
+        "description": "Studs"
+      }
+    },
+    "most": {
+      "type": "integer",
+      "min": 6,
+      "max": 120,
+      "default": 72,
+      "description": "Clouds at once, phones show half"
+    },
+    "mist": {
+      "type": "color",
+      "default": "#eef3f8",
+      "description": "What one sees inside"
+    },
+    "seed": {
+      "type": "integer",
+      "min": 0,
+      "max": 9999,
+      "default": 7,
+      "description": "Another sky"
+    }
+  }
+}

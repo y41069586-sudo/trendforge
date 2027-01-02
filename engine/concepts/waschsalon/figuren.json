@@ -1,0 +1,1170 @@
+{
+  "figures": {
+    "Foe1": {
+      "bones": {
+        "Body": { "at": [0, 0, 0] },
+        "Head": { "at": [0, 1.9, 0], "parent": "Body" },
+        "Tail": { "at": [1, 1.3, 1], "parent": "Body" }
+      },
+      "pieces": [
+        {
+          "bone": "Body",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "ball",
+              "at": [0, 1.1, 0],
+              "size": [4.2, 2.4, 3.8],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"]
+            },
+            {
+              "form": "ball",
+              "at": [1.6, 0.75, -0.5],
+              "size": [1.7, 1.5, 1.7],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.12
+            },
+            {
+              "form": "ball",
+              "at": [-1.7, 0.8, -0.3],
+              "size": [1.6, 1.5, 1.7],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.12
+            },
+            {
+              "form": "ball",
+              "at": [0.7, 0.55, -1.5],
+              "size": [1.4, 1.1, 1.2],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.12
+            },
+            {
+              "form": "ball",
+              "at": [-0.75, 0.6, -1.45],
+              "size": [1.5, 1.2, 1.2],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.12
+            },
+            {
+              "form": "ball",
+              "at": [0.3, 0.7, 1.6],
+              "size": [1.9, 1.5, 1.4],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.12
+            },
+            {
+              "form": "ball",
+              "at": [-1.2, 0.6, 1.2],
+              "size": [1.5, 1.2, 1.4],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.12
+            },
+            {
+              "form": "ball",
+              "at": [0, 1.62, -1.72],
+              "size": [1.5, 0.62, 1],
+              "color": "4a1f6b",
+              "cut": true
+            }
+          ],
+          "tris": 1500,
+          "cells": 64
+        },
+        {
+          "bone": "Body",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "ball",
+              "at": [0, 1.38, -1.5],
+              "size": [0.95, 0.3, 0.7],
+              "color": "ff5fa8"
+            }
+          ],
+          "cells": 20,
+          "tris": 140
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "ball",
+              "at": [0, 2.5, 0.1],
+              "size": [2.3, 1.8, 2.1],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"]
+            },
+            {
+              "form": "ball",
+              "at": [0.85, 2.95, 0.3],
+              "size": [1.2, 1.1, 1.1],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.1
+            },
+            {
+              "form": "ball",
+              "at": [-0.8, 3, 0.2],
+              "size": [1.05, 1, 1],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.1
+            },
+            {
+              "form": "ball",
+              "at": [0.1, 3.35, 0.3],
+              "size": [0.8, 0.8, 0.8],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.1
+            }
+          ],
+          "tris": 1000,
+          "cells": 54
+        },
+        {
+          "bone": "Head",
+          "kind": "eye",
+          "mirror": true,
+          "at": [0.62, 2.4, -0.92],
+          "size": [0.95, 1.12, 0.1],
+          "tilt": [2, -20, 0],
+          "iris": "8a2be2",
+          "look": "open"
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0.25, 3.25, -0.72, 0.2],
+                [0.75, 3.12, -0.85, 0.24],
+                [1.2, 3.3, -0.6, 0.1]
+              ],
+              "color": "3b6fe0"
+            }
+          ],
+          "mirror": true,
+          "cells": 22,
+          "tris": 140
+        },
+        {
+          "bone": "Tail",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0.9, 1.3, 1.1, 0.95],
+                [1.7, 2.1, 1.2, 0.9],
+                [1.9, 3.1, 1, 0.95],
+                [2.5, 3.7, 0.2, 0.85],
+                [2.55, 3.6, -0.5, 0.7]
+              ],
+              "color": ["ff5fa8", "ff7fbd"]
+            }
+          ],
+          "cells": 34,
+          "tris": 420,
+          "paints": [
+            {
+              "paint": "bands",
+              "at": [2, 2.6, 0],
+              "color": "fff2f8",
+              "every": 0.62,
+              "wide": 0.3,
+              "soft": 0.04
+            }
+          ]
+        }
+      ]
+    },
+    "Foe2": {
+      "bones": {
+        "Body": { "at": [0, 2, 0] },
+        "Head": { "at": [0, 5.1, 0], "parent": "Body" },
+        "Jaw": { "at": [0, 5.2, -0.7], "parent": "Head" },
+        "ArmL": { "at": [1.35, 3.9, 0], "parent": "Body" },
+        "LegL": { "at": [0.65, 1.7, 0] }
+      },
+      "pieces": [
+        {
+          "bone": "Body",
+          "kind": "lathe",
+          "material": "SmoothPlastic",
+          "sides": 22,
+          "color": ["12a86b", "22d38a", "6df5b8"],
+          "profile": [
+            [0, 1.3],
+            [1.1, 1.3],
+            [1.45, 1.6],
+            [1.5, 3],
+            [1.3, 3.9],
+            [0.75, 4.5],
+            [0.62, 4.9],
+            [0, 4.9]
+          ]
+        },
+        {
+          "bone": "Body",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "box",
+              "at": [0, 2.7, -1.38],
+              "size": [1.9, 1.5, 0.35],
+              "color": ["ffffff"],
+              "round": 0.2
+            }
+          ],
+          "cells": 24,
+          "tris": 200
+        },
+        {
+          "bone": "Body",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "ball",
+              "at": [0, 2.55, -1.55],
+              "size": [0.85, 0.85, 0.22],
+              "color": "2fb6ff"
+            },
+            {
+              "form": "tube",
+              "path": [
+                [0, 2.7, -1.55, 0.5],
+                [0, 3.25, -1.55, 0.05]
+              ],
+              "color": "2fb6ff",
+              "melt": 0.12
+            }
+          ],
+          "cells": 26,
+          "tris": 160
+        },
+        {
+          "bone": "Head",
+          "kind": "can",
+          "at": [0, 5, 0],
+          "size": [1.5, 0.5, 1.5],
+          "color": "f5f7ff",
+          "sides": 14
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "box",
+              "at": [0, 6.1, -0.15],
+              "size": [2.3, 1.7, 2.3],
+              "color": ["e8364f", "ff5468", "ff8a92"],
+              "round": 0.5
+            },
+            {
+              "form": "box",
+              "at": [0, 6.55, 0.9],
+              "size": [1.5, 0.9, 1.6],
+              "color": ["e8364f", "ff5468"],
+              "round": 0.35,
+              "melt": 0.3
+            },
+            {
+              "form": "tube",
+              "path": [
+                [0, 6.1, -1, 0.8],
+                [0, 6.1, -1.9, 0.62]
+              ],
+              "color": ["ff5468"],
+              "melt": 0.15
+            }
+          ],
+          "cells": 56,
+          "tris": 1100
+        },
+        {
+          "bone": "Head",
+          "kind": "can",
+          "at": [0, 6.1, -2],
+          "size": [0.85, 0.35, 0.85],
+          "tilt": [90, 0, 0],
+          "color": "fff2c0",
+          "sides": 10
+        },
+        {
+          "bone": "Head",
+          "kind": "eye",
+          "mirror": true,
+          "at": [0.66, 6.25, -1.25],
+          "size": [0.82, 1, 0.1],
+          "tilt": [0, -14, 0],
+          "iris": "12a86b",
+          "look": "open"
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0.2, 6.95, -1.3, 0.2],
+                [0.65, 6.9, -1.35, 0.24],
+                [1.05, 7.12, -1.15, 0.1]
+              ],
+              "color": "7a1026"
+            }
+          ],
+          "mirror": true,
+          "cells": 20,
+          "tris": 120
+        },
+        {
+          "bone": "Jaw",
+          "kind": "block",
+          "at": [0, 5.05, -1.35],
+          "size": [0.5, 1.25, 0.3],
+          "tilt": [-24, 0, 0],
+          "color": ["ffcf2e", "fff2c0"],
+          "round": 0.1
+        },
+        {
+          "bone": "ArmL",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [1.35, 3.9, 0, 0.45],
+                [2.1, 3.3, -0.2, 0.36],
+                [2.2, 2.6, -0.6, 0.4]
+              ],
+              "color": ["12a86b", "22d38a"]
+            },
+            {
+              "form": "ball",
+              "at": [2.2, 2.35, -0.75],
+              "size": [0.95, 0.9, 0.95],
+              "color": "ffcf2e",
+              "melt": 0.08
+            }
+          ],
+          "mirror": true,
+          "cells": 34,
+          "tris": 380
+        },
+        {
+          "bone": "LegL",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0.65, 1.7, 0, 0.42],
+                [0.75, 0.9, -0.05, 0.36],
+                [0.7, 0.4, -0.1, 0.42]
+              ],
+              "color": ["12a86b"]
+            },
+            {
+              "form": "ball",
+              "at": [0.75, 0.3, -0.35],
+              "size": [1.05, 0.6, 1.5],
+              "color": ["e8364f", "ff5468"],
+              "melt": 0.08
+            }
+          ],
+          "mirror": true,
+          "cells": 32,
+          "tris": 360
+        }
+      ]
+    },
+    "Foe3": {
+      "bones": {
+        "Body": { "at": [0, 1.4, 0.2] },
+        "Head": { "at": [0, 3, -0.4], "parent": "Body" },
+        "ArmL": { "at": [2.35, 2.9, 0], "parent": "Body" },
+        "LegL": { "at": [1.1, 1.3, 0.3] },
+        "Tail": { "at": [0, 3.4, 1.8], "parent": "Body" }
+      },
+      "pieces": [
+        {
+          "bone": "Body",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "leaf",
+              "at": [0, 1.6, 0],
+              "tilt": [90, 0, 0],
+              "thick": 0.7,
+              "puff": 0.1,
+              "color": ["5c6b85", "aebbd1"],
+              "outline": [
+                [0, -2.6],
+                [1.3, -1.5],
+                [2.2, 0],
+                [2.35, 1.8],
+                [-2.35, 1.8],
+                [-2.2, 0],
+                [-1.3, -1.5]
+              ]
+            }
+          ],
+          "material": "Metal",
+          "cells": 54,
+          "tris": 700,
+          "paints": [
+            {
+              "paint": "patch",
+              "form": "box",
+              "at": [0, 1.2, 0],
+              "size": [6, 0.35, 6],
+              "color": "ff7a1f",
+              "soft": 0.12
+            }
+          ]
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "ball",
+              "at": [0, 3, 0.2],
+              "size": [4, 3, 3.8],
+              "color": ["1f4fb8", "2f7bff", "77b4ff"]
+            },
+            {
+              "form": "ball",
+              "at": [0, 2.5, -1.2],
+              "size": [2.6, 1.9, 2.4],
+              "color": ["1f4fb8", "2f7bff"],
+              "melt": 0.4
+            },
+            {
+              "form": "ball",
+              "at": [0, 2.25, -2.1],
+              "size": [2, 0.7, 1.4],
+              "color": "2a0f3a",
+              "cut": true
+            }
+          ],
+          "cells": 72,
+          "tris": 1500
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0, 4.1, -1.3, 0.6],
+                [0, 5.5, -1.15, 0.62],
+                [0, 5.95, 0.2, 0.7],
+                [0, 5.6, 1.5, 0.66],
+                [0, 4.2, 1.7, 0.6]
+              ],
+              "color": ["22252f", "3b4152"]
+            }
+          ],
+          "cells": 50,
+          "tris": 600
+        },
+        {
+          "bone": "Head",
+          "kind": "eye",
+          "mirror": true,
+          "at": [0.85, 3.2, -1.65],
+          "size": [1.05, 0.95, 0.1],
+          "tilt": [6, -22, 0],
+          "iris": "ff7a1f",
+          "look": "burn"
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0.25, 3.55, -1.85, 0.36],
+                [0.95, 3.85, -1.75, 0.42],
+                [1.65, 4.15, -1.2, 0.18]
+              ],
+              "color": "16337a"
+            }
+          ],
+          "mirror": true,
+          "cells": 24,
+          "tris": 160
+        },
+        {
+          "bone": "Head",
+          "kind": "can",
+          "at": [0, 4.55, -1.25],
+          "size": [0.8, 0.4, 0.8],
+          "tilt": [-60, 0, 0],
+          "color": "ff5468",
+          "sides": 12
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [-0.55, 2.35, -2.2],
+          "size": [0.42, 0.4, 0.3],
+          "color": "fff6e0",
+          "round": 0.06
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [0, 2.35, -2.2],
+          "size": [0.42, 0.4, 0.3],
+          "color": "fff6e0",
+          "round": 0.06
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [0.55, 2.35, -2.2],
+          "size": [0.42, 0.4, 0.3],
+          "color": "fff6e0",
+          "round": 0.06
+        },
+        {
+          "bone": "ArmL",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [2.2, 2.9, 0, 0.9],
+                [3.1, 2.7, -0.3, 0.8],
+                [3.4, 1.9, -0.7, 0.85]
+              ],
+              "color": ["1f4fb8", "2f7bff"]
+            }
+          ],
+          "mirror": true,
+          "cells": 36,
+          "tris": 420
+        },
+        {
+          "bone": "ArmL",
+          "kind": "block",
+          "mirror": true,
+          "at": [3.05, 1.2, -1],
+          "size": [0.5, 1.9, 0.9],
+          "tilt": [0, 0, 8],
+          "color": ["c98a43", "f0b566"],
+          "round": 0.12,
+          "material": "Wood"
+        },
+        {
+          "bone": "ArmL",
+          "kind": "block",
+          "mirror": true,
+          "at": [3.8, 1.2, -1],
+          "size": [0.5, 1.9, 0.9],
+          "tilt": [0, 0, -8],
+          "color": ["c98a43", "f0b566"],
+          "round": 0.12,
+          "material": "Wood"
+        },
+        {
+          "bone": "ArmL",
+          "kind": "can",
+          "mirror": true,
+          "at": [3.42, 1.75, -1],
+          "size": [0.55, 1.1, 0.55],
+          "tilt": [90, 0, 0],
+          "color": "8d99ad",
+          "material": "Metal",
+          "sides": 10
+        },
+        {
+          "bone": "LegL",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [1.1, 1.3, 0.3, 1],
+                [1.2, 0.6, 0.1, 0.9]
+              ],
+              "color": ["22252f", "3b4152"]
+            },
+            {
+              "form": "ball",
+              "at": [1.2, 0.36, -0.15],
+              "size": [1.5, 0.72, 1.7],
+              "color": ["22252f", "3b4152"],
+              "melt": 0.15
+            }
+          ],
+          "mirror": true,
+          "cells": 30,
+          "tris": 360
+        },
+        {
+          "bone": "Tail",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0, 3.5, 1.7, 0.4],
+                [0, 3, 2.5, 0.34],
+                [0.5, 1.6, 2.9, 0.32],
+                [0.2, 0.8, 3.6, 0.34]
+              ],
+              "color": "22252f"
+            },
+            {
+              "form": "box",
+              "at": [0.2, 0.8, 3.9],
+              "size": [0.8, 0.6, 0.7],
+              "color": "3b4152",
+              "round": 0.15,
+              "melt": 0.1
+            }
+          ],
+          "cells": 46,
+          "tris": 420
+        }
+      ]
+    },
+    "FoeBoss": {
+      "bones": {
+        "Body": { "at": [0, 1.5, 0] },
+        "Head": { "at": [0, 5.9, -0.2], "parent": "Body" },
+        "Prop": { "at": [0, 3.45, -1.2], "parent": "Body" },
+        "ArmL": { "at": [2.6, 4.6, 0], "parent": "Body" },
+        "LegL": { "at": [1.3, 1.4, 0.1] },
+        "Cape": { "at": [0, 5.4, 1.75], "parent": "Body" }
+      },
+      "pieces": [
+        {
+          "bone": "Body",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "box",
+              "at": [0, 3.4, 0],
+              "size": [5.2, 4.4, 3.4],
+              "color": ["b9c7e6", "e9f0ff", "ffffff"],
+              "round": 0.55
+            },
+            {
+              "form": "can",
+              "at": [0, 3.45, -1.6],
+              "size": [3.9, 1.9, 3.9],
+              "tilt": [90, 0, 0],
+              "color": "12143a",
+              "cut": true
+            }
+          ],
+          "cells": 84,
+          "tris": 1900
+        },
+        {
+          "bone": "Body",
+          "kind": "lathe",
+          "at": [0, 3.45, -1.62],
+          "tilt": [90, 0, 0],
+          "material": "Metal",
+          "sides": 30,
+          "color": ["8d99ad", "dfe7f5"],
+          "profile": [
+            [1.72, -0.2],
+            [2.1, -0.2],
+            [2.18, 0.05],
+            [2.02, 0.32],
+            [1.72, 0.32],
+            [1.66, 0.05],
+            [1.72, -0.2]
+          ]
+        },
+        {
+          "bone": "Body",
+          "kind": "can",
+          "at": [0, 3.45, -0.9],
+          "size": [3.8, 0.16, 3.8],
+          "tilt": [90, 0, 0],
+          "color": "2a1470",
+          "sides": 28
+        },
+        {
+          "bone": "Prop",
+          "kind": "soft",
+          "material": "Neon",
+          "cells": 26,
+          "tris": 170,
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0.25, 3.45, -1.4, 0.36],
+                [0.6118737498275908, 3.965374149790153, -1.4, 0.5],
+                [0.09549522225139893, 4.796618231915474, -1.4, 0.2]
+              ],
+              "color": "3ddcff"
+            }
+          ]
+        },
+        {
+          "bone": "Prop",
+          "kind": "soft",
+          "material": "Neon",
+          "cells": 26,
+          "tris": 170,
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [-0.12499999999999994, 3.66650635094611, -1.4, 0.36],
+                [-0.7522639810858741, 3.722211136364462, -1.4, 0.5],
+                [-1.2139532091637844, 2.859392172452016, -1.4, 0.2]
+              ],
+              "color": "3ddcff"
+            }
+          ]
+        },
+        {
+          "bone": "Prop",
+          "kind": "soft",
+          "material": "Neon",
+          "cells": 26,
+          "tris": 170,
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [-0.1250000000000001, 3.2334936490538904, -1.4, 0.36],
+                [0.1403902312582833, 2.662414713845386, -1.4, 0.5],
+                [1.118457986912385, 2.6939895956325106, -1.4, 0.2]
+              ],
+              "color": "3ddcff"
+            }
+          ]
+        },
+        {
+          "bone": "Prop",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "ball",
+              "at": [0.85, 2.8, -1.45],
+              "size": [0.85, 0.6, 0.4],
+              "color": "ff5fa8"
+            },
+            {
+              "form": "ball",
+              "at": [-0.8, 3, -1.45],
+              "size": [0.6, 0.8, 0.4],
+              "color": "ffcf2e"
+            },
+            {
+              "form": "ball",
+              "at": [0.1, 4.55, -1.45],
+              "size": [0.9, 0.5, 0.4],
+              "color": "ff5468"
+            }
+          ],
+          "cells": 30,
+          "tris": 260
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [-1.1643875535408466, 4.42703716672354, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 230],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [-0.6423797578458632, 4.827587836295708, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 205],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [0, 4.970000000000001, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 180],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [0.6423797578458632, 4.827587836295708, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 155],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [1.1643875535408466, 4.42703716672354, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 130],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [1.1643875535408466, 2.47296283327646, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 50],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [0.6423797578458632, 2.0724121637042923, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 25],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [1.861463134703977e-16, 1.9300000000000002, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, 0],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [-0.6423797578458629, 2.072412163704292, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, -25],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Body",
+          "kind": "gem",
+          "at": [-1.1643875535408463, 2.47296283327646, -1.95],
+          "size": [0.46, 0.95, 0.36],
+          "tilt": [0, 0, -50],
+          "color": ["bff2ff", "ffffff"],
+          "sides": 5
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "box",
+              "at": [0, 6.25, -0.15],
+              "size": [4.7, 1.4, 3.1],
+              "color": ["5a33c9", "7b4ff0", "a583ff"],
+              "round": 0.5
+            }
+          ],
+          "cells": 56,
+          "tris": 800
+        },
+        {
+          "bone": "Head",
+          "kind": "eye",
+          "mirror": true,
+          "at": [1.15, 6.3, -1.72],
+          "size": [1.35, 1.05, 0.1],
+          "tilt": [0, -6, 0],
+          "iris": "ffd21f",
+          "look": "burn"
+        },
+        {
+          "bone": "Head",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [0.35, 6.6, -1.85, 0.42],
+                [1.2, 6.98, -1.85, 0.5],
+                [2.15, 7.35, -1.5, 0.2]
+              ],
+              "color": "2f1580"
+            }
+          ],
+          "mirror": true,
+          "cells": 28,
+          "tris": 180
+        },
+        {
+          "bone": "Head",
+          "kind": "lathe",
+          "at": [0, 6.95, -0.1],
+          "material": "Metal",
+          "sides": 22,
+          "color": ["e09a12", "ffd84a"],
+          "profile": [
+            [1.35, 0],
+            [1.62, 0],
+            [1.62, 0.42],
+            [1.35, 0.42],
+            [1.35, 0]
+          ]
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [0, 7.65, -1.58],
+          "size": [0.42, 1.25, 0.3],
+          "tilt": [0, 0, 0],
+          "color": ["ff5fa8", "ff9ac8"],
+          "round": 0.08,
+          "taper": 0.35
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [1.2817175976009691, 7.65, -0.8400000000000001],
+          "size": [0.42, 1.25, 0.3],
+          "tilt": [0, 60, 0],
+          "color": ["ff5fa8", "ff9ac8"],
+          "round": 0.08,
+          "taper": 0.35
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [1.2817175976009694, 7.65, 0.6399999999999997],
+          "size": [0.42, 1.25, 0.3],
+          "tilt": [0, 120, 0],
+          "color": ["ff5fa8", "ff9ac8"],
+          "round": 0.08,
+          "taper": 0.35
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [1.8124772627380827e-16, 7.65, 1.38],
+          "size": [0.42, 1.25, 0.3],
+          "tilt": [0, 180, 0],
+          "color": ["ff5fa8", "ff9ac8"],
+          "round": 0.08,
+          "taper": 0.35
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [-1.281717597600969, 7.65, 0.6400000000000007],
+          "size": [0.42, 1.25, 0.3],
+          "tilt": [0, 240, 0],
+          "color": ["ff5fa8", "ff9ac8"],
+          "round": 0.08,
+          "taper": 0.35
+        },
+        {
+          "bone": "Head",
+          "kind": "block",
+          "at": [-1.2817175976009691, 7.65, -0.8400000000000001],
+          "size": [0.42, 1.25, 0.3],
+          "tilt": [0, 300, 0],
+          "color": ["ff5fa8", "ff9ac8"],
+          "round": 0.08,
+          "taper": 0.35
+        },
+        {
+          "bone": "ArmL",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [2.5, 4.6, 0, 0.95],
+                [3.5, 4.7, -0.2, 0.85],
+                [4, 3.6, -0.5, 0.85],
+                [3.95, 2.7, -0.7, 0.9]
+              ],
+              "color": ["5b6478", "9aa6bd"]
+            }
+          ],
+          "mirror": true,
+          "cells": 52,
+          "tris": 620,
+          "paints": [
+            {
+              "paint": "bands",
+              "at": [3.5, 3.8, -0.3],
+              "color": "434a5c",
+              "every": 0.42,
+              "wide": 0.16,
+              "soft": 0.03
+            }
+          ]
+        },
+        {
+          "bone": "ArmL",
+          "kind": "lathe",
+          "mirror": true,
+          "at": [3.95, 1.35, -0.75],
+          "material": "Metal",
+          "sides": 20,
+          "color": ["7d8aa3", "dfe7f5", "ffffff"],
+          "profile": [
+            [0, 0],
+            [1, 0],
+            [1.22, 0.3],
+            [1.22, 1.3],
+            [1, 1.6],
+            [0, 1.6]
+          ]
+        },
+        {
+          "bone": "ArmL",
+          "kind": "gem",
+          "mirror": true,
+          "at": [3.4, 1.75, -1.95],
+          "size": [0.42, 0.42, 0.55],
+          "color": "ffcf2e",
+          "sides": 6
+        },
+        {
+          "bone": "ArmL",
+          "kind": "gem",
+          "mirror": true,
+          "at": [3.95, 1.75, -1.95],
+          "size": [0.42, 0.42, 0.55],
+          "color": "ffcf2e",
+          "sides": 6
+        },
+        {
+          "bone": "ArmL",
+          "kind": "gem",
+          "mirror": true,
+          "at": [4.5, 1.75, -1.95],
+          "size": [0.42, 0.42, 0.55],
+          "color": "ffcf2e",
+          "sides": 6
+        },
+        {
+          "bone": "LegL",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "tube",
+              "path": [
+                [1.3, 1.4, 0.1, 1.1],
+                [1.45, 0.7, 0, 1]
+              ],
+              "color": ["434a5c", "5b6478"]
+            },
+            {
+              "form": "box",
+              "at": [1.5, 0.36, -0.25],
+              "size": [1.7, 0.72, 2.1],
+              "color": ["22252f", "434a5c"],
+              "round": 0.25,
+              "melt": 0.12
+            }
+          ],
+          "mirror": true,
+          "cells": 34,
+          "tris": 380
+        },
+        {
+          "bone": "Cape",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "leaf",
+              "at": [0, 3.3, 2.1],
+              "thick": 0.3,
+              "puff": 0.05,
+              "bend": 0.12,
+              "color": ["d62f6b", "ff5fa8"],
+              "outline": [
+                [-1.8, 2.1],
+                [1.8, 2.1],
+                [2.5, -2],
+                [1.6, -1.7],
+                [0.8, -2.2],
+                [0, -1.8],
+                [-0.8, -2.2],
+                [-1.6, -1.7],
+                [-2.5, -2]
+              ]
+            }
+          ],
+          "cells": 52,
+          "tris": 560,
+          "paints": [
+            {
+              "paint": "bands",
+              "at": [0, 3, 2],
+              "color": "fff2f8",
+              "every": 1.5,
+              "wide": 0.34,
+              "soft": 0.04
+            }
+          ]
+        },
+        {
+          "bone": "Body",
+          "kind": "soft",
+          "shapes": [
+            {
+              "form": "ball",
+              "at": [-0.9, 1.5, -1.85],
+              "size": [1.3, 0.9, 0.9],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"]
+            },
+            {
+              "form": "ball",
+              "at": [0.1, 1.35, -2],
+              "size": [1.5, 1, 1],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.1
+            },
+            {
+              "form": "ball",
+              "at": [1.1, 1.5, -1.85],
+              "size": [1.1, 0.8, 0.8],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.1
+            },
+            {
+              "form": "ball",
+              "at": [0.55, 1.05, -1.95],
+              "size": [0.8, 0.7, 0.7],
+              "color": ["9fd8ff", "e6f6ff", "ffffff"],
+              "melt": 0.1
+            }
+          ],
+          "cells": 40,
+          "tris": 480
+        }
+      ],
+      "moves": [
+        { "bone": "Prop", "kind": "spin", "axis": 3, "by": 0, "speed": 150 }
+      ]
+    }
+  },
+  "names": {
+    "Foe1": { "name": "Sockgulper", "many": "Sockgulpers" },
+    "Foe2": { "name": "Squirt Jack", "many": "Squirt Jacks" },
+    "Foe3": { "name": "Hot Ironhead", "many": "Hot Ironheads" },
+    "FoeBoss": { "name": "The Spin King", "many": "Spin Kings" }
+  },
+  "because": "Everything that lives here came out of the wash: soap, spray, iron and machine, all with shiny skins, white foam and one hot pink cloth. Each has another outline: heap, bottle, wedge and tower."
+}

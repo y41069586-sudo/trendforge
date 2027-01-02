@@ -1,4 +1,5 @@
 --!strict
+local Players = game:GetService("Players")
 local S = {} :: any
 local vehicles: { [Seat]: any } = {}
 function S:Init(cfg: any, ctx: any)
@@ -37,20 +38,24 @@ function S:Drive(seat: Seat, step: any)
 	align.Parent = seat
 	seat:SetAttribute("Drive", true)
 	local _, yaw = seat.CFrame:ToOrientation()
-	vehicles[seat] = { step = step, force = force, align = align, yaw = yaw }
+	vehicles[seat] = { step = step, force = force, align = align, yaw = yaw, gas = 0, turn = 0, pitch = 0 }
 end
 function S:Register(seat: Seat)
 	S:Drive(
 		seat,
 		function(
-			v: { yaw: number, align: AlignOrientation, force: VectorForce },
+			v: { yaw: number, gas: number, turn: number, align: AlignOrientation, force: VectorForce },
 			input: { turn: number, gas: number, pitch: number },
 			dt: number
 		)
 			local forward = CFrame.Angles(0, v.yaw, 0).LookVector
 			local velocity = seat.AssemblyLinearVelocity
 			local speed = velocity:Dot(forward)
-			local accel, turn = S.rules.drive(speed, input.gas, input.turn, S.cfg)
+			v.gas = S.rules.ease(v.gas, input.gas, 1.1, dt)
+			v.turn = S.rules.ease(v.turn, input.turn, 4.5, dt)
+			local who = if seat.Occupant and seat.Occupant.Parent then Players:GetPlayerFromCharacter(seat.Occupant.Parent :: Model) else nil
+			local cfg = if who then S.rules.tuned(S.cfg, who:GetAttribute("TuneSpeed"), who:GetAttribute("TuneTurn")) else S.cfg
+			local accel, turn = S.rules.drive(speed, v.gas, v.turn, cfg)
 			v.yaw += turn * dt
 			v.align.CFrame = CFrame.Angles(0, v.yaw, 0)
 			local side = Vector3.new(velocity.X, 0, velocity.Z) - forward * speed

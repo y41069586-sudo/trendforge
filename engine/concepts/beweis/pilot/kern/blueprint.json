@@ -1,0 +1,984 @@
+{
+  "theme": "An old yellow rescue plane inside a single thunderstorm over the sea",
+  "genres": [
+    "flying",
+    "co-op"
+  ],
+  "loop": "Read the next dark wall of cloud, steer the horn towards the lighter gap the flicker shows while the gust pulls against it, and in the calm behind the wall reach up and push back every fuse the lightning threw out.",
+  "progression": [
+    "The first walls stand far apart and their gaps lie close to the way",
+    "Every wall flown clean brings the next one closer and pulls harder at the horn",
+    "The same storm comes again on the next flight: whoever remembers the gaps flies a curve early",
+    "Marks for clean walls are stuck to the dash, the next one has to be earned longer"
+  ],
+  "sessionMinutes": 15,
+  "feedback": {
+    "body": "The horn turns away under the hands in the direction of the gust, the nose swings over half a second late and comes back.",
+    "sound": "Wind swells before the wall, a dull blow against the hull, a dry crack without echo when lightning hits, a fat clack when a fuse locks in.",
+    "camera": "Sits in the eyes of the pilot. It leans with the plane, is thrown sideways by a blow and looks up when a hand reaches for a fuse.",
+    "numbers": "Clean, Rattled or Struck stands before the window for a moment, on the dash the number of clean walls in a row."
+  },
+  "decisions": [
+    {
+      "what": "The storm is a row of walls",
+      "choice": "Dark cloud walls stand across the way, taller than the plane can climb. Each has one lighter gap somewhere left or right of the way.",
+      "because": "A pilot reads weather. A wall with a gap is something one sees, decides on and flies.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "Flicker shows the gap",
+      "choice": "Three seconds before a wall sheet lightning lights up the cloud from inside and only the gap stays bright. Close by it is too late to see it.",
+      "because": "So whoever watches the clouds instead of the instruments flies a curve and never has to jerk.",
+      "serves": [
+        "skill",
+        "core"
+      ]
+    },
+    {
+      "what": "The horn pulls",
+      "choice": "The gust before each wall rolls the plane to one side and the horn turns by itself with it. Holding against it is part of the way to the gap.",
+      "because": "The concept says that the horn tears at the hands, so it has to move without the player.",
+      "serves": [
+        "core",
+        "special"
+      ]
+    },
+    {
+      "what": "Lightning costs something one holds",
+      "choice": "Next to the gap the bolt hits. One to three of five fuses over the windshield jump out, the lamps die and the horn gets heavy until each one is pushed back for half a second.",
+      "because": "A mistake is no crash. It is work for the hand in the next calm piece of air.",
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "what": "A hand up is a hand less",
+      "choice": "While a fuse is pressed the horn answers only half. In the calm behind a wall that is fine, before the next one it is dangerous.",
+      "because": "That makes the choice of the moment the second skill.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "The same storm again",
+      "choice": "Gaps and gusts come from the storm of the day and not from chance, so the next flight meets the same walls in the same order.",
+      "because": "This is what is special: one knows it by then.",
+      "serves": [
+        "special"
+      ]
+    },
+    {
+      "what": "Straight into it",
+      "choice": "The game starts in the air, two steps behind the empty seat, with the first flicker outside. Sitting down is the only thing to learn.",
+      "because": "Ten seconds after the start one does what the game is about.",
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "what": "Four people in a small plane",
+      "choice": "The co-pilot seat, two fuses there and a window for calling out the gap. Anybody on board may push a fuse back.",
+      "because": "Somebody who reads clouds and presses fuses makes the pilot better, alone everything can be reached from the left seat.",
+      "serves": [
+        "special",
+        "core"
+      ]
+    },
+    {
+      "what": "Grey green outside, small warm lamps inside",
+      "choice": "Everything outside is storm green and wet, the lamps over the dials are amber, the plane itself is yellow. Red is only what has jumped out.",
+      "because": "At one look it is clear what is safe, what is dangerous and what wants a hand.",
+      "serves": [
+        "light",
+        "colours"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "One area Plane, role deck, turn 0, 76 wide and 64 deep, the plane drawn by hand, floor at y 0, legs 6 high, nose to -z. The hero RescuePlane from outside: fat round yellow hull like a fish, short round nose at z -27, tail fin like the fin of a shark at z 29, one high wing 72 across at y 8.6 with two engine pods at x -14 and 14, a big propeller on each (own model Propeller, one per engine, left first), riveted patches, a dirty exhaust trail behind each pod. Inside: cabin 9 wide and 7.6 high from z -14 to z 20, open to the cockpit through a frame without door. The cockpit from z -14 to z -23: curved windshield in three panes with thick frames, seen from the left seat it is wide and low; dash of dark metal with leather edge below it; pilot seat of worn leather at x -1.9, z -15.9, co-pilot seat at x 1.9. Two horns HornL and HornR with worn grips stand before the seats at z -18.7 and y 2.55, a throttle quadrant between them with ThrottleLever. Four large round dials in chrome rings at y 2.6, z -20.6, x -2.75, -1.05, 0.95 and 2.75 (live ones come from screens of vehicle/deck), keys below them, a row of switches overhead at y 7.4, z -17.6. At the upper edge of the windshield, right in the picture of the pilot, hangs FusePanel: a red primed board at y 6.95, z -20.15, leaning towards the seats, with five round holes, one FuseKnob in each, spots Fuse1 to Fuse5 from x -3 to 1.8 exactly in the holes. Traces: KnittedDuckCharm hangs from the middle frame of the window and swings, ScribbledSeaChart clipped beside the left seat with a coffee ring, WetRescueBlankets stacked on the first bench in the cabin, MuddyBootPrints on the floor from the door to the cockpit. Cabin: two long benches of canvas and pipe, nets on the walls with ropes and lifebuoys, a first aid box, round windows with wide rings, a door with a wheel on the left side at z 6. Spots: Cabin at [0, -11] two steps behind the pilot seat looking forward, Wheel at the pilot seat, Home on the small landing field. A second small area Rock, role start, 90 by 90, 260 studs away: the wet top of the lighthouse rock with a white and red lighthouse, a stone hut with a lit window, a lamp in a storm holder, a wind sock, rope posts at the edge, sea around. Spot Home there. For the way below, models for the sea: SeaStack, FishingTrawler, StormBuoy.",
+    "serves": [
+      "place",
+      "hero",
+      "light",
+      "special"
+    ]
+  },
+  "systems": [
+    {
+      "id": "vehicle/deck",
+      "config": {
+        "deck": "Plane",
+        "cabin": "Cabin",
+        "wheel": "Wheel",
+        "home": "Home",
+        "board": "",
+        "name": "the plane",
+        "engines": 2,
+        "span": 36,
+        "weight": 8,
+        "stall": 62,
+        "cruise": 150,
+        "power": 13,
+        "ceiling": 520,
+        "burn": 0.05,
+        "strength": 2.2,
+        "assist": 0.9,
+        "alone": 0.9,
+        "close": 8,
+        "aloft": 6,
+        "distance": 26000,
+        "view": "inside",
+        "spin": "Propeller",
+        "gaze": 4,
+        "nod": -5,
+        "lens": 82,
+        "goals": [
+          {
+            "name": "the lighthouse rock",
+            "kind": "field",
+            "length": 2600,
+            "width": 260,
+            "say": "Rock to plane, we have put out lamps for you."
+          }
+        ],
+        "screens": [
+          {
+            "show": "dial",
+            "of": "speed",
+            "at": [
+              -2.75,
+              2.6,
+              -20.58
+            ],
+            "wide": 1.5,
+            "tall": 1.5,
+            "tilt": 0,
+            "turn": 0,
+            "density": 170
+          },
+          {
+            "show": "dial",
+            "of": "level",
+            "at": [
+              -1.05,
+              2.6,
+              -20.58
+            ],
+            "wide": 1.5,
+            "tall": 1.5,
+            "tilt": 0,
+            "turn": 0,
+            "density": 170
+          },
+          {
+            "show": "dial",
+            "of": "height",
+            "at": [
+              0.95,
+              2.6,
+              -20.58
+            ],
+            "wide": 1.5,
+            "tall": 1.5,
+            "tilt": 0,
+            "turn": 0,
+            "density": 170
+          },
+          {
+            "show": "dial",
+            "of": "compass",
+            "at": [
+              2.75,
+              2.6,
+              -20.58
+            ],
+            "wide": 1.5,
+            "tall": 1.5,
+            "tilt": 0,
+            "turn": 0,
+            "density": 170
+          }
+        ],
+        "lights": [
+          {
+            "at": [
+              -1.9,
+              4.4,
+              -19.4
+            ],
+            "color": "ffb84d",
+            "bright": 1.53,
+            "range": 7,
+            "by": "panel"
+          },
+          {
+            "at": [
+              1.9,
+              4.4,
+              -19.4
+            ],
+            "color": "ffb84d",
+            "bright": 1.53,
+            "range": 7,
+            "by": "panel"
+          },
+          {
+            "at": [
+              0,
+              6.8,
+              -9
+            ],
+            "color": "ffd9a0",
+            "bright": 1.7,
+            "range": 14,
+            "by": "cabin"
+          },
+          {
+            "at": [
+              0,
+              6.8,
+              8
+            ],
+            "color": "ffd9a0",
+            "bright": 1.7,
+            "range": 16,
+            "by": "cabin"
+          },
+          {
+            "at": [
+              0,
+              5.2,
+              -17.5
+            ],
+            "color": "ffd9a0",
+            "bright": 0.8,
+            "range": 9,
+            "by": "panel"
+          }
+        ],
+        "flares": [
+          {
+            "at": [
+              -35.9,
+              9.5,
+              -1.6
+            ],
+            "color": "ff3b30",
+            "by": "nav",
+            "way": "steady",
+            "size": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "round": true
+          },
+          {
+            "at": [
+              35.9,
+              9.5,
+              -1.6
+            ],
+            "color": "35e06a",
+            "by": "nav",
+            "way": "steady",
+            "size": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "round": true
+          },
+          {
+            "at": [
+              0,
+              8.7,
+              4
+            ],
+            "color": "ff3b30",
+            "by": "beacon",
+            "way": "blink",
+            "size": [
+              0.8,
+              0.7,
+              0.8
+            ],
+            "round": true
+          },
+          {
+            "at": [
+              -2.5,
+              0.5,
+              -26.6
+            ],
+            "color": "fff0c4",
+            "by": "land",
+            "way": "beam",
+            "size": [
+              1,
+              1,
+              0.3
+            ],
+            "round": true
+          },
+          {
+            "at": [
+              2.5,
+              0.5,
+              -26.6
+            ],
+            "color": "fff0c4",
+            "by": "land",
+            "way": "beam",
+            "size": [
+              1,
+              1,
+              0.3
+            ],
+            "round": true
+          }
+        ],
+        "buttons": [
+          {
+            "does": "system",
+            "kind": "toggle",
+            "name": "BATTERY",
+            "tip": "Battery",
+            "at": [
+              -2.4,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          },
+          {
+            "does": "system",
+            "kind": "toggle",
+            "name": "PUMPS",
+            "tip": "Fuel pumps",
+            "at": [
+              -1.8,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          },
+          {
+            "does": "lamp",
+            "kind": "toggle",
+            "name": "CABIN",
+            "tip": "Light in the cabin",
+            "at": [
+              -1.2,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34,
+            "id": "cabin",
+            "on": true
+          },
+          {
+            "does": "lamp",
+            "kind": "toggle",
+            "name": "PANEL",
+            "tip": "Lamps over the dials",
+            "at": [
+              -0.6,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34,
+            "id": "panel",
+            "on": true
+          },
+          {
+            "does": "lamp",
+            "kind": "toggle",
+            "name": "NAV",
+            "tip": "Lights at the wing tips",
+            "at": [
+              0,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34,
+            "id": "nav",
+            "on": true
+          },
+          {
+            "does": "lamp",
+            "kind": "toggle",
+            "name": "BEACON",
+            "tip": "Red beacon",
+            "at": [
+              0.6,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34,
+            "id": "beacon",
+            "on": true
+          },
+          {
+            "does": "lamp",
+            "kind": "toggle",
+            "name": "LAND",
+            "tip": "Landing lights",
+            "at": [
+              1.2,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34,
+            "id": "land",
+            "on": true
+          },
+          {
+            "does": "fire",
+            "kind": "guard",
+            "name": "LEFT",
+            "tip": "Cut off the left engine",
+            "at": [
+              1.8,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34,
+            "color": "b3261c",
+            "index": 1
+          },
+          {
+            "does": "fire",
+            "kind": "guard",
+            "name": "RIGHT",
+            "tip": "Cut off the right engine",
+            "at": [
+              2.4,
+              7.42,
+              -17.6
+            ],
+            "tilt": -82,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34,
+            "color": "b3261c",
+            "index": 2
+          },
+          {
+            "does": "auto",
+            "kind": "key",
+            "name": "HOLD",
+            "tip": "Hold it straight",
+            "at": [
+              -3.6,
+              1.8,
+              -20.56
+            ],
+            "tilt": 0,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          },
+          {
+            "does": "thrust",
+            "kind": "key",
+            "name": "SPEED",
+            "tip": "Hold the speed",
+            "at": [
+              -2.75,
+              1.8,
+              -20.56
+            ],
+            "tilt": 0,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          },
+          {
+            "does": "quiet",
+            "kind": "key",
+            "name": "QUIET",
+            "tip": "Silence the warning",
+            "at": [
+              -1.9,
+              1.8,
+              -20.56
+            ],
+            "tilt": 0,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          },
+          {
+            "does": "tower",
+            "kind": "key",
+            "name": "RADIO",
+            "tip": "Ask the rock",
+            "at": [
+              -1.05,
+              1.8,
+              -20.56
+            ],
+            "tilt": 0,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          },
+          {
+            "does": "call",
+            "kind": "key",
+            "name": "CABIN",
+            "tip": "Ask the crew",
+            "at": [
+              0.95,
+              1.8,
+              -20.56
+            ],
+            "tilt": 0,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          },
+          {
+            "does": "test",
+            "kind": "key",
+            "name": "TEST",
+            "tip": "Light every lamp",
+            "at": [
+              1.8,
+              1.8,
+              -20.56
+            ],
+            "tilt": 0,
+            "turn": 0,
+            "wide": 0.46,
+            "tall": 0.34
+          }
+        ],
+        "moves": [
+          {
+            "part": "HornL",
+            "by": "turn",
+            "way": "spin",
+            "most": 60
+          },
+          {
+            "part": "HornL",
+            "by": "pull",
+            "way": "slide",
+            "most": 4
+          },
+          {
+            "part": "HornR",
+            "by": "turn",
+            "way": "spin",
+            "most": 60
+          },
+          {
+            "part": "HornR",
+            "by": "pull",
+            "way": "slide",
+            "most": 4
+          },
+          {
+            "part": "ThrottleLever",
+            "by": "throttle",
+            "way": "tilt",
+            "most": 40
+          }
+        ],
+        "wheels": "RescueWheels"
+      },
+      "serves": [
+        "core",
+        "camera",
+        "hero"
+      ]
+    },
+    {
+      "id": "world/passing",
+      "config": {
+        "legs": [
+          {
+            "from": 0,
+            "ground": "#2f5552",
+            "material": "Water",
+            "sky": "#6f8682",
+            "haze": 0.42,
+            "clock": 17.2,
+            "models": [
+              "SeaStack",
+              "FishingTrawler",
+              "StormBuoy"
+            ],
+            "afloat": [
+              "FishingTrawler",
+              "StormBuoy"
+            ],
+            "each": 5,
+            "clouds": 5,
+            "storm": true,
+            "relief": "islands",
+            "cover": 0.9
+          },
+          {
+            "from": 88,
+            "ground": "#3d6f70",
+            "material": "Water",
+            "sky": "#e2b877",
+            "haze": 0.3,
+            "clock": 17.6,
+            "models": [
+              "SeaStack",
+              "StormBuoy"
+            ],
+            "afloat": [
+              "StormBuoy"
+            ],
+            "each": 5,
+            "clouds": 2,
+            "storm": false,
+            "relief": "islands",
+            "cover": 0.2
+          }
+        ],
+        "thin": 5,
+        "layer": 900
+      },
+      "serves": [
+        "place",
+        "light",
+        "special"
+      ]
+    },
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "dusk",
+        "brightness": 1.45,
+        "fog": 0.3,
+        "tint": "#e9f0ea"
+      },
+      "serves": [
+        "light",
+        "mood"
+      ]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "world/models",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "calm",
+        "camera": 0.8,
+        "music": 0,
+        "effects": 1
+      },
+      "serves": [
+        "core",
+        "mood"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {
+        "accent": "#f2b632"
+      },
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "ui/notify",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "ui/guide",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    }
+  ],
+  "style": {},
+  "extras": [],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [],
+  "missing": [
+    {
+      "id": "storm-walls",
+      "title": "Walls of cloud with one lighter gap",
+      "play": "Belongs to a plane of vehicle/deck. Across its way stand dark walls of cloud, one after the other, each with one lighter gap somewhere left or right of the way. The server knows them all from one number for the storm, so the next flight meets the same. Before a wall sheet lightning lights the cloud from inside and shows the gap, a gust rolls the plane to one side the closer the wall is, sometimes the air falls away for a moment. Whoever flies through the gap is clean, beside its edge everything rattles, in the dark cloud lightning strikes: one to three fuses jump out of their panel, lamps die, the plane answers the wheel worse until somebody holds each fuse for a moment and pushes it back. Anybody on board can do that, the pilot from the seat as well, but the plane pulls more while the pilot presses. Clean walls bring the next one closer, a strike moves it further away. All decided on the server from the real position of the plane. On the screens of the players the walls are large soft clouds that come closer with the land, one flies through them, inside it is dark and rain beats on the glass, behind them it is calm. Every result is one short word, and the number of clean walls in a row counts up. After enough clean walls a mark is stuck to its place.",
+      "why": "vehicle/deck has bad air by percent of the way, but nothing one can see coming, read and fly around, and no fuses that jump out.",
+      "serves": [
+        "core",
+        "skill",
+        "special"
+      ],
+      "tune": {
+        "storm": {
+          "value": 4711,
+          "says": "Number of this storm: the same number has the same gaps and gusts"
+        },
+        "spacing": {
+          "value": [
+            900,
+            620
+          ],
+          "says": "Studs between two walls at first and at the closest"
+        },
+        "nearer": {
+          "value": 8,
+          "says": "Clean walls in a row until the walls stand closest and the gust pulls hardest"
+        },
+        "gap": {
+          "value": [
+            95,
+            30,
+            66
+          ],
+          "says": "Studs a gap lies beside the way at most, studs from its middle that are clean, and that only rattle"
+        },
+        "gust": {
+          "value": [
+            15,
+            0.45
+          ],
+          "says": "Degrees per second the gust rolls right before a wall, and the share of walls with a hole in the air"
+        },
+        "ahead": {
+          "value": 3.6,
+          "says": "Seconds before a wall in which the gap shows"
+        },
+        "fuses": {
+          "value": [
+            "Fuse1",
+            "Fuse2",
+            "Fuse3",
+            "Fuse4",
+            "Fuse5"
+          ],
+          "says": "Spots in the plane where fuses sit"
+        },
+        "knob": {
+          "value": "FuseKnob",
+          "says": "Model of a fuse, its front looks at whoever presses it"
+        },
+        "press": {
+          "value": [
+            0.5,
+            0.45
+          ],
+          "says": "Seconds a fuse is held, and how much of the hold on the wheel is lost for each one that is out"
+        },
+        "marks": {
+          "value": [
+            5,
+            15,
+            40,
+            90
+          ],
+          "says": "Clean walls after which a mark is stuck on"
+        },
+        "say": {
+          "value": [
+            "Clean",
+            "Rattled",
+            "Struck",
+            "Push in",
+            "Fly to the bright gap",
+            "Fuse out, push it in",
+            "%d in a row",
+            "%d clean walls"
+          ],
+          "says": "Words for clean, rattled, struck, the button, the order, the order while a fuse is out, the row, and a mark"
+        },
+        "sticker": {
+          "value": "StormMark",
+          "says": "Model that is stuck over the fuses at every mark"
+        }
+      },
+      "scenarios": [
+        "A plane in the gap is clean",
+        "Beside the gap lightning takes fuses",
+        "A fuse goes back in",
+        "The same storm comes again"
+      ]
+    }
+  ],
+  "numbers": {
+    "unit": "clean walls",
+    "repeat": 15,
+    "minutes": 15,
+    "slow": {
+      "progress": 1,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 3,
+      "coins": 0
+    },
+    "why": "A round is a wall with its calm and the next one, three walls in fifteen seconds. A new pilot is clean at every third one, somebody practised with a friend who reads the clouds at nearly all three.",
+    "goals": [
+      {
+        "what": "Marks on the dash",
+        "by": "progress",
+        "values": [
+          5,
+          15,
+          40,
+          90
+        ],
+        "again": true,
+        "gives": "A mark is stuck beside the dials, everybody on board sees it",
+        "in": "storm-walls.marks"
+      },
+      {
+        "what": "Walls come closer",
+        "by": "repeats",
+        "values": [
+          8
+        ],
+        "again": false,
+        "gives": "The next wall stands closer and the gust pulls harder",
+        "in": "storm-walls.nearer"
+      }
+    ]
+  },
+  "steps": [],
+  "scenarios": [],
+  "proof": [
+    {
+      "point": "core",
+      "scenario": "Beside the gap lightning takes fuses"
+    },
+    {
+      "point": "skill",
+      "scenario": "A plane in the gap is clean"
+    },
+    {
+      "point": "special",
+      "scenario": "The same storm comes again"
+    }
+  ],
+  "open": [
+    {
+      "point": "start",
+      "why": "The core begins in the air, the field, the ladder and the list of five come with the whole game"
+    },
+    {
+      "point": "surprise",
+      "why": "The calm golden eye of the storm belongs to the whole way there and back"
+    },
+    {
+      "point": "today",
+      "why": "The way back with eight people comes with the whole game"
+    },
+    {
+      "point": "tomorrow",
+      "why": "Another storm for the next day comes with the whole game"
+    },
+    {
+      "point": "week",
+      "why": "Photos in the hangar come with the whole game"
+    },
+    {
+      "point": "social",
+      "why": "Fire, water and holes in the cabin come with the whole game, in the core friends press fuses and call out the gap"
+    },
+    {
+      "point": "fresh3",
+      "why": "Nobody is picked up yet"
+    },
+    {
+      "point": "wish1",
+      "why": "Walking over the field and climbing the ladder come with the whole game"
+    },
+    {
+      "point": "wish2",
+      "why": "The rock is there, the eight people come with the whole game"
+    },
+    {
+      "point": "wish3",
+      "why": "The four large switches and the list belong to the start on the field"
+    },
+    {
+      "point": "wish5",
+      "why": "Repairs in the cabin come with the whole game"
+    },
+    {
+      "point": "fresh1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh2",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh4",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish4",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish6",
+      "why": "Comes with the build-out after the core is approved."
+    }
+  ]
+}

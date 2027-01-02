@@ -1,0 +1,1864 @@
+{
+ "sounds": [
+  {
+   "name": "QuayMorning",
+   "binds": [
+    {
+     "on": "ground",
+     "area": ""
+    }
+   ],
+   "loud": 0.35,
+   "main": false,
+   "hears": "Small waves slap at the quay wall, gulls far off, a street behind the houses: one is outdoors and nobody is in a hurry",
+   "takes": [
+    {
+     "idea": "Waves in slow pairs and two gulls",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 16,
+        "loud": 0.3,
+        "rise": 1,
+        "fall": 1,
+        "low": 350,
+        "high": 1400,
+        "gust": 0.5,
+        "pace": 5
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 16,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.5,
+        "each": 3,
+        "uneven": 0.9
+       },
+       {
+        "make": "tone",
+        "at": 3.5,
+        "long": 0.45,
+        "loud": 0.16,
+        "rise": 0.05,
+        "fall": 0.2,
+        "notes": [
+         {
+          "hz": 1500,
+          "to": 950,
+          "loud": 0.6
+         },
+         {
+          "hz": 3000,
+          "to": 1900,
+          "loud": 0.25
+         }
+        ],
+        "wobble": 0.3,
+        "beat": 0,
+        "rough": 0.45
+       },
+       {
+        "make": "tone",
+        "at": 4.1,
+        "long": 0.4,
+        "loud": 0.12,
+        "rise": 0.05,
+        "fall": 0.2,
+        "notes": [
+         {
+          "hz": 1600,
+          "to": 1000,
+          "loud": 0.6
+         },
+         {
+          "hz": 3200,
+          "to": 2000,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.3,
+        "beat": 0,
+        "rough": 0.45
+       },
+       {
+        "make": "tone",
+        "at": 11.5,
+        "long": 0.5,
+        "loud": 0.08,
+        "rise": 0.05,
+        "fall": 0.25,
+        "notes": [
+         {
+          "hz": 1400,
+          "to": 900,
+          "loud": 0.5
+         },
+         {
+          "hz": 2800,
+          "to": 1800,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.3,
+        "beat": 0,
+        "rough": 0.45
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "More wind in the awnings, one far ship's bell",
+     "recipe": {
+      "layers": [
+       {
+        "make": "air",
+        "at": 0,
+        "long": 16,
+        "loud": 0.32,
+        "rise": 1,
+        "fall": 1,
+        "low": 400,
+        "high": 2200,
+        "gust": 0.7,
+        "pace": 3.5
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 16,
+        "loud": 0.14,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.5,
+        "each": 2,
+        "uneven": 1
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 16,
+        "loud": 0.26,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.6,
+        "each": 2,
+        "uneven": 0.8
+       },
+       {
+        "make": "strike",
+        "at": 8,
+        "long": 2.4,
+        "loud": 0.12,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.6,
+        "hard": 0.5,
+        "times": 2,
+        "gap": 0.6,
+        "uneven": 0.1
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cobbles",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "Cobblestone",
+      "Slate",
+      "Limestone",
+      "Concrete",
+      "Brick"
+     ]
+    }
+   ],
+   "loud": 0.4,
+   "main": false,
+   "hears": "A leather sole on worn stone with a grain of sand under it, short and dry",
+   "takes": [
+    {
+     "idea": "Heel first, then the sole",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "stone",
+        "size": 0.18,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.05,
+        "long": 0.12,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.2,
+        "hard": 0.3,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.04,
+        "long": 0.08,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.05,
+        "each": 60,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Softer, more sole than heel",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.14,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.25,
+        "hard": 0.35,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.02,
+        "long": 0.1,
+        "loud": 0.22,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "gravel",
+        "size": 0.04,
+        "each": 80,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Boards",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "Wood",
+      "WoodPlanks"
+     ]
+    }
+   ],
+   "loud": 0.42,
+   "main": false,
+   "hears": "Hollow planks under the shoe, one of them gives a little, as on the bed of the truck",
+   "takes": [
+    {
+     "idea": "One deep hollow knock and nothing after it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.25,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.45,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.02,
+        "long": 0.18,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.25,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Dry and high, a loose slat and two nails tick after the heel",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.07,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.12,
+        "hard": 0.8,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.05,
+        "long": 0.16,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.02,
+        "each": 45,
+        "uneven": 0.8
+       },
+       {
+        "make": "rub",
+        "at": 0.06,
+        "long": 0.16,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.15,
+        "from": 220,
+        "to": 120,
+        "uneven": 0.3
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Lawn",
+   "binds": [
+    {
+     "on": "steps",
+     "materials": [
+      "Grass",
+      "LeafyGrass",
+      "Ground"
+     ]
+    }
+   ],
+   "loud": 0.35,
+   "main": false,
+   "hears": "Short grass that gives way under the shoe, soft, with a few blades that brush the leather",
+   "takes": [
+    {
+     "idea": "Soft tread, grass brushes",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.14,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.3,
+        "hard": 0.1,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.02,
+        "long": 0.14,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "paper",
+        "size": 0.05,
+        "each": 120,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Wet lawn that lets go of the sole",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.1,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.15,
+        "hard": 0.2,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.08,
+        "long": 0.2,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "water",
+        "size": 0.05,
+        "each": 40,
+        "uneven": 1
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "LandsOnPile",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "collect"
+    }
+   ],
+   "loud": 0.8,
+   "main": true,
+   "hears": "A piece of furniture lands on the load: a dull thump of wood, then the springs of the truck give and the boards answer. One knows at once that it is on",
+   "takes": [
+    {
+     "idea": "Wood on wood, two spring groans",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.5,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.75,
+        "hard": 0.45,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.01,
+        "long": 0.3,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.6,
+        "hard": 0.2,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.1,
+        "long": 0.45,
+        "loud": 0.32,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.6,
+        "from": 55,
+        "to": 24,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.16,
+        "long": 0.2,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.25,
+        "hard": 0.5,
+        "times": 2,
+        "gap": 0.09,
+        "uneven": 0.6
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 0.18,
+        "loud": 0.25,
+        "rise": 0.005,
+        "fall": 0.12,
+        "low": 300,
+        "high": 900,
+        "gust": 0.2,
+        "pace": 1
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Heavier, with crockery that rattles inside",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.6,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.95,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.08,
+        "long": 0.6,
+        "loud": 0.34,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.8,
+        "from": 40,
+        "to": 18,
+        "uneven": 0.3
+       },
+       {
+        "make": "grains",
+        "at": 0.1,
+        "long": 0.35,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "glass",
+        "size": 0.08,
+        "each": 26,
+        "uneven": 0.9
+       },
+       {
+        "make": "strike",
+        "at": 0.2,
+        "long": 0.25,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.4,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "A cushion first, then a deep plank",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.3,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.8,
+        "hard": 0.15,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.05,
+        "long": 0.4,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.6,
+        "hard": 0.35,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.18,
+        "long": 0.3,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.5,
+        "from": 34,
+        "to": 20,
+        "uneven": 0.3
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Creak",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "alert"
+    }
+   ],
+   "loud": 0.7,
+   "main": true,
+   "hears": "The pile leans: a rope and a wooden joint creak higher and higher, the last moment to steer against it",
+   "takes": [
+    {
+     "idea": "Dry wood that climbs",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 0.95,
+        "loud": 0.8,
+        "rise": 0.05,
+        "fall": 0.08,
+        "body": "wood",
+        "size": 0.55,
+        "from": 28,
+        "to": 150,
+        "uneven": 0.4
+       },
+       {
+        "make": "rub",
+        "at": 0.12,
+        "long": 0.8,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "cloth",
+        "size": 0.4,
+        "from": 60,
+        "to": 190,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.9,
+        "long": 0.08,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.12,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Slower, a rope with it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "rub",
+        "at": 0,
+        "long": 1.2,
+        "loud": 0.7,
+        "rise": 0.08,
+        "fall": 0.1,
+        "body": "cloth",
+        "size": 0.6,
+        "from": 22,
+        "to": 110,
+        "uneven": 0.5
+       },
+       {
+        "make": "rub",
+        "at": 0.25,
+        "long": 0.9,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.4,
+        "from": 40,
+        "to": 170,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BreaksOnStreet",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "smash"
+    },
+    {
+     "on": "cue",
+     "cue": "fall"
+    }
+   ],
+   "loud": 0.85,
+   "main": true,
+   "hears": "What fell off breaks on the stone: boards burst, a spring jumps away and rings out alone. It is gone for good",
+   "takes": [
+    {
+     "idea": "Boards, splinters, one spring",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.4,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.8,
+        "hard": 0.9,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.02,
+        "long": 0.6,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.3,
+        "body": "wood",
+        "size": 0.3,
+        "each": 70,
+        "uneven": 0.9
+       },
+       {
+        "make": "strike",
+        "at": 0.01,
+        "long": 0.2,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "stone",
+        "size": 0.4,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "tone",
+        "at": 0.35,
+        "long": 0.9,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.5,
+        "notes": [
+         {
+          "hz": 880,
+          "to": 620,
+          "loud": 0.5
+         },
+         {
+          "hz": 1760,
+          "to": 1240,
+          "loud": 0.3
+         },
+         {
+          "hz": 2650,
+          "to": 1900,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.4,
+        "beat": 9,
+        "rough": 0.35
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Glass and drawers",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.35,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.6,
+        "hard": 0.9,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.03,
+        "long": 0.7,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.4,
+        "body": "glass",
+        "size": 0.15,
+        "each": 90,
+        "uneven": 0.9
+       },
+       {
+        "make": "strike",
+        "at": 0.18,
+        "long": 0.2,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.3,
+        "hard": 0.7,
+        "times": 3,
+        "gap": 0.13,
+        "uneven": 0.7
+       },
+       {
+        "make": "strike",
+        "at": 0.55,
+        "long": 0.5,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.05,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "One heavy blow, long quiet splinters",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.6,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 1,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.01,
+        "long": 0.3,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "stone",
+        "size": 0.7,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.08,
+        "long": 1.1,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.6,
+        "body": "wood",
+        "size": 0.15,
+        "each": 34,
+        "uneven": 1
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Whistle",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "lap"
+    }
+   ],
+   "loud": 0.6,
+   "main": false,
+   "hears": "Somebody on a balcony whistles through two fingers: here, the next one flies",
+   "takes": [
+    {
+     "idea": "Two rising notes",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 0.22,
+        "loud": 0.6,
+        "rise": 0.02,
+        "fall": 0.05,
+        "notes": [
+         {
+          "hz": 1650,
+          "to": 2500,
+          "loud": 0.8
+         },
+         {
+          "hz": 3300,
+          "to": 5000,
+          "loud": 0.25
+         }
+        ],
+        "wobble": 0.05,
+        "beat": 0,
+        "rough": 0.3
+       },
+       {
+        "make": "tone",
+        "at": 0.3,
+        "long": 0.3,
+        "loud": 0.7,
+        "rise": 0.02,
+        "fall": 0.08,
+        "notes": [
+         {
+          "hz": 1900,
+          "to": 2900,
+          "loud": 0.8
+         },
+         {
+          "hz": 3800,
+          "to": 5800,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.05,
+        "beat": 0,
+        "rough": 0.3
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 0.6,
+        "loud": 0.12,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 2500,
+        "high": 7000,
+        "gust": 0.2,
+        "pace": 1
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "Three short low calls, as for a dog, then a breath",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 0.09,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.03,
+        "notes": [
+         {
+          "hz": 980,
+          "to": 760,
+          "loud": 0.8
+         },
+         {
+          "hz": 1960,
+          "to": 1500,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.02,
+        "beat": 0,
+        "rough": 0.5
+       },
+       {
+        "make": "tone",
+        "at": 0.17,
+        "long": 0.09,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.03,
+        "notes": [
+         {
+          "hz": 980,
+          "to": 760,
+          "loud": 0.8
+         },
+         {
+          "hz": 1960,
+          "to": 1500,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.02,
+        "beat": 0,
+        "rough": 0.5
+       },
+       {
+        "make": "tone",
+        "at": 0.34,
+        "long": 0.14,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "notes": [
+         {
+          "hz": 980,
+          "to": 700,
+          "loud": 0.8
+         },
+         {
+          "hz": 1960,
+          "to": 1400,
+          "loud": 0.3
+         }
+        ],
+        "wobble": 0.02,
+        "beat": 0,
+        "rough": 0.5
+       },
+       {
+        "make": "air",
+        "at": 0.5,
+        "long": 0.35,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 900,
+        "high": 3000,
+        "gust": 0.6,
+        "pace": 0.3
+       }
+      ],
+      "room": {
+       "size": 0.35,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "BumpKerb",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "hit"
+    }
+   ],
+   "loud": 0.6,
+   "main": false,
+   "hears": "The wheels jump over a stone, the whole load rattles once",
+   "takes": [
+    {
+     "idea": "Tyre and rattle",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.25,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.7,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.07,
+        "long": 0.15,
+        "loud": 0.4,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.3,
+        "hard": 0.5,
+        "times": 3,
+        "gap": 0.07,
+        "uneven": 0.7
+       },
+       {
+        "make": "grains",
+        "at": 0.05,
+        "long": 0.25,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.05,
+        "each": 40,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Harder, with the bumper",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.25,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "earth",
+        "size": 0.8,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.03,
+        "long": 0.3,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.35,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.1,
+        "long": 0.15,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.3,
+        "hard": 0.5,
+        "times": 2,
+        "gap": 0.1,
+        "uneven": 0.6
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Unloaded",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "reward"
+    }
+   ],
+   "loud": 0.6,
+   "main": true,
+   "hears": "One piece after the other is carried in: a till drawer springs open and a small bell answers",
+   "takes": [
+    {
+     "idea": "Drawer and bell",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.15,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.3,
+        "hard": 0.5,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "rub",
+        "at": 0.03,
+        "long": 0.12,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.3,
+        "from": 120,
+        "to": 70,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.12,
+        "long": 1.1,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.12,
+        "hard": 0.7,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.16,
+        "long": 0.22,
+        "loud": 0.35,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.02,
+        "each": 30,
+        "uneven": 0.8
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Bell only, coins after it",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 1.2,
+        "loud": 0.8,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.16,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "grains",
+        "at": 0.1,
+        "long": 0.35,
+        "loud": 0.45,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.02,
+        "each": 22,
+        "uneven": 0.9
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "FloorBuilt",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "finish"
+    },
+    {
+     "on": "signal",
+     "system": "custom/FallingLoad",
+     "signal": "Done",
+     "reach": 160
+    }
+   ],
+   "loud": 0.75,
+   "main": true,
+   "hears": "The ride is over: the hand brake ratchets, the truck settles and up in the own house a new floor drops into place with hammer blows",
+   "takes": [
+    {
+     "idea": "Brake, settle, three hammers",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.28,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.12,
+        "each": 34,
+        "uneven": 0.1
+       },
+       {
+        "make": "rub",
+        "at": 0.3,
+        "long": 0.35,
+        "loud": 0.3,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.6,
+        "from": 40,
+        "to": 18,
+        "uneven": 0.3
+       },
+       {
+        "make": "strike",
+        "at": 0.75,
+        "long": 0.6,
+        "loud": 0.9,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.9,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 1.15,
+        "long": 0.2,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.35,
+        "hard": 0.9,
+        "times": 3,
+        "gap": 0.2,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 1.85,
+        "long": 1.3,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.14,
+        "hard": 0.6,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       }
+      ],
+      "room": {
+       "size": 0.2,
+       "wet": 0.15
+      }
+     }
+    },
+    {
+     "idea": "Brake, then the whole house answers",
+     "recipe": {
+      "layers": [
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 0.3,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.12,
+        "each": 30,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.6,
+        "long": 0.8,
+        "loud": 1,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 1,
+        "hard": 0.35,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.62,
+        "long": 0.4,
+        "loud": 0.5,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "stone",
+        "size": 0.6,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 1.2,
+        "long": 1.5,
+        "loud": 0.6,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.18,
+        "hard": 0.6,
+        "times": 2,
+        "gap": 0.22,
+        "uneven": 0.1
+       }
+      ],
+      "room": {
+       "size": 0.25,
+       "wet": 0.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "NotNow",
+   "binds": [
+    {
+     "on": "cue",
+     "cue": "deny"
+    }
+   ],
+   "loud": 0.45,
+   "main": false,
+   "hears": "A wooden latch that does not give, a short double knock: not now",
+   "takes": [
+    {
+     "idea": "Latch twice",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.12,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.2,
+        "hard": 0.5,
+        "times": 2,
+        "gap": 0.11,
+        "uneven": 0.2
+       },
+       {
+        "make": "rub",
+        "at": 0.03,
+        "long": 0.08,
+        "loud": 0.2,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.2,
+        "from": 70,
+        "to": 50,
+        "uneven": 0.3
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    },
+    {
+     "idea": "Dull, one knock and a rattle",
+     "recipe": {
+      "layers": [
+       {
+        "make": "strike",
+        "at": 0,
+        "long": 0.15,
+        "loud": 0.7,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "wood",
+        "size": 0.4,
+        "hard": 0.4,
+        "times": 1,
+        "gap": 0.3,
+        "uneven": 0.15
+       },
+       {
+        "make": "strike",
+        "at": 0.05,
+        "long": 0.15,
+        "loud": 0.25,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "metal",
+        "size": 0.08,
+        "hard": 0.4,
+        "times": 2,
+        "gap": 0.06,
+        "uneven": 0.5
+       }
+      ],
+      "room": {
+       "size": 0.12,
+       "wet": 0.08
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "RadioSill",
+   "binds": [
+    {
+     "on": "thing",
+     "spot": "Home2",
+     "reach": 40
+    }
+   ],
+   "loud": 0.25,
+   "main": false,
+   "hears": "A small radio on a window sill plays an old slow tune, thin and worn, somebody lives here",
+   "takes": [
+    {
+     "idea": "Three slow notes that waver",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 2,
+        "loud": 0.45,
+        "rise": 0.15,
+        "fall": 0.4,
+        "notes": [
+         {
+          "hz": 440,
+          "loud": 0.6
+         },
+         {
+          "hz": 880,
+          "loud": 0.4
+         },
+         {
+          "hz": 1320,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5,
+        "rough": 0.4
+       },
+       {
+        "make": "tone",
+        "at": 2,
+        "long": 2,
+        "loud": 0.45,
+        "rise": 0.15,
+        "fall": 0.4,
+        "notes": [
+         {
+          "hz": 523,
+          "loud": 0.6
+         },
+         {
+          "hz": 1046,
+          "loud": 0.4
+         },
+         {
+          "hz": 1570,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5,
+        "rough": 0.4
+       },
+       {
+        "make": "tone",
+        "at": 4,
+        "long": 3.6,
+        "loud": 0.45,
+        "rise": 0.15,
+        "fall": 0.8,
+        "notes": [
+         {
+          "hz": 392,
+          "loud": 0.6
+         },
+         {
+          "hz": 784,
+          "loud": 0.4
+         },
+         {
+          "hz": 1176,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.35,
+        "beat": 5,
+        "rough": 0.4
+       },
+       {
+        "make": "air",
+        "at": 0,
+        "long": 8,
+        "loud": 0.12,
+        "rise": 0.01,
+        "fall": 0.05,
+        "low": 900,
+        "high": 3800,
+        "gust": 0.3,
+        "pace": 2
+       }
+      ],
+      "room": {
+       "size": 0.3,
+       "wet": 0.25
+      }
+     }
+    },
+    {
+     "idea": "Two notes and more crackle",
+     "recipe": {
+      "layers": [
+       {
+        "make": "tone",
+        "at": 0,
+        "long": 3.5,
+        "loud": 0.42,
+        "rise": 0.2,
+        "fall": 0.6,
+        "notes": [
+         {
+          "hz": 494,
+          "loud": 0.6
+         },
+         {
+          "hz": 988,
+          "loud": 0.4
+         },
+         {
+          "hz": 1480,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.4,
+        "beat": 4,
+        "rough": 0.45
+       },
+       {
+        "make": "tone",
+        "at": 3.6,
+        "long": 4.2,
+        "loud": 0.42,
+        "rise": 0.2,
+        "fall": 0.8,
+        "notes": [
+         {
+          "hz": 415,
+          "loud": 0.6
+         },
+         {
+          "hz": 830,
+          "loud": 0.4
+         },
+         {
+          "hz": 1245,
+          "loud": 0.2
+         }
+        ],
+        "wobble": 0.4,
+        "beat": 4,
+        "rough": 0.45
+       },
+       {
+        "make": "grains",
+        "at": 0,
+        "long": 8,
+        "loud": 0.14,
+        "rise": 0.01,
+        "fall": 0.05,
+        "body": "paper",
+        "size": 0.03,
+        "each": 9,
+        "uneven": 1
+       }
+      ],
+      "room": {
+       "size": 0.3,
+       "wet": 0.25
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "silence": {
+  "seconds": 0.5,
+  "because": "In the half second in which the top piece is already in the air and has not hit the street yet, everything of the truck falls silent"
+ }
+}

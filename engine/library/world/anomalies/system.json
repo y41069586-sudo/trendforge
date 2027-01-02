@@ -1,0 +1,275 @@
+{
+  "id": "world/anomalies",
+  "title": "Find what is different",
+  "summary": "One walks through the same place again and again. Sometimes nothing has changed, sometimes one thing has: it is gone, bigger, turned, has another colour, is another thing, stands somewhere else, moves, floats or is there twice. Then one decides: all as always, or something is wrong. Right answers add up to a goal, a wrong one starts from nothing. Each player has an own scene, or all share one. Comes with two ways to decide (spots where one walks into or uses something) and the way back to the start. Also for guards who compare pictures, a shop where one thing is fake, a memory of a room. Server :Next(player) draws a new scene, :Answer(player, wrong) as if one had decided, :Scene(player) {thing, change} or nil for nothing changed, :Streak(player), signals Right(player, streak), Mistake(player, was), Found(player, thing, change), Done(player). Counts Anomalies.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/kit",
+    "core/net",
+    "core/save",
+    "economy/prizes",
+    "economy/rewards",
+    "ui/card",
+    "ui/labels",
+    "ui/style",
+    "world/models",
+    "world/triggers"
+  ],
+  "config": {
+    "start": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Spot where each round begins"
+    },
+    "same": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Spot to decide that nothing has changed"
+    },
+    "wrong": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Spot to decide that something has changed"
+    },
+    "sameModel": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model there, empty for a plain door"
+    },
+    "wrongModel": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model there, empty for a plain door"
+    },
+    "sameWord": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "All as always",
+      "description": "What stands there"
+    },
+    "wrongWord": {
+      "type": "string",
+      "maxLength": 30,
+      "default": "Something is wrong",
+      "description": "What stands there"
+    },
+    "walk": {
+      "type": "boolean",
+      "default": false,
+      "description": "Walking into it decides, otherwise it is used"
+    },
+    "things": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Things that can change, all stand there when nothing has",
+      "items": {
+        "type": "object",
+        "description": "One thing",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Own key"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name players read"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 10,
+            "default": 1,
+            "description": "Size"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Direction in degrees"
+          },
+          "high": {
+            "type": "number",
+            "min": -50,
+            "max": 200,
+            "default": 0,
+            "description": "Studs above the ground"
+          },
+          "solid": {
+            "type": "boolean",
+            "default": true,
+            "description": "One cannot walk through"
+          },
+          "changes": {
+            "type": "list",
+            "maxItems": 10,
+            "default": [],
+            "description": "What can happen to it",
+            "items": {
+              "type": "enum",
+              "values": [
+                "gone",
+                "big",
+                "small",
+                "turned",
+                "color",
+                "other",
+                "moved",
+                "spins",
+                "floats",
+                "twice"
+              ],
+              "default": "gone",
+              "description": "One change"
+            }
+          },
+          "other": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model it becomes for other"
+          },
+          "color": {
+            "type": "color",
+            "default": "#d92c2c",
+            "description": "Colour for color"
+          }
+        }
+      }
+    },
+    "chance": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.65,
+      "description": "Chance that something has changed"
+    },
+    "goal": {
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "default": 8,
+      "description": "Right answers in a row to get through"
+    },
+    "first": {
+      "type": "integer",
+      "min": 0,
+      "max": 5,
+      "default": 1,
+      "description": "So many rounds at the beginning show the place as it is"
+    },
+    "together": {
+      "type": "boolean",
+      "default": false,
+      "description": "All players share one scene and one count"
+    },
+    "word": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "In a row",
+      "description": "Word for the count"
+    },
+    "right": {
+      "type": "string",
+      "maxLength": 60,
+      "default": "Right.",
+      "description": "After a right answer"
+    },
+    "bad": {
+      "type": "string",
+      "maxLength": 90,
+      "default": "That was wrong. From the beginning.",
+      "description": "After a mistake"
+    },
+    "done": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "You got through",
+      "description": "Title at the goal"
+    },
+    "gives": {
+      "type": "list",
+      "maxItems": 5,
+      "default": [
+        {
+          "kind": "coins",
+          "amount": 100
+        }
+      ],
+      "description": "Prizes at the goal",
+      "items": {
+        "type": "object",
+        "description": "One prize",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "coins",
+            "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Its key, empty for coins and points"
+          },
+          "amount": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 1,
+            "description": "How much, seconds for an effect"
+          }
+        }
+      }
+    },
+    "each": {
+      "type": "list",
+      "maxItems": 5,
+      "default": [],
+      "description": "Prizes for each right answer",
+      "items": {
+        "type": "object",
+        "description": "One prize",
+        "fields": {
+          "kind": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "coins",
+            "description": "coins item effect points, or gear cosmetic blade gun power pet move when the game has those blocks"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Its key, empty for coins and points"
+          },
+          "amount": {
+            "type": "number",
+            "min": 0,
+            "max": 1000000000,
+            "default": 1,
+            "description": "How much, seconds for an effect"
+          }
+        }
+      }
+    }
+  }
+}

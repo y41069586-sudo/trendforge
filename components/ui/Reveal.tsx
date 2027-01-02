@@ -4,6 +4,9 @@ import { m, type Variants } from "framer-motion";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+/** Starts as the first edge comes in from below: it appears while one scrolls, never after. */
+const EARLY = { once: true, amount: 0, margin: "0px 0px 40px 0px" } as const;
+
 const item: Variants = {
   hidden: { opacity: 0, y: 18 },
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
@@ -26,7 +29,7 @@ export function Reveal({
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={EARLY}
       transition={{ duration: 0.7, ease: EASE, delay }}
     >
       {children}
@@ -52,7 +55,7 @@ export function RevealGroup({
       className={className}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={EARLY}
       variants={{ hidden: {}, show: { transition: { staggerChildren: stagger } } }}
     >
       {children}

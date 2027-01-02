@@ -1,0 +1,11 @@
+{
+  "id": "world/touch",
+  "title": "Things one can take hold of",
+  "summary": "Keeps every thing on its surface and every button on its thing. Comes with world/triggers, all its prompts use it on their own: a small button in the look of ui/style with the key or a finger and one verb, it fills while held, the thing brightens while somebody looks at it and moves when it is used, and the hand of the player reaches for it. Server :Rest(model, cframe, hangs?) lays a model on the table, shelf or floor below the place, or hangs it on the wall next to it, and returns whether it found one. :Hold(prompt, model) says which model a prompt belongs to. Without that the nearest fitting piece of the map is taken. Never add height by hand so that a thing or button can be seen.",
+  "genres": ["any"],
+  "dependsOn": ["core/net", "ui/style", "player/hands"],
+  "config": {
+    "hand": { "type": "boolean", "default": true, "description": "The hand of the player reaches for what is used" },
+    "glow": { "type": "number", "min": 0, "max": 1, "default": 0.5, "description": "How clearly a thing stands out while somebody looks at it, low for horror" }
+  }
+}

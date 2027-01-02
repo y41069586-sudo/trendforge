@@ -1,0 +1,905 @@
+{
+  "id": "vehicle/deck",
+  "title": "A plane people walk around in",
+  "summary": "A plane, airship or flying wreck whose crew walks around on board while it really flies: engines, throttle, flaps, wheels, brake, stick, stall, fuel, weight of people out on the wing, soft and hard landings, belly landings, emergency strips. The plane is one area with the role deck (turn 0, nose to -z, every part drawn by hand as set, its height is the length of its legs, so the wheels touch the ground). It stands still in the world, world/passing moves the land under it, so nobody jitters. Named spots of the areas: wheel (pilot seat), cabin (where people come in), board (a place on the airfield to get in), home (where everybody lands after the flight). Whoever falls off comes back by parachute. `goals` are the places a flight ends, one after the other, `strips` are places on the way where it can come down in need. `loose` are models of the deck that tear off after hard landings or when another system says so and stay gone until the flight is over. Server: :Push(key, {lift, drag, roll, pitch, leak, grip, dark} or nil) for whatever is broken or pulls (roll tears at the wheel in front of the pilot too, grip is the share of the wheel that is lost, dark the share of the lamps that are out), :Kick(degrees) for a jerk to one side, :Note(key, text, stars it costs?) for a line of the game on the card at the end (who came home, how often it was hit), :Break(engine), :Restart(engine), :Drop(model), :Whole() 0-1, :Crew(), :Progress() 0-100, :Pilot(), :Flying(). It can begin in the middle of the journey (aloft), start from a real airport (stay), be flown through the pilot's own eyes from a cockpit with live screens, printed panels, lamps and levers (view inside, screens, lights, moves, or one simple panel), have keys, switches and knobs that can be touched (buttons) with an autopilot, spoilers, reverse thrust, lights and signs, ask for a checklist before the engines run (checks) and need a fuel stop on the way (strips with stop, pump, tank, door). It can visit places on the way (strips with visit and an area of the map beside them): it lands, something happens at the open door, it flies on, :Ask(title, hint, position), :Ready() and :Halt() are for the module that does it, .foot is the ground before the door. Signals Pressed(player, button, on), Checked(player, number), Halted(name), Filled(player), Lifted(crew), Touched(touch), Stopped(report), Reset(), Fell(player), Lost(model). Attributes Flight, Speed, Height, Progress on ReplicatedStorage.Trendforge, Flights and BestStars on players. The pilot sees round instruments and levers for keys and touch, everybody sees the way ahead and the whole plane from above. Client :Mark(id, position, sign, color, share) puts a sign on that plan, :Unmark(id) takes it away. A game that wants the pilot beside the way for a while (a gap, a ring, somebody in the water) sets the attribute SteerTo on ReplicatedStorage.Trendforge to the studs beside the way and nil after it, testers fly there.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "world/triggers",
+    "world/touch",
+    "world/models",
+    "ui/style",
+    "ui/paint",
+    "ui/gauges",
+    "world/passing",
+    "vehicle/screens",
+    "vehicle/controls",
+    "player/hands"
+  ],
+  "config": {
+    "deck": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Deck",
+      "description": "Id of the area with the role deck"
+    },
+    "home": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Home",
+      "description": "Spot where people stand after a flight"
+    },
+    "board": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Board",
+      "description": "Spot on the airfield to get in. Empty: real stairs lead on board"
+    },
+    "cabin": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Cabin",
+      "description": "Spot on board where people come in"
+    },
+    "wheel": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "Wheel",
+      "description": "Spot of the pilot seat"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "the plane",
+      "description": "What the crew calls it"
+    },
+    "engines": {
+      "type": "integer",
+      "min": 1,
+      "max": 6,
+      "default": 2,
+      "description": "Engines, from left to right"
+    },
+    "span": {
+      "type": "number",
+      "min": 8,
+      "max": 100,
+      "default": 26,
+      "description": "Studs from the middle to the tip of a wing"
+    },
+    "weight": {
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 16,
+      "description": "Degrees per second somebody on the tip of a wing pulls it down"
+    },
+    "stall": {
+      "type": "number",
+      "min": 30,
+      "max": 150,
+      "default": 70,
+      "description": "Slowest speed in studs per second"
+    },
+    "cruise": {
+      "type": "number",
+      "min": 60,
+      "max": 320,
+      "default": 160,
+      "description": "Speed on the way"
+    },
+    "power": {
+      "type": "number",
+      "min": 6,
+      "max": 40,
+      "default": 14,
+      "description": "Push of all engines together"
+    },
+    "ceiling": {
+      "type": "number",
+      "min": 150,
+      "max": 3000,
+      "default": 620,
+      "description": "Height above which the engines get weak"
+    },
+    "burn": {
+      "type": "number",
+      "min": 0,
+      "max": 5,
+      "default": 0.3,
+      "description": "Percent of the tank per second at full throttle"
+    },
+    "strength": {
+      "type": "number",
+      "min": 0.5,
+      "max": 4,
+      "default": 1.2,
+      "description": "How much of a hard landing it survives"
+    },
+    "assist": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.8,
+      "description": "How much it levels itself while somebody is at the wheel"
+    },
+    "close": {
+      "type": "number",
+      "min": 6,
+      "max": 60,
+      "default": 11,
+      "description": "Studs between whoever walks on board and their camera. Small cabins need little, a ship with an open deck more"
+    },
+    "alone": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.5,
+      "description": "The same while the only person on board is away from the wheel"
+    },
+    "aloft": {
+      "type": "number",
+      "min": 0,
+      "max": 60,
+      "default": 0,
+      "description": "Percent of the way at which the first flight begins, already in the air with the autopilot on and everybody in the cabin. 0: it begins on the ground. For games about what happens up there, so that the first seconds are the game itself"
+    },
+    "visit": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Name of a strip with visit or stop where the first flight begins, standing there with everybody in the cabin and all checks done. For scenarios and pictures of that place, a game itself begins at home"
+    },
+    "distance": {
+      "type": "integer",
+      "min": 2000,
+      "max": 200000,
+      "default": 22000,
+      "description": "Studs to the end of a flight"
+    },
+    "goals": {
+      "type": "list",
+      "minItems": 1,
+      "maxItems": 24,
+      "default": [
+        {
+          "name": "the city runway",
+          "kind": "runway",
+          "length": 1500,
+          "width": 70
+        }
+      ],
+      "description": "Where flights end, one after the other",
+      "items": {
+        "type": "object",
+        "description": "End of a flight",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Name"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["runway", "road", "field", "reef", "river"],
+            "default": "runway",
+            "description": "What it is. A river wants no wheels"
+          },
+          "length": {
+            "type": "integer",
+            "min": 500,
+            "max": 6000,
+            "default": 1500,
+            "description": "Studs along"
+          },
+          "width": {
+            "type": "integer",
+            "min": 24,
+            "max": 400,
+            "default": 70,
+            "description": "Studs across"
+          },
+          "say": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "What the tower says when it comes in sight"
+          },
+          "bound": {
+            "type": "string",
+            "maxLength": 32,
+            "default": "",
+            "description": "Where everybody thinks they fly until the tower speaks, if the flight ends somewhere else"
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Area of the map that lies beside it, so whoever comes down sees a real place there"
+          }
+        }
+      }
+    },
+    "strips": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Places on the way for an emergency",
+      "items": {
+        "type": "object",
+        "description": "Place",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Name"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["runway", "road", "field", "reef", "river"],
+            "default": "field",
+            "description": "What it is. field is a meadow on dry land, reef bare wet rock in open sea with lamps put out by hand"
+          },
+          "from": {
+            "type": "number",
+            "min": 5,
+            "max": 95,
+            "default": 50,
+            "description": "Percent of the way"
+          },
+          "length": {
+            "type": "integer",
+            "min": 500,
+            "max": 6000,
+            "default": 1500,
+            "description": "Studs along"
+          },
+          "width": {
+            "type": "integer",
+            "min": 24,
+            "max": 400,
+            "default": 120,
+            "description": "Studs across"
+          },
+          "stop": {
+            "type": "boolean",
+            "default": false,
+            "description": "A stop on the way: whoever comes to a stand here gets out, fills the tank from the pump and flies on"
+          },
+          "visit": {
+            "type": "boolean",
+            "default": false,
+            "description": "Somebody waits here: everybody comes down here whatever the tank says, something happens at the open door, then it flies on. Needs a door. An own module hears Halted(name), tells with :Ask(title, hint, position) what to do and lets the engines run with :Ready()"
+          },
+          "flight": {
+            "type": "integer",
+            "min": 0,
+            "max": 24,
+            "default": 0,
+            "description": "Only on this flight of the row of goals, 0: on every one"
+          },
+          "say": {
+            "type": "string",
+            "maxLength": 90,
+            "default": "",
+            "description": "What the tower says when a visit comes in sight"
+          },
+          "area": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Area of the map that lies beside it, so whoever comes down sees a real place there"
+          }
+        }
+      }
+    },
+    "rough": {
+      "type": "list",
+      "maxItems": 8,
+      "default": [],
+      "description": "Stretches of bad air that throw the plane about, so everybody on board has to hold on",
+      "items": {
+        "type": "object",
+        "description": "Stretch",
+        "fields": {
+          "from": {
+            "type": "number",
+            "min": 0,
+            "max": 95,
+            "default": 40,
+            "description": "Percent of the way"
+          },
+          "to": {
+            "type": "number",
+            "min": 1,
+            "max": 95,
+            "default": 60,
+            "description": "Percent of the way"
+          },
+          "strength": {
+            "type": "number",
+            "min": 1,
+            "max": 40,
+            "default": 14,
+            "description": "Degrees per second it rolls the plane at most"
+          }
+        }
+      }
+    },
+    "loose": {
+      "type": "list",
+      "maxItems": 16,
+      "default": [],
+      "description": "What can tear off, the first ones first",
+      "items": {
+        "type": "object",
+        "description": "Part",
+        "fields": {
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model in the set of the deck"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "What the crew calls it"
+          },
+          "drag": {
+            "type": "number",
+            "min": -1,
+            "max": 2,
+            "default": 0.1,
+            "description": "How much it slows the plane down once it is gone"
+          },
+          "roll": {
+            "type": "number",
+            "min": -20,
+            "max": 20,
+            "default": 0,
+            "description": "Degrees per second it then pulls, right is positive"
+          },
+          "lift": {
+            "type": "number",
+            "min": 0,
+            "max": 0.5,
+            "default": 0,
+            "description": "Share of the lift that goes with it"
+          }
+        }
+      }
+    },
+    "view": {
+      "type": "enum",
+      "values": ["outside", "inside"],
+      "default": "outside",
+      "description": "Where the pilot sees from. inside: only through their own eyes in the cockpit, outside: from behind the plane, V changes it"
+    },
+    "stay": {
+      "type": "boolean",
+      "default": false,
+      "description": "The real map stays around the plane until it rolls, so people walk in from the terminal and see it through the windows. The plane has to stand at the head of its runway"
+    },
+    "checks": {
+      "type": "list",
+      "maxItems": 10,
+      "default": [],
+      "description": "What has to be done before the engines start, one after the other",
+      "items": {
+        "type": "object",
+        "description": "One check",
+        "fields": {
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "default": "Battery",
+            "description": "What it is, for the goal on the screen"
+          },
+          "do": {
+            "type": "string",
+            "maxLength": 28,
+            "default": "Switch it on",
+            "description": "What stands on the button"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Spot on board where somebody does it, such as the door. Empty: a switch in the cockpit, for the pilot"
+          },
+          "part": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of the deck that shows it, a click on it does it too"
+          },
+          "shut": {
+            "type": "boolean",
+            "default": false,
+            "description": "part is only there once it is done, like a door that is closed"
+          }
+        }
+      }
+    },
+    "panel": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Spot in the cockpit where the instruments sit, its front looks at the pilot. Empty: they lie flat on the screen"
+    },
+    "panelTilt": {
+      "type": "number",
+      "min": -90,
+      "max": 90,
+      "default": 0,
+      "description": "Degrees the instruments lean back"
+    },
+    "panelWide": {
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "default": 5.2,
+      "description": "Width of the instruments in studs"
+    },
+    "screens": {
+      "type": "list",
+      "maxItems": 48,
+      "default": [],
+      "description": "Live screens and printed panels of the cockpit, see vehicle/screens. The model of the cockpit leaves room for them",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "show": {
+            "type": "enum",
+            "values": [
+              "flight",
+              "map",
+              "dial",
+              "engines",
+              "list",
+              "numbers",
+              "glass",
+              "mode",
+              "side",
+              "computer",
+              "radio",
+              "ceiling",
+              "fuses",
+              "plate"
+            ],
+            "default": "flight",
+            "description": "What it shows. dial: one round instrument with a needle, a row of them belongs into everything older than screens"
+          },
+          "of": {
+            "type": "enum",
+            "values": [
+              "speed",
+              "height",
+              "climb",
+              "level",
+              "compass",
+              "power",
+              "fuel"
+            ],
+            "default": "speed",
+            "description": "What the needle of a dial shows"
+          },
+          "at": {
+            "type": "vector3",
+            "default": [0, 3, 0],
+            "description": "Its middle, from the middle of the floor of the deck like the models of its set"
+          },
+          "wide": {
+            "type": "number",
+            "min": 0.3,
+            "max": 12,
+            "default": 2,
+            "description": "Studs"
+          },
+          "tall": {
+            "type": "number",
+            "min": 0.3,
+            "max": 12,
+            "default": 2,
+            "description": "Studs"
+          },
+          "tilt": {
+            "type": "number",
+            "min": -180,
+            "max": 180,
+            "default": 0,
+            "description": "Degrees it leans back: 90 lies like a table, -90 hangs under the ceiling"
+          },
+          "turn": {
+            "type": "number",
+            "min": -180,
+            "max": 180,
+            "default": 0,
+            "description": "0 looks to the tail, so at the pilot, 180 to the nose, 90 to the left"
+          },
+          "density": {
+            "type": "integer",
+            "min": 40,
+            "max": 400,
+            "default": 150,
+            "description": "Pixels per stud, more makes everything on it smaller"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 24,
+            "default": "",
+            "description": "What is printed on a plate"
+          },
+          "bare": {
+            "type": "boolean",
+            "default": false,
+            "description": "Without drawn keys and knobs, where buttons that can be touched stand in their place"
+          }
+        }
+      }
+    },
+    "lights": {
+      "type": "list",
+      "maxItems": 12,
+      "default": [],
+      "description": "Lamps on board, dim until the first check is done",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "at": {
+            "type": "vector3",
+            "default": [0, 7, 0],
+            "description": "From the middle of the floor of the deck"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 6,
+            "default": "fff2dc",
+            "description": "As hex"
+          },
+          "bright": {
+            "type": "number",
+            "min": 0.1,
+            "max": 6,
+            "default": 1.4,
+            "description": "Brightness"
+          },
+          "range": {
+            "type": "number",
+            "min": 3,
+            "max": 60,
+            "default": 16,
+            "description": "Studs"
+          },
+          "by": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Id of the button that switches it. Empty: always on"
+          }
+        }
+      }
+    },
+    "moves": {
+      "type": "list",
+      "maxItems": 32,
+      "default": [],
+      "description": "Models of the deck that move with something, such as the wheel in front of the pilot and the levers",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "part": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model in the set of the deck"
+          },
+          "by": {
+            "type": "enum",
+            "values": [
+              "turn",
+              "pull",
+              "throttle",
+              "gear",
+              "flaps",
+              "brake",
+              "spoilers",
+              "reverse",
+              "trim",
+              "bank",
+              "wipers"
+            ],
+            "default": "throttle",
+            "description": "What moves it. Levers can be clicked. bank: flaps at the ends of the wings while it rolls, trim: a wheel that turns with the nose, wipers: to and fro while the button wipers is on"
+          },
+          "way": {
+            "type": "enum",
+            "values": ["tilt", "spin", "slide"],
+            "default": "tilt",
+            "description": "tilt: back and forth around the middle of the model, spin: like a steering wheel, slide: towards the pilot"
+          },
+          "most": {
+            "type": "number",
+            "min": -180,
+            "max": 180,
+            "default": 40,
+            "description": "Degrees or tenths of a stud at the most"
+          },
+          "lean": {
+            "type": "number",
+            "min": -90,
+            "max": 90,
+            "default": 0,
+            "description": "For spin: degrees the axis leans back, such as wipers on a slanted window"
+          }
+        }
+      }
+    },
+    "aside": {
+      "type": "list",
+      "maxItems": 6,
+      "default": [],
+      "description": "What stands at the plane and turns away before it rolls, once the first check is done, such as the bridge to the terminal",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "area": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Id of the area whose set it is in"
+          },
+          "part": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Its model"
+          },
+          "hinge": {
+            "type": "vector3",
+            "default": [0, 0, 0],
+            "description": "What it turns around, from the middle of the model"
+          },
+          "turn": {
+            "type": "number",
+            "min": -180,
+            "max": 180,
+            "default": 30,
+            "description": "Degrees like the turn of a model in a set"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 1,
+            "max": 30,
+            "default": 9,
+            "description": "How long it takes"
+          }
+        }
+      }
+    },
+    "door": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Spot on board where people climb out at a stop. The upright part beside it is the door leaf: it swings open by itself while the plane stands on the way, so draw it as one part of its own, with nothing behind it but the opening"
+    },
+    "pump": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model that stands beside the plane at a stop, such as a fuel truck"
+    },
+    "pumpAt": {
+      "type": "vector3",
+      "default": [30, 0, 24],
+      "description": "Where it stands, from the middle of the plane on the ground"
+    },
+    "tank": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Spot of the plane where the hose goes in"
+    },
+    "spin": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model of the deck that turns with the engines, like a propeller. The first in the set belongs to the first engine"
+    },
+    "wheels": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model of the deck that folds up with the wheels"
+    },
+    "gaze": {
+      "type": "number",
+      "min": -40,
+      "max": 40,
+      "default": 0,
+      "description": "Degrees to the right the pilot looks while nobody turns the head, so that the middle of the cockpit is in the picture"
+    },
+    "nod": {
+      "type": "number",
+      "min": -30,
+      "max": 20,
+      "default": -9,
+      "description": "Degrees up the pilot looks, below 0 is down"
+    },
+    "lens": {
+      "type": "number",
+      "min": 50,
+      "max": 95,
+      "default": 74,
+      "description": "How wide the pilot sees"
+    },
+    "buttons": {
+      "type": "list",
+      "maxItems": 64,
+      "default": [],
+      "description": "Keys, switches and knobs the pilot can touch, see vehicle/controls. Every one does something: nothing in a cockpit is only painted on",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "id": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Its name for lights, flares and wipers"
+          },
+          "does": {
+            "type": "enum",
+            "values": [
+              "system",
+              "lamp",
+              "sign",
+              "wipers",
+              "engine",
+              "fire",
+              "auto",
+              "thrust",
+              "route",
+              "speed",
+              "heading",
+              "height",
+              "reverse",
+              "call",
+              "tower",
+              "quiet",
+              "test"
+            ],
+            "default": "system",
+            "description": "system: something that runs and warns when it is off, lamp: switches lights and flares with its id, sign: the same with a chime for everybody on board, engine: starts number index, fire: cuts it off, auto: the autopilot, thrust: it holds the speed, route: it follows the way, speed, heading and height: what it is told, reverse: engines that brake, call: asks the cabin, tower: asks the ground, quiet: the warning lamp, test: every lamp"
+          },
+          "kind": {
+            "type": "enum",
+            "values": ["key", "guard", "toggle", "knob", "master"],
+            "default": "key",
+            "description": "Shape"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 14,
+            "default": "",
+            "description": "Printed on it"
+          },
+          "tip": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "What it is, under the mouse"
+          },
+          "at": {
+            "type": "vector3",
+            "default": [0, 3, 0],
+            "description": "Its middle on the surface of the panel, measured like the screens"
+          },
+          "tilt": {
+            "type": "number",
+            "min": -180,
+            "max": 180,
+            "default": 0,
+            "description": "As for screens"
+          },
+          "turn": {
+            "type": "number",
+            "min": -180,
+            "max": 180,
+            "default": 0,
+            "description": "As for screens"
+          },
+          "wide": {
+            "type": "number",
+            "min": 0.1,
+            "max": 2,
+            "default": 0.3,
+            "description": "Studs, for a knob its thickness"
+          },
+          "tall": {
+            "type": "number",
+            "min": 0.1,
+            "max": 2,
+            "default": 0.3,
+            "description": "Studs"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 6,
+            "default": "",
+            "description": "Colour as hex, empty: as usual"
+          },
+          "index": {
+            "type": "integer",
+            "min": 1,
+            "max": 6,
+            "default": 1,
+            "description": "Number of the engine"
+          },
+          "check": {
+            "type": "integer",
+            "min": 0,
+            "max": 10,
+            "default": 0,
+            "description": "Number of the check it does while that is due, 0: none"
+          },
+          "on": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether a lamp is on from the start"
+          }
+        }
+      }
+    },
+    "flares": {
+      "type": "list",
+      "maxItems": 40,
+      "default": [],
+      "description": "Lights on the outside and signs in the cabin, seen by everybody",
+      "items": {
+        "type": "object",
+        "description": "One",
+        "fields": {
+          "at": {
+            "type": "vector3",
+            "default": [0, 3, 0],
+            "description": "Measured like the screens"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 6,
+            "default": "ffffff",
+            "description": "Colour as hex"
+          },
+          "by": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Id of the button that switches it"
+          },
+          "way": {
+            "type": "enum",
+            "values": ["steady", "blink", "flash", "beam"],
+            "default": "steady",
+            "description": "beam: a headlight towards the nose"
+          },
+          "size": {
+            "type": "vector3",
+            "default": [0.4, 0.4, 0.4],
+            "description": "Studs"
+          },
+          "round": {
+            "type": "boolean",
+            "default": true,
+            "description": "A bulb, otherwise a box"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "id": "world/obstacles",
+  "title": "Obstacles of a course",
+  "summary": "Everything one must time, jump or run around: lava, spikes that come up, beams that spin, logs that swing, walls that slide, blocks that crush, lasers that flicker, floors that vanish. Each is a pure function of the time, so all see the same, and everything that bites shows it before. Damage, pushes, effects; 100 damage sends back to the last point of world/checkpoints when the game has them, topple knocks over with player/ragdoll. Spots may be reused with height for towers. Server :Add(obstacle, cframe) for made levels, signal Hit(player, key).",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/effects",
+    "world/models",
+    "ui/style"
+  ],
+  "config": {
+    "obstacles": {
+      "type": "list",
+      "maxItems": 300,
+      "default": [],
+      "description": "Obstacles",
+      "items": {
+        "type": "object",
+        "description": "One obstacle",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "kind": {
+            "type": "enum",
+            "values": [
+              "lava",
+              "spikes",
+              "spin",
+              "swing",
+              "slide",
+              "crush",
+              "laser",
+              "vanish"
+            ],
+            "default": "lava",
+            "description": "What it does"
+          },
+          "spot": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Name of a spot of an area (area.spots)"
+          },
+          "height": {
+            "type": "number",
+            "min": -500,
+            "max": 5000,
+            "default": 0,
+            "description": "Above the spot"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Turned by degrees"
+          },
+          "size": {
+            "type": "vector3",
+            "default": [10, 1, 2],
+            "description": "Width, height, length"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ff5a36",
+            "description": "Its colour"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models instead of a plain block"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.1,
+            "max": 20,
+            "default": 1,
+            "description": "Size of that model"
+          },
+          "period": {
+            "type": "number",
+            "min": 0.3,
+            "max": 120,
+            "default": 3,
+            "description": "Seconds of one round"
+          },
+          "offset": {
+            "type": "number",
+            "min": 0,
+            "max": 120,
+            "default": 0,
+            "description": "Later than others by seconds"
+          },
+          "reach": {
+            "type": "number",
+            "min": 0,
+            "max": 500,
+            "default": 8,
+            "description": "Studs it slides or falls, degrees it swings"
+          },
+          "damage": {
+            "type": "number",
+            "min": 0,
+            "max": 100,
+            "default": 100,
+            "description": "Of 100 health"
+          },
+          "push": {
+            "type": "number",
+            "min": 0,
+            "max": 500,
+            "default": 0,
+            "description": "How hard it throws"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Effect of core/effects"
+          },
+          "solid": {
+            "type": "boolean",
+            "default": false,
+            "description": "One can stand on it"
+          },
+          "topple": {
+            "type": "boolean",
+            "default": true,
+            "description": "The push knocks over"
+          }
+        }
+      }
+    },
+    "rest": {
+      "type": "number",
+      "min": 0.2,
+      "max": 10,
+      "default": 1,
+      "description": "Seconds of safety after a hit"
+    },
+    "far": {
+      "type": "number",
+      "min": 60,
+      "max": 2000,
+      "default": 350,
+      "description": "Farther ones rest"
+    }
+  }
+}

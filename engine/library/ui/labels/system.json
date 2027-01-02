@@ -1,0 +1,23 @@
+{
+  "id": "ui/labels",
+  "title": "Words over things and heads",
+  "summary": "Words that float over things and over the heads of players: prices, names, stock, owners, ranks, streaks. Server :Set(instance, {title, about, tone as hex, height}) on a part or model, nil takes it away, later changes redraw it, late players see it. :Title(player, source, text, tone, order) adds a line over a head, every block its own, nil ends it.",
+  "genres": ["any"],
+  "dependsOn": ["core/kit", "ui/style"],
+  "config": {
+    "range": {
+      "type": "number",
+      "min": 20,
+      "max": 400,
+      "default": 90,
+      "description": "How far they can be read, in studs"
+    },
+    "wide": {
+      "type": "number",
+      "min": 4,
+      "max": 24,
+      "default": 10,
+      "description": "Widest line, in studs"
+    }
+  }
+}

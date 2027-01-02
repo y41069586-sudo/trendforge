@@ -1,0 +1,45 @@
+{
+  "config": {
+    "needs": [
+      {
+        "key": "hunger",
+        "name": "Hunger",
+        "icon": "apple",
+        "drain": 30
+      },
+      {
+        "key": "warmth",
+        "name": "Warmth",
+        "icon": "torch",
+        "color": "#ff8a3c",
+        "hurt": 1
+      }
+    ],
+    "foods": [
+      {
+        "item": "Berry",
+        "name": "Berries",
+        "need": "hunger",
+        "amount": 20
+      },
+      {
+        "item": "Tea",
+        "name": "Hot tea",
+        "icon": "flask",
+        "need": "warmth",
+        "amount": 40,
+        "effect": "haste",
+        "seconds": 5
+      }
+    ],
+    "places": [
+      {
+        "need": "warmth",
+        "spot": "Fire"
+      }
+    ]
+  },
+  "spots": {
+    "Fire": [9, -9]
+  }
+}

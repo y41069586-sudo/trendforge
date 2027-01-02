@@ -1,0 +1,2269 @@
+{
+ "title": "Hinter der Fußleiste",
+ "said": [
+  "Man ist eine Ameise in einer riesigen Küche.\nDie Ameise findet etwas Leckeres und schleppt es nach Hause\nDer Mensch läuft herum und ahnt nichts, seine Schritte beben\nDie Ameise klettert an rauen Dingen, an glatten rutscht sie\nZusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon\nEs ist Omas alte Küche, voll, warm und gemütlich"
+ ],
+ "language": "de",
+ "current": 6,
+ "versions": [
+  {
+   "n": 1,
+   "title": "Hinter der Fußleiste",
+   "base": "spec.json",
+   "numbers": {
+    "unit": "crumbs",
+    "repeat": 30,
+    "minutes": 12,
+    "slow": {
+     "progress": 1,
+     "coins": 0
+    },
+    "fast": {
+     "progress": 3,
+     "coins": 0
+    },
+    "why": "From the hole up the towel and back home are about half a minute. Somebody new brings a chipped piece for one, somebody practised three without a wobble.",
+    "goals": [
+     {
+      "what": "A new light at home",
+      "by": "repeats",
+      "values": [
+       3,
+       10,
+       25
+      ],
+      "again": false,
+      "gives": "A fairy bulb lights up at the hole, the burrow is warmer and seen from further away",
+      "in": "wall-carry.cosy"
+     },
+     {
+      "what": "Heavier things turn up",
+      "by": "progress",
+      "values": [
+       4,
+       12,
+       26,
+       45,
+       70
+      ],
+      "again": false,
+      "gives": "Raisin, almond, sugar cube, red currant and at last a piece of cake lie around, each swings harder",
+      "in": "wall-carry.larger"
+     }
+    ]
+   },
+   "digest": "75c13125d4f3e345"
+  },
+  {
+   "n": 2,
+   "from": 1,
+   "wish": "Die Zimmerdecke schneidet durch die Glasglocke auf dem Tisch. Mach den Raum höher, damit über dem Kuchen Luft ist, und häng das Regal höher, damit die Stuhllehne nicht hindurchragt.",
+   "title": "Höhere Küche",
+   "say": "Die Küche ist jetzt höher: Über der Glasglocke ist Luft, oben läuft eine Holzleiste mit Ranken um den Raum, und das Regal hängt über der Stuhllehne statt darin.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "WallpaperTop"
+     ],
+     "what": "Hoher Wandstreifen mit Holzleiste und Rankenmuster",
+     "set": [
+      "box|0,24.3,1|56,48.6,1.4|f3e6cb|Cardboard",
+      "roundX|0,1.2,0|56,2.4,2.4|9c6a3e|Wood",
+      "box|0,3.1,0.2|56,1.6,1.6|c18d5c|Wood",
+      "box|0,46.2,0|56,4.4,3|f6ecd6|Cardboard",
+      "roundX|0,43.4,0|56,2,2|e9dcc3|Cardboard",
+      "egg|-21,17,0.24|6,6,0.3|d59a93|Cardboard",
+      "ball|-21,17,0.05|2,2,0.5|ffd98a|Cardboard",
+      "egg|-25.2,14,0.24|5.4,2.2,0.24|9aa779|Cardboard|0,0,38",
+      "egg|-16.8,14,0.24|5.4,2.2,0.24|8b9a6d|Cardboard|0,0,-38",
+      "egg|-15.5,26,0.24|3.4,3.4,0.24|c9a13b|Cardboard",
+      "box|-14,21,0.26|0.5,12,0.2|9aa779|Cardboard|0,0,20",
+      "egg|-7,24,0.24|6,6,0.3|d59a93|Cardboard",
+      "ball|-7,24,0.05|2,2,0.5|ffd98a|Cardboard",
+      "egg|-11.2,21,0.24|5.4,2.2,0.24|9aa779|Cardboard|0,0,38",
+      "egg|-2.8,21,0.24|5.4,2.2,0.24|8b9a6d|Cardboard|0,0,-38",
+      "egg|-1.5,33,0.24|3.4,3.4,0.24|c9a13b|Cardboard",
+      "box|0,28,0.26|0.5,12,0.2|9aa779|Cardboard|0,0,-20",
+      "egg|7,17,0.24|6,6,0.3|d59a93|Cardboard",
+      "ball|7,17,0.05|2,2,0.5|ffd98a|Cardboard",
+      "egg|2.8,14,0.24|5.4,2.2,0.24|9aa779|Cardboard|0,0,38",
+      "egg|11.2,14,0.24|5.4,2.2,0.24|8b9a6d|Cardboard|0,0,-38",
+      "egg|12.5,26,0.24|3.4,3.4,0.24|c9a13b|Cardboard",
+      "box|14,21,0.26|0.5,12,0.2|9aa779|Cardboard|0,0,20",
+      "egg|21,24,0.24|6,6,0.3|d59a93|Cardboard",
+      "ball|21,24,0.05|2,2,0.5|ffd98a|Cardboard",
+      "egg|16.8,21,0.24|5.4,2.2,0.24|9aa779|Cardboard|0,0,38",
+      "egg|25.2,21,0.24|5.4,2.2,0.24|8b9a6d|Cardboard|0,0,-38",
+      "egg|26.5,33,0.24|3.4,3.4,0.24|c9a13b|Cardboard",
+      "box|28,28,0.26|0.5,12,0.2|9aa779|Cardboard|0,0,-20",
+      "egg|14,37,0.27|11,5,0.1|e4d2ae|Cardboard|0,0,8",
+      "box|-12,35,0.27|0.3,13,0.1|b9a27c|Cardboard|0,0,24",
+      "box|0,9,1.95|56,2.4,0.7|b07a4a|Wood",
+      "box|0,20,1.95|56,2.4,0.7|b07a4a|Wood",
+      "box|0,31,1.95|56,2.4,0.7|b07a4a|Wood",
+      "box|0,42,1.95|56,2.4,0.7|b07a4a|Wood"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -84, -84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -84, -28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -84, 28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -84, 84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -28, -84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -28, -28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -28, 28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at -28, 84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 28, -84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 28, -28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 28, 28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 28, 84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 84, -84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 84, -28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 84, 28",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "KitchenCeiling at 84, 84",
+      "y"
+     ],
+     "what": "Zimmerdecke höher",
+     "set": 190
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -84,
+       96.6
+      ],
+      "y": 141.4,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -28,
+       96.6
+      ],
+      "y": 141.4,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       28,
+       96.6
+      ],
+      "y": 141.4,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       84,
+       96.6
+      ],
+      "y": 141.4,
+      "turn": 0,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -84,
+       -108.6
+      ],
+      "y": 141.4,
+      "turn": 180,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       84,
+       -108.6
+      ],
+      "y": 141.4,
+      "turn": 180,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -109.6,
+       -84
+      ],
+      "y": 141.4,
+      "turn": 90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       109.6,
+       -84
+      ],
+      "y": 141.4,
+      "turn": -90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -109.6,
+       -28
+      ],
+      "y": 141.4,
+      "turn": 90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       109.6,
+       -28
+      ],
+      "y": 141.4,
+      "turn": -90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -109.6,
+       28
+      ],
+      "y": 141.4,
+      "turn": 90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       109.6,
+       28
+      ],
+      "y": 141.4,
+      "turn": -90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -109.6,
+       84
+      ],
+      "y": 141.4,
+      "turn": 90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über der Tapete",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       109.6,
+       84
+      ],
+      "y": 141.4,
+      "turn": -90,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set",
+      "PreserveShelf at 99, -16",
+      "y"
+     ],
+     "what": "Regal mit Einmachgläsern höher",
+     "set": 128
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über dem Fenster",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       -28,
+       -108.6
+      ],
+      "y": 141.4,
+      "turn": 180,
+      "scale": 1
+     }
+    },
+    {
+     "at": [
+      "world",
+      "rooms",
+      "Kitchen",
+      "area",
+      "set"
+     ],
+     "what": "Wandstreifen über dem Fenster",
+     "add": {
+      "model": "WallpaperTop",
+      "at": [
+       28,
+       -108.6
+      ],
+      "y": 141.4,
+      "turn": 180,
+      "scale": 1
+     }
+    }
+   ],
+   "picture": "Hohe warme Küche, Kuchen unter der Glocke mit Luft darüber",
+   "shown": [
+    {
+     "what": "Hoher Wandstreifen mit Holzleiste und Rankenmuster",
+     "from": "–",
+     "to": "35 Teile, 48.6 hoch, 58.3 × 3.8 breit"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Zimmerdecke höher",
+     "from": "141",
+     "to": "190"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über der Tapete",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Regal mit Einmachgläsern höher",
+     "from": "92",
+     "to": "128"
+    },
+    {
+     "what": "Wandstreifen über dem Fenster",
+     "from": "–",
+     "to": "neu"
+    },
+    {
+     "what": "Wandstreifen über dem Fenster",
+     "from": "–",
+     "to": "neu"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 5
+   },
+   "digest": "c02c67cdaea9067f"
+  },
+  {
+   "n": 3,
+   "from": 2,
+   "wish": "Vom Tisch aus sieht man, dass Oma über dem Rock aufhört. Sie soll bis unter die Decke ganz da sein, mit Schürzenschleife und Strickjacke.",
+   "title": "Oma ist ganz da",
+   "say": "Oma hört nicht mehr über dem Rock auf: Man sieht vom Tisch aus Schürzenschleife, Strickjacke und Hände, bis hinauf unter die Decke.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "GrandmasSlipper"
+     ],
+     "what": "Oma mit Schürze und Strickjacke über dem Rock",
+     "set": [
+      "box|0,1,0|15,2,37|5a4030|Leather",
+      "egg|0,1.2,-13|16,3,18|5a4030|Leather",
+      "egg|0,1.2,13|14.6,3,14|5a4030|Leather",
+      "egg|0,6,-9|15.6,11,24|c43a3f|Fabric",
+      "egg|0,5.6,11|14.6,10,17|c43a3f|Fabric",
+      "box|0,5.4,2|14.6,7,16|c43a3f|Fabric",
+      "roundX|0,4.4,-17|15.4,0.8,0.8|8f252b|Fabric",
+      "roundX|0,6.6,-12|15.2,0.8,0.8|8f252b|Fabric",
+      "roundX|0,8.8,-7|15.0,0.8,0.8|8f252b|Fabric",
+      "box|-4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|0,10.6,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "egg|6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|0.0,10.6,12.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|-6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-0.0,10.6,-2.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-1.82,13.4,-7.45|4,4,4|ffd98a|Fabric",
+      "egg|-2.96,13.4,-8.8|4,4,4|ffd98a|Fabric",
+      "egg|0.92,13.4,-8.99|4,4,4|ffd98a|Fabric",
+      "egg|1.92,13.4,-9.63|4,4,4|ffd98a|Fabric",
+      "egg|0,14,6|11,14,14|8b9a9c|Fabric",
+      "round|0,17.0,6.4|10.6,3.9,11.6|8b9a9c|Fabric",
+      "round|0,20.6,6.4|10.9,3.9,11.9|7c8b8d|Fabric",
+      "round|0,24.2,6.4|11.2,3.9,12.2|8b9a9c|Fabric",
+      "round|0,27.8,6.4|11.5,3.9,12.5|7c8b8d|Fabric",
+      "round|0,31.4,6.4|11.8,3.9,12.8|8b9a9c|Fabric",
+      "round|0,35.0,6.4|12.1,3.9,13.1|7c8b8d|Fabric",
+      "round|0,38.6,6.4|12.4,3.9,13.4|8b9a9c|Fabric",
+      "round|0,43.4,6.6|13.8,3.4,14.8|9dabad|Fabric",
+      "round|0,66,7|13.4,44,14.2|e0b79a|SmoothPlastic",
+      "round|0,104,7.4|40,36,40|5b6f8a|Fabric",
+      "round|18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|0.0,88,25.4|5,8,5|54677f|Fabric",
+      "round|-9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|-15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|-18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|-15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|-9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|-0.0,88,-10.6|5,8,5|54677f|Fabric",
+      "round|9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|0,86.4,7.4|40,1.4,40|e9dcc3|Fabric",
+      "round|0,132,7.4|37,22,37|5b6f8a|Fabric",
+      "round|0,146,7.4|36.4,7,36.4|e9dcc3|Fabric",
+      "round|0,142.4,7.4|37.2,1,37.2|c43a3f|Fabric",
+      "egg|-7,147,27|14,9,5|f6ecd6|Fabric|0,0,18",
+      "egg|7,147,27|14,9,5|f6ecd6|Fabric|0,0,-18",
+      "ball|0,146.4,27.6|5,5,5|e9dcc3|Fabric",
+      "box|-4,130,27.4|4,28,0.9|f6ecd6|Fabric|4,0,-7",
+      "box|4,128,27.4|4,32,0.9|f6ecd6|Fabric|4,0,7",
+      "round|0,168,7.4|39,38,36|8e4f55|Fabric",
+      "round|0,151,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,158,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,165,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,172,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,179,7.4|40,1.6,37|7d434a|Fabric",
+      "ball|0,154,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "ball|0,163,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "ball|0,172,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "round|-22,164,5|13,40,14|8e4f55|Fabric|-6,0,-6",
+      "round|-24.4,144.6,3|13.6,4,14.6|7d434a|Fabric|-6,0,-6",
+      "egg|-25,138,2|8.4,11,9|e0b79a|SmoothPlastic",
+      "round|22,164,5|13,40,14|8e4f55|Fabric|-6,0,6",
+      "round|24.4,144.6,3|13.6,4,14.6|7d434a|Fabric|-6,0,6",
+      "egg|25,138,2|8.4,11,9|e0b79a|SmoothPlastic"
+     ]
+    }
+   ],
+   "picture": "Oma steht groß in der Küche, mit Schleife und Strickjacke",
+   "shown": [
+    {
+     "what": "Oma mit Schürze und Strickjacke über dem Rock",
+     "from": "52 Teile, 122.3 hoch, 41 × 49.9 breit",
+     "to": "75 Teile, 187.3 hoch, 62.7 × 52.1 breit"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 5
+   },
+   "digest": "8ee2451a5a9a49c1"
+  },
+  {
+   "n": 4,
+   "from": 3,
+   "wish": "Omas Hände sind Kugeln, sie braucht Finger.",
+   "title": "Omas Hände",
+   "say": "Oma hat jetzt richtige Hände mit Fingern und Daumen.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "GrandmasSlipper"
+     ],
+     "what": "Omas Hände mit Fingern",
+     "set": [
+      "box|0,1,0|15,2,37|5a4030|Leather",
+      "egg|0,1.2,-13|16,3,18|5a4030|Leather",
+      "egg|0,1.2,13|14.6,3,14|5a4030|Leather",
+      "egg|0,6,-9|15.6,11,24|c43a3f|Fabric",
+      "egg|0,5.6,11|14.6,10,17|c43a3f|Fabric",
+      "box|0,5.4,2|14.6,7,16|c43a3f|Fabric",
+      "roundX|0,4.4,-17|15.4,0.8,0.8|8f252b|Fabric",
+      "roundX|0,6.6,-12|15.2,0.8,0.8|8f252b|Fabric",
+      "roundX|0,8.8,-7|15.0,0.8,0.8|8f252b|Fabric",
+      "box|-4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|0,10.6,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "egg|6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|0.0,10.6,12.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|-6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-0.0,10.6,-2.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-1.82,13.4,-7.45|4,4,4|ffd98a|Fabric",
+      "egg|-2.96,13.4,-8.8|4,4,4|ffd98a|Fabric",
+      "egg|0.92,13.4,-8.99|4,4,4|ffd98a|Fabric",
+      "egg|1.92,13.4,-9.63|4,4,4|ffd98a|Fabric",
+      "egg|0,14,6|11,14,14|8b9a9c|Fabric",
+      "round|0,17.0,6.4|10.6,3.9,11.6|8b9a9c|Fabric",
+      "round|0,20.6,6.4|10.9,3.9,11.9|7c8b8d|Fabric",
+      "round|0,24.2,6.4|11.2,3.9,12.2|8b9a9c|Fabric",
+      "round|0,27.8,6.4|11.5,3.9,12.5|7c8b8d|Fabric",
+      "round|0,31.4,6.4|11.8,3.9,12.8|8b9a9c|Fabric",
+      "round|0,35.0,6.4|12.1,3.9,13.1|7c8b8d|Fabric",
+      "round|0,38.6,6.4|12.4,3.9,13.4|8b9a9c|Fabric",
+      "round|0,43.4,6.6|13.8,3.4,14.8|9dabad|Fabric",
+      "round|0,66,7|13.4,44,14.2|e0b79a|SmoothPlastic",
+      "round|0,104,7.4|40,36,40|5b6f8a|Fabric",
+      "round|18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|0.0,88,25.4|5,8,5|54677f|Fabric",
+      "round|-9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|-15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|-18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|-15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|-9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|-0.0,88,-10.6|5,8,5|54677f|Fabric",
+      "round|9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|0,86.4,7.4|40,1.4,40|e9dcc3|Fabric",
+      "egg|-25,138.4,2|5.4,9.4,9.6|e0b79a|SmoothPlastic",
+      "round|-24.5,131.30,-1.4|2.2,6.6,2.2|e0b79a|SmoothPlastic|-4,0,10",
+      "round|-24.5,130.90,0.9|2.2,7.4,2.2|e0b79a|SmoothPlastic|-1,0,10",
+      "round|-24.5,131.10,3.2|2.2,7,2.2|e0b79a|SmoothPlastic|2,0,10",
+      "round|-24.5,131.80,5.3|2.2,5.6,2.2|e0b79a|SmoothPlastic|5,0,10",
+      "round|-23.4,136,-3.4|2.4,6.4,2.4|e0b79a|SmoothPlastic|-26,0,8",
+      "egg|25,138.4,2|5.4,9.4,9.6|e0b79a|SmoothPlastic",
+      "round|24.5,131.30,-1.4|2.2,6.6,2.2|e0b79a|SmoothPlastic|-4,0,-10",
+      "round|24.5,130.90,0.9|2.2,7.4,2.2|e0b79a|SmoothPlastic|-1,0,-10",
+      "round|24.5,131.10,3.2|2.2,7,2.2|e0b79a|SmoothPlastic|2,0,-10",
+      "round|24.5,131.80,5.3|2.2,5.6,2.2|e0b79a|SmoothPlastic|5,0,-10",
+      "round|23.4,136,-3.4|2.4,6.4,2.4|e0b79a|SmoothPlastic|-26,0,-8"
+     ]
+    }
+   ],
+   "picture": "Oma steht groß in der Küche, mit Schleife, Strickjacke und Händen",
+   "shown": [
+    {
+     "what": "Omas Hände mit Fingern",
+     "from": "75 Teile, 187.3 hoch, 62.7 × 52.1 breit",
+     "to": "64 Teile, 143.4 hoch, 55.4 × 49.9 breit"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 5
+   },
+   "digest": "8ba60b95375a8d5b"
+  },
+  {
+   "n": 5,
+   "from": 4,
+   "wish": "Oma hat wieder keinen Oberkörper. Sie soll ganz da sein, mit Schleife, Strickjacke und Händen mit Fingern.",
+   "title": "Omas Hände",
+   "say": "Oma hat jetzt richtige Hände mit Fingern und Daumen.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "GrandmasSlipper"
+     ],
+     "what": "Oma ganz, mit Händen und Fingern",
+     "set": [
+      "box|0,1,0|15,2,37|5a4030|Leather",
+      "egg|0,1.2,-13|16,3,18|5a4030|Leather",
+      "egg|0,1.2,13|14.6,3,14|5a4030|Leather",
+      "egg|0,6,-9|15.6,11,24|c43a3f|Fabric",
+      "egg|0,5.6,11|14.6,10,17|c43a3f|Fabric",
+      "box|0,5.4,2|14.6,7,16|c43a3f|Fabric",
+      "roundX|0,4.4,-17|15.4,0.8,0.8|8f252b|Fabric",
+      "roundX|0,6.6,-12|15.2,0.8,0.8|8f252b|Fabric",
+      "roundX|0,8.8,-7|15.0,0.8,0.8|8f252b|Fabric",
+      "box|-4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|0,10.6,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "egg|6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|0.0,10.6,12.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|-6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-0.0,10.6,-2.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-1.82,13.4,-7.45|4,4,4|ffd98a|Fabric",
+      "egg|-2.96,13.4,-8.8|4,4,4|ffd98a|Fabric",
+      "egg|0.92,13.4,-8.99|4,4,4|ffd98a|Fabric",
+      "egg|1.92,13.4,-9.63|4,4,4|ffd98a|Fabric",
+      "egg|0,14,6|11,14,14|8b9a9c|Fabric",
+      "round|0,17.0,6.4|10.6,3.9,11.6|8b9a9c|Fabric",
+      "round|0,20.6,6.4|10.9,3.9,11.9|7c8b8d|Fabric",
+      "round|0,24.2,6.4|11.2,3.9,12.2|8b9a9c|Fabric",
+      "round|0,27.8,6.4|11.5,3.9,12.5|7c8b8d|Fabric",
+      "round|0,31.4,6.4|11.8,3.9,12.8|8b9a9c|Fabric",
+      "round|0,35.0,6.4|12.1,3.9,13.1|7c8b8d|Fabric",
+      "round|0,38.6,6.4|12.4,3.9,13.4|8b9a9c|Fabric",
+      "round|0,43.4,6.6|13.8,3.4,14.8|9dabad|Fabric",
+      "round|0,66,7|13.4,44,14.2|e0b79a|SmoothPlastic",
+      "round|0,104,7.4|40,36,40|5b6f8a|Fabric",
+      "round|18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|0.0,88,25.4|5,8,5|54677f|Fabric",
+      "round|-9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|-15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|-18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|-15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|-9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|-0.0,88,-10.6|5,8,5|54677f|Fabric",
+      "round|9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|0,86.4,7.4|40,1.4,40|e9dcc3|Fabric",
+      "round|0,132,7.4|37,22,37|5b6f8a|Fabric",
+      "round|0,146,7.4|36.4,7,36.4|e9dcc3|Fabric",
+      "round|0,142.4,7.4|37.2,1,37.2|c43a3f|Fabric",
+      "egg|-7,147,27|14,9,5|f6ecd6|Fabric|0,0,18",
+      "egg|7,147,27|14,9,5|f6ecd6|Fabric|0,0,-18",
+      "ball|0,146.4,27.6|5,5,5|e9dcc3|Fabric",
+      "box|-4,130,27.4|4,28,0.9|f6ecd6|Fabric|4,0,-7",
+      "box|4,128,27.4|4,32,0.9|f6ecd6|Fabric|4,0,7",
+      "round|0,168,7.4|39,38,36|8e4f55|Fabric",
+      "round|0,151,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,158,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,165,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,172,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,179,7.4|40,1.6,37|7d434a|Fabric",
+      "ball|0,154,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "ball|0,163,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "ball|0,172,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "round|-22,164,5|13,40,14|8e4f55|Fabric|-6,0,-6",
+      "round|-24.4,144.6,3|13.6,4,14.6|7d434a|Fabric|-6,0,-6",
+      "egg|-25,138.4,2|5.4,9.4,9.6|e0b79a|SmoothPlastic",
+      "round|-24.5,131.30,-1.4|2.2,6.6,2.2|e0b79a|SmoothPlastic|-4,0,10",
+      "round|-24.5,130.90,0.9|2.2,7.4,2.2|e0b79a|SmoothPlastic|-1,0,10",
+      "round|-24.5,131.10,3.2|2.2,7,2.2|e0b79a|SmoothPlastic|2,0,10",
+      "round|-24.5,131.80,5.3|2.2,5.6,2.2|e0b79a|SmoothPlastic|5,0,10",
+      "round|-23.4,136,-3.4|2.4,6.4,2.4|e0b79a|SmoothPlastic|-26,0,8",
+      "round|22,164,5|13,40,14|8e4f55|Fabric|-6,0,6",
+      "round|24.4,144.6,3|13.6,4,14.6|7d434a|Fabric|-6,0,6",
+      "egg|25,138.4,2|5.4,9.4,9.6|e0b79a|SmoothPlastic",
+      "round|24.5,131.30,-1.4|2.2,6.6,2.2|e0b79a|SmoothPlastic|-4,0,-10",
+      "round|24.5,130.90,0.9|2.2,7.4,2.2|e0b79a|SmoothPlastic|-1,0,-10",
+      "round|24.5,131.10,3.2|2.2,7,2.2|e0b79a|SmoothPlastic|2,0,-10",
+      "round|24.5,131.80,5.3|2.2,5.6,2.2|e0b79a|SmoothPlastic|5,0,-10",
+      "round|23.4,136,-3.4|2.4,6.4,2.4|e0b79a|SmoothPlastic|-26,0,-8"
+     ]
+    }
+   ],
+   "picture": "Oma steht groß in der Küche, mit Schleife, Strickjacke und Händen",
+   "shown": [
+    {
+     "what": "Oma ganz, mit Händen und Fingern",
+     "from": "64 Teile, 143.4 hoch, 55.4 × 49.9 breit",
+     "to": "85 Teile, 187.3 hoch, 62.7 × 52.1 breit"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 5
+   },
+   "digest": "e8486eecc47e514e"
+  },
+  {
+   "n": 6,
+   "from": 5,
+   "wish": "Es stehen zwei Omas in der Küche. Es soll eine sein, auf zwei Beinen, die Schritt für Schritt geht.",
+   "title": "Eine Oma auf zwei Beinen",
+   "say": "Oma ist jetzt eine Person: zwei Beine, darüber ein Körper, und sie geht Schritt für Schritt.",
+   "edits": [
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "GrandmasSlipper"
+     ],
+     "what": "Omas Pantoffel mit Bein, einmal für jeden Fuß",
+     "set": [
+      "box|0,1,0|15,2,37|5a4030|Leather",
+      "egg|0,1.2,-13|16,3,18|5a4030|Leather",
+      "egg|0,1.2,13|14.6,3,14|5a4030|Leather",
+      "egg|0,6,-9|15.6,11,24|c43a3f|Fabric",
+      "egg|0,5.6,11|14.6,10,17|c43a3f|Fabric",
+      "box|0,5.4,2|14.6,7,16|c43a3f|Fabric",
+      "roundX|0,4.4,-17|15.4,0.8,0.8|8f252b|Fabric",
+      "roundX|0,6.6,-12|15.2,0.8,0.8|8f252b|Fabric",
+      "roundX|0,8.8,-7|15.0,0.8,0.8|8f252b|Fabric",
+      "box|-4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|0,10.6,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "box|4.6,9.59,-9|0.8,1,17|e9dcc3|Fabric|-16,0,0",
+      "egg|6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|0.0,10.6,12.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,11.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,8.9|5,3.4,5|f6ecd6|Fabric",
+      "egg|-6.4,10.6,5.0|5,3.4,5|f6ecd6|Fabric",
+      "egg|-5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|-0.0,10.6,-2.8|5,3.4,5|f6ecd6|Fabric",
+      "egg|3.2,10.6,-1.75|5,3.4,5|f6ecd6|Fabric",
+      "egg|5.54,10.6,1.1|5,3.4,5|f6ecd6|Fabric",
+      "egg|-1.82,13.4,-7.45|4,4,4|ffd98a|Fabric",
+      "egg|-2.96,13.4,-8.8|4,4,4|ffd98a|Fabric",
+      "egg|0.92,13.4,-8.99|4,4,4|ffd98a|Fabric",
+      "egg|1.92,13.4,-9.63|4,4,4|ffd98a|Fabric",
+      "egg|0,14,6|11,14,14|8b9a9c|Fabric",
+      "round|0,17.0,6.4|10.6,3.9,11.6|8b9a9c|Fabric",
+      "round|0,20.6,6.4|10.9,3.9,11.9|7c8b8d|Fabric",
+      "round|0,24.2,6.4|11.2,3.9,12.2|8b9a9c|Fabric",
+      "round|0,27.8,6.4|11.5,3.9,12.5|7c8b8d|Fabric",
+      "round|0,31.4,6.4|11.8,3.9,12.8|8b9a9c|Fabric",
+      "round|0,35.0,6.4|12.1,3.9,13.1|7c8b8d|Fabric",
+      "round|0,38.6,6.4|12.4,3.9,13.4|8b9a9c|Fabric",
+      "round|0,43.4,6.6|13.8,3.4,14.8|9dabad|Fabric",
+      "round|0,66,7|13.4,44,14.2|e0b79a|SmoothPlastic"
+     ]
+    },
+    {
+     "at": [
+      "world",
+      "site",
+      "models",
+      "GrandmasBody"
+     ],
+     "what": "Oma über den Beinen: Rock, Schürze, Strickjacke, Hände",
+     "set": [
+      "round|0,104,7.4|40,36,40|5b6f8a|Fabric",
+      "round|18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|0.0,88,25.4|5,8,5|54677f|Fabric",
+      "round|-9.0,88,22.99|5,8,5|54677f|Fabric",
+      "round|-15.59,88,16.4|5,8,5|54677f|Fabric",
+      "round|-18.0,88,7.4|5,8,5|54677f|Fabric",
+      "round|-15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|-9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|-0.0,88,-10.6|5,8,5|54677f|Fabric",
+      "round|9.0,88,-8.19|5,8,5|54677f|Fabric",
+      "round|15.59,88,-1.6|5,8,5|54677f|Fabric",
+      "round|0,86.4,7.4|40,1.4,40|e9dcc3|Fabric",
+      "round|0,132,7.4|37,22,37|5b6f8a|Fabric",
+      "round|0,146,7.4|36.4,7,36.4|e9dcc3|Fabric",
+      "round|0,142.4,7.4|37.2,1,37.2|c43a3f|Fabric",
+      "egg|-7,147,27|14,9,5|f6ecd6|Fabric|0,0,18",
+      "egg|7,147,27|14,9,5|f6ecd6|Fabric|0,0,-18",
+      "ball|0,146.4,27.6|5,5,5|e9dcc3|Fabric",
+      "box|-4,130,27.4|4,28,0.9|f6ecd6|Fabric|4,0,-7",
+      "box|4,128,27.4|4,32,0.9|f6ecd6|Fabric|4,0,7",
+      "round|0,168,7.4|39,38,36|8e4f55|Fabric",
+      "round|0,151,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,158,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,165,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,172,7.4|40,1.6,37|7d434a|Fabric",
+      "round|0,179,7.4|40,1.6,37|7d434a|Fabric",
+      "ball|0,154,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "ball|0,163,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "ball|0,172,-11.6|3.2,3.2,3.2|f7f3ea|SmoothPlastic",
+      "round|-22,164,5|13,40,14|8e4f55|Fabric|-6,0,-6",
+      "round|-24.4,144.6,3|13.6,4,14.6|7d434a|Fabric|-6,0,-6",
+      "egg|-25,138.4,2|5.4,9.4,9.6|e0b79a|SmoothPlastic",
+      "round|-24.5,131.30,-1.4|2.2,6.6,2.2|e0b79a|SmoothPlastic|-4,0,10",
+      "round|-24.5,130.90,0.9|2.2,7.4,2.2|e0b79a|SmoothPlastic|-1,0,10",
+      "round|-24.5,131.10,3.2|2.2,7,2.2|e0b79a|SmoothPlastic|2,0,10",
+      "round|-24.5,131.80,5.3|2.2,5.6,2.2|e0b79a|SmoothPlastic|5,0,10",
+      "round|-23.4,136,-3.4|2.4,6.4,2.4|e0b79a|SmoothPlastic|-26,0,8",
+      "round|22,164,5|13,40,14|8e4f55|Fabric|-6,0,6",
+      "round|24.4,144.6,3|13.6,4,14.6|7d434a|Fabric|-6,0,6",
+      "egg|25,138.4,2|5.4,9.4,9.6|e0b79a|SmoothPlastic",
+      "round|24.5,131.30,-1.4|2.2,6.6,2.2|e0b79a|SmoothPlastic|-4,0,-10",
+      "round|24.5,130.90,0.9|2.2,7.4,2.2|e0b79a|SmoothPlastic|-1,0,-10",
+      "round|24.5,131.10,3.2|2.2,7,2.2|e0b79a|SmoothPlastic|2,0,-10",
+      "round|24.5,131.80,5.3|2.2,5.6,2.2|e0b79a|SmoothPlastic|5,0,-10",
+      "round|23.4,136,-3.4|2.4,6.4,2.4|e0b79a|SmoothPlastic|-26,0,-8"
+     ]
+    },
+    {
+     "at": [
+      "custom",
+      "WallView",
+      "source"
+     ],
+     "what": "Oma steht auf zwei Beinen und geht Schritt für Schritt",
+     "find": "local function stepTo(i: number, seconds: number)\n\tlocal spot = S.steps[i]\n\tif not spot or S.foot == \"\" then\n\t\treturn\n\tend\n\t-- Left and right take turns, the other one stays where it stands.\n\tlocal foot = feet[2]\n\tif #feet < 2 then\n\t\tlocal model = S.models:Make(S.foot, {}) :: Model\n\t\tmodel.Name = \"Foot\"\n\t\tmodel.Parent = folder\n\t\tfoot = { model = model, from = spot, to = spot * CFrame.new(0, 70, 60), left = 0, long = 1 }\n\telse\n\t\ttable.remove(feet, 2)\n\tend\n\ttable.insert(feet, 1, foot)\n\tfoot.from, foot.to = foot.to, spot\n\tfoot.left, foot.long = seconds, math.max(0.5, seconds)\n\thop = seconds\nend\nlocal function walk(dt: number)\n\tfor _, f in feet do\n\t\tif f.left <= 0 then\n\t\t\tcontinue\n\t\tend\n\t\tf.left = math.max(0, f.left - dt)\n\t\tlocal k = 1 - f.left / f.long\n\t\tlocal ease = k * k * (3 - 2 * k)\n\t\t-- Up slowly, down with the whole weight.\n\t\tlocal lift = 34 * math.sin(math.min(1, k * 1.02) * math.pi) ^ 0.8\n\t\tlocal tilt = math.sin(k * math.pi * 2) * 0.35\n\t\tf.model:PivotTo(f.from:Lerp(f.to, ease) * CFrame.new(0, lift, 0) * CFrame.Angles(-tilt, 0, 0))\n\t\tif f.left == 0 then\n\t\t\thop = -0.5\n\t\tend\n\tend\nend\n",
+     "put": "local function stand(on: CFrame)\n\tfor i = 1, 2 do\n\t\tlocal model = S.models:Make(S.foot, {}) :: Model\n\t\tmodel.Name = \"Foot\"\n\t\tlocal at_ = on * CFrame.new(if i == 1 then 0 else S.gap, 0, 0)\n\t\tmodel:PivotTo(at_)\n\t\tmodel.Parent = folder\n\t\ttable.insert(feet, { model = model, from = at_, to = at_, left = 0, long = 1, wait = 0 })\n\tend\n\tif S.body ~= \"\" then\n\t\tbody = S.models:Make(S.body, {}) :: Model\n\t\tbody.Name = \"Above\"\n\t\tbody.Parent = folder\n\tend\nend\nlocal function stepTo(i: number, seconds: number)\n\tlocal spot = S.steps[i]\n\tif not spot or S.foot == \"\" then\n\t\treturn\n\tend\n\tif #feet == 0 then\n\t\tstand(S.steps[(i - 2) % #S.steps + 1])\n\tend\n\t-- The foot behind goes first, the other one closes up beside it.\n\tlocal foot = table.remove(feet, 2) :: Foot\n\ttable.insert(feet, 1, foot)\n\tfoot.from, foot.to, foot.wait = foot.to, spot, 0\n\tfoot.left, foot.long = seconds, math.max(0.5, seconds)\n\tS.gap = -S.gap\n\tlocal other = feet[2]\n\tother.from, other.to, other.wait = other.to, spot * CFrame.new(S.gap, 0, 4), seconds\n\tother.left, other.long = 1, 1\n\thop = seconds\nend\nlocal function walk(dt: number)\n\tlocal up = 0\n\tfor i, f in feet do\n\t\tif f.wait > 0 then\n\t\t\tf.wait -= dt\n\t\t\tcontinue\n\t\telseif f.left <= 0 then\n\t\t\tcontinue\n\t\tend\n\t\tf.left = math.max(0, f.left - dt)\n\t\tlocal k = 1 - f.left / f.long\n\t\tlocal ease = k * k * (3 - 2 * k)\n\t\t-- Up slowly, down with the whole weight.\n\t\tlocal lift = (if i == 1 then 34 else 12) * math.sin(math.min(1, k * 1.02) * math.pi) ^ 0.8\n\t\tlocal tilt = math.sin(k * math.pi * 2) * 0.35\n\t\tf.model:PivotTo(f.from:Lerp(f.to, ease) * CFrame.new(0, lift, 0) * CFrame.Angles(-tilt, 0, 0))\n\t\tup = math.max(up, lift)\n\t\tif f.left == 0 and i == 1 then\n\t\t\thop = -0.5\n\t\tend\n\tend\n\tlocal above = body\n\tif above and #feet == 2 then\n\t\t-- Whoever walks is carried by both feet and sways a little over them.\n\t\tlocal a, b = feet[1].model:GetPivot(), feet[2].model:GetPivot()\n\t\tlocal mid = (a.Position + b.Position) / 2\n\t\tlocal side = math.clamp((a.Y - b.Y) / 34, -1, 1) * 0.03\n\t\tlocal turn = a.Rotation:Lerp(b.Rotation, 0.5)\n\t\tlocal _, y = turn:ToEulerAnglesYXZ()\n\t\tabove:PivotTo(CFrame.new(mid.X, math.min(feet[1].to.Y, feet[2].to.Y) + up * 0.06, mid.Z) * CFrame.Angles(0, y, side))\n\tend\nend\n"
+    },
+    {
+     "at": [
+      "custom",
+      "WallView",
+      "source"
+     ],
+     "what": "Jeder Fuß kann warten",
+     "find": "type Foot = { model: Model, from: CFrame, to: CFrame, left: number, long: number }\nlocal feet: { Foot } = {}",
+     "put": "type Foot = { model: Model, from: CFrame, to: CFrame, left: number, long: number, wait: number }\nlocal feet: { Foot } = {}\nlocal body: Model? = nil"
+    },
+    {
+     "at": [
+      "custom",
+      "WallView",
+      "source"
+     ],
+     "what": "Der Körper kommt aus den Einstellungen",
+     "find": "S.ways, S.grip, S.foot = cfg.ways, cfg.grip, cfg.foot",
+     "put": "S.ways, S.grip, S.foot = cfg.ways, cfg.grip, cfg.foot\n\t-- What stands over both feet, and how far they are apart.\n\tS.body, S.gap = cfg.body or \"\", 17"
+    },
+    {
+     "at": [
+      "custom",
+      "WallView",
+      "source"
+     ],
+     "what": "Oma steht vom ersten Moment an in der Küche",
+     "find": "S.steps = data.steps\n\t\t\t\tstrew()",
+     "put": "S.steps = data.steps\n\t\t\t\tstrew()\n\t\t\t\tif S.body ~= \"\" and #S.steps > 0 then\n\t\t\t\t\tstand(S.steps[#S.steps])\n\t\t\t\tend"
+    },
+    {
+     "at": [
+      "custom",
+      "WallView",
+      "config",
+      "body"
+     ],
+     "what": "Name des Körpers",
+     "set": "GrandmasBody"
+    }
+   ],
+   "picture": "Oma steht mit beiden Pantoffeln in der Küche",
+   "shown": [
+    {
+     "what": "Omas Pantoffel mit Bein, einmal für jeden Fuß",
+     "from": "85 Teile, 187.3 hoch, 62.7 × 52.1 breit",
+     "to": "38 Teile, 88.3 hoch, 17.8 × 42 breit"
+    },
+    {
+     "what": "Oma über den Beinen: Rock, Schürze, Strickjacke, Hände",
+     "from": "–",
+     "to": "47 Teile, 103 hoch, 62.7 × 43.3 breit"
+    },
+    {
+     "what": "Oma steht auf zwei Beinen und geht Schritt für Schritt",
+     "from": "local function stepTo(i: number, seconds: number)\n\tlocal spot = S.steps[i]\n\tif not spot or S.foot == \"\" then\n\t\treturn\n\tend\n\t-- Left and right take turns, the o…",
+     "to": "local function stand(on: CFrame)\n\tfor i = 1, 2 do\n\t\tlocal model = S.models:Make(S.foot, {}) :: Model\n\t\tmodel.Name = \"Foot\"\n\t\tlocal at_ = on * CFrame.new(if i =…",
+     "code": true
+    },
+    {
+     "what": "Jeder Fuß kann warten",
+     "from": "type Foot = { model: Model, from: CFrame, to: CFrame, left: number, long: number }\nlocal feet: { Foot } = {}",
+     "to": "type Foot = { model: Model, from: CFrame, to: CFrame, left: number, long: number, wait: number }\nlocal feet: { Foot } = {}\nlocal body: Model? = nil",
+     "code": true
+    },
+    {
+     "what": "Der Körper kommt aus den Einstellungen",
+     "from": "S.ways, S.grip, S.foot = cfg.ways, cfg.grip, cfg.foot",
+     "to": "S.ways, S.grip, S.foot = cfg.ways, cfg.grip, cfg.foot\n\t-- What stands over both feet, and how far they are apart.\n\tS.body, S.gap = cfg.body or \"\", 17",
+     "code": true
+    },
+    {
+     "what": "Oma steht vom ersten Moment an in der Küche",
+     "from": "S.steps = data.steps\n\t\t\t\tstrew()",
+     "to": "S.steps = data.steps\n\t\t\t\tstrew()\n\t\t\t\tif S.body ~= \"\" and #S.steps > 0 then\n\t\t\t\t\tstand(S.steps[#S.steps])\n\t\t\t\tend",
+     "code": true
+    },
+    {
+     "what": "Name des Körpers",
+     "from": "–",
+     "to": "GrandmasBody"
+    }
+   ],
+   "checks": {
+    "gates": 14,
+    "scenarios": 5
+   },
+   "digest": "bee9efbc56ad7282"
+  }
+ ],
+ "kept": [
+  {
+   "what": "Der Kern",
+   "at": [
+    [
+     "custom",
+     "WallRules",
+     "source"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "ways"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "places"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "loads"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "larger"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "home"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "shelves"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "lights"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "cosy"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "lamp"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "glow"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "again"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "slick"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "steps"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "foot"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "quake"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "grip"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "dust"
+    ],
+    [
+     "custom",
+     "WallRules",
+     "config",
+     "say"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "source"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "ways"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "places"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "loads"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "larger"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "home"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "shelves"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "lights"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "cosy"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "lamp"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "glow"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "again"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "slick"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "steps"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "foot"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "quake"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "grip"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "dust"
+    ],
+    [
+     "custom",
+     "RoughWalls",
+     "config",
+     "say"
+    ],
+    [
+     "custom",
+     "WallView",
+     "source"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "ways"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "places"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "loads"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "larger"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "home"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "shelves"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "lights"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "cosy"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "lamp"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "glow"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "again"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "slick"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "steps"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "foot"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "quake"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "grip"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "dust"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "say"
+    ],
+    [
+     "systems",
+     "player/creature",
+     "config",
+     "kinds"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "preset"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "brightness"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "fog"
+    ],
+    [
+     "systems",
+     "world/atmosphere",
+     "config",
+     "tint"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CookieCrumb"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Raisin"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "AlmondFlake"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "SugarCube"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "RedCurrant"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CakePiece"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "FairyBulb"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "GrandmasSlipper"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "RoughBlock"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ForgottenThimble"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ButtonTable"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "MatchShelf"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "StampPicture"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "MossBed"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "EarthWall"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "EarthSide"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "EarthRoof"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "EarthFloor"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "SkirtingBoard"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "MouseHoleRim"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "OldWallpaper"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "Footstool"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "DishTowel"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ChairLegFront"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ChairLegBack"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ChairSeat"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ChairBack"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "ChairCushion"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "TableColumn"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "TableTop"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "TableClothTop"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "TableClothFall"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CakeUnderBell"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CoffeeCup"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "JamSpoonOverhang"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "JamJar"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CookiePlate"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "EnamelStove"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "MilkKettle"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "SunnyWindow"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "HerbPot"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "BasilPot"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "KitchenDresser"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "PreserveShelf"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "DroppedKnittingWool"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "SpiltSugarDune"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "CookieCrumbTrail"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "WindowWall"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "KitchenCeiling"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "OiledBoardsA"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "OiledBoardsB"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "OiledBoardsC"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "FairyChain"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "WallpaperTop"
+    ],
+    [
+     "world",
+     "site",
+     "models",
+     "GrandmasBody"
+    ],
+    [
+     "scenarios",
+     "First seconds"
+    ],
+    [
+     "scenarios",
+     "Down backwards and home"
+    ],
+    [
+     "scenarios",
+     "Beside the thread one slips"
+    ],
+    [
+     "scenarios",
+     "Smooth walls hold nobody"
+    ],
+    [
+     "scenarios",
+     "Whoever clings is not shaken"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     0,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     2,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     4,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     6,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     8,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     10,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     12,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     14,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     16,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     18,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     20,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     22,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     24,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     26,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     28,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     30,
+     "y"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set"
+    ],
+    [
+     "world",
+     "rooms",
+     "Kitchen",
+     "area",
+     "set",
+     83,
+     "y"
+    ],
+    [
+     "custom",
+     "WallView",
+     "config",
+     "body"
+    ]
+   ],
+   "n": 1,
+   "since": 6,
+   "core": true
+  }
+ ]
+}

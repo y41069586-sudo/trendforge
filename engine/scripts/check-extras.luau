@@ -5,6 +5,7 @@
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
+local finds = require("./check-finds")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local evidence: { [string]: any } = {}
@@ -42,6 +43,14 @@ local function rich(who: any, n: number)
 	end), "Coins cannot be granted")
 end
 
+-- A new level pays an exact sum at any time. What it paid is counted on its
+-- own, so everything else can still be checked to the coin.
+local levelled: { [any]: number } = {}
+if config.systems["player/levels"] then
+	world.system("player/levels").Up:Connect(function(who, _, _, n)
+		levelled[who] = (levelled[who] or 0) + n
+	end)
+end
 local rewards = config.systems["economy/rewards"]
 if rewards then
 	if #rewards.days > 0 then
@@ -62,9 +71,24 @@ if rewards then
 		assert(not ask(p, "code", { text = "NOTACODE" }), "An unknown code is accepted")
 	end
 	local system = world.system("economy/rewards")
+	-- Goals of the same kind go on counting, the second hundred starts at the first.
+	local counted: { [string]: number } = {}
 	for i, goal in rewards.goals do
 		assert(not ask(q, "claim", { index = i }), "Goal pays before it is reached: " .. goal.label)
-		system:Count(q, goal.stat, goal.count)
+		local left = goal.count - (counted[goal.stat] or 0)
+		if left > 1 then
+			system:Count(q, goal.stat, left - 1)
+			-- Paid coins count as earned by themselves, there one less says nothing.
+			assert(
+				goal.stat == "Earned" or not ask(q, "claim", { index = i }),
+				"Goal pays one too early: " .. goal.label
+			)
+			left = 1
+		end
+		if left > 0 then
+			system:Count(q, goal.stat, left)
+			counted[goal.stat] = goal.count
+		end
 		local had = coins(q)
 		assert(ask(q, "claim", { index = i }), "Goal cannot be claimed: " .. goal.label)
 		assert(coins(q) - had >= goal.coins, "Goal pays too little: " .. goal.label)
@@ -107,8 +131,9 @@ if perks and shop then
 				return true
 			end)
 			paid = 0
+			local before = levelled[p] or 0
 			assert(world.use(p, spot), "The counter is out of reach: " .. offer.label)
-			assert(paid == 0 and coins(p) == 0, "The counter gives goods away: " .. offer.label)
+			assert(paid == 0 and coins(p) == (levelled[p] or 0) - before, "The counter gives goods away: " .. offer.label)
 			rich(p, offer.price)
 			world.use(p, spot)
 			evidence.takenFromCounter = (evidence.takenFromCounter or 0) + 1
@@ -132,20 +157,121 @@ if perks and shop then
 		end
 		evidence.upgradesBought = (evidence.upgradesBought or 0) + 1
 	end
+	local nursery = world.system("economy/collection")
+	local grows = nursery and (nursery.cfg.growSeconds or 0) > 0
 	for _, product in perks.products do
 		save:Update(q, function(d)
+			if product.ripen and grows then
+				d.pen = { ["1"] = { kind = 1, born = 1e12 } }
+			end
 			d.credits = d.credits or {}
 			d.credits[product.key] = (d.credits[product.key] or 0) + 1
 			return true
 		end)
-		local had = coins(q)
+		local had, lucky = coins(q), save:Get(q).lucky or 0
+		assert(product.coins > 0 or product.lucky > 0 or product.ripen, "A purchase gives nothing: " .. product.key)
+		if product.ripen then
+			assert(grows, "Nothing grows, so this gives nothing: " .. product.key)
+			assert(nursery:Young(q), "The test find is already grown")
+		end
 		local credited = world.system("monetization/products").Credited
 		credited:Fire(q, product.key)
 		credited:Fire(q, product.key)
 		world.run(0.05)
 		local gained = coins(q) - had
-		assert(gained >= product.coins and gained < product.coins * 2, "A purchase is not credited exactly once: " .. product.key)
+		assert(gained >= product.coins and (product.coins == 0 or gained < product.coins * 2), "A purchase is not credited exactly once: " .. product.key)
+		assert((save:Get(q).lucky or 0) - lucky == product.lucky, "Lucky launches are not credited exactly once: " .. product.key)
+		if product.ripen then
+			assert(not nursery:Young(q), "Nothing grows up after buying " .. product.key)
+			save:Update(q, function(d)
+				d.pen = {}
+				return true
+			end)
+			nursery:Redraw(q)
+		end
 		evidence.products = (evidence.products or 0) + 1
+	end
+end
+
+-- Rolling: what is drawn is kept, worn and pays, nobody draws faster than allowed
+-- and the lucky roll comes when the window says so.
+local draws = config.systems["economy/rolls"]
+if draws then
+	local system = world.system("economy/rolls")
+	local function roll(): boolean
+		world.skip(draws.rest)
+		if draws.price > 0 then
+			rich(q, draws.price)
+		end
+		return ask(q, "roll", {})
+	end
+	assert(not ask(q, "wear", { key = "nobody has this" }), "Something can be worn that nobody found")
+	assert(roll(), "The first roll is refused")
+	assert(not ask(q, "roll", {}), "One can roll without a rest")
+	local first = save:Get(q).rolls
+	assert(first.count == 1 and first.wears, "The first find is not put on")
+	local rarest = system.list[1]
+	if not first.found[rarest.key] then
+		assert(not ask(q, "wear", { key = rarest.key }), "Something can be worn that was not found")
+	end
+	for _ = 2, 12 do
+		assert(roll(), "A roll is refused after the rest")
+	end
+	local after = save:Get(q).rolls
+	assert(after.count == 12, "Rolls are counted wrong")
+	local all, best = 0, nil
+	for key, n in after.found do
+		all += n
+		local kind = system.rules.find(system.list, key)
+		best = if not best or kind.odds > best.odds then kind else best
+	end
+	assert(all == 12, "A find is missing in the book")
+	assert(after.wears == best.key, "The rarest find is not worn")
+	assert(money:Factor(q, "Coins") >= math.min(best.coins, 10) - 0.01, "What is worn does not pay")
+	-- Back to plain earnings, what follows counts to the coin.
+	money:Boost(q, "rolls", 1)
+	evidence.rolls = after.count
+end
+
+-- Day, night and weather: every phase is announced, does what it says and ends.
+local day = config.systems["world/cycle"]
+if day then
+	local system = world.system("world/cycle")
+	local light = world.game:GetService("Lighting")
+	local soon = 0
+	system.Soon:Connect(function()
+		soon += 1
+	end)
+	local seen: { [string]: number } = {}
+	for _ = 1, #day.phases do
+		local phase = system:Now()
+		assert(shared:GetAttribute("Phase") == phase.name, "The phase has no name: " .. phase.name)
+		world.run(day.pass + 1)
+		if money then
+			assert(money:Factor(q, "Coins") >= math.min(phase.coins, 10) - 0.01, "The phase does not raise income: " .. phase.name)
+		end
+		seen[phase.look] = light.ClockTime
+		assert(system:Left() > 0 and system:Left() <= phase.seconds, "The phase has no end: " .. phase.name)
+		local had = soon
+		local wait = 0
+		while system:Now() == phase do
+			world.run(5)
+			wait += 5
+			assert(wait <= phase.seconds + 10, "The phase does not end: " .. phase.name)
+		end
+		assert(soon > had, "Nobody is told what comes after " .. phase.name)
+		assert(math.abs((shared:GetAttribute("PhaseEnds") - world.workspace:GetServerTimeNow()) - system:Left()) < 6, "The sign shows a wrong time")
+		evidence.phases = (evidence.phases or 0) + 1
+	end
+	local different = {}
+	for _, hour in seen do
+		different[math.floor(hour * 10)] = true
+	end
+	assert(next(different) ~= nil and next(different, next(different)) ~= nil, "The sky looks the same all day")
+	-- The checks below count to the coin and begin at the first phase.
+	while system:Now() ~= day.phases[1] do
+		system:Skip()
+		world.run(1)
 	end
 end
 
@@ -175,7 +301,13 @@ if events then
 		if event.effect == "coins" then
 			assert(money:Factor(q, "Coins") >= math.min(event.factor, 10) - 0.01, "The event does not raise income")
 		elseif event.effect == "luck" then
-			assert(world.system("economy/collection").luck == event.factor, "The event brings no luck")
+			assert(
+				config.systems["economy/collection"] or config.systems["economy/rolls"],
+				"The event brings luck where nothing is drawn: " .. event.name
+			)
+			for _, id in { "economy/collection", "economy/rolls" } do
+				assert(not config.systems[id] or world.system(id).luck == event.factor, "The event brings no luck to " .. id)
+			end
 		else
 			assert(world.system("player/training").boost == event.factor, "The event brings no power")
 		end
@@ -249,6 +381,8 @@ if config.systems["economy/trade"] then
 	assert(pen(p) == "1,3", "A trade with somebody who left changes a pen")
 	evidence.trades = 1
 end
+
+finds(world, config, evidence, r, levelled)
 
 local scenes = config.systems["camera/sequence"]
 if scenes and scenes.playOnJoin ~= "" then

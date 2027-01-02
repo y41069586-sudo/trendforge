@@ -1,0 +1,17 @@
+--!strict
+local M = require("./shared")
+return function(t: any)
+	t.test("looking down and steering ahead goes down", function()
+		local v = M.steer(Vector3.zero, Vector3.new(0, -0.7, -0.7), Vector3.new(0, 0, -1), 0, 50, 10)
+		t.expect(v.Y < -20 and v.Z < -20).toBe(true)
+		t.expect(v.Magnitude <= 50.01).toBe(true)
+	end)
+	t.test("nobody steers, nobody moves", function()
+		t.expect(M.steer(Vector3.new(30, 0, 0), Vector3.zAxis, Vector3.zero, 0, 50, 10).Magnitude < 0.01).toBe(true)
+	end)
+	t.test("fuel runs out and comes back", function()
+		t.expect(M.fuel(5, 3, true, 10, 2)).toBe(2)
+		t.expect(M.fuel(5, 9, true, 10, 2)).toBe(0)
+		t.expect(M.fuel(5, 9, false, 10, 2)).toBe(10)
+	end)
+end

@@ -273,8 +273,7 @@ test("an empty replay directory cannot silently fall back to an example", async 
 });
 
 test("library contracts distinguish server calls, client calls and signals", async () => {
-  const { runtimeApi } = await import("./tools.ts");
-  const { loadLibrary } = await import("./library.ts");
+  const { loadLibrary, runtimeApi } = await import("./library.ts");
   const library = loadLibrary();
   const camera = runtimeApi(library.get("camera/sequence")!);
   assert.deepEqual(camera.server?.methods, [

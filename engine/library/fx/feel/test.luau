@@ -72,6 +72,19 @@ return function(t: any)
 		t.expect(M.isShared(rule({ act = "open" }))).toBe(true)
 		t.expect(M.label(rule({ act = "add", value = 3 }))).toBe("+3")
 	end)
+	t.test("words over the world are bright and a warning stays until it is read", function()
+		local function light(r: number, g: number, b: number): number
+			return 0.3 * r + 0.59 * g + 0.11 * b
+		end
+		t.expect(light(M.bright(0.4, 0.05, 0.05)) > 0.61).toBe(true)
+		local r, g = M.bright(0.4, 0.05, 0.05)
+		t.expect(r > g).toBe(true)
+		t.expect(select(2, M.bright(1, 0.9, 0.3))).toBe(0.9)
+		t.expect(M.cues.alert.warns).toBe(true)
+		t.expect(M.cues.coins.warns).toBe(nil)
+		t.expect(M.reads("It is rising! Stir it") > 3).toBe(true)
+		t.expect(M.reads("Hide!")).toBe(2.5)
+	end)
 	t.test("floods are cut", function()
 		local gate, n = M.limit(12), 0
 		for _ = 1, 100 do
@@ -81,5 +94,10 @@ return function(t: any)
 		end
 		t.expect(n).toBe(12)
 		t.expect(gate(1.1)).toBe(true)
+	end)
+	t.test("words that stand on a board already are not said again", function()
+		t.expect(M.same("He heard that. Hide!", nil, "He heard that. Hide!", "Into the car")).toBe(true)
+		t.expect(M.same("He heard that - hide", "", "He heard that. Hide!")).toBe(true)
+		t.expect(M.same("+5", nil, nil, "Into the car")).toBe(false)
 	end)
 end

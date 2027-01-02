@@ -1,0 +1,690 @@
+{
+ "checked": "2026-12-30",
+ "note": "Why, when and how the parts of a Roblox game are made. A way to think, no list to work through and no template: each game takes few of them and bends them to its idea. Own words and no names. studied means it was drawn from the reasons written down for 500 real games after looking at their pages and at frames of recordings, and from about 260 frames of 22 well known games. Nobody here played them, and that a game is popular does not prove that this is why. documentation means the creator documentation says so too. A finding from a real playtest beats any line in here.",
+ "cards": [
+  {
+   "id": "rounds",
+   "name": "Rounds with a lobby",
+   "why": "A round gives every loss an end and every end a new start. The pause is where people talk, see what others wear and decide to stay for one more.",
+   "when": "The fun is a contest, a disaster or a hunt that gets decided within a few minutes and is only good with several people.",
+   "not_when": "The world itself grows or belongs to somebody, or one arrives alone and would wait. Then let people drop in and out of one running world without a lobby.",
+   "intro": "Nobody waits for the first one: whoever joins in the middle watches from a place with a view, or gets a part of their own to play until the next draw.",
+   "look": "The arena is seen from where one waits. The twist of this round stands in big letters over it and changes the colour of the whole place.",
+   "move": "The change to the arena takes three seconds at most. In the last ten seconds things tighten: ground goes, light changes, walls move in.",
+   "sound": "A count of three, one loud signal, music that gets faster at the end, and a short hush before the winner is named.",
+   "use": "Vote by standing on something, never in a list. Whoever is out can still do something to the ones who are in.",
+   "ties": "Twists change rules one already knows. Winnings become things one wears in the lobby, that makes the pause a stage.",
+   "grows": "New maps and twists come first, then roles that need knowledge. The tenth round differs because of the people and the pairing of map and twist.",
+   "feels": "Tension that rises to a point, then laughter or relief together.",
+   "blocks": [
+    "core/state",
+    "core/party",
+    "core/survive",
+    "core/contest"
+   ],
+   "shows": [
+    "round",
+    "lobby",
+    "vote",
+    "arena"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "run",
+   "name": "A run from a safe start into the unknown",
+   "why": "One number says how far one got, everybody understands it and wants one more. Every loss is a story that begins with: we were at …",
+   "when": "The wish is about surviving, fleeing, exploring, travelling or escaping with friends.",
+   "not_when": "People want to own and show something that stays, or the place is nice to be in. Losing everything would hurt there.",
+   "intro": "The first stretch is short, kind and shows the one gesture. The first danger is seen on somebody or something else before it can hit.",
+   "look": "Pieces with one clear way in and out. Quiet ones look ordinary so that a sign of danger is noticed. A few great ones stand at fixed numbers and look like nothing else.",
+   "move": "The way behind closes or gets lost, so one goes forward. Speed changes: stillness, a rush, stillness.",
+   "sound": "Quiet with a few clear noises. Every danger has a sound of its own seconds before it comes.",
+   "use": "Search, carry one or two things, open, hide, help somebody up. Hands are never empty for longer than half a minute.",
+   "ties": "Finds decide what one dares. Losing keeps something small: knowledge, a coin for a better start, a badge.",
+   "grows": "New dangers mix with known ones. Then two at once whose answers get in each other's way.",
+   "feels": "Curiosity against caution, relief in safe rooms, pride in the number.",
+   "blocks": [
+    "core/party",
+    "core/survive",
+    "world/areas",
+    "world/doors"
+   ],
+   "shows": [
+    "run",
+    "door",
+    "floor",
+    "night",
+    "wave",
+    "deeper"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "own-place",
+   "name": "A place of one's own that grows",
+   "why": "It makes what somebody did visible to themselves and to neighbours. Coming back means coming home.",
+   "when": "The wish is about building, running, collecting, raising or furnishing, or the game needs a reason to return after days.",
+   "not_when": "The joy lies in the moment itself, like fleeing or duelling. There a plot is homework.",
+   "intro": "One stands in it at once, it is empty but for one thing that already works, and a glance over the fence shows what a full one looks like.",
+   "look": "Its outline changes with every stage and is seen from the street. The best thing stands at the front, name and value above it.",
+   "move": "New things drop, unfold or build themselves within a second or two. What earns shows that it earns: it bobs, smokes, turns, spits out something.",
+   "sound": "A thud when something lands, a bright rising row of notes for a series, a calm hum of a place that works.",
+   "use": "Walk onto a plate to buy, carry the new thing in, choose where it goes. Choices of place matter more than choices in lists.",
+   "ties": "Something outside (a trip, a hunt, luck, a neighbour) feeds it. Without outside it is only waiting.",
+   "grows": "First more, then better, then other: a second floor, a helper, a new kind of thing with its own rule. Then start over by choice with a lasting mark.",
+   "feels": "Ownership, pride, a little envy.",
+   "blocks": [
+    "economy/tycoon",
+    "economy/collection",
+    "economy/currency",
+    "world/areas"
+   ],
+   "shows": [
+    "plot",
+    "base",
+    "home",
+    "build",
+    "grow",
+    "neighbour"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "collect",
+   "name": "Collecting things of different rarity",
+   "why": "Every find asks: is it the one? A gap in the book is a goal nobody has to explain.",
+   "when": "The world holds many of one kind and players can want particular ones: creatures, fish, stones, plates, hats.",
+   "not_when": "All pieces would be used the same way and only the number differs, or the idea is one single object.",
+   "intro": "The first find comes within a minute and is common. Shortly after one sees somebody with a rare one, or its shadow.",
+   "look": "Rarity is outline, size and movement, and only then colour. A rare one is recognised as a black shape.",
+   "move": "Common ones pop out quickly. Before a rare one things slow down, the outline comes first, then the thing, then its name.",
+   "sound": "Each step of rarity has its own rising motif, so the others in the server turn round.",
+   "use": "Get it with a skill or a way, bring it home oneself, place or carry it. What is kept can be seen, handed over or lost.",
+   "ties": "Where or when something is found makes places and weather interesting. What is found changes how one plays, not only income.",
+   "grows": "First any, then a certain one, then a certain one with a trait, then the complete set.",
+   "feels": "Hope, surprise, showing off.",
+   "blocks": [
+    "economy/collection",
+    "economy/rolls",
+    "world/secrets"
+   ],
+   "shows": [
+    "collect",
+    "rare",
+    "index",
+    "pet",
+    "find"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "upgrades",
+   "name": "Getting better at something",
+   "why": "The same action feels different from before, so repeating it is not repeating. It proves that time was worth it.",
+   "when": "There is one action people do very often and its limits can be felt: how far, how fast, how much, how high.",
+   "not_when": "The joy is learning with one's own hands, as in a fair contest or a climb. Numbers would take away what one learned.",
+   "intro": "Players hit the limit first, visibly: it falls just short, it does not fit, it is too heavy. Then the way beyond it stands right there.",
+   "look": "The tool, the body or the vehicle itself changes. Old next to new when one chooses.",
+   "move": "The first use after an upgrade is exaggerated: further, louder, with a trail.",
+   "sound": "A step higher than the last time. The better tool sounds fuller, not only louder.",
+   "use": "Two to four things to choose from, each good for something else. Bought where the thing is, not in a menu far away.",
+   "ties": "Every upgrade opens a place, a find or a trick that was out of reach. Otherwise the world has to grow with it and nothing is gained.",
+   "grows": "Small steps often, now and then a new ability that changes how one plays.",
+   "feels": "Power, impatience for the next try.",
+   "blocks": [
+    "economy/shop",
+    "player/levels",
+    "player/training",
+    "player/stride"
+   ],
+   "shows": [
+    "upgrade",
+    "faster",
+    "stronger",
+    "level"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "mastery",
+   "name": "Skill of one's own hands",
+   "why": "What is learned cannot be bought or lost. Good players look different from beginners, that is worth more than a badge.",
+   "when": "The verb of the game has an edge: angle, moment, balance, reading a sign, route.",
+   "not_when": "The game is for being together or for calm and a mistake would embarrass.",
+   "intro": "The first tries always work a little. The perfect one is shown once by chance or by somebody else.",
+   "look": "What one judges by is on the thing itself: a bent rod, a shaking edge, a shadow, never only a bar.",
+   "move": "Early, late and perfect look different. A perfect one stops the picture for a blink.",
+   "sound": "Perfect has one clean sound that nothing else has.",
+   "use": "One held button is enough for a beginner, the same button in the right moment is enough for a master.",
+   "ties": "Series raise the risk and the gain together, and the player decides when to stop.",
+   "grows": "Not faster alone: another pattern, a feint, two things at once, a harder way for more.",
+   "feels": "Flow, pride, the wish to show it.",
+   "blocks": [
+    "player/motion",
+    "ui/gauges",
+    "fx/feel"
+   ],
+   "shows": [
+    "skill",
+    "timing",
+    "practice",
+    "perfect",
+    "combo"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "danger",
+   "name": "A danger with a sign and an answer",
+   "why": "Danger turns walking into deciding. It is fair when one says: I should have known.",
+   "when": "Something can be lost and there is a place or a move that saves.",
+   "not_when": "It would only interrupt what people came for, or hit somebody who can do nothing about it.",
+   "intro": "First its sign without it, then it at a distance, then it with a wide way out.",
+   "look": "One colour or light belongs to it alone. Its reach is seen on the ground or in its body before it strikes.",
+   "move": "It sets off slowly, is fast in the middle and needs a moment afterwards. That moment is the chance of the player.",
+   "sound": "Heard before it is seen, and one can tell the direction.",
+   "use": "One answer for one danger: hide, stand still, jump, look away, let go of what one carries.",
+   "ties": "It grows with greed: whoever carries more is slower, louder or shines.",
+   "grows": "Later it knows the usual hiding place, or it comes together with another one.",
+   "feels": "A held breath, then relief, then laughter about who was caught.",
+   "blocks": [
+    "core/troubles",
+    "npc/hunter",
+    "npc/foes",
+    "npc/giant",
+    "player/health"
+   ],
+   "shows": [
+    "danger",
+    "warn",
+    "monster",
+    "attack",
+    "escape"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "risk",
+   "name": "Greed that the player ends",
+   "why": "Staying one moment longer is the oldest decision in games. Nobody needs to explain it and everybody has a story of having stayed too long.",
+   "when": "Something piles up during a trip, a dive, a flight or a series.",
+   "not_when": "Nothing is ever lost, or what is lost took an hour.",
+   "intro": "The first time one comes home safely with little and sees somebody else with a lot.",
+   "look": "What one has not yet saved is seen on the body: a growing tower, a full sack, a glow. Home is seen from far away.",
+   "move": "The load changes how one moves: it sways, slows down, sticks out.",
+   "sound": "A creak, a heartbeat or a crackle grows with what is at stake.",
+   "use": "Turning back is always possible and never needs a menu.",
+   "ties": "It joins gathering with danger: danger is only felt by those who have something.",
+   "grows": "Deeper places give more for each second and lie further from home.",
+   "feels": "Itching fingers, triumph, funny disaster.",
+   "blocks": [
+    "core/rules",
+    "economy/currency"
+   ],
+   "shows": [
+    "risk",
+    "greed",
+    "keep",
+    "lose",
+    "bank"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "others",
+   "name": "What others are for me",
+   "why": "People are the content that never runs out. A game is remembered as: the evening we …",
+   "when": "More than one person is on the server. Then every main action has something to do with somebody else.",
+   "not_when": "It would let strangers ruin what somebody built over days, or force people to need others who are not there.",
+   "intro": "Within the first minutes somebody does something to me or for me that I notice.",
+   "look": "People are told apart by outline and colour, the leader of something is recognised from far away.",
+   "move": "Bodies meet: push, pull up, carry, throw, ride along. A hit makes somebody tumble, not vanish.",
+   "sound": "One hears what others achieve and what happens to them.",
+   "use": "Helping takes one press and brings something to both. Mischief costs seconds, not work of an hour.",
+   "ties": "Things that need two hands or two views. Things that are more fun with three than with one.",
+   "grows": "First beside each other, then with or against each other, then rivals and friends with a history.",
+   "feels": "Belonging, laughter, rivalry.",
+   "blocks": [
+    "core/party",
+    "core/contest",
+    "player/health",
+    "economy/trade"
+   ],
+   "shows": [
+    "friend",
+    "together",
+    "push",
+    "help",
+    "steal",
+    "trade"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "show",
+   "name": "Being seen with it",
+   "why": "A reward is worth what others see of it. It is also the best explanation of the game for newcomers.",
+   "when": "Always where others are around. What differs is how: size, trail, companion, tower, seat, number.",
+   "not_when": "In fear it breaks the mood. There it waits in the lobby.",
+   "intro": "The first thing one sees at the start is somebody or something that has it already.",
+   "look": "Large, simple, recognisable from thirty steps, on the head, in the hand, behind the back or at the front of the plot.",
+   "move": "It does something of its own accord: floats, drips light, looks around.",
+   "sound": "An entrance, a step or a call of its own for the very rare.",
+   "use": "One puts it on and off, and can do a small trick with it.",
+   "ties": "The number on the board, the thing on the body and the place one may enter say the same.",
+   "grows": "From a colour to an effect to something nobody overlooks.",
+   "feels": "Pride, envy, the wish to have that too.",
+   "blocks": [
+    "meta/leaderboard",
+    "player/outfit",
+    "world/skin",
+    "meta/badges"
+   ],
+   "shows": [
+    "show",
+    "wear",
+    "brag",
+    "status",
+    "title"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "event",
+   "name": "Something happens to the whole server",
+   "why": "It makes people who play beside each other look up at the same moment and run the same way.",
+   "when": "The world goes on for a long time and there is an activity it can turn upside down.",
+   "not_when": "In short rounds, in quiet games, or if it only doubles a number. A tense scene is not helped by a second one.",
+   "intro": "In the first minutes one sees the end or the trace of one, so one knows that something can happen here.",
+   "look": "It comes over the whole sky, the ground or the horizon, and everybody can say what it is.",
+   "move": "Announced half a minute before, arrives, reaches a peak, leaves something behind.",
+   "sound": "A call one hears everywhere, the usual music gives way.",
+   "use": "It changes what is worth doing: other finds, a shared opponent, a way that is open only now.",
+   "ties": "It gives the usual action a new meaning and does not replace it.",
+   "grows": "Several kinds, some rare. Late ones need many people.",
+   "feels": "Excitement, us against it, a story to tell.",
+   "blocks": [
+    "core/events",
+    "world/cycle",
+    "npc/giant",
+    "core/troubles"
+   ],
+   "shows": [
+    "event",
+    "weather",
+    "storm",
+    "boss",
+    "server"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "alive",
+   "name": "A world that lives without me",
+   "why": "Something that would go on without the player makes the player want to interfere. A world that waits is a stage set.",
+   "when": "Wherever one arrives. What lives has to be of this world and be something one can touch, follow, scare, serve or avoid.",
+   "not_when": "Movement for its own sake. Ten things that wobble and answer to nobody are noise and cost phones speed. In fear stillness is the point.",
+   "intro": "In the very first view something large moves far away and something small reacts to the player close by.",
+   "look": "A few clear groups that do something together instead of evenly spread figures.",
+   "move": "Everything has an errand: comes from somewhere, does something, goes somewhere, gets out of the way.",
+   "sound": "Places have their own noise that grows when one comes nearer.",
+   "use": "What lives answers: it looks, jumps aside, shouts, follows, takes what is offered.",
+   "ties": "What the player did changes who is there and what they do.",
+   "grows": "More people, other visitors, new corners in use as the player gets on.",
+   "feels": "Being somewhere, curiosity.",
+   "blocks": [
+    "npc/agent",
+    "world/traffic",
+    "world/movers",
+    "world/atmosphere",
+    "fx/feel"
+   ],
+   "shows": [
+    "people",
+    "crowd",
+    "move",
+    "life",
+    "busy"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "arrival",
+   "name": "The first minute",
+   "why": "Most people leave before they know what they are missing. What counts is a deed and an answer, not an explanation.",
+   "when": "In every game.",
+   "not_when": "A film, a queue of windows, a long way or a name for the player to type before the first deed. A tense story may take ten quiet seconds.",
+   "intro": "One stands where it happens and looks at it. The thing to do is the largest or only thing in reach.",
+   "look": "Three layers: something to touch in front, people or things doing it in the middle, the far great goal behind.",
+   "move": "The camera is free from the first second.",
+   "sound": "The noise of the place, and the first deed is the loudest thing so far.",
+   "use": "One verb, no choice yet. The choice comes with the second thing.",
+   "ties": "The first deed is the real one of the game in small, never an exercise.",
+   "grows": "Minute one: the deed. Minute three: what it is good for. Minute five: a choice. Minute ten: something nobody else has.",
+   "feels": "Oh, I can do THAT.",
+   "blocks": [
+    "ui/guide",
+    "ui/loading",
+    "world/areas"
+   ],
+   "shows": [
+    "first",
+    "start",
+    "spawn",
+    "join"
+   ],
+   "sure": "documentation"
+  },
+  {
+   "id": "goal",
+   "name": "A goal that hangs in sight",
+   "why": "People stay three more minutes for something they can see and almost reach.",
+   "when": "As soon as the first deed is understood.",
+   "not_when": "In a sandbox or a place to meet the players set their own. There, show possibilities instead.",
+   "intro": "One walks past it. A gate with a number, a thing behind glass, a mountain with a light on it.",
+   "look": "The thing itself, large, with one number. Not a list.",
+   "move": "Filling is seen: a bar, a rising water, a bridge getting longer.",
+   "sound": "Reaching it is loud, being close is a rising tone.",
+   "use": "Three distances at once: now, this visit, some day.",
+   "ties": "Every deed brings at least one of them closer.",
+   "grows": "Behind each one the next is visible at once.",
+   "feels": "Pull, anticipation.",
+   "blocks": [
+    "ui/hud",
+    "story/objectives",
+    "world/locks"
+   ],
+   "shows": [
+    "goal",
+    "next",
+    "unlock",
+    "reach",
+    "locked"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "size",
+   "name": "Unusual size",
+   "why": "Known things at the wrong size are understood without words and are funny or frightening at once.",
+   "when": "The wish says giant, tiny, grow or shrink, or an everyday place gets boring at its usual size.",
+   "not_when": "Everything is large. Without something small and known beside it nobody sees size.",
+   "intro": "Something everybody knows the size of stands next to the player: a car, a cup, a person, a door.",
+   "look": "Large: one looks down on roofs and sees far, small people run. Tiny: the camera is low, blades of grass and table legs are towers.",
+   "move": "Large bodies start late, stride slowly, cannot stop at once and leave traces: dust, dents, things that jump. Tiny ones scurry, are blown about, fall slowly.",
+   "sound": "Large is deep and comes a little late. Tiny is high, and the world around it booms.",
+   "use": "Usual acts get other results: a step breaks, a wag sweeps the street, a crumb is a load.",
+   "ties": "Growing can itself be the progress: what was an obstacle is a snack later.",
+   "grows": "Each stage of size opens another way to use the same place.",
+   "feels": "Might and mischief, or awe.",
+   "blocks": [
+    "player/creature",
+    "npc/giant",
+    "fx/feel",
+    "camera/modes"
+   ],
+   "shows": [
+    "giant",
+    "tiny",
+    "huge",
+    "small",
+    "scale"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "break",
+   "name": "Things that break and fall",
+   "why": "It is the most honest answer a world can give. No two collapses are alike and everyone wants to see the next.",
+   "when": "There is strength, speed, height or clumsiness in the idea.",
+   "not_when": "What breaks was somebody's work, or the pieces block the way of others for long.",
+   "intro": "Something falls over by accident in the first minute.",
+   "look": "Pieces are large and few, coloured inside otherwise than outside. What is about to go shows cracks.",
+   "move": "A blink of standstill, then it goes, pieces fly away from the hit and fade after seconds.",
+   "sound": "Material is heard: glass, wood, stone, tin.",
+   "use": "Also by chance and chain: one thing pushes the next.",
+   "ties": "Broken things give something, open a way or annoy somebody.",
+   "grows": "From fences to houses, or from one hit to clever chains.",
+   "feels": "Release, giggling.",
+   "blocks": [
+    "fx/spectacle",
+    "fx/feel",
+    "world/movers"
+   ],
+   "shows": [
+    "break",
+    "destroy",
+    "physics",
+    "fall",
+    "ragdoll"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "company",
+   "name": "A companion or creature with a character",
+   "why": "One takes care of somebody rather than something. It gives loners company and couples with friends something to compare.",
+   "when": "Creatures are in the idea or a role needs a helper that can be liked.",
+   "not_when": "Nobody asked for creatures and it would only raise numbers. A pet that is a multiplier is a hat.",
+   "intro": "It comes to the player on its own and wants something.",
+   "look": "One big trait: ears, a mouth, a limp. Eyes that find the player.",
+   "move": "It lags behind, catches up, gets distracted, reacts to danger before the player does.",
+   "sound": "A small vocabulary: happy, hungry, afraid.",
+   "use": "Feed, call, carry, let ride, send.",
+   "ties": "It can do one thing the player cannot.",
+   "grows": "In looks and in what it dares.",
+   "feels": "Tenderness, pride.",
+   "blocks": [
+    "npc/agent",
+    "economy/collection",
+    "npc/body"
+   ],
+   "shows": [
+    "pet",
+    "companion",
+    "creature",
+    "animal"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "role",
+   "name": "Playing somebody",
+   "why": "People want to be somebody and have others play along. The game gives a stage, things to hold and reasons to meet.",
+   "when": "School, town, family, hospital, crew, kingdom, or any job people know from life.",
+   "not_when": "The role would be a chain of duties. Nobody pretends to fill out forms.",
+   "intro": "One picks who one is by walking to a thing: a cap, a car, a desk.",
+   "look": "Everybody sees from afar who is what. Places are recognised by their function.",
+   "move": "Emotes, seats, doors, beds, things in the hand. Everything can be sat on, switched or picked up.",
+   "sound": "Everyday sounds with a wink.",
+   "use": "Roles need one another: a driver wants passengers, a cook wants guests.",
+   "ties": "Incidents bring roles together: a fire, a chase, a feast.",
+   "grows": "New places, keys, cars, a home. Rank that others respect.",
+   "feels": "Freedom, belonging, fun at pretending.",
+   "blocks": [
+    "core/party",
+    "npc/agent",
+    "player/outfit",
+    "vehicle/garage"
+   ],
+   "shows": [
+    "role",
+    "job",
+    "pretend",
+    "act",
+    "town"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "vehicle",
+   "name": "Something to steer",
+   "why": "Speed and weight are felt in the hands. A vehicle is body, tool and status at once.",
+   "when": "The way itself is fun, distances are large, or the wish names one.",
+   "not_when": "It is only a slower menu between two places.",
+   "intro": "One sits in it or beside it within seconds and it moves with the first press. Lists of switches are for those who want them.",
+   "look": "It is seen from outside by its owner and by others, with a view from the seat for those who like it.",
+   "move": "It leans, dips, lifts, slides, bounces. Crashing is spectacular and one is back in seconds.",
+   "sound": "Engine follows the load, wind follows the speed.",
+   "use": "Easy to move, hard to move beautifully. The stunt beside the way pays.",
+   "ties": "Others ride along, race, block, tow or get rescued.",
+   "grows": "Another one that handles differently, not the same one faster.",
+   "feels": "Freedom, control at the edge.",
+   "blocks": [
+    "vehicle/aircraft",
+    "vehicle/roadcar",
+    "vehicle/deck",
+    "vehicle/controls",
+    "vehicle/garage"
+   ],
+   "shows": [
+    "drive",
+    "fly",
+    "ride",
+    "boat",
+    "vehicle"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "work",
+   "name": "Work that is a game",
+   "why": "Clear orders and visible results. Trouble comes from too much at once, and a team that finds its rhythm is a delight.",
+   "when": "Somebody runs, serves, repairs, delivers or cleans.",
+   "not_when": "It is one press and a wait, repeated. Then it is a duty.",
+   "intro": "One guest, one wish shown as a picture, one thing to do with the hands.",
+   "look": "Every stage of the thing can be told apart from across the room. Who waits shows how long.",
+   "move": "Things are carried, thrown, dropped, burn. Hands are full, so ways matter.",
+   "sound": "Each station has its noise, so one hears what is ready or burning.",
+   "use": "Two or three stations that need another gesture each, and a way between them that gets in the way.",
+   "ties": "Money changes the place: a second stove changes ways and roles.",
+   "grows": "New dishes combine known gestures. Special guests break the routine.",
+   "feels": "Hectic joy, then a satisfied look at the evening's result.",
+   "blocks": [
+    "economy/logistics",
+    "npc/agent",
+    "core/state"
+   ],
+   "shows": [
+    "cook",
+    "serve",
+    "deliver",
+    "customer",
+    "shop"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "calm",
+   "name": "Calm on purpose",
+   "why": "Some come to breathe out. Beauty, small progress and nobody who pushes are the content.",
+   "when": "The wish says cosy, relaxing, quiet, or is about nature, decorating or fishing.",
+   "not_when": "It is used as an excuse for nothing to do. Calm games have the finest answers to small deeds.",
+   "intro": "A nice view, one small thing to do, a soft answer.",
+   "look": "Few colours, warm light, much air, one thing that sparkles.",
+   "move": "Slow, soft, with a delay: grass bends, water rings spread.",
+   "sound": "Nature near and far, single notes instead of a tune.",
+   "use": "No clock, no loss. Curiosity decides.",
+   "ties": "Weather and hours change what one finds.",
+   "grows": "The place gets fuller and more one's own.",
+   "feels": "Peace, small joys.",
+   "blocks": [
+    "world/cycle",
+    "audio/scape",
+    "world/secrets"
+   ],
+   "shows": [
+    "calm",
+    "cosy",
+    "relax",
+    "garden"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "secret",
+   "name": "Something hidden",
+   "why": "People tell each other where it is. It makes a small map large.",
+   "when": "There is a world to walk through and people have a reason to look around.",
+   "not_when": "It is needed to go on. What is needed is never hidden.",
+   "intro": "An early one is easy: a gap behind a waterfall that one sees from the side.",
+   "look": "Something is slightly different: a loose board, light under a door, a sound where nothing is.",
+   "move": "Finding opens or changes something for a moment.",
+   "sound": "One quiet motif for all of them.",
+   "use": "Look, push, climb, combine.",
+   "ties": "What is found is worn, tells of the world or opens a short cut.",
+   "grows": "Some need help or a certain hour, a very few almost nobody has.",
+   "feels": "Cleverness, belonging to those who know.",
+   "blocks": [
+    "world/secrets",
+    "meta/badges",
+    "world/areas"
+   ],
+   "shows": [
+    "secret",
+    "hidden",
+    "explore",
+    "discover"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "choice",
+   "name": "A choice that matters",
+   "why": "Players own what they decided. Different choices make people compare and try again.",
+   "when": "Something comes back often enough that another choice can be tried.",
+   "not_when": "One option is always better, or the result shows only an hour later.",
+   "intro": "The first choice is between two things one can see and understand.",
+   "look": "Things to pick up, doors to walk through, not text lists.",
+   "move": "The world answers a decision at once.",
+   "sound": "A decision sounds final.",
+   "use": "Strength with a weakness. Not everything can be had at once.",
+   "ties": "Choices of several people complete each other.",
+   "grows": "Combinations nobody planned.",
+   "feels": "Being clever, being oneself.",
+   "blocks": [
+    "player/perks",
+    "player/abilities",
+    "story/chapters",
+    "core/rules"
+   ],
+   "shows": [
+    "choose",
+    "choice",
+    "ending",
+    "build",
+    "class"
+   ],
+   "sure": "studied"
+  },
+  {
+   "id": "tale",
+   "name": "A story one is in",
+   "why": "A question keeps people going, and what happened together is told.",
+   "when": "The wish asks for a story, or for a place with a riddle.",
+   "not_when": "It stands between the player and the deed, or it is over after one time and nothing else is there.",
+   "intro": "In the middle of something. A sentence, then a deed.",
+   "look": "Places tell what happened before anybody says it.",
+   "move": "Scenes are short, one sees oneself in them, and they show what cannot be played.",
+   "sound": "Voices or mumbling with a character, silence before a turn.",
+   "use": "Decide, find, protect, flee. Never only listen.",
+   "ties": "Other endings through what one did, not through a menu at the end.",
+   "grows": "Second time: other roles, what one had missed, another truth.",
+   "feels": "Suspense, attachment, surprise.",
+   "blocks": [
+    "story/chapters",
+    "npc/dialogue",
+    "camera/sequence",
+    "fx/scenes"
+   ],
+   "shows": [
+    "story",
+    "chapter",
+    "ending",
+    "dialogue"
+   ],
+   "sure": "studied"
+  }
+ ]
+}

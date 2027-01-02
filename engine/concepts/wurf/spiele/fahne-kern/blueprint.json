@@ -1,0 +1,375 @@
+{
+  "theme": "Fahnenwerfen auf einer Dorfwiese voller Gemeinheiten",
+  "genres": [
+    "party",
+    "rivals"
+  ],
+  "loop": "Ausholen, den Winkel treffen, loslassen. Wo die Fahne steckt, stellt man eine von drei Gemeinheiten hin, und alle müssen beim nächsten Wurf daran vorbei.",
+  "progression": [
+    "Der erste Wurf über die leere Wiese",
+    "Nach zehn Würfen steht die Bahn voller Hindernisse",
+    "Neue Farben für die Fahne und ein eigener Geist bei der Bestweite",
+    "Nächste Woche drei andere Hindernisse, die alten stehen im Museum"
+  ],
+  "sessionMinutes": 15,
+  "feedback": {
+    "body": "Der Arm holt aus und schwingt zwischen flach und steil",
+    "sound": "Wurf, Flug und Aufschlag haben je einen eigenen Klang",
+    "camera": "Die Kamera sieht die Wiese von der Seite und folgt dem eigenen Wurf",
+    "numbers": "Am Landepunkt steht die Weite in Metern, bei Rekord größer"
+  },
+  "decisions": [
+    {
+      "what": "Alle werfen über dieselbe Bahn",
+      "choice": "Eine einzige gerade Wiese, 310 Studs lang. Jeder darf werfen, wann er will, niemand wartet auf eine Reihe.",
+      "because": "Zu acht würde man bei fester Reihenfolge anderthalb Minuten nur zuschauen.",
+      "serves": [
+        "core",
+        "place"
+      ]
+    },
+    {
+      "what": "Zwei Drücker statt Kraftbalken",
+      "choice": "Der erste Druck holt aus, der Arm pendelt zwischen flach und steil, der zweite lässt los. Voll ausgeholt ist nach einer halben Sekunde.",
+      "because": "Der Winkel ist die Entscheidung, weil Hindernisse verschieden hoch reichen.",
+      "serves": [
+        "core",
+        "skill",
+        "start"
+      ]
+    },
+    {
+      "what": "Wer wirft, baut",
+      "choice": "Nach jedem Wurf stehen drei Karten offen. Genau eine kommt neben die eigene Fahne und wirkt für alle, auch für einen selbst.",
+      "because": "So entsteht die Bahn aus den Würfen, und weite Würfe bauen weiter hinten.",
+      "serves": [
+        "start"
+      ]
+    },
+    {
+      "what": "Hindernisse haben feste Regeln",
+      "choice": "Die Kuh frisst flache Fahnen, das Trampolin wirft sie weiter, der Ventilator drückt zurück. Dieselbe Lage ergibt immer denselben Flug.",
+      "because": "Nur so zählt Können, und man kann absichtlich über das Trampolin spielen.",
+      "serves": [
+        "skill",
+        "special"
+      ]
+    },
+    {
+      "what": "Gefressene Rekorde werden ausgerufen",
+      "choice": "Hätte der Wurf ohne die Kuh eine Bestweite gebracht, lesen alle, wessen Kuh wessen Rekord gefressen hat, und der Besitzer jubelt.",
+      "because": "Das ist der Satz, den man weitererzählt.",
+      "serves": [
+        "special"
+      ]
+    },
+    {
+      "what": "Es gibt Weiten unter null",
+      "choice": "Die Bahn geht hinter der Linie 34 Studs weiter. Fällt eine Fahne dorthin, wacht der Schiedsrichter auf und zeigt die Minusweite.",
+      "because": "Pech soll lustiger sein als ein mittlerer Wurf.",
+      "serves": [
+        "surprise"
+      ]
+    },
+    {
+      "what": "Blick von der Seite",
+      "choice": "An der Bahn steht die Kamera quer zur Wiese und folgt der eigenen Fahne. Hinter der Bahn liegt das Dorf, davor steht nichts Hohes.",
+      "because": "Nur von der Seite sieht man Flugbahn und Hindernisse zusammen.",
+      "serves": [
+        "camera",
+        "place"
+      ]
+    },
+    {
+      "what": "Höchstens acht Hindernisse und Mähpause",
+      "choice": "Das älteste verschwindet zuerst. Alle sieben Minuten gewinnt der weiteste Wurf der Runde und die Wiese wird gemäht.",
+      "because": "Zu viele Hindernisse würden jeden Wurf zum Zufall machen.",
+      "serves": [
+        "skill"
+      ]
+    },
+    {
+      "what": "Kein Geld, kein Laden",
+      "choice": "Keine Münzen, keine Codes. Neue Farben der Fahne gibt es für Würfe.",
+      "because": "Hindernisse bekommt jeder umsonst und gleich viele, Geld würde das stören.",
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "what": "Aussehen",
+      "choice": "Heller Mittag, Wiese und Kreide ruhig, Orange nur für Fahnen, Zeiger und Zeltdächer am Anfang.",
+      "because": "Die Fahne muss auch auf einem Handy vor der Wiese zu sehen sein.",
+      "serves": [
+        "colours",
+        "light",
+        "hero"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "Only the core: Start with the throwing line and the booth, then the empty course Wiese and Wiesenende behind it. No village, no museum. A compact village green seen from the side, step 8, ground meadow 8cc152 with calm checker tiles, surrounded by hills. The course runs along the grid x axis from west to east. Start (role start, 96 x 72) is a small fair: striped tents in orange ff8a1f and chalk white, a ferris wheel, a booth, bunting, all on its north side, the south side stays empty because the camera looks from there. Wiese (role scenery, 336 x 56) begins 8 studs behind Start on the same line, completely empty in the middle, north edge with a hedge, haystacks and flags. Behind it to the north a painted looking backdrop like a tapestry: Dorf (scenery, houses in a row, a church, a big barn, trees) and nothing tall south of the course. Museum (scenery, 56 x 48) west of Start with a small wooden arch, stands stay empty. Models Flag (heavy iron foot at y 0, pole 8 high, orange cloth of Fabric), Cow, Trampoline, Fan, Goat, Fountain, Ramp (all about 8 to 12 studs, front towards -z) and Referee (sleeping in a folding chair) must exist.",
+    "serves": [
+      "place",
+      "camera",
+      "start"
+    ]
+  },
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "day",
+        "brightness": 1.15,
+        "fog": 0.15,
+        "tint": "#fffaf0"
+      },
+      "serves": [
+        "light",
+        "mood",
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": [
+        "core",
+        "surprise",
+        "core"
+      ]
+    },
+    {
+      "id": "world/models",
+      "config": {},
+      "serves": [
+        "hero",
+        "camera",
+        "core"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core",
+        "hero",
+        "core"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "bright",
+        "voice": "toy",
+        "music": 0.35,
+        "camera": 0.6
+      },
+      "serves": [
+        "mood",
+        "core",
+        "core"
+      ]
+    },
+    {
+      "id": "core/save",
+      "config": {},
+      "serves": [
+        "start",
+        "core"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {},
+      "serves": [
+        "start",
+        "special",
+        "core"
+      ]
+    }
+  ],
+  "style": {},
+  "extras": [],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [
+    {
+      "id": "trick-course",
+      "tune": {
+        "item": "Flag",
+        "course": "Wiese",
+        "line": 26,
+        "length": 310,
+        "reach": 160,
+        "swing": 2.6,
+        "shown": 1,
+        "things": [
+          "Cow",
+          "Trampoline",
+          "Fan",
+          "Goat",
+          "Fountain",
+          "Ramp"
+        ],
+        "effects": [
+          "catch",
+          "bounce",
+          "blow",
+          "kick",
+          "lift",
+          "boost"
+        ],
+        "labels": [
+          "Kuh",
+          "Trampolin",
+          "Ventilator",
+          "Ziege",
+          "Springbrunnen",
+          "Schanze"
+        ],
+        "most": 8,
+        "round": 420,
+        "unlocks": [
+          3,
+          10,
+          25,
+          50,
+          80,
+          110,
+          140
+        ],
+        "keeper": "Referee",
+        "lead": 1,
+        "say": [
+          "Ausholen",
+          "Loslassen!",
+          "m",
+          "Wirf deine Fahne weiter als alle anderen",
+          "Rekord: %d m von %s",
+          "Noch steht kein Rekord",
+          "Erst werfen, dann bauen",
+          "Deine Fahne fliegt noch",
+          "%s von %s",
+          "%s von %s hat den Rekord von %s gefressen",
+          "Such dir eine Karte aus und stell sie hin",
+          "Unter null! Der Schiedsrichter ist wach",
+          "%s gewinnt mit %d m, die Wiese wird gemäht",
+          "Neue Farbe für deine Fahne",
+          "zZz",
+          "Museum der alten Gemeinheiten"
+        ],
+        "museum": ""
+      },
+      "serves": [
+        "core",
+        "skill",
+        "special",
+        "hero"
+      ]
+    }
+  ],
+  "missing": [],
+  "numbers": {
+    "unit": "studs",
+    "repeat": 16,
+    "minutes": 15,
+    "slow": {
+      "progress": 70,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 170,
+      "coins": 0
+    },
+    "why": "A throw is 2 s aiming, up to 3 s flight, 5 s choosing and building and 6 s looking at others. Beginners hit 70 of 160 studs, practised players use trampolines and get past 160.",
+    "goals": [
+      {
+        "what": "Eine neue Farbe für die Fahne",
+        "by": "repeats",
+        "values": [
+          3
+        ],
+        "again": false,
+        "gives": "Das Tuch der eigenen Fahne wechselt die Farbe, alle sehen es",
+        "in": "trick-course.unlocks"
+      },
+      {
+        "what": "Weitere Farben",
+        "by": "repeats",
+        "values": [
+          10,
+          25,
+          50,
+          80,
+          110,
+          140
+        ],
+        "again": true,
+        "gives": "Das Tuch der eigenen Fahne wechselt die Farbe, alle sehen es",
+        "in": "trick-course.unlocks"
+      }
+    ]
+  },
+  "scenarios": [],
+  "proof": [
+    {
+      "point": "special",
+      "scenario": "An obstacle of somebody else eats a record"
+    },
+    {
+      "point": "core",
+      "scenario": "A well aimed throw goes far and stays where it lands"
+    },
+    {
+      "point": "skill",
+      "scenario": "A throw lands on the own obstacle and gets farther"
+    }
+  ],
+  "open": [
+    {
+      "point": "today",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "tomorrow",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "week",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "social",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "sale",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh2",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "fresh3",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish2",
+      "why": "Comes with the build-out after the core is approved."
+    }
+  ]
+}

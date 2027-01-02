@@ -1,0 +1,995 @@
+{
+ "theme": "Grandma's old kitchen, seen by an ant",
+ "genres": [
+  "exploration",
+  "co-op"
+ ],
+ "loop": "Run up something rough, pack a crumb larger than yourself, carry it backwards down the thread and home, fetch what is too large for one together, and dig the next chamber of the burrow out of what one brought.",
+ "progression": [
+  "The towel over the footstool is low, the chair twice as high, tablecloth and apron wind",
+  "What lies around gets larger and heavier the more lies at home",
+  "On the stove lies something that only moves when several pull in time",
+  "Under the glass bell lies the best piece, for a few seconds at a time",
+  "Every chamber opens, gets somebody who lives there and then something of their own"
+ ],
+ "sessionMinutes": 12,
+ "feedback": {
+  "body": "Six feet patter, the load leans over the head and pulls to one side after every bend.",
+  "sound": "A dry crack when something is torn loose, a squeak beside the thread, a clear clink when it reaches the shelf.",
+  "camera": "Stands off the wall and stays level, however steep one runs. It never rolls.",
+  "numbers": "Not one wobble, Home safe or Home in pieces stands over the head for a moment, on the screen the crumbs at home."
+ },
+ "decisions": [
+  {
+   "what": "Players are ants",
+   "choice": "Everybody has the body of a small red ant with six legs, no avatar is seen. The front legs go up when something is carried.",
+   "because": "The sentence says one is an ant. An avatar on a chair leg would be a doll in a large room.",
+   "serves": [
+    "core",
+    "special"
+   ]
+  },
+  {
+   "what": "A wall is run, not climbed",
+   "choice": "Where rough thread or grain runs up a wall one runs straight up it at walking pace, the stick steers left and right along the thread.",
+   "because": "The concept wants to run up everywhere without thinking about hands and holds.",
+   "serves": [
+    "core",
+    "special"
+   ]
+  },
+  {
+   "what": "Down goes backwards and slowly",
+   "choice": "With a load over the head one runs down backwards at half the speed. The load is a pendulum upside down, every turn makes it lean.",
+   "because": "That is the version of the core action that was tried and chosen, with its values.",
+   "serves": [
+    "core",
+    "skill"
+   ]
+  },
+  {
+   "what": "Rough holds, smooth does not",
+   "choice": "Wood, cloth and cord carry one up. The enamel of the stove has a blue drop, there six feet slide off with a squeak.",
+   "because": "The material decides where one can go, that is learnt with the eyes.",
+   "serves": [
+    "fresh1",
+    "skill"
+   ]
+  },
+  {
+   "what": "Beside the thread one slips",
+   "choice": "Too far beside the thread or with the load tipped over one slides to the floor and a corner of the load breaks off. It is still worth something at home.",
+   "because": "A mistake costs a piece and never the whole way.",
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "what": "Grandma is weather",
+   "choice": "Every few seconds a huge checked slipper comes down somewhere on her way. Before it the crumbs on the floor hop three times. Whoever holds jump clings to the wall and is not shaken.",
+   "because": "She is no enemy and hurts nobody, but everybody learns to watch the crumbs.",
+   "serves": [
+    "fresh2",
+    "start"
+   ]
+  },
+  {
+   "what": "What is home stays in sight",
+   "choice": "The last eight things lie on a shelf of matches behind the skirting board, lights made of fairy bulbs go on after three, ten and twenty-five.",
+   "because": "One sees what one carried, no counter can do that.",
+   "serves": [
+    "fresh4",
+    "today"
+   ]
+  },
+  {
+   "what": "Too large for one",
+   "choice": "The whole cookie on the stove only rocks when a single ant pulls. Two tugs within a third of a second move it a good step, more ants more.",
+   "because": "Carrying together has to feel different from carrying alone: one listens to each other.",
+   "serves": [
+    "social",
+    "wish5"
+   ]
+  },
+  {
+   "what": "Drumming calls",
+   "choice": "Whoever drums on the sheet is heard by everybody in the kitchen. If nobody comes, two ants of the own nest do and tug in an even beat.",
+   "because": "Alone one never waits, and one learns the beat from them.",
+   "serves": [
+    "social",
+    "wish5",
+    "today"
+   ]
+  },
+  {
+   "what": "Grandma carries the ants",
+   "choice": "The cookie drops onto the plate she just holds there. Everybody on it is carried through the kitchen to the table, the plate leans with her steps and one walks to the side that is up.",
+   "because": "The moment to film: who carried is carried. The camera turns with the plate, the stick stays with the player.",
+   "serves": [
+    "surprise",
+    "special",
+    "camera",
+    "wish3"
+   ]
+  },
+  {
+   "what": "The bell opens by itself",
+   "choice": "Grandma lifts the glass bell every half minute, a ring of light on the cloth gets wider before. Whoever is still inside waits until the next time.",
+   "because": "She is weather and no enemy, one learns her habits.",
+   "serves": [
+    "fresh2",
+    "hero",
+    "skill",
+    "wish3"
+   ]
+  },
+  {
+   "what": "The cherry rolls",
+   "choice": "Torn loose it is too round to carry: it drops over the edge of the table and one pushes it home across the floor.",
+   "because": "A third way to move something, and the way home is played, not told.",
+   "serves": [
+    "wish2",
+    "hero"
+   ]
+  },
+  {
+   "what": "Every day another treat",
+   "choice": "Beside the cake lies something else every day: cherry, sugar rose, walnut, marzipan pear.",
+   "because": "Grandma has baked: tomorrow is worth a look.",
+   "serves": [
+    "tomorrow"
+   ]
+  },
+  {
+   "what": "Chambers out of what one carried",
+   "choice": "At certain sums of crumbs the earth sounds hollow at the next place. One scrapes it away and pushes one of two things into its place, later an ant moves in there and brings something of her own.",
+   "because": "The burrow grows out of what was brought home, and choosing makes it the own one.",
+   "serves": [
+    "week",
+    "fresh4",
+    "wish6"
+   ]
+  },
+  {
+   "what": "Red is food, blue is smooth",
+   "choice": "Everything one eats is jam red or butter yellow, every wall on which one slips has the blue drop, everything of Grandma is as large as it would be for an ant.",
+   "because": "Without a word one learns what is worth the way and where feet hold.",
+   "serves": [
+    "colours",
+    "fresh3",
+    "wish1",
+    "wish4"
+   ]
+  },
+  {
+   "what": "One burrow for everybody",
+   "choice": "The chambers of everybody on the server are there, each player keeps the own ones and finds them again tomorrow.",
+   "because": "Friends see what the others chose, nobody destroys anything.",
+   "serves": [
+    "week",
+    "social",
+    "tomorrow"
+   ]
+  },
+  {
+   "what": "Texts are short and English",
+   "choice": "What to do hangs at the thing itself, the board on top only says the next way.",
+   "because": "The hands are busy, nobody reads down there.",
+   "serves": [
+    "start"
+   ]
+  },
+  {
+   "what": "No danger to life",
+   "choice": "One slips, breaks a corner or waits under glass. Nobody dies and nothing is lost.",
+   "because": "The concept says playful and cosy.",
+   "serves": [
+    "mood"
+   ]
+  }
+ ],
+ "ground": {
+  "from": "own",
+  "draw": "Two areas. Kitchen, role start, 224 by 224, turn 0, is the approved area and stays as it is, with all its spots. New in it, all in free places: ApronOnStove, a checked old apron that hangs from the front left corner of the EnamelStove over its front down to the floor, a ribbon with rough stitches down its middle: spot StoveFoot on the floor before it looking at it, spot StoveTop on the stove right behind the edge, spots Find8 and Find9 beside the kettle. On the stove a BakingSheet with a CrumbLine from the apron to its right end: spot CookieStart there, the whole cookie 14 wide lies on it, CookieEdge 18 studs further at the front edge of the stove; spot Helpers at the foot of the kettle, where two ants of the nest come from. In the air before the stove spots Ride1 to Ride5 at the height of the table, the way of a plate from right below the front edge of the stove around the chair to the edge of the coffee table, spot RideEnd on the table beside the cake, spot RideFall on the floor. On the coffee table spot Treat on the plate of the cake inside the glass, TreatOut at the edge of the table, TreatLands on the floor below. Right of the hole in the skirting board a second, smaller one gnawed through the wood: TunnelMouth, dark and round with crumbled earth, splinters and a warm shimmer, spot TunnelIn before it. Second area Burrow, role place, 120 by 72, a world of its own out of dark earth, far behind the skirting board, with walls and a ceiling out of earth 20 studs high, roots as beams, threads of light from fungi: at its west end TunnelMouth again with spot TunnelOut, from there a wide passage to the east along whose sides like pearls six round chambers open, three in the north, three in the south, the two largest in the east. Each chamber is a niche 20 wide with a floor of another colour and an own small light: spots Room1 to Room6 at their openings, where at first a plug of loose earth stands, spots Room1In to Room6In in their middle, where the chosen thing stands, spots Nest1 to Nest6 beside it for ants that move in. In the passage PantryHeap with seeds and sugar, WaterDrop on a root as a well, LostMarble as a lamp, MatchLadder, AcornCrib. Hero stays the coffee table with the cake. Traces: CrumbLine, small footprints of ants in spilt flour on the stove, a forgotten hairpin at the tunnel.",
+  "serves": [
+   "place",
+   "hero",
+   "week",
+   "light"
+  ]
+ },
+ "systems": [
+  {
+   "id": "player/creature",
+   "config": {
+    "start": "",
+    "kinds": [
+     {
+      "name": "ant",
+      "model": "KitchenAnt",
+      "limbs": "Head 7-13 0,2,-1.2;FeelerL 14-15 -0.4,2.7,-2.6;FeelerR 16-17 0.4,2.7,-2.6;ArmL 18-20 -0.5,1.6,-0.9;LegL 21-23 -0.5,1.6,-0.3;LegL 24-26 -0.5,1.6,0.3;ArmR 27-29 0.5,1.6,-0.9;LegR 30-32 0.5,1.6,-0.3;LegR 33-35 0.5,1.6,0.3",
+      "scale": 1.25,
+      "stride": 1.6
+     }
+    ]
+   },
+   "serves": [
+    "special",
+    "core"
+   ]
+  },
+  {
+   "id": "world/atmosphere",
+   "config": {
+    "preset": "dawn",
+    "brightness": 1.3,
+    "fog": 0.12,
+    "tint": "#fff3dc"
+   },
+   "serves": [
+    "light",
+    "place"
+   ]
+  },
+  {
+   "id": "fx/feel",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "player/motion",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "world/triggers",
+   "config": {},
+   "serves": [
+    "core"
+   ]
+  },
+  {
+   "id": "ui/hud",
+   "config": {},
+   "serves": [
+    "start"
+   ]
+  },
+  {
+   "id": "ui/notify",
+   "config": {},
+   "serves": [
+    "today"
+   ]
+  },
+  {
+   "id": "ui/guide",
+   "config": {
+    "calls": [
+     {
+      "spot": "TunnelIn",
+      "says": "Loose earth. Something is behind it",
+      "after": 75
+     },
+     {
+      "spot": "CookieStart",
+      "says": "A whole cookie lies up on the stove",
+      "after": 170
+     },
+     {
+      "spot": "Treat",
+      "says": "Under the glass bell something red shines",
+      "after": 280
+     }
+    ]
+   },
+   "serves": [
+    "start"
+   ]
+  },
+  {
+   "id": "core/save",
+   "config": {},
+   "serves": [
+    "tomorrow"
+   ]
+  },
+  {
+   "id": "ui/loading",
+   "config": {},
+   "serves": [
+    "start"
+   ]
+  }
+ ],
+ "style": {},
+ "extras": [],
+ "monetization": {
+  "gamePasses": [],
+  "products": []
+ },
+ "use": [
+  {
+   "id": "wall-carry",
+   "tune": {
+    "ways": [
+     "TowelTop;TowelFoot;0.35;e8d3a4;c43a3f;the towel;cloth",
+     "LegTop;LegFoot;0.3;d9a66c;7b5230;the chair;wood",
+     "ClothTop;ClothFoot;0.9;f0dfbd;d3bd96;the tablecloth;cloth",
+     "StoveTop;StoveFoot;0.7;e9d9b8;4f7f9e;the apron;cloth"
+    ],
+    "places": [
+     "Find1",
+     "Find2",
+     "Find3",
+     "Find4",
+     "Find5",
+     "Find6",
+     "Find7",
+     "Find8",
+     "Find9"
+    ],
+    "loads": [
+     "CookieCrumb;cookie crumb;1",
+     "Raisin;raisin;1.05",
+     "AlmondFlake;almond flake;1.15",
+     "SugarCube;sugar cube;1.3",
+     "RedCurrant;red currant;1.4",
+     "CakePiece;piece of cake;1.6"
+    ],
+    "larger": [
+     4,
+     12,
+     26,
+     45,
+     70
+    ],
+    "home": "Home",
+    "shelves": [
+     "Keep1",
+     "Keep2",
+     "Keep3",
+     "Keep4",
+     "Keep5",
+     "Keep6",
+     "Keep7",
+     "Keep8"
+    ],
+    "lights": [
+     "Glow1",
+     "Glow2",
+     "Glow3"
+    ],
+    "cosy": [
+     3,
+     10,
+     25
+    ],
+    "lamp": "FairyBulb",
+    "glow": "ffcf78",
+    "again": 9,
+    "slick": [
+     "Enamel;4a7f9e"
+    ],
+    "steps": [
+     "Tread1",
+     "Tread2",
+     "Tread3",
+     "Tread4",
+     "Tread5",
+     "Tread6",
+     "Tread7",
+     "Tread8"
+    ],
+    "foot": "GrandmasSlipper",
+    "quake": [
+     4,
+     7,
+     2.1
+    ],
+    "grip": [
+     1.4,
+     3.4,
+     -0.6
+    ],
+    "dust": [
+     16,
+     "d8a563"
+    ],
+    "say": [
+     "Run up",
+     "Run down",
+     "Lift",
+     "Off the thread!",
+     "It tipped over!",
+     "Not one wobble!",
+     "Home safe",
+     "Home in pieces",
+     "A corner broke off",
+     "A new light at home",
+     "Held on!",
+     "All legs are full",
+     "Lift something up here",
+     "She is coming. Hold jump to cling!",
+     "Follow the thick cord",
+     "Carry it over the edge and down",
+     "Carry it home through the hole",
+     "Run up the rough thread",
+     "Too smooth for feet"
+    ]
+   },
+   "serves": [
+    "core",
+    "skill",
+    "special",
+    "fresh1"
+   ]
+  }
+ ],
+ "missing": [
+  {
+   "id": "tug-together",
+   "title": "Too heavy for one, and a ride at the end",
+   "play": "Something very large lies at a spot. Everybody near it can tug at one of its grips. A single tug only rocks it. Two or more tugs of different pullers within a third of a second move it a step towards its goal, the more pullers the larger. Drumming beside it calls everybody on the server by a message and a sound; if after some seconds nobody else is there, two helpers walk over from a spot and tug in an even beat one hears and sees. At the goal it tips over the edge and drops onto a carrier that somebody huge holds there. The carrier waits some seconds so that everybody can jump on, then moves along a row of spots and leans to one side and the other with the steps. Riders stay where they stand on it, the stick walks them sideways, and the side that is down pulls at them. Whoever slides off lands softly at another spot. At the end everybody still on it steps off at a last spot and gets something for it, as do those who pulled. After a while the large thing lies there again. All of it is decided on the server, devices only smooth it.",
+   "why": "player/perks and vehicle/deck move nobody on something somebody carries, and nothing in the library needs several people in time.",
+   "serves": [
+    "social",
+    "surprise",
+    "wish5",
+    "today",
+    "special"
+   ],
+   "tune": {
+    "thing": {
+     "value": [
+      "WholeCookie",
+      "whole cookie",
+      "CookieStart",
+      "CookieEdge"
+     ],
+     "says": "Model of the heavy thing, its name, spot where it lies, spot where it tips over"
+    },
+    "grips": {
+     "value": [
+      6,
+      9
+     ],
+     "says": "How many can hold on to it, and studs from which one reaches it"
+    },
+    "tug": {
+     "value": [
+      0.25,
+      1.5,
+      0.35
+     ],
+     "says": "Studs a single tug rocks it, studs a step of two in time moves it, seconds in which tugs count as in time"
+    },
+    "helpers": {
+     "value": [
+      "KitchenAnt",
+      "Helpers",
+      "2",
+      "4",
+      "1.2"
+     ],
+     "says": "Model of the helpers, spot they come from, how many, seconds until they come, seconds between their tugs"
+    },
+    "carrier": {
+     "value": "GrandmaWithPlate",
+     "says": "Model of the carrier, its origin is the middle of the plate one stands on"
+    },
+    "ride": {
+     "value": [
+      "Ride1",
+      "Ride2",
+      "Ride3",
+      "Ride4",
+      "Ride5"
+     ],
+     "says": "Spots the plate moves along, the first is below the edge where the thing tips over"
+    },
+    "trip": {
+     "value": [
+      6,
+      18,
+      13
+     ],
+     "says": "Seconds it waits, seconds it is on its way, half its width in studs"
+    },
+    "lean": {
+     "value": [
+      9,
+      2.4,
+      0.8
+     ],
+     "says": "Degrees it leans, seconds from one side to the other, how hard the low side pulls"
+    },
+    "ends": {
+     "value": [
+      "RideEnd",
+      "RideFall"
+     ],
+     "says": "Spot where riders step off, spot where those land who slid off"
+    },
+    "again": {
+     "value": 90,
+     "says": "Seconds until the heavy thing lies there again"
+    },
+    "worth": {
+     "value": [
+      "Crumbs",
+      "5"
+     ],
+     "says": "Attribute of a player that grows after a ride and by how much"
+    },
+    "say": {
+     "value": [
+      "Pull",
+      "Drum for help",
+      "It only rocks. Pull together!",
+      "In time!",
+      "Somebody drums on the stove!",
+      "It tips over!",
+      "Onto the plate!",
+      "Hold on!",
+      "Run to the high side",
+      "Carried through the kitchen",
+      "Splash into the apron"
+     ],
+     "says": "Every text in its order"
+    }
+   },
+   "scenarios": [
+    "Alone it only rocks",
+    "Two in time move it",
+    "Drumming brings helpers",
+    "It drops and the plate carries",
+    "Whoever stands still slides off"
+   ]
+  },
+  {
+   "id": "lifted-cover",
+   "title": "What lies under a cover for a few seconds",
+   "play": "A cover that stands on the map, for example all glass parts of a model, is lifted by somebody huge again and again: a ring of light around it gets wider some seconds before, a hand comes, the cover rises, stays up for some seconds and comes down. While it is up one can run in to a treat and tear it loose by holding on, two at once are twice as fast. Whoever is inside when it comes down stands behind glass, hears everything dull and can run out next time. Loose, the treat drops over an edge to a spot on the ground and is a ball from then on: whoever runs against it pushes it ahead, it rolls out, bounces off walls and gets home when it reaches a named spot. Everybody who tore or pushed gets something for it. Another treat lies there after a while, and every day of the year it is another kind out of a list.",
+   "why": "world/doors opens for players only, and nothing in the library is pushed.",
+   "serves": [
+    "hero",
+    "fresh2",
+    "wish2",
+    "tomorrow",
+    "skill"
+   ],
+   "tune": {
+    "cover": {
+     "value": [
+      "CakeUnderBell",
+      "Glass"
+     ],
+     "says": "Name of the model on the map that has the cover, material of its parts that rise"
+    },
+    "hand": {
+     "value": "GrandmasHand",
+     "says": "Model of the hand that lifts it, its origin holds the knob"
+    },
+    "rhythm": {
+     "value": [
+      24,
+      3,
+      10,
+      11
+     ],
+     "says": "Seconds it stands closed, seconds the ring warns before, seconds it stays open, studs it rises"
+    },
+    "reach": {
+     "value": [
+      15,
+      21
+     ],
+     "says": "Studs from the middle of the cover to what stands in it, and to its rim"
+    },
+    "treats": {
+     "value": [
+      "CakeCherry;cherry",
+      "SugarRose;sugar rose",
+      "WalnutHalf;walnut",
+      "MarzipanPear;marzipan pear"
+     ],
+     "says": "What lies there, one kind per day: model and name"
+    },
+    "spots": {
+     "value": [
+      "Treat",
+      "TreatOut",
+      "TreatLands",
+      "Home"
+     ],
+     "says": "Spots where it lies, where it goes over the edge, where it lands, where it is home"
+    },
+    "tear": {
+     "value": 2.4,
+     "says": "Seconds one pair of hands needs to tear it loose"
+    },
+    "roll": {
+     "value": [
+      2.2,
+      13,
+      0.7
+     ],
+     "says": "Half its size in studs, fastest speed in studs per second, how fast it slows down"
+    },
+    "again": {
+     "value": 45,
+     "says": "Seconds until the next one lies there"
+    },
+    "worth": {
+     "value": [
+      "Crumbs",
+      "10"
+     ],
+     "says": "Attribute of a player that grows and by how much"
+    },
+    "ring": {
+     "value": "ffd98a",
+     "says": "Colour of the ring of light"
+    },
+    "say": {
+     "value": [
+      "Tear it loose",
+      "The bell opens!",
+      "Under glass",
+      "Loose! After it!",
+      "Push it home",
+      "The %s is home",
+      "Oh?",
+      "It is still closed"
+     ],
+     "says": "Every text in its order"
+    }
+   },
+   "scenarios": [
+    "The ring warns and the cover rises",
+    "Torn loose it lies below",
+    "Whoever pushes rolls it home",
+    "Behind glass until the next time",
+    "Closed it cannot be reached"
+   ]
+  },
+  {
+   "id": "grown-rooms",
+   "title": "Rooms that grow out of what was brought",
+   "play": "What players bring somewhere else is an attribute that grows. The sum of it over all days is saved for every player. At certain sums it sounds hollow at the next room: a plug of loose earth crumbles and glimmers at the edges. Three strokes scrape it away, earth flies backwards, then the room is open and lit in its own colour. Two things stand to choose from, the chosen one is pushed into its place, one may swap it any time. At the next sum somebody small moves in beside it, at the one after that they bring something of their own and stand it beside them. Rooms and choices of everybody on the server are shown together and saved for everybody who is there. A pair of openings joins the rooms with the rest of the map: whoever crawls in at one comes out at the other after a short dark moment with earth trickling.",
+   "why": "economy/tycoon sells plots for money, world/secrets only finds things. Nothing lets a home grow out of what was carried.",
+   "serves": [
+    "week",
+    "fresh4",
+    "tomorrow",
+    "wish6"
+   ],
+   "tune": {
+    "counts": {
+     "value": [
+      "Crumbs"
+     ],
+     "says": "Attributes of a player that are added up and saved"
+    },
+    "need": {
+     "value": [
+      10,
+      22,
+      36,
+      52,
+      68,
+      84,
+      100,
+      116,
+      132,
+      148,
+      164,
+      208,
+      252,
+      298,
+      344,
+      390,
+      436,
+      482
+     ],
+     "says": "Rising sums. Every room has three steps in a row: it can be dug, somebody moves in, who lives there brings something of their own"
+    },
+    "rooms": {
+     "value": [
+      "Room1;Bath of the thimble;ff9fb0;ThimbleBath;SoapDish",
+      "Room2;Picture room;8fc7ff;StampWall;ButtonDrum",
+      "Room3;Lamp room;ffd98a;MarbleLamp;CandleStub",
+      "Room4;Kitchen of the ants;ffb870;NutshellTable;BottleCapStove",
+      "Room5;Great hall;d7b4ff;PocketWatch;CorkThrone",
+      "Room6;Music room;9fe0b8;MusicBox;BottleOrgan"
+     ],
+     "says": "One room per text, parts split by ;: spot of its opening, name, colour of its light, the two things to choose from. The spot of the thing is that name with In"
+    },
+    "plug": {
+     "value": "LooseEarth",
+     "says": "Model that closes a room"
+    },
+    "movers": {
+     "value": [
+      "KitchenAnt",
+      "0.55"
+     ],
+     "says": "Model of who moves in and its size"
+    },
+    "nests": {
+     "value": [
+      "Nest1",
+      "Nest2",
+      "Nest3",
+      "Nest4",
+      "Nest5",
+      "Nest6"
+     ],
+     "says": "Spots where they sit"
+    },
+    "gifts": {
+     "value": [
+      "LadybirdRug",
+      "PeppercornStove",
+      "ThreadHammock",
+      "SeedLantern",
+      "SugarHarp",
+      "PoppyDrum"
+     ],
+     "says": "What who lives there brings, one per room: models, they stand beside the nest"
+    },
+    "strokes": {
+     "value": 3,
+     "says": "Strokes until a plug is gone"
+    },
+    "tunnel": {
+     "value": [
+      "TunnelIn",
+      "TunnelOut"
+     ],
+     "says": "The two spots that are joined"
+    },
+    "say": {
+     "value": [
+      "Crawl through",
+      "Dig",
+      "It sounds hollow here",
+      "%s",
+      "Put it here",
+      "Swap",
+      "%d more crumbs",
+      "Somebody moved in"
+     ],
+     "says": "Every text in its order"
+    }
+   },
+   "scenarios": [
+    "Through the tunnel and back",
+    "Somebody moves in and brings something",
+    "Enough crumbs and the earth gives way",
+    "The chosen thing stands",
+    "Too few crumbs keep it closed",
+    "Rooms are there again tomorrow"
+   ]
+  }
+ ],
+ "numbers": {
+  "unit": "crumbs",
+  "repeat": 30,
+  "minutes": 12,
+  "slow": {
+   "progress": 1,
+   "coins": 0
+  },
+  "fast": {
+   "progress": 3,
+   "coins": 0
+  },
+  "why": "From the hole up the towel and back are about half a minute. Somebody new brings a chipped piece for one, somebody practised three without a wobble. The plate brings five and the treat ten on top.",
+  "goals": [
+   {
+    "what": "A new light at home",
+    "by": "repeats",
+    "values": [
+     3,
+     10,
+     25
+    ],
+    "again": false,
+    "gives": "A fairy bulb lights up at the hole, the burrow is warmer and seen from further away",
+    "in": "wall-carry.cosy"
+   },
+   {
+    "what": "Heavier things turn up",
+    "by": "progress",
+    "values": [
+     4,
+     12,
+     26,
+     45,
+     70
+    ],
+    "again": false,
+    "gives": "Raisin, almond, sugar cube, red currant and at last a piece of cake lie around, each swings harder",
+    "in": "wall-carry.larger"
+   },
+   {
+    "what": "The bath of the thimble",
+    "by": "progress",
+    "values": [
+     10,
+     22,
+     36
+    ],
+    "again": false,
+    "gives": "The first chamber opens, an ant moves in and brings a rug out of a ladybird wing",
+    "in": "grown-rooms.need"
+   },
+   {
+    "what": "The picture room",
+    "by": "progress",
+    "values": [
+     52,
+     68,
+     84
+    ],
+    "again": false,
+    "gives": "A stamp as high as a wall or a button as a drum, and who lives there brings a stove out of a peppercorn",
+    "in": "grown-rooms.need"
+   },
+   {
+    "what": "The lamp room",
+    "by": "progress",
+    "values": [
+     100,
+     116,
+     132
+    ],
+    "again": false,
+    "gives": "A marble that glows or the stub of a candle, and a hammock out of thread",
+    "in": "grown-rooms.need"
+   },
+   {
+    "what": "The kitchen of the ants",
+    "by": "progress",
+    "values": [
+     148,
+     164,
+     208
+    ],
+    "again": false,
+    "gives": "A table out of a nutshell or a stove out of a bottle cap, and a lantern out of a seed",
+    "in": "grown-rooms.need"
+   },
+   {
+    "what": "The great hall",
+    "by": "progress",
+    "values": [
+     252,
+     298,
+     344
+    ],
+    "again": false,
+    "gives": "A pocket watch as high as a house or a throne out of cork, and a harp out of sugar",
+    "in": "grown-rooms.need"
+   },
+   {
+    "what": "The music room",
+    "by": "progress",
+    "values": [
+     390,
+     436,
+     482
+    ],
+    "again": false,
+    "gives": "A music box that plays or an organ out of bottles, and a drum out of a poppy seed",
+    "in": "grown-rooms.need"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "step": "Der erste Faden",
+   "by": [
+    "wall-carry",
+    "player/creature"
+   ]
+  },
+  {
+   "step": "Heim durchs Loch",
+   "by": [
+    "wall-carry",
+    "fx/feel"
+   ]
+  },
+  {
+   "step": "Wenn Oma kommt",
+   "by": [
+    "wall-carry"
+   ]
+  },
+  {
+   "step": "Der ganze Keks",
+   "by": [
+    "tug-together"
+   ]
+  },
+  {
+   "step": "Fahrt auf dem Teller",
+   "by": [
+    "tug-together"
+   ]
+  },
+  {
+   "step": "Unter der Glocke",
+   "by": [
+    "lifted-cover"
+   ]
+  },
+  {
+   "step": "Eine neue Kammer",
+   "by": [
+    "grown-rooms",
+    "core/save"
+   ]
+  }
+ ],
+ "scenarios": [],
+ "proof": [
+  {
+   "point": "core",
+   "scenario": "Down backwards and home"
+  },
+  {
+   "point": "skill",
+   "scenario": "Beside the thread one slips"
+  },
+  {
+   "point": "special",
+   "scenario": "First seconds"
+  },
+  {
+   "point": "fresh1",
+   "scenario": "Smooth walls hold nobody"
+  },
+  {
+   "point": "fresh2",
+   "scenario": "The ring warns and the cover rises"
+  },
+  {
+   "point": "social",
+   "scenario": "Two in time move it"
+  },
+  {
+   "point": "surprise",
+   "scenario": "It drops and the plate carries"
+  },
+  {
+   "point": "tomorrow",
+   "scenario": "Rooms are there again tomorrow"
+  }
+ ],
+ "open": [
+  {
+   "point": "sale",
+   "why": "Hats and wallpapers are not built yet, this version sells nothing."
+  },
+  {
+   "point": "tomorrow",
+   "why": "Another treat lies under the bell every day, but not on another side of the kitchen."
+  },
+  {
+   "point": "skill",
+   "why": "One runs down backwards and clings, sliding down with a raisin as a brake is not there."
+  },
+  {
+   "point": "wish5",
+   "why": "The whole cookie wants two in time instead of three ants, alone helpers of the nest come."
+  }
+ ]
+}

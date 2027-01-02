@@ -1,0 +1,46 @@
+{
+  "config": {
+    "cards": [
+      {
+        "key": "claws",
+        "name": "Claws",
+        "about": "+20% damage",
+        "icon": "sword",
+        "stats": {
+          "damage": 1.2
+        }
+      },
+      {
+        "key": "heart",
+        "name": "Big heart",
+        "about": "+25% health",
+        "icon": "heart",
+        "color": "#ff7b8a",
+        "stats": {
+          "health": 1.25
+        }
+      },
+      {
+        "key": "wind",
+        "name": "Tail wind",
+        "about": "+10% speed",
+        "icon": "shoe",
+        "stats": {
+          "speed": 1.1
+        }
+      },
+      {
+        "key": "storm",
+        "name": "Storm claws",
+        "about": "+50% damage",
+        "needs": "claws",
+        "most": 1,
+        "stats": {
+          "damage": 1.5
+        }
+      }
+    ],
+    "every": 5,
+    "wait": 4
+  }
+}

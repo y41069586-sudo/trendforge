@@ -1,0 +1,314 @@
+{
+ "points": [
+  {
+   "point": "core",
+   "kept": "kept",
+   "where": [
+    "StormWalls",
+    "StormView",
+    "FusePanel",
+    "HornL"
+   ],
+   "because": "One flies the horn against gusts through a wall, lightning throws fuses out overhead and a press puts them back."
+  },
+  {
+   "point": "skill",
+   "kept": "kept",
+   "where": [
+    "StormRules",
+    "StormView"
+   ],
+   "because": "The flicker shows the gap before the wall is there, whoever reads it steers early and stays clean in a row."
+  },
+  {
+   "point": "start",
+   "kept": "changed",
+   "where": [
+    "vehicle/deck",
+    "DoorLadder",
+    "audio/voice"
+   ],
+   "because": "One stands on the island, hears the radio, walks to the yellow plane and climbs the ladder. It is dusk without rain on the field."
+  },
+  {
+   "point": "special",
+   "kept": "kept",
+   "where": [
+    "The same storm comes again",
+    "The way there is called on the way back"
+   ],
+   "because": "The way home leads through the same walls, and Jona calls from the back on which side the gap lies."
+  },
+  {
+   "point": "surprise",
+   "kept": "kept",
+   "where": [
+    "world/passing",
+    "RedLighthouse"
+   ],
+   "because": "Behind the wall the sky turns golden and still over the lighthouse rock, before the storm of the way back."
+  },
+  {
+   "point": "today",
+   "kept": "kept",
+   "where": [
+    "All in and the engines may run",
+    "FetchedPeople"
+   ],
+   "because": "After the rock the flight home with the people on board is still ahead."
+  },
+  {
+   "point": "tomorrow",
+   "kept": "kept",
+   "where": [
+    "StormBoard",
+    "After a flight another storm hangs there"
+   ],
+   "because": "The board at the hangar turns to the next storm and keeps it for the next visit."
+  },
+  {
+   "point": "week",
+   "kept": "changed",
+   "where": [
+    "PhotoWall",
+    "The picture hangs there tomorrow"
+   ],
+   "because": "Pictures of everybody who came home hang in the hangar. The empty frames wait for further storms, not for other places."
+  },
+  {
+   "point": "social",
+   "kept": "kept",
+   "where": [
+    "core/troubles",
+    "CanvasBenchA"
+   ],
+   "because": "One flies, the others press fuses, stuff tears and hold the bottle on sparks in the cabin."
+  },
+  {
+   "point": "camera",
+   "kept": "kept",
+   "where": [
+    "vehicle/deck",
+    "PilotSeat"
+   ],
+   "because": "The view is inside, one sees horn, dials and fuses with the eyes of the pilot."
+  },
+  {
+   "point": "mood",
+   "kept": "kept",
+   "where": [
+    "world/atmosphere",
+    "StormWalls"
+   ],
+   "because": "Dark walls, thunder, gusts and lamps that go out keep it tense."
+  },
+  {
+   "point": "place",
+   "kept": "kept",
+   "where": [
+    "RadioTower",
+    "HangarShell",
+    "RedLighthouse"
+   ],
+   "because": "An island field with a wooden tower and a hangar, open sea, walls of storm and the rock with its lighthouse."
+  },
+  {
+   "point": "light",
+   "kept": "kept",
+   "where": [
+    "world/atmosphere",
+    "CabinLamp"
+   ],
+   "because": "Grey-green light in the storm, warm lamps inside, lightning for a moment."
+  },
+  {
+   "point": "colours",
+   "kept": "kept",
+   "where": [
+    "RoundNose",
+    "FusePanel",
+    "WingLeft"
+   ],
+   "because": "Rescue yellow outside, signal red at the fuses and wing tips, storm green around it."
+  },
+  {
+   "point": "hero",
+   "kept": "kept",
+   "where": [
+    "RoundNose",
+    "WingLeft",
+    "WingRight",
+    "HullPatches"
+   ],
+   "because": "A round-nosed yellow plane with two engines and patched metal, inside as well as outside."
+  },
+  {
+   "point": "fresh1",
+   "kept": "kept",
+   "where": [
+    "StormRules",
+    "StormBoard"
+   ],
+   "because": "One storm out of one number is the whole flight, its walls come back on the way home and hang on the board."
+  },
+  {
+   "point": "fresh2",
+   "kept": "kept",
+   "where": [
+    "StormWalls",
+    "FusePanel",
+    "DashBoard"
+   ],
+   "because": "A strike throws fuses, the dials go dark, and the hand pushes them back in."
+  },
+  {
+   "point": "fresh3",
+   "kept": "kept",
+   "where": [
+    "FetchedPeople",
+    "audio/voice"
+   ],
+   "because": "Those who were fetched sit behind one and speak, warn and help."
+  },
+  {
+   "point": "fresh4",
+   "kept": "kept",
+   "where": [
+    "StormWalls",
+    "HornL"
+   ],
+   "because": "The gust pushes roll at the wheel to its own side and one has to hold against it."
+  },
+  {
+   "point": "wish1",
+   "kept": "kept",
+   "where": [
+    "DoorLadder",
+    "PilotSeat",
+    "vehicle/deck"
+   ],
+   "because": "One walks over the field, climbs the ladder, sits down and flies oneself."
+  },
+  {
+   "point": "wish2",
+   "kept": "kept",
+   "where": [
+    "RedLighthouse",
+    "FetchedPeople",
+    "Whoever waits comes up by hand"
+   ],
+   "because": "Eight people stand on the rock with lamps and are pulled in by hand."
+  },
+  {
+   "point": "wish3",
+   "kept": "kept",
+   "where": [
+    "vehicle/deck",
+    "DashBoard"
+   ],
+   "because": "Battery, pumps, left and right engine and the throttle are thrown by hand before the plane rolls."
+  },
+  {
+   "point": "wish4",
+   "kept": "kept",
+   "where": [
+    "FusePanel",
+    "StormWalls"
+   ],
+   "because": "A row of red knobs over the head springs out at a strike and is pushed in by hand."
+  },
+  {
+   "point": "wish5",
+   "kept": "kept",
+   "where": [
+    "core/troubles",
+    "CanvasBenchA"
+   ],
+   "because": "Tears and sparks are mended in the back, alone the plane holds its course while one goes there."
+  },
+  {
+   "point": "wish6",
+   "kept": "kept",
+   "where": [
+    "vehicle/deck",
+    "DashBoard"
+   ],
+   "because": "Everything is seen with the pilot's own eyes, from climbing in to the landing."
+  },
+  {
+   "point": "step Der Funkruf",
+   "kept": "kept",
+   "where": [
+    "DoorLadder",
+    "audio/voice",
+    "ScribbledSeaChart"
+   ],
+   "because": "The radio calls that eight people sit on the rock, the ladder leads in and the chart has a ring around it."
+  },
+  {
+   "point": "step Vier Schalter",
+   "kept": "kept",
+   "where": [
+    "vehicle/deck",
+    "Propeller"
+   ],
+   "because": "Four switches and the throttle, each engine turns its own propeller."
+  },
+  {
+   "point": "step Durch die Wand",
+   "kept": "kept",
+   "where": [
+    "A plane in the gap is clean",
+    "Beside the gap lightning takes fuses"
+   ],
+   "because": "A clean wall counts, beside the gap lightning takes fuses until a hand pushes them in."
+  },
+  {
+   "point": "step Hinten zieht es",
+   "kept": "kept",
+   "where": [
+    "core/troubles"
+   ],
+   "because": "A blanket goes into the tear and the bottle on the sparks, an open tear pulls the plane to its side."
+  },
+  {
+   "point": "step Im Auge",
+   "kept": "kept",
+   "where": [
+    "vehicle/deck",
+    "RedLighthouse",
+    "WetRockA"
+   ],
+   "because": "The plane comes down on the rock along the lamps, which are held by the people who wait."
+  },
+  {
+   "point": "step Acht Hände",
+   "kept": "kept",
+   "where": [
+    "Whoever waits comes up by hand",
+    "Rolling early leaves somebody behind"
+   ],
+   "because": "Each of them is pulled up by hand, whoever rolls too early leaves somebody behind."
+  },
+  {
+   "point": "step Mit acht an Bord",
+   "kept": "kept",
+   "where": [
+    "The way there is called on the way back",
+    "At home they stand together"
+   ],
+   "because": "The same storm again, now with calls from the back, and at home they stand together."
+  },
+  {
+   "point": "step Ein Foto",
+   "kept": "kept",
+   "where": [
+    "PhotoWall",
+    "The picture waits until one stands in it",
+    "Who is missing leaves a gap"
+   ],
+   "because": "One presses the box camera, runs into the picture, and it hangs in the first frame."
+  }
+ ],
+ "missed": "Rain on the island at the start and two other places to fetch people from. The storm, the rock and the way back are there."
+}

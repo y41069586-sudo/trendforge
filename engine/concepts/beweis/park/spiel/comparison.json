@@ -1,0 +1,288 @@
+{
+ "points": [
+  {
+   "point": "core",
+   "kept": "kept",
+   "where": [
+    "HandMachines",
+    "npc/stalker",
+    "world/hiding"
+   ],
+   "because": "The crank is turned row by row, it is heard, he comes and one hides. Tests in the running game show each part."
+  },
+  {
+   "point": "skill",
+   "kept": "changed",
+   "where": [
+    "npc/stalker",
+    "MachineView"
+   ],
+   "because": "His keys ring with every step and come from where he is. Gravel as a loud ground is only a sound, choosing the quiet way brings little."
+  },
+  {
+   "point": "start",
+   "kept": "changed",
+   "where": [
+    "fx/scenes",
+    "story/chapters",
+    "HandMachines"
+   ],
+   "because": "One lies under a tarp and sees him pass, then the carousel crank stands there. First one waits in the lobby and steps into a lane."
+  },
+  {
+   "point": "special",
+   "kept": "kept",
+   "where": [
+    "HandMachines",
+    "npc/stalker"
+   ],
+   "because": "Every crank, scream of wheels and record calls him to exactly that spot."
+  },
+  {
+   "point": "surprise",
+   "kept": "changed",
+   "where": [
+    "HandMachines",
+    "fx/scenes",
+    "npc/stalker"
+   ],
+   "because": "The clock draws him away even from a hiding place. That it happens at the very moment he lifts the lantern is luck, no fixed scene."
+  },
+  {
+   "point": "today",
+   "kept": "lost",
+   "where": [],
+   "because": "No plan with glowing glasses shows how many rides are awake, one only sees the lights of the rides themselves."
+  },
+  {
+   "point": "tomorrow",
+   "kept": "changed",
+   "where": [
+    "story/chapters",
+    "npc/stalker"
+   ],
+   "because": "The chapter is saved and he remembers hiding places during a night. What he learned is gone after leaving."
+  },
+  {
+   "point": "week",
+   "kept": "changed",
+   "where": [
+    "story/chapters",
+    "fx/scenes"
+   ],
+   "because": "Things of other people lie around in each chapter, whoever finds all hears her call at the end. There is no lost property office."
+  },
+  {
+   "point": "social",
+   "kept": "kept",
+   "where": [
+    "HandMachines",
+    "MusicSlide",
+    "core/departures"
+   ],
+   "because": "Up to four go in together, two push the car faster and the music slider calls him away from the others."
+  },
+  {
+   "point": "camera",
+   "kept": "kept",
+   "where": [
+    "story/chapters"
+   ],
+   "because": "The whole story is seen through the own eyes."
+  },
+  {
+   "point": "mood",
+   "kept": "kept",
+   "where": [
+    "fx/dread",
+    "npc/stalker",
+    "audio/scape"
+   ],
+   "because": "One hears him before one sees him and holds still in the dark. How strong it is nobody has felt yet."
+  },
+  {
+   "point": "place",
+   "kept": "changed",
+   "where": [
+    "Square",
+    "Dodgems",
+    "Coaster"
+   ],
+   "because": "Booth, chain carousel, dodgems and wooden coaster at the edge of a wood stand there. The mirror cabinet is missing, only old mirrors lean in the hall."
+  },
+  {
+   "point": "light",
+   "kept": "kept",
+   "where": [
+    "world/atmosphere",
+    "HandMachines"
+   ],
+   "because": "Blue night over everything, warm bulbs come on where a ride was woken and stay on."
+  },
+  {
+   "point": "colours",
+   "kept": "kept",
+   "where": [
+    "ui/style",
+    "SwingTop"
+   ],
+   "because": "Bulb yellow, carousel red and moon blue carry signs, rides and sky."
+  },
+  {
+   "point": "hero",
+   "kept": "kept",
+   "where": [
+    "Watchman"
+   ],
+   "because": "Tall, bent, long coat, hat, lantern in the left hand and a big ring of keys at the belt."
+  },
+  {
+   "point": "fresh1",
+   "kept": "kept",
+   "where": [
+    "HandMachines"
+   ],
+   "because": "Each row of bulbs is progress and noise at once, the number of studs he hears grows."
+  },
+  {
+   "point": "fresh2",
+   "kept": "changed",
+   "where": [
+    "HandMachines"
+   ],
+   "because": "Woken rides stay lit for the rest of the night. That they make the way louder at the same time is not there."
+  },
+  {
+   "point": "fresh3",
+   "kept": "kept",
+   "where": [
+    "HandMachines"
+   ],
+   "because": "A clock is taken, wound and set down, after a few seconds it rings and he goes there."
+  },
+  {
+   "point": "fresh4",
+   "kept": "kept",
+   "where": [
+    "fx/scenes",
+    "CoasterCar"
+   ],
+   "because": "One jumps into the first car, it goes up the lift and he runs beside it in the last scene."
+  },
+  {
+   "point": "wish1",
+   "kept": "kept",
+   "where": [
+    "core/departures",
+    "Square"
+   ],
+   "because": "An old amusement park at night, alone or up to four through the lanes at the gate."
+  },
+  {
+   "point": "wish2",
+   "kept": "kept",
+   "where": [
+    "npc/stalker"
+   ],
+   "because": "He walks a fixed round past thirteen places and leaves it for every noise."
+  },
+  {
+   "point": "wish3",
+   "kept": "kept",
+   "where": [
+    "world/hiding",
+    "npc/stalker",
+    "audio/scape"
+   ],
+   "because": "His keys come first, in hiding one looks through a gap and hears breath. Whether one really holds the breath nobody has tried yet."
+  },
+  {
+   "point": "wish4",
+   "kept": "kept",
+   "where": [
+    "LongGrips",
+    "fx/scenes"
+   ],
+   "because": "The main switch in the shed gives the power back and the first car starts, that is the way out."
+  },
+  {
+   "point": "wish5",
+   "kept": "kept",
+   "where": [
+    "MusicSlide",
+    "HandMachines"
+   ],
+   "because": "Friends pull up the music slider, alone one sets a clock far away."
+  },
+  {
+   "point": "step Wake the carousel",
+   "kept": "kept",
+   "where": [
+    "HandMachines"
+   ],
+   "because": "Six rows on the carousel, friends make it longer, letting go stops the noise."
+  },
+  {
+   "point": "step Wake the little wheel",
+   "kept": "kept",
+   "where": [
+    "HandMachines"
+   ],
+   "because": "Crank of the little wheel and the clock are both there, the step is done when all its rows burn."
+  },
+  {
+   "point": "step Slip into the hall",
+   "kept": "kept",
+   "where": [
+    "SideGate",
+    "Dodgems"
+   ],
+   "because": "The gate opens after the second ride and leads into the hall over the boards."
+  },
+  {
+   "point": "step Play Mara's waltz",
+   "kept": "kept",
+   "where": [
+    "RecordPlayer",
+    "fx/scenes"
+   ],
+   "because": "The needle is set down, Mara sings over all loudspeakers and he stops to listen."
+  },
+  {
+   "point": "step Take the key",
+   "kept": "kept",
+   "where": [
+    "KeyRing",
+    "LongGrips"
+   ],
+   "because": "The ring is held until it comes off, letting go early makes it clink."
+  },
+  {
+   "point": "step Push the first car",
+   "kept": "kept",
+   "where": [
+    "LongGrips",
+    "CoasterCar"
+   ],
+   "because": "The car is pushed along the track to the lift, it screams and calls him."
+  },
+  {
+   "point": "step Throw the main switch",
+   "kept": "kept",
+   "where": [
+    "LongGrips",
+    "fx/scenes"
+   ],
+   "because": "The lever goes down through notches and the lamps of the park come on in a scene."
+  },
+  {
+   "point": "step The last round",
+   "kept": "kept",
+   "where": [
+    "fx/scenes"
+   ],
+   "because": "One jumps in, the ride is a scene with a grey morning and the lantern he puts down."
+  }
+ ],
+ "missed": "The plan of the park with its glowing glasses in the ticket booth, the mirror cabinet, and that he still knows tomorrow where one hid tonight."
+}

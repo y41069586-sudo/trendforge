@@ -184,9 +184,17 @@ local function step(dt: number)
 	for _, p in Players:GetPlayers() do
 		local root = body(p)
 		local place = root and placeOf(root.Position)
+		-- Who plays a round hears about nothing else, and outside whoever else
+		-- has something to say goes first.
+		local playing = root ~= nil and place ~= nil and team[p] ~= nil
+		if playing then
+			p:SetAttribute("Busy", "round")
+		elseif p:GetAttribute("Busy") == "round" then
+			p:SetAttribute("Busy", nil)
+		end
 		if root and place and team[p] then
 			guide(p, root.Position, place)
-		elseif root and S.leads and places[1] then
+		elseif root and S.leads and places[1] and not p:GetAttribute("Led") then
 			p:SetAttribute("Objective", "Enter the arena")
 			p:SetAttribute("Hint", if players > 0 then "A round is running, you join at once" else "The round starts with you")
 			p:SetAttribute("GoalAt", places[1].zone.Position)

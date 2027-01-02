@@ -1,0 +1,11 @@
+{
+  "id": "world/lamps",
+  "title": "Only near lamps shine",
+  "summary": "Keeps the number of lights a phone has to draw small: on every device only the nearest lamps of the map shine, the others fade out and come back when somebody walks there. The lamp itself keeps glowing. The builder adds it when a map has many lights. Works on Brightness alone, so the server may still switch Enabled.",
+  "genres": [
+    "any"
+  ],
+  "config": {
+    "most": { "type": "number", "min": 4, "max": 60, "default": 24, "description": "Lights that shine at the same time" }
+  }
+}

@@ -1,0 +1,371 @@
+{
+  "id": "ui/loading",
+  "title": "Loading screens",
+  "summary": "A loading screen in the look of this game, for the way from a lobby into the game, between chapters, rounds or places: a figure of world.site.models, a title, a text that writes itself, a line that fills and tips. Server :Cover(players, {title, text, model, seconds}, work) covers the screens, runs work while nobody sees it and yields until the picture is free, :Open(players, card) and :Close(players) do it by hand. Client :Show(card), :Hide(), :Keep() shows the same picture while Roblox changes the server. The player attribute Covered is true meanwhile. scene and moves draw a picture of its own for this game, see ui/stage.",
+  "genres": [
+    "any"
+  ],
+  "dependsOn": [
+    "core/net",
+    "ui/style",
+    "world/models",
+    "ui/stage"
+  ],
+  "config": {
+    "first": {
+      "type": "number",
+      "min": 0,
+      "max": 8,
+      "default": 3,
+      "description": "With a scene: seconds the picture stands at least when somebody joins, 0 for never"
+    },
+    "back": {
+      "type": "color",
+      "default": "#0b0b0d",
+      "description": "Background"
+    },
+    "glow": {
+      "type": "color",
+      "default": "#6b7486",
+      "description": "Light from above"
+    },
+    "line": {
+      "type": "color",
+      "default": "#c8202c",
+      "description": "The line that fills"
+    },
+    "point": {
+      "type": "enum",
+      "values": [
+        "dot",
+        "needle"
+      ],
+      "default": "dot",
+      "description": "What runs ahead of the line"
+    },
+    "figure": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "Model shown on the right, empty for none"
+    },
+    "shadow": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the figure only as a dark outline, for games that scare"
+    },
+    "seconds": {
+      "type": "number",
+      "min": 0.5,
+      "max": 20,
+      "default": 4,
+      "description": "How long a card stays at least"
+    },
+    "tips": {
+      "type": "list",
+      "maxItems": 20,
+      "default": [],
+      "description": "Tips below the line, one per card",
+      "items": {
+        "type": "string",
+        "maxLength": 110,
+        "description": "One tip that really helps in this game"
+      }
+    },
+    "scene": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "The picture, later pieces lie on top. The stage is 16 to 9: x and w are shares of its width, y and h of its height, 0 0 is top left. Pieces may reach over the edge, screens of phones are wider. Empty for the usual card",
+      "items": {
+        "type": "object",
+        "description": "Piece",
+        "fields": {
+          "id": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for moves"
+          },
+          "kind": {
+            "type": "enum",
+            "values": [
+              "plate",
+              "text",
+              "model"
+            ],
+            "default": "plate",
+            "description": "plate: a surface. text: words. model: a model of world.site.models."
+          },
+          "x": {
+            "type": "number",
+            "min": -1,
+            "max": 2,
+            "default": 0.5,
+            "description": "Place"
+          },
+          "y": {
+            "type": "number",
+            "min": -1,
+            "max": 2,
+            "default": 0.5,
+            "description": "Place"
+          },
+          "w": {
+            "type": "number",
+            "min": 0,
+            "max": 3,
+            "default": 0.2,
+            "description": "Width"
+          },
+          "h": {
+            "type": "number",
+            "min": 0,
+            "max": 3,
+            "default": 0.1,
+            "description": "Height"
+          },
+          "ax": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "Which point of the piece lies there, 0 left, 1 right"
+          },
+          "ay": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0.5,
+            "description": "0 top, 1 bottom"
+          },
+          "turn": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Degrees"
+          },
+          "color": {
+            "type": "color",
+            "default": "#ffffff",
+            "description": "Colour of the plate or the words"
+          },
+          "color2": {
+            "type": "string",
+            "maxLength": 7,
+            "default": "",
+            "description": "Second colour of a gradient, empty for none"
+          },
+          "fall": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 90,
+            "description": "Direction of the gradient and of a wipe, 0 left to right, 90 top down"
+          },
+          "clear": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "description": "0 solid, 1 invisible"
+          },
+          "round": {
+            "type": "number",
+            "min": 0,
+            "max": 0.5,
+            "default": 0,
+            "description": "Corners, 0.5 is a circle or pill"
+          },
+          "edge": {
+            "type": "string",
+            "maxLength": 7,
+            "default": "",
+            "description": "Colour of an outline, empty for none"
+          },
+          "edgeWide": {
+            "type": "number",
+            "min": 1,
+            "max": 12,
+            "default": 2,
+            "description": "Its width"
+          },
+          "wipes": {
+            "type": "boolean",
+            "default": false,
+            "description": "The move wipe takes this plate away along fall, like a hand over a fogged pane"
+          },
+          "say": {
+            "type": "string",
+            "maxLength": 160,
+            "default": "",
+            "description": "Words. {title}, {text}, {tip}, {share} (0 to 100) are filled in"
+          },
+          "role": {
+            "type": "enum",
+            "values": [
+              "title",
+              "body"
+            ],
+            "default": "body",
+            "description": "Font of the game for names or for words"
+          },
+          "side": {
+            "type": "enum",
+            "values": [
+              "Left",
+              "Center",
+              "Right"
+            ],
+            "default": "Left",
+            "description": "Where the words begin"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "default": "",
+            "description": "Model of world.site.models"
+          },
+          "dark": {
+            "type": "boolean",
+            "default": false,
+            "description": "Only its outline"
+          },
+          "count": {
+            "type": "integer",
+            "min": 1,
+            "max": 80,
+            "default": 1,
+            "description": "How many of it"
+          },
+          "cols": {
+            "type": "integer",
+            "min": 1,
+            "max": 80,
+            "default": 1,
+            "description": "In one row"
+          },
+          "dx": {
+            "type": "number",
+            "min": -1,
+            "max": 1,
+            "default": 0,
+            "description": "Step to the next one in a row"
+          },
+          "dy": {
+            "type": "number",
+            "min": -1,
+            "max": 1,
+            "default": 0,
+            "description": "Step to the next row"
+          },
+          "uneven": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "description": "How far they lie beside their place, share of the step"
+          }
+        }
+      }
+    },
+    "moves": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "What moves in it",
+      "items": {
+        "type": "object",
+        "description": "Move",
+        "fields": {
+          "who": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "id of the pieces"
+          },
+          "what": {
+            "type": "enum",
+            "values": [
+              "x",
+              "y",
+              "w",
+              "h",
+              "turn",
+              "clear",
+              "wipe",
+              "letters",
+              "flap"
+            ],
+            "default": "x",
+            "description": "x and y: added to its place. w, h, turn, clear: the value itself. wipe: 0 all there, 1 wiped away. letters: share of the words that stands there. flap: letters turn over like on a board until they are right"
+          },
+          "from": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 0,
+            "description": "Value at the start"
+          },
+          "to": {
+            "type": "number",
+            "min": -360,
+            "max": 360,
+            "default": 1,
+            "description": "Value at the end"
+          },
+          "at": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 0,
+            "description": "Share of the loading at which it starts"
+          },
+          "till": {
+            "type": "number",
+            "min": 0,
+            "max": 1,
+            "default": 1,
+            "description": "Share at which it is done"
+          },
+          "each": {
+            "type": "number",
+            "min": 0,
+            "max": 0.95,
+            "default": 0,
+            "description": "Repeated pieces start one after the other, share of the time between the first and the last"
+          },
+          "way": {
+            "type": "enum",
+            "values": [
+              "steady",
+              "soft",
+              "snap",
+              "drop"
+            ],
+            "default": "soft",
+            "description": "How it moves"
+          },
+          "again": {
+            "type": "number",
+            "min": 0,
+            "max": 30,
+            "default": 0,
+            "description": "Seconds for once there and back, over and over, instead of following the loading. 0 for none"
+          }
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 40,
+      "default": "",
+      "description": "With a scene: the name of the game as it stands there, empty for the usual one"
+    },
+    "about": {
+      "type": "string",
+      "maxLength": 110,
+      "default": "",
+      "description": "With a scene: one sentence, what one does and what for"
+    }
+  }
+}

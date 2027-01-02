@@ -8,6 +8,8 @@
 import { assetsFor, validateWorld, World } from "./world.ts";
 import { ruleProblems, type Rule } from "./rules.ts";
 import { thingIds } from "./things.ts";
+import { Recipe, recipeProblems } from "./figures.ts";
+import { Lines } from "./site.ts";
 import { z } from "zod";
 
 /** Library systems are addressed as `<category>/<name>`, e.g. `horror/jumpscare`. */
@@ -74,6 +76,12 @@ export const Contract = z
   .strict();
 export type Contract = z.infer<typeof Contract>;
 export const Contracts = z.array(Contract).max(8);
+export const Tuned = z.union([
+  z.number(),
+  z.string().max(80),
+  z.array(z.union([z.number(), z.string().max(80)])).max(40),
+]);
+export type Tuned = z.infer<typeof Tuned>;
 export const CustomModule = z.object({
   name: Identifier,
   side: z.enum(["server", "client", "shared"]),
@@ -82,11 +90,24 @@ export const CustomModule = z.object({
   source: z.string().min(1).max(96000),
   isolated: z.boolean().optional(),
   checks: z.array(CustomCheck).max(32).optional(),
+  /** Numbers and names the module reads as cfg in Init, so they change without touching code. */
+  config: z.record(Identifier, Tuned).optional(),
 });
 
 /** One action or expectation of a played scenario. */
 const Step = z.strictObject({
-  do: z.enum(["join", "leave", "go", "use", "touch", "hurt", "wait", "give", "expect"]),
+  do: z.enum([
+    "join",
+    "leave",
+    "go",
+    "use",
+    "touch",
+    "hurt",
+    "wait",
+    "give",
+    "send",
+    "expect",
+  ]),
   /** Player name. For expect without `at`: whose value. */
   who: Identifier.max(20).optional(),
   /** Room, or part as Room/Part. Parts made at runtime as Workspace/Name. */
@@ -96,6 +117,8 @@ const Step = z.strictObject({
   attribute: z.string().min(1).max(60).optional(),
   op: z.enum(["is", "not", "min", "max", "remember", "changed"]).optional(),
   value: scalar.optional(),
+  /** send: what a button or lever on the screen of the player tells the server, at names the topic of core/net. */
+  data: z.record(Identifier, scalar).optional(),
 });
 export const Scenario = z
   .strictObject({
@@ -103,6 +126,12 @@ export const Scenario = z
     /** Server module this scenario proves. It must fail without that module. */
     covers: Identifier.optional(),
     steps: z.array(Step).min(2).max(40),
+    from: z
+      .record(z.string(), z.record(z.string(), z.unknown()))
+      .optional()
+      .describe(
+        "Values of systems of the game this scenario begins with instead of its own, by system id (own modules as custom/Module) and field. Only for a scenario whose moment lies late in a long way, such as a vehicle that stands at a place it only reaches after minutes. The engine writes it too when a whole game begins elsewhere than its core.",
+      ),
   })
   .superRefine(({ steps }, ctx) => {
     const joined = new Set<string>();
@@ -110,7 +139,9 @@ export const Scenario = z
       const say = (message: string) =>
         ctx.addIssue({ code: "custom", path: ["steps", i], message });
       if (s.do !== "wait" && s.do !== "expect" && !s.who) say("needs who");
-      if (["go", "use", "touch"].includes(s.do) && !s.at) say("needs at");
+      if (["go", "use", "touch", "send"].includes(s.do) && !s.at)
+        say("needs at");
+      if (s.do === "send" && !s.data) say("needs data");
       if (["expect", "give"].includes(s.do) && !s.attribute)
         say("needs attribute");
       if (s.do === "give" && typeof s.value !== "number")
@@ -141,6 +172,16 @@ export const GameSpec = z.object({
       cutscenes: z.enum(["team", "individual"]),
       progress: z.enum(["team", "individual"]),
       death: z.enum(["revive", "checkpoint", "spectate"]),
+    })
+    .optional(),
+  /**
+   * Models and sculpted figures of a game that builds its place in its own code
+   * instead of describing it in world. With an open world they belong into site.
+   */
+  drawn: z
+    .strictObject({
+      models: z.record(Identifier, Lines).default({}),
+      figures: z.record(Identifier, Recipe).default({}),
     })
     .optional(),
   story: z
@@ -195,12 +236,15 @@ export const GameSpec = z.object({
     .default({ gamePasses: [], products: [] }),
   custom: z.array(CustomModule).default([]),
   /** Played against the running server before a build passes. */
-  scenarios: z.array(Scenario).max(12).optional(),
+  scenarios: z.array(Scenario).max(40).optional(),
 });
 
 export type GameSpec = z.infer<typeof GameSpec>;
 export type SystemUse = z.infer<typeof SystemUse>;
 
+/** Everything drawn for a game, wherever it is written down. */
+export const modelsOf = (spec: GameSpec) =>
+  spec.world?.site?.models ?? spec.drawn?.models ?? {};
 export function parseSpec(input: unknown): GameSpec {
   if (
     input &&
@@ -227,6 +271,17 @@ export function parseSpec(input: unknown): GameSpec {
     throw new SpecError("Duplicate system");
   if (multiplayer && multiplayer.min > multiplayer.max)
     throw new SpecError("Invalid party size");
+  const { drawn } = result.data;
+  if (drawn) {
+    const wrong = [
+      ...(world?.site ? ["Models of an open world belong into world.site"] : []),
+      ...Object.entries(drawn.figures).flatMap(([name, figure]) => [
+        ...(drawn.models[name] ? [] : [`${name}: a figure needs a model`]),
+        ...recipeProblems(name, figure),
+      ]),
+    ];
+    if (wrong.length) throw new SpecError(wrong.slice(0, 12).join("\n"));
+  }
   if (world) validateWorld(world, assets);
   else assetsFor(assets);
   if (new Set(story.map((s) => s.key)).size !== story.length)

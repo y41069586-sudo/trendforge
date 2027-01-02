@@ -18,6 +18,8 @@ local serial = 0
 local active = false
 local votes: { [number]: boolean } = {}
 local duration: { [string]: number } = {}
+-- How many seconds each cutscene takes, by name. To read, for blocks that wait for one.
+System.Seconds = duration
 local canSkip: { [string]: boolean } = {}
 local voting = false
 

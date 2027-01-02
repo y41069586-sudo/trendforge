@@ -11,8 +11,38 @@ export function rates(env: NodeJS.ProcessEnv = process.env) {
   const cache = env.RISEBRICK_CACHE === "1";
   const write = cache ? rate.parse(env.RISEBRICK_CACHE_WRITE_USD) : input;
   const read = cache ? rate.parse(env.RISEBRICK_CACHE_READ_USD) : input;
-  return { input, output, write, read, cache };
+  // Kept for an hour instead of five minutes. Dearer to write, so it only pays
+  // when the bill shows how much the pauses cost (spent in meter.ts).
+  const hour = cache && env.RISEBRICK_CACHE_TTL === "1h";
+  return {
+    input,
+    output,
+    write,
+    read,
+    cache,
+    hour,
+    ...(hour
+      ? { writeHour: rate.parse(env.RISEBRICK_CACHE_WRITE_HOUR_USD) }
+      : {}),
+  } as Prices;
 }
+export type Prices = {
+  input: number;
+  output: number;
+  write: number;
+  read: number;
+  cache: boolean;
+  hour?: boolean;
+  writeHour?: number;
+  /** Some models cost more for the whole request once the prompt is long. */
+  long?: {
+    over: number;
+    input: number;
+    output: number;
+    write: number;
+    read: number;
+  };
+};
 export function specialists(prompt: string, plan: Intent) {
   return direction(prompt, plan).filter((e) => e.mode === "specialist");
 }
@@ -31,7 +61,7 @@ type Route =
   | "skill-replay"
   | "test-model"
   | "model";
-type Pricing = ReturnType<typeof rates>;
+type Pricing = Prices;
 export const maxOutput = 8192;
 
 export function forecast(

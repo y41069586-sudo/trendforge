@@ -32,7 +32,7 @@ export function SectionHeading({
   return (
     <Reveal className={cn("mb-14 flex flex-col items-center gap-4 text-center", className)}>
       <h2 className="text-display max-w-3xl text-[2.2rem] font-black leading-[1.06] text-fg text-balance sm:text-[3.1rem]">{title}</h2>
-      {sub && <p className="max-w-2xl text-[16px] leading-relaxed text-muted text-pretty sm:text-[17px]">{sub}</p>}
+      {sub && <p className="max-w-2xl text-[16px] leading-relaxed text-muted text-balance sm:text-[17px]">{sub}</p>}
     </Reveal>
   );
 }

@@ -1,0 +1,406 @@
+{
+  "theme": "Ein rotes Sofa auf dem Weg durchs Land zum Meer",
+  "genres": [
+    "party",
+    "co-op"
+  ],
+  "loop": "Alle greifen an den Rand desselben Sofas, laufen gemeinsam an und lassen im selben Moment los. Es bleibt liegen, wo es landet, und von dort geht es weiter.",
+  "progression": [
+    "Vom Startfeld ins erste Dorf",
+    "Vier Dörfer weiter klebt an jeder Seite ein Aufkleber",
+    "Über Autohof und Passhöhe bis an die Dünen",
+    "Ins Meer, dann beginnt das nächste Möbelstück von vorn"
+  ],
+  "sessionMinutes": 20,
+  "decisions": [
+    {
+      "what": "Es gibt genau ein Wurfding auf dem Server",
+      "choice": "Ein Sofa mit zwölf Griffen, niemand hat ein eigenes und niemand kann allein weit werfen.",
+      "because": "Fremde müssen sich nur um dieses eine Ding kümmern, daraus entsteht das Lachen.",
+      "serves": [
+        "special",
+        "fresh1",
+        "social",
+        "wish2"
+      ]
+    },
+    {
+      "what": "Ein Knopf für alles",
+      "choice": "Derselbe Druck greift zu und lässt los. Ein Ring um das Sofa zieht sich zusammen, je enger die Drücker beieinanderliegen, desto weiter der Flug.",
+      "because": "Können ist der gemeinsame Takt, keine gekaufte Kraft.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "Der Weg ist eine einzige lange Strecke",
+      "choice": "Ein schmales Land von 1720 Studs, angezeigt als 8,6 km, mit sieben Orten hintereinander. Das Sofa folgt dem Weg und liegt nach dem Wurf dort, wo es aufkommt.",
+      "because": "Man sieht am Ort, wie weit alle schon gekommen sind.",
+      "serves": [
+        "place",
+        "fresh2",
+        "wish1"
+      ]
+    },
+    {
+      "what": "Mitfliegen",
+      "choice": "Oben auf dem Sofa ist ein Platz. Wer dort sitzt, bleibt über viele Würfe sitzen und fliegt mit der Kamera mit.",
+      "because": "Einer saß die ganze Zeit drauf, das ist der Satz, den man weitererzählt.",
+      "serves": [
+        "special",
+        "surprise",
+        "fresh3"
+      ]
+    },
+    {
+      "what": "Landung auf Dächern",
+      "choice": "Trifft das Sofa ein Dach oder den Kirchturm, wippt es dort oben kurz und rutscht dann neben den Weg.",
+      "because": "Der Moment zum Filmen darf den nächsten Wurf nicht blockieren.",
+      "serves": [
+        "surprise"
+      ]
+    },
+    {
+      "what": "Hilfe für kleine Server",
+      "choice": "Solange weniger als drei Leute tragen, packen zwei Schafe mit an.",
+      "because": "Allein wirkt der Weg sonst lang und leer.",
+      "serves": [
+        "social",
+        "mood"
+      ]
+    },
+    {
+      "what": "Orte kleben Aufkleber",
+      "choice": "Jeder Ort klebt einen Aufkleber mit seinem Namen auf das Sofa, das erste Dorf liegt vier Würfe entfernt.",
+      "because": "Das nächste Ziel ist immer in Sicht und das Sofa erzählt den Weg.",
+      "serves": [
+        "today",
+        "hero"
+      ]
+    },
+    {
+      "what": "Wer nicht trägt, fängt",
+      "choice": "Im Flug erscheint ein Sprungtuch am Landeplatz. Wer darauf steht, lässt das Sofa weiter springen.",
+      "because": "Auch ohne freien Griff hat man eine Aufgabe.",
+      "serves": [
+        "social"
+      ]
+    },
+    {
+      "what": "Keine Münzen und kein Laden",
+      "choice": "Es gibt keine Währung, keine Codes und keine Tagesgeschenke. Fortschritt ist nur der Weg.",
+      "because": "Nichts davon steht im Konzept und alles lenkt vom Sofa ab.",
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "what": "Licht und Farbe",
+      "choice": "Später Nachmittag mit warmem Ton. Die Wiese bleibt ruhig, rot sind nur das Sofa und die Dächer am Weg, hellblau sind Himmel, Wasser und Schilder.",
+      "because": "Das Sofa soll aus jeder Entfernung das Auffälligste sein.",
+      "serves": [
+        "light",
+        "colours",
+        "hero"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "One long narrow land in one line along the grid z axis, step 16, surrounded by sea, calm meadow ground 7fb24a. Eight areas exactly on x 0, centres at these distances in studs from Start: Kornau 112, Muehlbach 352, Autohof 608, Kirchdorf 880, Passhoehe 1152, Duenen 1424, Meer 1720. Start at grid z -53. Trails join each area to the next, slightly bent, width 14. Start (role start, 96 x 80): a field with a signpost, a farm gate, hay bales, a crooked road sign with a sofa on it. The middle and the way on stay free, the sofa lies there. Kornau (role scenery, 80 deep): cornfield, scarecrow, small farm with a red roof, cows. Muehlbach (meeting): windmill as a landmark, half-timbered houses, a well. Autohof: a road crossing the land with parked trucks, petrol station with a light blue roof. Kirchdorf: a church with a high tower beside the way so the sofa can land on it, houses with red roofs, market stalls. Passhoehe: two very large rocks with snow left and right of the way like a gate. Duenen: sand, striped beach huts, dune grass. Meer (role finish): sand, a jetty, a lighthouse as the largest thing of the map seen from far away, a light blue water basin 9ed2ee, sun shades. Areas stay flat on the ground. Models Sofa, Piano, Bathtub, Clock and Sheep must exist, about 9 to 14 studs long (sheep 4), front towards -z.",
+    "serves": [
+      "place",
+      "start",
+      "today"
+    ]
+  },
+  "systems": [
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "dusk",
+        "brightness": 1.35,
+        "fog": 0.4,
+        "tint": "#ffe2bd"
+      },
+      "serves": [
+        "light",
+        "mood"
+      ]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "world/models",
+      "config": {},
+      "serves": [
+        "hero"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {
+        "mood": "bright",
+        "voice": "toy",
+        "music": 0.3,
+        "camera": 0.8
+      },
+      "serves": [
+        "mood",
+        "core"
+      ]
+    },
+    {
+      "id": "core/save",
+      "config": {},
+      "serves": [
+        "tomorrow"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {},
+      "serves": [
+        "start",
+        "today"
+      ]
+    },
+    {
+      "id": "ui/guide",
+      "config": {
+        "color": "#d8342b"
+      },
+      "serves": [
+        "start"
+      ]
+    }
+  ],
+  "style": {
+    "accent": "#ffd9a0",
+    "second": "#9ed2ee"
+  },
+  "extras": [
+    {
+      "what": "opening",
+      "serves": [
+        "start",
+        "place"
+      ]
+    }
+  ],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [],
+  "missing": [
+    {
+      "id": "team-throw",
+      "title": "One heavy thing the whole server throws along a way",
+      "play": "One heavy thing lies on the map. Players step to its edge and press once to hold on. A few seconds after the first hand everybody runs with it along the way, carried by the thing, arms full. A ring closes around it. Everybody presses again to let go. The closer all presses lie to the moment the ring closes and to each other, the farther it flies, more hands reach farther. It flies in a high arc, tumbles, bounces, slides and stays where it lands, slightly to the side if one side let go earlier. A signpost there tells the distance. If it lands high on a roof it rocks there for a moment and slides down next to the way. The next throw starts from there. One player can sit on top and stays there over many throws. Who does not carry can stand on the marked landing spot and makes it bounce farther. While few carry, helper animals carry along. Every stop on the way puts a sticker with its name on the thing. At the last stop everybody celebrates, then the next thing starts at the beginning with all players. Newcomers and players far behind are set down next to it. The server keeps how far it got in the saves of the players and an empty server goes on from there within the same week.",
+      "why": "player/launch gives everybody an own thing and flies through fixed zones. Here one thing belongs to all, lands on the real map and stays there.",
+      "serves": [
+        "core",
+        "special",
+        "surprise",
+        "skill",
+        "social",
+        "fresh1",
+        "fresh2",
+        "fresh3",
+        "today",
+        "tomorrow",
+        "week",
+        "camera",
+        "wish1",
+        "wish2",
+        "hero"
+      ],
+      "tune": {
+        "things": {
+          "value": [
+            "Sofa",
+            "Piano",
+            "Bathtub",
+            "Clock"
+          ],
+          "says": "Models that are thrown, one per week"
+        },
+        "stops": {
+          "value": [
+            "Kornau",
+            "Muehlbach",
+            "Autohof",
+            "Kirchdorf",
+            "Passhoehe",
+            "Duenen",
+            "Meer"
+          ],
+          "says": "Area ids along the way, the last one is the end"
+        },
+        "reach": {
+          "value": [
+            35,
+            125
+          ],
+          "says": "Studs of a perfect throw by one person and by a full group"
+        },
+        "slots": {
+          "value": 12,
+          "says": "How many can hold it"
+        },
+        "gather": {
+          "value": 5,
+          "says": "Seconds from the first hand until everybody runs"
+        },
+        "run": {
+          "value": 4,
+          "says": "Seconds of the run, at its end everybody lets go"
+        },
+        "window": {
+          "value": 0.8,
+          "says": "Seconds away from the right moment that count as no throw at all"
+        },
+        "helper": {
+          "value": "Sheep",
+          "says": "Model that helps carrying while few people are there, empty for none"
+        },
+        "shown": {
+          "value": 5,
+          "says": "Displayed units per stud"
+        },
+        "days": {
+          "value": 7,
+          "says": "Days until the next thing"
+        },
+        "lead": {
+          "value": 1,
+          "says": "1 if this is the main goal of the game and may own the goal on the screen"
+        },
+        "say": {
+          "value": [
+            "Sofa",
+            "m",
+            "Festhalten",
+            "Loslassen!",
+            "Mitfliegen",
+            "Absteigen",
+            "Pack an, einer allein kommt nicht weit",
+            "Noch %d m bis zum Meer",
+            "%d m geschafft, noch %d bis zum Meer",
+            "Das Sofa ist im Meer! Weiter geht es mit dem nächsten Möbel",
+            "Es fliegt gerade",
+            "Da sitzt schon jemand",
+            "Kein Griff mehr frei",
+            "Sprungtuch!",
+            "Zusammen loslassen!",
+            "Aufkleber: %s"
+          ],
+          "says": "Every text on the screen, in this order: thing, unit, hold, let go, ride, get off, goal, way left, signpost, arrival, in the air, seat taken, no grip left, blanket, together, sticker"
+        }
+      },
+      "scenarios": [
+        "Two let go together and it flies far",
+        "It stays where it lands and the next throw starts there",
+        "A rider flies along on top",
+        "Letting go at random gets almost nowhere",
+        "The next stop puts a sticker on it",
+        "Nobody grips it in the air"
+      ]
+    }
+  ],
+  "numbers": {
+    "unit": "studs",
+    "repeat": 20,
+    "minutes": 20,
+    "slow": {
+      "progress": 28,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 110,
+      "coins": 0
+    },
+    "why": "One person with two sheep lets go at 80 percent of the right moment and throws 28 of 35 studs. Twelve practised people reach 110 of 125. A round is 5 s gathering, 4 s running, about 3 s flight, landing and 6 s walking.",
+    "goals": [
+      {
+        "what": "Der nächste Ort klebt einen Aufkleber",
+        "by": "progress",
+        "values": [
+          112,
+          352,
+          608,
+          880,
+          1152,
+          1424,
+          1720
+        ],
+        "again": true,
+        "gives": "Ein Aufkleber mit dem Namen des Ortes, Jubel und das nächste Ziel in Sicht",
+        "in": "map.Start>Kornau>Muehlbach>Autohof>Kirchdorf>Passhoehe>Duenen>Meer"
+      },
+      {
+        "what": "Das Sofa fällt ins Meer",
+        "by": "progress",
+        "values": [
+          1720
+        ],
+        "again": true,
+        "gives": "Alle jubeln am Strand, dann beginnt der Weg mit dem nächsten Möbelstück",
+        "in": "map.Start>Kornau>Muehlbach>Autohof>Kirchdorf>Passhoehe>Duenen>Meer"
+      },
+      {
+        "what": "Eine neue Woche, ein neues Möbelstück",
+        "by": "days",
+        "values": [
+          7
+        ],
+        "again": true,
+        "gives": "Klavier, Badewanne oder Standuhr statt Sofa",
+        "in": "team-throw.days"
+      }
+    ]
+  },
+  "scenarios": [],
+  "proof": [
+    {
+      "point": "special",
+      "scenario": "A rider flies along on top"
+    },
+    {
+      "point": "core",
+      "scenario": "Two let go together and it flies far"
+    },
+    {
+      "point": "skill",
+      "scenario": "Letting go at random gets almost nowhere"
+    },
+    {
+      "point": "fresh2",
+      "scenario": "It stays where it lands and the next throw starts there"
+    },
+    {
+      "point": "today",
+      "scenario": "The next stop puts a sticker on it"
+    }
+  ],
+  "open": [
+    {
+      "point": "sale",
+      "why": "Bezüge und Jubelposen brauchen Pässe mit echten Roblox-Nummern. Bis dahin wird nichts angeboten."
+    }
+  ]
+}

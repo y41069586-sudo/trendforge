@@ -167,6 +167,21 @@ test("an answer is only built when it can be judged", () => {
     bad((a) => (a.modules[0].source += "game:GetService('HttpService')")),
     /may not use/,
   );
+  // Slips one used to pay a whole build for.
+  assert.match(
+    bad((a) => {
+      a.modules[0].source += `
+S.feel:Cue("all", if a then "coins" else "start", {})`;
+    }),
+    /no cue start\. The cues are tick/,
+  );
+  assert.match(
+    bad((a) => {
+      a.modules[0].source += `
+local Lighting = game:GetService("Lighting")`;
+    }),
+    /fetch Lighting inside/,
+  );
   // What it needs has to be there, nothing is half installed.
   const climb = compileWorld(grammar.climb);
   assert.throws(
@@ -381,10 +396,14 @@ test(
     const none = mkdtempSync(join(tmpdir(), "risebrick-shelf-"));
     const played = new Set<string>();
     for (const [prompt, reference] of [
+      ["Collect fish on a pirate island, turn the crank and push the cart"],
       ["Mach ein Spiel wie Steal an Egg in einer Neonstadt", "Steal An Egg"],
       [
         "Wirf die Angel so weit wie möglich aus, sammle Fische im Schnee und klaut sie euch gegenseitig",
       ],
+      // A shared throw used to fetch everybody who sold far away from it.
+      ["Sammle Fische im Schnee und alle werfen dasselbe Boot"],
+      ["Collect fish on a pirate island and build obstacles for others"],
     ]) {
       const game = recallGame(
         none,

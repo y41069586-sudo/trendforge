@@ -41,4 +41,29 @@ return function(t: any)
 		s.coins = 200
 		t.expect((M.goal(s))).toBe("Open Deep field")
 	end)
+	t.test("somebody who can work on their own plot is sent there", function()
+		local s: any = {
+			collect = true,
+			shop = "Tools",
+			resource = "crystals",
+			load = 0,
+			capacity = 8,
+			coins = 60,
+			bagPrice = 40,
+			unlock = "Deep field",
+			unlockPrice = 180,
+			plot = { title = "Claim a free plot", hint = "Use the green pad", ready = true },
+		}
+		local text, _, kind = M.goal(s)
+		t.expect(text).toBe("Claim a free plot")
+		t.expect(kind).toBe("plot")
+		-- Nothing to do there yet: collect for it, the hint says what for.
+		s.plot = { title = "Earn 100 coins", hint = "Next up: the press", ready = false, price = 100 }
+		local _, hint, way = M.goal(s)
+		t.expect(way).toBe("collect")
+		t.expect(hint).toBe("Next up: the press, 100 coins")
+		-- A bag that costs a third pays back.
+		s.plot.price = 200
+		t.expect((M.goal(s))).toBe("Buy a bigger bag")
+	end)
 end

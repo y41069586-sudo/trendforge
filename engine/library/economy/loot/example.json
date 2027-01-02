@@ -1,0 +1,92 @@
+{
+  "config": {
+    "tables": [
+      {
+        "key": "Free",
+        "name": "Free chest",
+        "entries": [
+          {
+            "kind": "coins",
+            "amount": 20,
+            "most": 60,
+            "weight": 80
+          },
+          {
+            "kind": "item",
+            "key": "OldKey",
+            "weight": 20
+          }
+        ]
+      },
+      {
+        "key": "Gold",
+        "name": "Gold chest",
+        "sure": 10,
+        "entries": [
+          {
+            "kind": "coins",
+            "amount": 100,
+            "weight": 80
+          },
+          {
+            "kind": "effect",
+            "key": "lucky",
+            "amount": 60,
+            "weight": 15
+          },
+          {
+            "kind": "item",
+            "key": "Iron",
+            "amount": 3,
+            "weight": 5,
+            "rare": true
+          }
+        ]
+      }
+    ],
+    "chests": [
+      {
+        "key": "free",
+        "name": "Free chest",
+        "spot": "ChestA",
+        "model": "Chest",
+        "loot": "Free",
+        "every": 300
+      },
+      {
+        "key": "gold",
+        "name": "Gold chest",
+        "spot": "ChestB",
+        "model": "Chest",
+        "loot": "Gold",
+        "price": 200
+      },
+      {
+        "key": "old",
+        "name": "Old chest",
+        "spot": "ChestC",
+        "model": "Chest",
+        "loot": "Gold",
+        "item": "OldKey"
+      }
+    ],
+    "drops": [
+      {
+        "from": "blob",
+        "loot": "Free"
+      }
+    ]
+  },
+  "spots": {
+    "ChestA": [-12, 10],
+    "ChestB": [-6, 12],
+    "ChestC": [0, 13]
+  },
+  "models": {
+    "Chest": [
+      "box|0,1,0|3.4,2,2.2|8a5a2b|WoodPlanks",
+      "box|0,2.3,0|3.6,0.8,2.4|a36b34|WoodPlanks",
+      "box|0,1.9,-1.2|0.6,0.8,0.2|e0b64a|Metal"
+    ]
+  }
+}

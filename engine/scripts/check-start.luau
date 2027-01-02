@@ -7,6 +7,10 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local emulator = require("./emulator")
 local clients = require("./client")
+local duels = require("./duel")
+local flights = require("./flee")
+local eyes = require("./eye")
+local crews = require("./crew")
 local world = emulator.open(process.args[1])
 local r = emulator.roblox
 local function done(result: any)
@@ -22,11 +26,24 @@ world.enter({ p })
 world.run(1)
 client.click("PLAY")
 client.settle()
+-- What stands right in front of the camera on the first look.
+local deck = client.system("vehicle/deck")
+local seen = eyes.follow(world, p, r, p:GetAttribute("StartZoom") or 0)
+local lens = world.workspace.CurrentCamera
+-- Whoever drives from the first second sees what the camera of that vehicle shows.
+if p.Character:FindFirstChildOfClass("Humanoid").SeatPart and lens.CameraType == r.Enum.CameraType.Scriptable then
+	seen.frame, seen.inside = lens.CFrame, nil
+end
+local covered, by = eyes.covered(seen, r, 10, deck and deck.cfg and deck.cfg.deck)
+local function look(result: any)
+	result.firstViewCovered, result.firstViewBy = math.round(covered * 100), by
+	done(result)
+end
 local root = world.game:GetService("ReplicatedStorage").Trendforge
 local feel = client.system("fx/feel")
 if not feel then
 	-- Without feedback events there is nothing to time.
-	done({ newcomerMeasured = 0 })
+	look({ newcomerMeasured = 0 })
 	return
 end
 local prizes = { collect = true, coins = true, reward = true, open = true, gate = true, lap = true, finish = true }
@@ -55,7 +72,22 @@ local function reading(): string?
 	return nil
 end
 local shown: number? = nil
-local tired: { [any]: number } = {}
+-- A button that says something new asks for something new.
+local tired: { [any]: { [string]: number } } = {}
+local function pressed(prompt: any): number
+	return (tired[prompt] or {})[prompt.ActionText] or 0
+end
+-- What the game has counted for this player so far.
+local function counts(): string
+	local out = {}
+	for name, value in p:GetAttributes() do
+		if typeof(value) == "number" then
+			table.insert(out, `{name}={value}`)
+		end
+	end
+	table.sort(out)
+	return table.concat(out, ";")
+end
 -- Where a newcomer would go now, and what they can use there.
 local function target(): (any, any, boolean?)
 	local here = p.Character.PrimaryPart.Position
@@ -69,7 +101,7 @@ local function target(): (any, any, boolean?)
 	local best, reach = nil :: any, math.huge
 	for _, prompt in world.prompts do
 		local part = prompt.Parent
-		if part and prompt.Enabled and part:IsA("BasePart") and (tired[prompt] or 0) < 2 then
+		if part and prompt.Enabled and part:IsA("BasePart") and pressed(prompt) < 2 then
 			local distance = (part.Position - (at or here)).Magnitude
 			if distance < reach and (not at or distance < 18) then
 				best, reach = prompt, distance
@@ -81,10 +113,24 @@ local function target(): (any, any, boolean?)
 	end
 	return at, nil
 end
+-- Where enemies stand, a newcomer presses the big button too.
+local duel = duels(world, p, r, 0.5, function(special)
+	client.press(if special then "Special" else "Strike")
+	client.press(if special then "Special" else "Strike", true)
+end)
+local flight = flights(world, p, r, 0.7, function()
+	client.press("Sprint")
+end)
+-- A plane with a crew: whoever sits at the wheel uses its levers.
+local crew = crews(world, r)
 local speed = 16
 local friends: { any } = {}
 local stuck = "nothing to do"
-while world.now - begin < 180 and not second do
+-- The first reward gets three minutes, the next one a minute more.
+local function last(): number
+	return if first then math.min(180, first + 60) else 180
+end
+while world.now - begin < last() and not second do
 	-- Some games only work with others. Then three friends join and come along.
 	if not first and #friends == 0 and world.now - begin > 60 then
 		for i = 1, 3 do
@@ -105,6 +151,15 @@ while world.now - begin < 180 and not second do
 		before = plain
 	end
 	stuck = text or "an unnamed place"
+	if duel and duel.step() or flight and flight.step() then
+		uses += 1
+		continue
+	end
+	if crew and crew.deck:Pilot() == p then
+		crew.steer(p)
+		world.run(0.25)
+		continue
+	end
 	local goal, prompt, through = target()
 	if not goal then
 		world.run(1)
@@ -127,11 +182,14 @@ while world.now - begin < 180 and not second do
 	end
 	if not goal then
 		uses += 1
-		while not second and world.now - begin < 180 do
+		while not second and world.now - begin < last() do
 			local h = p.Character:FindFirstChildOfClass("Humanoid")
 			world.fly(p, h.SeatPart, p:GetAttribute("GoalAt"), 8)
 		end
 		continue
+	end
+	if flight and not p:GetAttribute("Flying") then
+		goal = flight.around(goal)
 	end
 	local way = goal - here
 	local left = way.Magnitude
@@ -145,16 +203,19 @@ while world.now - begin < 180 and not second do
 	end
 	if prompt and (prompt.Parent.Position - p.Character.PrimaryPart.Position).Magnitude < 7 then
 		uses += 1
-		tired[prompt] = (tired[prompt] or 0) + 1
+		local label, was = prompt.ActionText, counts()
 		world.run(0.4)
 		world.use(p, prompt.Parent)
+		tired[prompt] = tired[prompt] or {}
+		-- Three folds, ten strikes: as long as something counts on, one goes on.
+		tired[prompt][label] = (tired[prompt][label] or 0) + (if counts() == was then 1 else 0.2)
 	end
 end
 assert(#world.errors == 0, tostring(world.errors[1]))
 -- A game without a stated goal may be a deliberate sandbox. One that names a goal
 -- and then never reacts is broken.
 assert(first or not shown, `A newcomer follows the goal for three minutes and nothing happens. Last goal: {stuck}`)
-done({
+look({
 	newcomerMeasured = 1,
 	firstGoalSeconds = if shown then math.floor(shown * 10) / 10 else -1,
 	firstRewardSeconds = if first then math.floor(first * 10) / 10 else -1,

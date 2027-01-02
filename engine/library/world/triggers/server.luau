@@ -23,11 +23,14 @@ function S:Prompt(part: BasePart, label: string, callback: (Player) -> (), range
 	prompt.HoldDuration = hold
 	prompt.Triggered:Connect(function(p)
 		if prompt.Enabled and S:Near(p, part, range) then
+			S.touch:Moved(p, prompt)
 			callback(p)
 			S.Used:Fire(p, part)
 		end
 	end)
 	prompt.Parent = part
+	-- The button sits on the thing, not on the mark somebody stands at.
+	S.touch:Seat(prompt, part)
 	return prompt
 end
 function S:Watch(id: string, part: BasePart, mode: string)
@@ -42,6 +45,7 @@ function S:Init(cfg: any, ctx: any)
 	S.Entered = ctx.shared["core/signal"].new()
 	S.Exited = ctx.shared["core/signal"].new()
 	S.rules = ctx.shared["world/triggers"]
+	S.touch = ctx.systems["world/touch"]
 	S.interval = cfg.interval
 	if ctx.world then
 		if cfg.stations then

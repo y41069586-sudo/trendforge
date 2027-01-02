@@ -1,0 +1,143 @@
+{
+  "title": "Elf Hocker",
+  "pitch": "Faltet Teigtaschen, rührt Suppe und reicht Schüsseln durch die Klappe, bis der letzte frierende Hafenarbeiter satt ist.",
+  "audience": "Freunde, die gern durcheinanderrufen, und Leute, die allein in Ruhe falten",
+  "mood": "cosy",
+  "act": "serve",
+  "camera": "shoulder",
+  "together": "helping",
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "core": {
+    "seconds": 8,
+    "action": "Einen Löffel Füllung auf den Teigkreis setzen, dreimal am Rand entlang drücken, bis er sitzt, und die Tasche in den Topf werfen, solange das Wasser brodelt.",
+    "feels": "Jede Falte macht einen weichen Klick, die dritte schließt mit einem Plopp, und eine Dampfwolke kommt aus dem Topf zurück.",
+    "skill": "Geübte falten im Takt des Blubberns und werfen quer durch die Küche direkt in den richtigen Topf."
+  },
+  "start": [
+    {
+      "at": 0,
+      "what": "Schneetreiben am Kai. In einer einzigen beschlagenen Scheibe brennt Licht."
+    },
+    {
+      "at": 5,
+      "what": "Du wischst mit der Hand über das Glas und siehst elf leere Hocker und einen dampfenden Topf."
+    },
+    {
+      "at": 9,
+      "what": "Drinnen liegt ein Teigkreis vor dir. Du drückst dreimal, die Tasche ist zu."
+    },
+    {
+      "at": 18,
+      "what": "Die Tür geht auf, eine Frau mit Schnee auf der Mütze setzt sich und zeigt auf das Bild einer Schüssel."
+    }
+  ],
+  "special": "Eure ganze Küche ist so klein, dass ihr euch ständig anrempelt, und trotzdem will der halbe Hafen bei euch essen.",
+  "surprise": "Ein Topf kocht über, der Teig quillt wie ein Ballon bis an die Decke, bleibt kleben, und zehn Minuten später fällt er dem Hafenmeister auf den Hut.",
+  "back": {
+    "today": "Drei Hocker sind noch leer, und an der Wand hängt die Tafel mit dem Geld für einen vierten Topf.",
+    "tomorrow": "Morgen früh steht das neue Stück im Raum, und die Gäste reden darüber.",
+    "week": "Stammgäste bringen Zutaten von ihren Schiffen mit, aus denen ein neues Gericht wird."
+  },
+  "social": "Einer faltet, einer rührt, einer reicht hinaus. Wenn es an einer Stelle brennt, ruft jemand, und alle stehen plötzlich dort.",
+  "look": {
+    "place": "Ein schmales Holzhaus am Kai mit einem Tresen, elf Hockern, offener Küche und einer Klappe nach draußen in den Schnee",
+    "light": "Draußen blaue Winternacht, drinnen Honiglicht aus Papierlampen, dazwischen beschlagenes Glas",
+    "colours": [
+      {
+        "name": "Suppengold",
+        "hex": "#f0a53a"
+      },
+      {
+        "name": "Lackrot",
+        "hex": "#b8322a"
+      },
+      {
+        "name": "Schneeblau",
+        "hex": "#4f7fa6"
+      }
+    ],
+    "hero": "Der größte Suppentopf: verbeultes Kupfer, breiter als ein Mensch, immer mit einer Dampfwolke darüber",
+    "icon": "Eine riesige Teigtasche klebt an der Decke, darunter schauen drei Köche mit offenem Mund hoch"
+  },
+  "sale": {
+    "items": [
+      {
+        "what": "Andere Schürzen und Mützen für das Team",
+        "gives": "cosmetic"
+      },
+      {
+        "what": "Ein zweites Lokal zum Einrichten im alten Leuchtfeuer",
+        "gives": "cosmetic"
+      }
+    ],
+    "fair": "Nichts davon kocht schneller. Wer nichts kauft, bekommt dieselben Gäste und dasselbe Geld."
+  },
+  "distance": {
+    "taken": [
+      "Bestellungen kommen als Bilder, Gäste warten nicht ewig.",
+      "Aufgaben sind auf mehrere Hände verteilt."
+    ],
+    "fresh": [
+      "Falten ist eine Bewegung mit drei Drückern und keine Wartezeit an einer Station.",
+      "Fehler machen die Küche komisch und bleiben eine Weile sichtbar kleben.",
+      "Durch die beschlagene Scheibe sieht man nur Umrisse der nächsten Gäste.",
+      "Der Abend endet mit einer gemeinsamen Schüssel, bei der alle sehen, was neu in den Raum kommt."
+    ]
+  },
+  "risk": {
+    "what": "Falten könnte nach hundert Taschen langweilen.",
+    "test": "Nur Teigbrett und Topf bauen, zwanzig Taschen falten lassen und fragen, ob noch jemand zehn will."
+  },
+  "engine": {
+    "has": [
+      "core/state",
+      "core/party",
+      "economy/currency",
+      "economy/tycoon",
+      "npc/body",
+      "npc/dialogue",
+      "ui/notify",
+      "fx/feel",
+      "world/movers"
+    ],
+    "write": [
+      {
+        "what": "Teig falten mit drei Drückern, kochen auf den Punkt, werfen, überkochen und an der Decke kleben",
+        "size": "large"
+      },
+      {
+        "what": "Gäste, die sich setzen, ein Bild bestellen, warten, essen und zahlen",
+        "size": "medium"
+      }
+    ]
+  },
+  "wishes": [
+    {
+      "wish": "Ein kleines Restaurant, das ich mit Freunden führe",
+      "how": "Elf Hocker, eine Küche, eins bis vier Köche führen es zusammen."
+    },
+    {
+      "wish": "Eine Schicht ist wild, und Freunde helfen sich lachend durch",
+      "how": "Die Schicht dauert fünf Minuten und wird gegen Ende richtig voll."
+    },
+    {
+      "wish": "Es gibt Suppen und gefaltete Teigtaschen aus dampfenden Töpfen",
+      "how": "Zwei Suppen und drei Sorten Teigtaschen, alles kommt sichtbar aus dem Topf."
+    },
+    {
+      "wish": "Das Restaurant steht im Winter am Hafen, die Fenster sind beschlagen",
+      "how": "Schnee am Kai, beschlagene Scheiben, die man mit der Hand freiwischt."
+    },
+    {
+      "wish": "Jeder springt dahin, wo es brennt, allein kommen weniger Gäste",
+      "how": "Keine festen Plätze: Jeder kann alles, allein stehen nur vier Hocker da."
+    },
+    {
+      "wish": "Wenn etwas schiefgeht, wird es albern, und alle lachen",
+      "how": "Überkochen, Kleben, Ausrutschen: Ein Fehler kostet wenig und sieht jedes Mal anders aus."
+    }
+  ]
+}

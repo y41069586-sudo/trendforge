@@ -1,13 +1,16 @@
 {
   "id": "world/hiding",
   "title": "Hiding spots",
-  "summary": "Server :Register(entrance,inside,camera) with three anchored markers within range. Prompt toggles occupancy, :Hidden(player) queried by AI, :Expose(player) on noise. Character stays anchored until exit. Client receives fixed view and release.",
+  "summary": "Server :Register(entrance,inside,camera) with three anchored markers within range. Prompt toggles occupancy, :Hidden(player) queried by AI, :Expose(player) on noise. Character stays anchored until exit. The attribute Hidden of the player says so too, Changed(player, hidden, entrance position) fires. Whoever hides looks around through the gap and holds their breath (Space or the button) while the hunter stands before it: heard once it turns its head, the second time it finds them. A line says when it is gone. AI calls :Listen(player, distance, dt, name).",
   "genres": [
     "any"
   ],
   "dependsOn": [
+    "core/signal",
     "world/triggers",
-    "core/net"
+    "core/net",
+    "ui/style",
+    "fx/feel"
   ],
   "config": {
     "range": {

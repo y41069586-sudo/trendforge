@@ -1,0 +1,20 @@
+--!strict
+local M = require("./shared")
+return function(t: any)
+	t.test("beating somebody stronger gives more, and both sides add up", function()
+		t.expect(M.gain(1000, 1400, 32, 1) > M.gain(1400, 1000, 32, 1)).toBe(true)
+		t.expect(M.gain(1000, 1000, 32, 1) + M.gain(1000, 1000, 32, 0)).toBe(0)
+		t.expect(M.gain(1000, 1000, 32, 0.5)).toBe(0)
+	end)
+	t.test("divisions", function()
+		local at, share = M.division({ { from = 0 }, { from = 1000 }, { from = 1200 } }, 1100)
+		t.expect(at).toBe(2)
+		t.expect(share).toBeCloseTo(0.5)
+	end)
+	t.test("near ratings first, whoever waits long gets anybody", function()
+		local list = { { who = "a", rating = 1000, since = 0 }, { who = "b", rating = 1900, since = 0 }, { who = "c", rating = 1040, since = 0 } }
+		t.expect(M.pairs(list, 0, 100)).toEqual({ { "a", "c" } })
+		t.expect(#M.pairs({ list[1], list[2] }, 1, 100)).toBe(0)
+		t.expect(#M.pairs({ list[1], list[2] }, 200, 100)).toBe(1)
+	end)
+end

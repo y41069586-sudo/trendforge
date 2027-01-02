@@ -1,0 +1,367 @@
+{
+ "idea": "Man ist eine Ameise in einer riesigen Küche.",
+ "language": "de",
+ "answers": {
+  "ziel": {
+   "picks": [
+    "o1"
+   ]
+  },
+  "angst": {
+   "picks": [
+    "o1"
+   ]
+  },
+  "laufen": {
+   "picks": [
+    "o2"
+   ]
+  },
+  "freund": {
+   "picks": [
+    "o1"
+   ]
+  },
+  "kueche": {
+   "picks": [
+    "o1"
+   ]
+  }
+ },
+ "findings": {
+  "kind": {
+   "name": "Expedition through a giant room, bringing things home",
+   "what": "As an ant one leaves the crack behind the skirting board, climbs to a place in the kitchen, finds a treat that is far too big, takes a piece or calls others, and brings it home past drops, steam and the foot of a human.",
+   "feeling": "tiny and brave",
+   "games": [
+    "a",
+    "d",
+    "b"
+   ],
+   "fits": "The kitchen is the star, every place in it becomes a landscape of its own."
+  },
+  "others": [
+   {
+    "name": "Getting across the kitchen: one great climbing way",
+    "what": "One wants from the floor to the cake on the top shelf, climbs along cables, tea towels and spoons, every section uses one kitchen thing as moving part.",
+    "feeling": "dizzy height",
+    "games": [
+     "b",
+     "e"
+    ],
+    "fits": "Huge things are obstacles which everybody understands."
+   },
+   {
+    "name": "Night raid of a swarm while people sleep",
+    "what": "The light goes out, a swarm of friends has until morning to empty the kitchen, distract the cat and be gone before the light goes on.",
+    "feeling": "sneaky and funny",
+    "games": [
+     "c",
+     "d"
+    ],
+    "fits": "Ants are many, so friends get a real place in the game."
+   }
+  ],
+  "because": "The sentence describes a being and a place, so exploring the place comes first. Bringing home gives every way a purpose without a ladder of numbers.",
+  "must": [
+   "A known thing has to be recognised first and only then be gigantic, a ruler such as a crumb or a button stands beside it",
+   "The camera sits low and close to the ground so that things tower",
+   "What was only a gap becomes an entrance, there is always a second way for small ones",
+   "Carrying is visible: what one found is on the back or in the jaws and arrives somewhere",
+   "A home that visibly fills with what one brought",
+   "Something larger can come any moment, a narrow place saves you",
+   "Alone one is weak, together one moves what is far too heavy"
+  ],
+  "never": [
+   "A confusing beginning with too many bars and words",
+   "Only one and the same surface made of blocks, so size becomes a number instead of a place",
+   "Growing by waiting for an hour",
+   "A swarm that does everything while oneself only gives orders"
+  ],
+  "chance": [
+   "A kitchen is alive: steam, dripping tap, the fridge that hums and opens, somebody who lives there and never sees the ants",
+   "Ants walk on walls and under the ceiling, the way there is part of the riddle",
+   "Scent as way sign: whoever finds something leaves a trail which the others see and which fades"
+  ],
+  "reports": [
+   {
+    "minute": "An empty comb on the own stand, two helpers in the air, beside it the full walls of neighbours",
+    "hands": "Walk across a field, gather until the bag is full, go home",
+    "rule": "Stronger insects guard the better fields",
+    "feeling": "Own helpers fly beside one and hang as faces in the wall",
+    "light": "Bright and colourful, giant flowers",
+    "camera": "Behind the figure",
+    "friends": "Neighbours show what years of play look like",
+    "back": "Every field asks for a bit more",
+    "trouble": "At the beginning it is confusing"
+   },
+   {
+    "minute": "Beside huge green steps, small red cubes show the way without text",
+    "hands": "Jump from cube to cube, shrink a little",
+    "rule": "What was a window becomes a hall",
+    "feeling": "A known thing suddenly stands there as a mountain",
+    "light": "Bright, large calm surfaces",
+    "camera": "Behind the figure, the wall fills the picture",
+    "round": "A whole run takes over twenty minutes",
+    "friends": "Others stand beside one as giants or specks",
+    "back": "One wants to see what the next tiny opening becomes"
+   },
+   {
+    "minute": "Begin as the smallest and eat specks",
+    "hands": "Eat smaller ones, flee from larger ones",
+    "rule": "One is hunter and prey at once",
+    "feeling": "Narrow cracks save the small one",
+    "light": "Quiet blue, every animal stands out",
+    "camera": "From the side, everything in view",
+    "round": "A run takes between 13 and 28 minutes",
+    "friends": "Several small ones attack one big",
+    "back": "Every step brings a new animal"
+   },
+   {
+    "minute": "One lands alone and chooses the place of the nest",
+    "hands": "Send others, carry crumbs into the nest",
+    "rule": "A neighbour may attack",
+    "feeling": "A swarm runs behind one",
+    "light": "Daylight outside, dark earth in the nest",
+    "camera": "Close behind the ant, near the ground",
+    "friends": "They join forces or declare war",
+    "back": "Bigger nests and new species"
+   },
+   {
+    "minute": "A dog and a dummy stand beside one to compare size",
+    "hands": "Find the next jumps, shrink",
+    "rule": "The place stays, oneself changes",
+    "feeling": "A small ledge has become a wide plain",
+    "light": "Bright with six plain colours",
+    "camera": "Behind the figure",
+    "round": "Far more than twenty minutes for a long run",
+    "friends": "Beginners tower over the advanced",
+    "back": "A rank makes every step visible"
+   },
+   {
+    "minute": "Start as a young one near a mother or nest",
+    "hands": "Look for food, drink, stay with the group",
+    "rule": "Alone one is weak, in a group strong",
+    "feeling": "Animals look and move like in a nature film",
+    "light": "Low warm sun and long shadows",
+    "camera": "Behind the animal at its height",
+    "round": "Growing up takes an hour",
+    "friends": "Groups of the same kind protect each other",
+    "back": "Another animal or another look",
+    "trouble": "Beginners make the same mistakes"
+   }
+  ],
+  "bright": 0.57,
+  "open": [
+   "Roblox search",
+   "Roblox pages"
+  ]
+ },
+ "asking": {
+  "questions": [
+   {
+    "id": "ziel",
+    "ask": "Was willst du als Ameise in der Küche?",
+    "why": "Davon hängt jeder Weg ab, den wir bauen",
+    "from": {
+     "list": "kind",
+     "n": 1
+    },
+    "own": "Die Katze ärgern",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Etwas Leckeres finden und nach Hause schleppen",
+      "say": "Die Ameise findet etwas Leckeres und schleppt es nach Hause",
+      "changed": "Dein Bau füllt sich mit Dingen, die du selbst getragen hast"
+     },
+     {
+      "id": "o2",
+      "label": "Ganz nach oben zum Kuchen klettern",
+      "say": "Die Ameise klettert vom Boden bis ganz nach oben zum Kuchen",
+      "changed": "Ein einziger langer Weg über Kabel, Löffel und Handtücher"
+     },
+     {
+      "id": "o3",
+      "label": "Nachts mit allen anderen die Küche leer räumen",
+      "say": "Nachts räumt der ganze Schwarm die Küche leer, bevor das Licht angeht",
+      "changed": "Ihr habt bis zum Morgen Zeit und müsst leise sein"
+     }
+    ]
+   },
+   {
+    "id": "angst",
+    "ask": "Was ist in der Küche gefährlich für dich?",
+    "why": "Es braucht etwas Großes, das jederzeit kommen kann",
+    "from": {
+     "list": "must",
+     "n": 6
+    },
+    "own": "Eine Spinne hinter dem Herd",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Der Mensch, der hier wohnt",
+      "say": "Der Mensch läuft herum und ahnt nichts, seine Schritte beben",
+      "changed": "Du spürst die Schritte, bevor du die Füße siehst"
+     },
+     {
+      "id": "o2",
+      "label": "Die Küche selbst, Wasser, Hitze und Dampf",
+      "say": "Wasser, Hitze und Dampf der Küche sind die Gefahr",
+      "changed": "Der Hahn tropft wie Bomben, die Herdplatte glüht"
+     },
+     {
+      "id": "o3",
+      "label": "Nichts, ich will nur staunen",
+      "say": "Nichts ist gefährlich, man staunt nur",
+      "changed": "Kein Verlieren, dafür mehr Verstecke und kleine Wunder"
+     }
+    ]
+   },
+   {
+    "id": "laufen",
+    "ask": "Wie bewegst du dich?",
+    "why": "Das spürst du jede Sekunde, es muss sich nach Ameise anfühlen",
+    "from": {
+     "list": "chance",
+     "n": 2
+    },
+    "own": "Ich will auch ein Stück fliegen",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Überall hoch, auch an Wänden und unter der Decke",
+      "say": "Die Ameise läuft überall hoch, auch an Wänden und unter der Decke",
+      "changed": "Jede Fläche ist ein Weg, oben und unten vertauschen sich"
+     },
+     {
+      "id": "o2",
+      "label": "Klettern nur an rauen Sachen, glatte sind rutschig",
+      "say": "Die Ameise klettert an rauen Dingen, an glatten rutscht sie",
+      "changed": "Du suchst Handtücher und Holz, das Glas ist ein Rätsel"
+     },
+     {
+      "id": "o3",
+      "label": "Springen und auf Dingen reiten",
+      "say": "Die Ameise springt und reitet auf rollenden und fliegenden Dingen",
+      "changed": "Eine Erbse wird dein Rad, ein Teebeutel deine Schaukel"
+     }
+    ]
+   },
+   {
+    "id": "freund",
+    "ask": "Was könnt ihr zusammen, was du allein nicht kannst?",
+    "why": "Ameisen sind stark, weil sie viele sind",
+    "from": {
+     "list": "must",
+     "n": 7
+    },
+    "own": "Wir bauen eine Brücke aus uns",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Riesige Sachen tragen",
+      "say": "Zusammen tragen Freunde riesige Sachen, allein nimmt man ein Stück davon",
+      "changed": "Ein ganzer Keks wackelt auf euren Rücken nach Hause"
+     },
+     {
+      "id": "o2",
+      "label": "Uns gegenseitig den Weg zeigen",
+      "say": "Freunde zeigen sich den Weg mit einer Duftspur, allein findet man alte Spuren",
+      "changed": "Leuchtende Spuren führen durch die Küche und verblassen"
+     }
+    ]
+   },
+   {
+    "id": "kueche",
+    "ask": "Was für eine Küche ist es?",
+    "why": "Sie ist die Hauptfigur, jeder Schrank wird eine eigene Landschaft",
+    "from": {
+     "list": "chance",
+     "n": 1
+    },
+    "own": "Die Küche von einem Imbiss",
+    "options": [
+     {
+      "id": "o1",
+      "label": "Bei Oma, alt, voll und gemütlich",
+      "say": "Es ist Omas alte Küche, voll, warm und gemütlich",
+      "changed": "Emaille, Marmeladengläser und Häkeldeckchen so groß wie Felder"
+     },
+     {
+      "id": "o2",
+      "label": "Bei einer Familie am Morgen, mitten im Chaos",
+      "say": "Es ist eine Familienküche am Morgen mitten im Frühstückschaos",
+      "changed": "Milchseen, Müsliberge und ein Schulranzen als Gebirge"
+     },
+     {
+      "id": "o3",
+      "label": "Eine große Restaurantküche aus Stahl",
+      "say": "Es ist eine große Restaurantküche aus Stahl mit vielen Köchen",
+      "changed": "Glänzende Schluchten, Feuer und Kisten voller Gemüse"
+     }
+    ]
+   }
+  ]
+ },
+ "outline": {
+  "sentences": [
+   "Du bist eine Ameise und wohnst hinter der Fußleiste in Omas voller, warmer Küche.",
+   "Du suchst Krümel, Zucker und Marmelade in Schubladen, Regalen und auf dem Tisch und schleppst sie nach Hause.",
+   "An Holz und Handtüchern kletterst du steil hoch, an Glas und Emaille rutschst du ab und suchst einen anderen Weg.",
+   "Oma ahnt nichts, aber ihre Schritte beben durch den Boden, und dann musst du unter etwas verschwinden.",
+   "Zusammen tragt ihr einen ganzen Keks heim, und euer Bau füllt sich mit allem, was ihr je gebracht habt."
+  ],
+  "dials": [
+   {
+    "id": "gefahr",
+    "label": "Gefahr",
+    "more": {
+     "say": "Oma und die Küche sollen gefährlicher sein",
+     "changed": "Der Besen kommt, und der Hahn tropft auf deinen Weg"
+    },
+    "less": {
+     "say": "Es soll kaum gefährlich sein",
+     "changed": "Oma ist nur ein Beben in der Ferne"
+    }
+   },
+   {
+    "id": "klettern",
+    "label": "Klettern",
+    "more": {
+     "say": "Es soll mehr und höher geklettert werden",
+     "changed": "Der Weg zur Keksdose führt über drei Regale"
+    },
+    "less": {
+     "say": "Klettern soll leicht sein",
+     "changed": "Mehr Wege am Boden und durch Schubladen"
+    }
+   },
+   {
+    "id": "bau",
+    "label": "Der Bau",
+    "more": {
+     "say": "Der eigene Bau soll wichtiger sein",
+     "changed": "Du gräbst Kammern und legst fest, was wohin kommt"
+    },
+    "less": {
+     "say": "Der Bau soll nur Lager sein",
+     "changed": "Du bist fast immer draußen"
+    }
+   },
+   {
+    "id": "versteckt",
+    "label": "Versteckte Orte",
+    "more": {
+     "say": "Es soll mehr Verstecktes geben",
+     "changed": "Hinter der Uhr und im Nähkasten wohnt jemand"
+    },
+    "less": {
+     "say": "Es soll einen klaren Weg geben",
+     "changed": "Jeder Ausflug hat ein Ziel, das du von Weitem siehst"
+    }
+   }
+  ]
+ }
+}

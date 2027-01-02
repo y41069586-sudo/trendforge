@@ -1,0 +1,30 @@
+{
+  "config": {
+    "compass": true,
+    "marks": [
+      {
+        "key": "shop",
+        "text": "Shop",
+        "spot": "MarkA",
+        "hidden": true,
+        "travel": true
+      },
+      {
+        "key": "exit",
+        "text": "Exit",
+        "spot": "MarkB",
+        "color": "#58b368"
+      }
+    ]
+  },
+  "spots": {
+    "MarkA": [
+      -34,
+      -58
+    ],
+    "MarkB": [
+      34,
+      -62
+    ]
+  }
+}

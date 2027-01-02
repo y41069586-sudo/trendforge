@@ -1,0 +1,240 @@
+{
+  "id": "combat/towers",
+  "title": "Towers that defend",
+  "summary": "Towers on marked places: each place offers to build, upgrade or sell. Kinds: single, splash, chain (jumps to others), earn (makes coins). Price, range, damage, pace, effects like slow or burn, upgrades as factors. They turn to the nearest enemy and hit what core/targets allows, for combat/waves, guards of a base or traps. Server :Build(player, pad, key), :Upgrade(player, pad), :Sell(player, pad), :Clear() for a new round, :List(), signals Built(player, key, pad), Upgraded(player, key, level). Towers of whoever leaves are gone.",
+  "genres": ["any"],
+  "dependsOn": [
+    "core/signal",
+    "core/net",
+    "core/kit",
+    "core/targets",
+    "core/effects",
+    "economy/currency",
+    "world/triggers",
+    "ui/dock",
+    "ui/style",
+    "ui/labels",
+    "fx/elements",
+    "npc/walkers"
+  ],
+  "config": {
+    "pads": {
+      "type": "list",
+      "maxItems": 60,
+      "default": [],
+      "description": "Places for towers",
+      "items": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Name of a spot of an area (area.spots)"
+      }
+    },
+    "kinds": {
+      "type": "list",
+      "maxItems": 24,
+      "default": [],
+      "description": "Towers",
+      "items": {
+        "type": "object",
+        "description": "One tower",
+        "fields": {
+          "key": {
+            "type": "string",
+            "maxLength": 24,
+            "description": "Name for code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 30,
+            "description": "Name for players"
+          },
+          "about": {
+            "type": "string",
+            "maxLength": 80,
+            "default": "",
+            "description": "What it is good for"
+          },
+          "icon": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "crate",
+            "description": "Picture of ui/icon"
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Model of world.site.models"
+          },
+          "scale": {
+            "type": "number",
+            "min": 0.2,
+            "max": 6,
+            "default": 1,
+            "description": "Size"
+          },
+          "price": {
+            "type": "integer",
+            "min": 0,
+            "max": 1000000000,
+            "default": 50,
+            "description": "Coins"
+          },
+          "does": {
+            "type": "enum",
+            "values": ["single", "splash", "chain", "earn"],
+            "default": "single",
+            "description": "What it does"
+          },
+          "damage": {
+            "type": "number",
+            "min": 0,
+            "max": 10000000.0,
+            "default": 12,
+            "description": "Each shot, or coins"
+          },
+          "pace": {
+            "type": "number",
+            "min": 0.05,
+            "max": 60,
+            "default": 0.8,
+            "description": "Seconds between shots"
+          },
+          "range": {
+            "type": "number",
+            "min": 4,
+            "max": 300,
+            "default": 30,
+            "description": "In studs"
+          },
+          "radius": {
+            "type": "number",
+            "min": 0,
+            "max": 60,
+            "default": 8,
+            "description": "Of splash and chain"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 20,
+            "default": "",
+            "description": "Effect of core/effects it causes, or empty"
+          },
+          "seconds": {
+            "type": "number",
+            "min": 0,
+            "max": 60,
+            "default": 0,
+            "description": "How long the effect lasts, 0 the usual time"
+          },
+          "element": {
+            "type": "enum",
+            "values": [
+              "fire",
+              "ice",
+              "lightning",
+              "water",
+              "earth",
+              "wind",
+              "poison",
+              "light",
+              "dark",
+              "magic",
+              "slime",
+              "heart",
+              "confetti"
+            ],
+            "default": "fire",
+            "description": "Look of its shot"
+          },
+          "upgrades": {
+            "type": "list",
+            "maxItems": 8,
+            "default": [],
+            "description": "Levels",
+            "items": {
+              "type": "object",
+              "description": "The next level",
+              "fields": {
+                "price": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 1000000000,
+                  "default": 80,
+                  "description": "Coins"
+                },
+                "damage": {
+                  "type": "number",
+                  "min": 1,
+                  "max": 20,
+                  "default": 1.6,
+                  "description": "Factor"
+                },
+                "range": {
+                  "type": "number",
+                  "min": 1,
+                  "max": 4,
+                  "default": 1.1,
+                  "description": "Factor"
+                },
+                "speed": {
+                  "type": "number",
+                  "min": 1,
+                  "max": 10,
+                  "default": 1.15,
+                  "description": "Factor on how often it shoots"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "most": {
+      "type": "integer",
+      "min": 1,
+      "max": 60,
+      "default": 12,
+      "description": "Towers each player can have"
+    },
+    "back": {
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "default": 0.6,
+      "description": "Share that comes back when sold"
+    },
+    "players": {
+      "type": "boolean",
+      "default": false,
+      "description": "They also shoot at hostile players"
+    },
+    "sight": {
+      "type": "boolean",
+      "default": false,
+      "description": "Walls stop them"
+    },
+    "color": {
+      "type": "color",
+      "default": "#8fd3a5",
+      "description": "Colour of the places"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 20,
+      "default": "Towers",
+      "description": "Name of the window"
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 24,
+      "default": "Build",
+      "description": "Word at the place"
+    },
+    "level": {
+      "type": "string",
+      "maxLength": 12,
+      "default": "Level",
+      "description": "Word for a level"
+    }
+  }
+}

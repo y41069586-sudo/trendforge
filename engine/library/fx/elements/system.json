@@ -1,0 +1,8 @@
+{
+  "id": "fx/elements",
+  "title": "Magic and element effects",
+  "summary": "Effects of 13 elements, drawn from parts and particles without uploads: fire ice lightning water earth wind poison light dark magic slime heart confetti. Server :Show(\"burst\", element, {at, size}), \"bolt\" and \"beam\" with {at, to, size}, \"field\" with {at, size, seconds}, and :Aura(model or part, element) which stays until nil. Client the same at once for the own player: :Burst, :Bolt, :Beam, :Field, :Emitter(part, element, size). Status effects of core/effects get their aura by themselves. Only a picture, damage comes from core/targets.",
+  "genres": ["any"],
+  "dependsOn": ["core/net", "ui/style"],
+  "config": {}
+}

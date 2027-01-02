@@ -109,6 +109,10 @@ if roles then
 	end
 	local byRole: { [string]: { any } } = {}
 	for _, room in config.world.rooms do
+		-- What finds open and not coins is tried in check-finds.
+		if room.id == roles.sealed then
+			continue
+		end
 		byRole[room.area.role] = byRole[room.area.role] or {}
 		table.insert(byRole[room.area.role], map:FindFirstChild(room.id))
 	end
@@ -212,6 +216,29 @@ if config.systems["vehicle/garage"] then
 		end
 	end
 	assert(n > 0, "No vehicle on the start grid")
+	-- One gets in at the door, sits behind the dials and gets out beside it.
+	local driver = world.join(spawn.CFrame + Vector3.new(0, 3, 0))
+	for _, seat in world.workspace:GetDescendants() do
+		if seat.ClassName == "Seat" and seat:GetAttribute("Garage") and not seat.Occupant then
+			local handle = nil
+			for _, node in seat.Parent:GetDescendants() do
+				handle = if node.ClassName == "ProximityPrompt" then node.Parent else handle
+			end
+			assert(handle, "Nobody finds a door on the vehicle")
+			world.move(driver, handle.Position + Vector3.new(3, 0, 0))
+			assert(world.use(driver, handle), "The door cannot be used")
+			world.run(1.5)
+			local h = driver.Character:FindFirstChildOfClass("Humanoid")
+			assert(h.SeatPart == seat, "The door leads to no seat")
+			assert(not handle:FindFirstChildOfClass("ProximityPrompt").Enabled, "A second driver may climb in")
+			world.system("vehicle/garage"):Out(driver)
+			world.run(1.5)
+			local gap = (driver.Character.PrimaryPart.Position - seat.Position) * Vector3.new(1, 0, 1)
+			assert(not seat.Occupant and gap.Magnitude > 2.5, "Whoever gets out stands in the vehicle")
+			break
+		end
+	end
+	world.leave(driver)
 	evidence.vehicles = n
 end
 if config.systems["vehicle/flights"] then

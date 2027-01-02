@@ -1,0 +1,495 @@
+{
+  "theme": "Grandma's old kitchen, seen by an ant",
+  "genres": [
+    "exploration",
+    "co-op"
+  ],
+  "loop": "Run up something rough, pack a crumb larger than yourself, carry it backwards down the winding thread without a wobble while the floor shakes, bring it home through the hole in the skirting and see it lie on the shelf.",
+  "progression": [
+    "The towel over the footstool is low and its thread nearly straight",
+    "The chair leg is twice as high, the tablecloth six times and its thread winds",
+    "The more lies at home, the larger and heavier are the things one finds",
+    "A new light goes on at home for the third, the tenth and the twenty-fifth thing"
+  ],
+  "sessionMinutes": 12,
+  "feedback": {
+    "body": "Six feet patter, the load leans over the head and pulls to one side after every bend.",
+    "sound": "A dry crack when something is torn loose, a squeak beside the thread, a clear clink when it reaches the shelf.",
+    "camera": "Stands off the wall and stays level, however steep one runs. It never rolls.",
+    "numbers": "Not one wobble, Home safe or Home in pieces stands over the head for a moment, on the screen the crumbs at home."
+  },
+  "decisions": [
+    {
+      "what": "Players are ants",
+      "choice": "Everybody has the body of a small red ant with six legs, no avatar is seen. The front legs go up when something is carried.",
+      "because": "The sentence says one is an ant. An avatar on a chair leg would be a doll in a large room.",
+      "serves": [
+        "core",
+        "special"
+      ]
+    },
+    {
+      "what": "A wall is run, not climbed",
+      "choice": "Where rough thread or grain runs up a wall one runs straight up it at walking pace, the stick steers left and right along the thread.",
+      "because": "The concept wants to run up everywhere without thinking about hands and holds.",
+      "serves": [
+        "core",
+        "special"
+      ]
+    },
+    {
+      "what": "Down goes backwards and slowly",
+      "choice": "With a load over the head one runs down backwards at half the speed. The load is a pendulum upside down, every turn makes it lean.",
+      "because": "That is the version of the core action that was tried and chosen, with its values.",
+      "serves": [
+        "core",
+        "skill"
+      ]
+    },
+    {
+      "what": "Rough holds, smooth does not",
+      "choice": "Wood, cloth and cord carry one up. The enamel of the stove has a blue drop, there six feet slide off with a squeak.",
+      "because": "The material decides where one can go, that is learnt with the eyes.",
+      "serves": [
+        "fresh1",
+        "skill"
+      ]
+    },
+    {
+      "what": "Beside the thread one slips",
+      "choice": "Too far beside the thread or with the load tipped over one slides to the floor and a corner of the load breaks off. It is still worth something at home.",
+      "because": "A mistake costs a piece and never the whole way.",
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "what": "Grandma is weather",
+      "choice": "Every few seconds a huge checked slipper comes down somewhere on her way. Before it the crumbs on the floor hop three times. Whoever holds jump clings to the wall and is not shaken.",
+      "because": "She is no enemy and hurts nobody, but everybody learns to watch the crumbs.",
+      "serves": [
+        "fresh2",
+        "start"
+      ]
+    },
+    {
+      "what": "What is home stays in sight",
+      "choice": "The last eight things lie on a shelf of matches behind the skirting board, lights made of fairy bulbs go on after three, ten and twenty-five.",
+      "because": "One sees what one carried, no counter can do that.",
+      "serves": [
+        "fresh4",
+        "today"
+      ]
+    },
+    {
+      "what": "Everything belongs to breakfast",
+      "choice": "Sugar cube, raisin, red currant, almond, cookie and cake lie where Grandma left them, each about as large as the ant.",
+      "because": "The largest things on the map are plain dishes.",
+      "serves": [
+        "fresh3",
+        "place"
+      ]
+    }
+  ],
+  "ground": {
+    "from": "own",
+    "draw": "One area Kitchen, 224 by 224, role start, turn 0, the whole old kitchen for an ant five studs long. South wall at z 96: white skirting board 21 high with a splintered hole of 14 studs in the middle, MouseHoleRim, behind it the burrow, 30 wide and 16 deep, with earth walls and roots, shelf of matches with spots Keep1 to Keep8, ForgottenThimble as a bath, a button as a table, a stamp as a picture, one fairy bulb. Spot Home in it at z 101, spot Arrive at x 4, z 76 looking north. Old striped wallpaper with flowers above all skirtings, ceiling with beams at 141, in the north a sunny window with crocheted curtain and three herb pots. Footstool at x -24, z 46, 24 high, a checked DishTowel hangs over its south side to the floor: spots TowelFoot and TowelTop, two finds on top. Chair at x 72, z 26, seat 48 high, thick front leg at x 50, z 50 with spots LegFoot and LegTop, blue cushion, two finds. Hero: the coffee table at x -30, z -64, top 128 by 84 at 112 studs, four turned columns, white cloth on it that falls to the floor at x -60, z -21 with spots ClothFoot and ClothTop, on it a cake under a glass bell, coffee cup, cookie plate, jam jar, JamSpoonOverhang and three finds. Enamel stove with glowing hatch in the north east, blue kettle, spot Enamel in front of it. Dresser in the west, shelf with preserves in the east. Traces: CookieCrumbTrail to the chair, SpiltSugarDune before the stove, DroppedKnittingWool at the east wall. Grandma walks along spots Tread1 to Tread8 between table, chair and stool. Floor of long oiled boards with joints, scratches and nails.",
+    "serves": [
+      "place",
+      "hero",
+      "light",
+      "special"
+    ]
+  },
+  "systems": [
+    {
+      "id": "player/creature",
+      "config": {
+        "start": "",
+        "kinds": [
+          {
+            "name": "ant",
+            "model": "KitchenAnt",
+            "limbs": "Head 7-13 0,2,-1.2;FeelerL 14-15 -0.4,2.7,-2.6;FeelerR 16-17 0.4,2.7,-2.6;ArmL 18-20 -0.5,1.6,-0.9;LegL 21-23 -0.5,1.6,-0.3;LegL 24-26 -0.5,1.6,0.3;ArmR 27-29 0.5,1.6,-0.9;LegR 30-32 0.5,1.6,-0.3;LegR 33-35 0.5,1.6,0.3",
+            "scale": 1.25,
+            "stride": 1.6
+          }
+        ]
+      },
+      "serves": [
+        "special",
+        "core"
+      ]
+    },
+    {
+      "id": "world/atmosphere",
+      "config": {
+        "preset": "dawn",
+        "brightness": 1.3,
+        "fog": 0.12,
+        "tint": "#fff3dc"
+      },
+      "serves": [
+        "light",
+        "place"
+      ]
+    },
+    {
+      "id": "fx/feel",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "player/motion",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "world/triggers",
+      "config": {},
+      "serves": [
+        "core"
+      ]
+    },
+    {
+      "id": "ui/hud",
+      "config": {},
+      "serves": [
+        "start"
+      ]
+    },
+    {
+      "id": "ui/notify",
+      "config": {},
+      "serves": [
+        "today"
+      ]
+    },
+    {
+      "id": "ui/guide",
+      "config": {},
+      "serves": [
+        "start"
+      ]
+    }
+  ],
+  "style": {},
+  "extras": [],
+  "monetization": {
+    "gamePasses": [],
+    "products": []
+  },
+  "use": [],
+  "missing": [
+    {
+      "id": "wall-carry",
+      "title": "Up rough walls, home with something huge",
+      "play": "Named spots at the foot and at the top of walls belong together, between them a rough thread winds. Whoever walks into its foot runs straight up the wall, the stick steers beside the bends. On top and on the floor lie things about as large as the player. One lifts one over the head and runs down the thread backwards, slower: the load leans away from every turn, too far beside the thread or tipped over one slides to the floor and a corner breaks off. Held jump clings to the wall and calms the load. Every few seconds somebody huge puts down a foot at the next of its spots, crumbs around it hop before, and whoever does not cling is shaken. A load carried to the home spot counts, more without a wobble, less in pieces, and stays in sight on a shelf there. After some things a light goes on at home and heavier things turn up. Smooth walls are named too, there one slips at once. The server moves everybody on a wall and decides all of it. The camera stands off the wall and stays level.",
+      "why": "The library has no way to run on walls, to carry a leaning load or to let somebody huge shake the ground.",
+      "serves": [
+        "core",
+        "skill",
+        "special",
+        "fresh1",
+        "fresh2"
+      ],
+      "tune": {
+        "ways": {
+          "value": [
+            "TowelTop;TowelFoot;0.35;e8d3a4;c43a3f;the towel;cloth",
+            "LegTop;LegFoot;0.3;d9a66c;7b5230;the chair;wood",
+            "ClothTop;ClothFoot;0.9;f0dfbd;d3bd96;the tablecloth;cloth"
+          ],
+          "says": "Rough threads up a wall: spot at the top, spot at the foot looking at the wall, how much it winds, colour of the cord, of the band, name, cloth or wood"
+        },
+        "places": {
+          "value": [
+            "Find1",
+            "Find2",
+            "Find3",
+            "Find4",
+            "Find5",
+            "Find6",
+            "Find7"
+          ],
+          "says": "Spots where things to carry lie"
+        },
+        "loads": {
+          "value": [
+            "CookieCrumb;cookie crumb;1",
+            "Raisin;raisin;1.05",
+            "AlmondFlake;almond flake;1.15",
+            "SugarCube;sugar cube;1.3",
+            "RedCurrant;red currant;1.4",
+            "CakePiece;piece of cake;1.6"
+          ],
+          "says": "What lies there: model, name, how heavy it swings (1 light, 1.8 wild)"
+        },
+        "larger": {
+          "value": [
+            4,
+            12,
+            26,
+            45,
+            70
+          ],
+          "says": "Worth of everything at home until the next heavier thing turns up"
+        },
+        "home": {
+          "value": "Home",
+          "says": "Spot everything is carried to"
+        },
+        "shelves": {
+          "value": [
+            "Keep1",
+            "Keep2",
+            "Keep3",
+            "Keep4",
+            "Keep5",
+            "Keep6",
+            "Keep7",
+            "Keep8"
+          ],
+          "says": "Spots at home where the last things stay in sight"
+        },
+        "lights": {
+          "value": [
+            "Glow1",
+            "Glow2",
+            "Glow3"
+          ],
+          "says": "Spots where home gets a new light"
+        },
+        "cosy": {
+          "value": [
+            3,
+            10,
+            25
+          ],
+          "says": "Things brought home until each light is lit"
+        },
+        "lamp": {
+          "value": "FairyBulb",
+          "says": "Model of such a light"
+        },
+        "glow": {
+          "value": "ffcf78",
+          "says": "Colour of its light"
+        },
+        "again": {
+          "value": 9,
+          "says": "Seconds until something new lies at an empty place"
+        },
+        "slick": {
+          "value": [
+            "Enamel;4a7f9e"
+          ],
+          "says": "Spots at smooth walls nobody gets a hold on, and the colour of the drop that shows it"
+        },
+        "steps": {
+          "value": [
+            "Tread1",
+            "Tread2",
+            "Tread3",
+            "Tread4",
+            "Tread5",
+            "Tread6",
+            "Tread7",
+            "Tread8"
+          ],
+          "says": "Spots where somebody huge puts one foot after the other"
+        },
+        "foot": {
+          "value": "GrandmasSlipper",
+          "says": "Model of that foot, empty: only the ground shakes"
+        },
+        "quake": {
+          "value": [
+            4,
+            7,
+            2.1
+          ],
+          "says": "Shortest and longest time between two steps, and how hard they shake a load"
+        },
+        "grip": {
+          "value": [
+            1.4,
+            3.4,
+            -0.6
+          ],
+          "says": "Studs a load is held over the middle of the body on the ground, on a wall, and behind it"
+        },
+        "dust": {
+          "value": [
+            16,
+            "d8a563"
+          ],
+          "says": "Crumbs around each step that hop before the foot comes down, and their colour"
+        },
+        "say": {
+          "value": [
+            "Run up",
+            "Run down",
+            "Lift",
+            "Off the thread!",
+            "It tipped over!",
+            "Not one wobble!",
+            "Home safe",
+            "Home in pieces",
+            "A corner broke off",
+            "A new light at home",
+            "Held on!",
+            "All legs are full",
+            "Lift something up here",
+            "She is coming. Hold jump to cling!",
+            "Follow the thick cord",
+            "Carry it over the edge and down",
+            "Carry it home through the hole",
+            "Run up the rough thread",
+            "Too smooth for feet"
+          ],
+          "says": "Short words of the game in their order"
+        }
+      },
+      "scenarios": [
+        "First seconds",
+        "Down backwards and home",
+        "Beside the thread one slips",
+        "Smooth walls hold nobody",
+        "Whoever clings is not shaken"
+      ]
+    }
+  ],
+  "numbers": {
+    "unit": "crumbs",
+    "repeat": 30,
+    "minutes": 12,
+    "slow": {
+      "progress": 1,
+      "coins": 0
+    },
+    "fast": {
+      "progress": 3,
+      "coins": 0
+    },
+    "why": "From the hole up the towel and back home are about half a minute. Somebody new brings a chipped piece for one, somebody practised three without a wobble.",
+    "goals": [
+      {
+        "what": "A new light at home",
+        "by": "repeats",
+        "values": [
+          3,
+          10,
+          25
+        ],
+        "again": false,
+        "gives": "A fairy bulb lights up at the hole, the burrow is warmer and seen from further away",
+        "in": "wall-carry.cosy"
+      },
+      {
+        "what": "Heavier things turn up",
+        "by": "progress",
+        "values": [
+          4,
+          12,
+          26,
+          45,
+          70
+        ],
+        "again": false,
+        "gives": "Raisin, almond, sugar cube, red currant and at last a piece of cake lie around, each swings harder",
+        "in": "wall-carry.larger"
+      }
+    ]
+  },
+  "steps": [],
+  "scenarios": [],
+  "proof": [
+    {
+      "point": "core",
+      "scenario": "Down backwards and home"
+    },
+    {
+      "point": "skill",
+      "scenario": "Beside the thread one slips"
+    },
+    {
+      "point": "special",
+      "scenario": "First seconds"
+    },
+    {
+      "point": "fresh1",
+      "scenario": "Smooth walls hold nobody"
+    },
+    {
+      "point": "fresh2",
+      "scenario": "Whoever clings is not shaken"
+    }
+  ],
+  "open": [
+    {
+      "point": "surprise",
+      "why": "The whole cookie and the plate of Grandma come with the whole game"
+    },
+    {
+      "point": "today",
+      "why": "The cookie too large for one comes with the whole game, in the core one sees the cake on the table"
+    },
+    {
+      "point": "tomorrow",
+      "why": "Another smell every day comes with the whole game"
+    },
+    {
+      "point": "week",
+      "why": "Chambers of the burrow come with the whole game, in the core shelf and lights grow"
+    },
+    {
+      "point": "social",
+      "why": "Carrying together and drumming with the feelers come with the whole game"
+    },
+    {
+      "point": "sale",
+      "why": "Nothing is sold in the core"
+    },
+    {
+      "point": "wish5",
+      "why": "Friends carry together in the whole game, alone one takes a piece already"
+    },
+    {
+      "point": "camera",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "mood",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "colours",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish1",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish2",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish3",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish4",
+      "why": "Comes with the build-out after the core is approved."
+    },
+    {
+      "point": "wish6",
+      "why": "Comes with the build-out after the core is approved."
+    }
+  ]
+}

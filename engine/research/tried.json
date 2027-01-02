@@ -1,0 +1,37 @@
+{
+  "note": "What people said about whole ideas of ours once they saw or played them. Stronger than anything the engine thinks about its own ideas. Taken over by hand, never out of a game of a customer.",
+  "rows": [
+    {
+      "at": "2026-12-30",
+      "from": "person",
+      "idea": "Alone in a broken plane one keeps flying through a storm and brings everybody down safely",
+      "good": false,
+      "said": "One of ten. No experience of this platform, looked wrong, only bugs",
+      "so": "An idea carried by one long scene stands or falls with that scene. No other players, nothing dealt anew, the own figure never seen"
+    },
+    {
+      "at": "2026-12-30",
+      "from": "person",
+      "idea": "A sofa has to be brought to the sea through a town",
+      "good": false,
+      "said": "Did not see why the sofa should go to the sea",
+      "so": "The reason for the task has to be in the first picture, not in a text"
+    },
+    {
+      "at": "2026-12-30",
+      "from": "person",
+      "idea": "Friends throw furniture from a balcony and catch it below, because the flat is on a mountain and everybody drives their own van",
+      "good": true,
+      "said": "Picked from a list in which it stood first as recommended. Nobody has played it",
+      "so": "One sees in one second who does what, what goes wrong and why it is funny"
+    },
+    {
+      "at": "2026-12-24",
+      "from": "person",
+      "idea": "Running over the keys of one's own giant keyboard earns money, and with every purchase a building of keys grows behind it, up to a castle one can enter",
+      "good": true,
+      "said": "Yes, that fits (seen as pictures of the engine, not played)",
+      "so": "Act and prize are one thing and stand side by side: what one runs on is what the castle is made of, and it visibly grows"
+    }
+  ]
+}

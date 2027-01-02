@@ -29,6 +29,10 @@ function M.goal(s: any): (string, string, string)
 	if s.rebirth and s.power >= s.rebirth.need then
 		return "Start over for a bonus", `x{s.rebirth.factor} on every step, for good`, "rebirth"
 	end
+	-- Nobody should stand on the old machine with the money for the next one.
+	if stage and s.better then
+		return `Get the {s.better.name}`, `+{short(s.better.gain)} {s.word} each time, you have the coins`, "buy"
+	end
 	if stage then
 		return `Get {s.word} {short(stage.need)}`, `Stage {s.next} needs it. Keep running or train`, "train"
 	end

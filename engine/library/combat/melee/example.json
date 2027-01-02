@@ -1,0 +1,29 @@
+{
+  "config": {
+    "weapons": [
+      {
+        "key": "Sword",
+        "name": "Short sword",
+        "model": "Blade",
+        "start": true
+      },
+      {
+        "key": "Hammer",
+        "name": "War hammer",
+        "model": "Blade",
+        "damage": 40,
+        "pace": 1,
+        "windup": 0.3,
+        "combo": 1,
+        "push": 60,
+        "effect": "stun"
+      }
+    ]
+  },
+  "models": {
+    "Blade": [
+      "box|0,0,0|0.3,0.3,1|6b4326|Wood",
+      "box|0,0,-2|0.2,0.5,3.2|cfd8dc|Metal"
+    ]
+  }
+}
