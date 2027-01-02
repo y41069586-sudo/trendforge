@@ -125,45 +125,70 @@ html.lenis body {
       0 36px 80px -26px rgb(166 255 77 / 0.5);
   }
 
-  /* Shared controls: crisp surfaces, short transitions and a visible focus ring. */
-  .btn-game, .btn-game-dark {
-    border: 1px solid transparent;
-    border-radius: 8px;
-    font-family: var(--font-sans);
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    box-shadow: none;
-    transition: background-color 150ms ease, border-color 150ms ease,
-      color 150ms ease, box-shadow 150ms ease;
-  }
+  /* Game button: chunky block with a hard edge that sinks when pressed. */
   .btn-game {
-    background: var(--color-accent);
-    border-color: rgb(166 255 77 / 0.6);
+    --edge: 5px;
+    --edge-color: #3f8a12;
+    box-shadow:
+      inset 0 2px 0 rgb(255 255 255 / 0.55),
+      inset 0 -2px 0 rgb(0 0 0 / 0.12),
+      0 var(--edge) 0 var(--edge-color),
+      0 calc(var(--edge) + 10px) 26px -8px rgb(166 255 77 / 0.45);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out,
+      background-color 160ms ease-out;
   }
   .btn-game:hover {
-    background: #b7ff72;
-    border-color: #b7ff72;
+    transform: translateY(-2px);
+    --edge: 7px;
+  }
+  .btn-game:active {
+    transform: translateY(4px);
+    --edge: 1px;
+    transition-duration: 60ms;
   }
   .btn-game-dark {
-    background: #191c20;
-    border-color: rgb(255 255 255 / 0.13);
+    --edge: 5px;
+    --edge-color: #050608;
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.1),
+      0 var(--edge) 0 var(--edge-color);
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out,
+      border-color 160ms ease-out;
   }
   .btn-game-dark:hover {
-    background: #22262b;
-    border-color: rgb(255 255 255 / 0.22);
+    transform: translateY(-2px);
+    --edge: 7px;
   }
-  .btn-game:active, .btn-game-dark:active {
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.17);
-  }
-  .btn-game:focus-visible, .btn-game-dark:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
+  .btn-game-dark:active {
+    transform: translateY(4px);
+    --edge: 1px;
+    transition-duration: 60ms;
   }
 
-  /* Keep the brand accent, without outlined or extruded type. */
+  /* Toy-block lettering: lime words get a solid extruded edge, like a game
+     title. Only on the accent phrase of headings. */
   :is(h1, h2, h3) .text-accent,
-  .text-toy, .text-toy-info, .text-toy-grey {
-    text-shadow: none;
+  .text-toy {
+    text-shadow:
+      0 0.045em 0 #4f9e1c,
+      0 0.09em 0 #2c5c0f,
+      0 0.16em 0.12em rgb(0 0 0 / 0.45);
+  }
+  .text-toy-info {
+    text-shadow:
+      0 0.045em 0 #3a70d0,
+      0 0.09em 0 #1d3f8a,
+      0 0.16em 0.12em rgb(0 0 0 / 0.45);
+  }
+  .text-toy-grey {
+    text-shadow:
+      0 0.045em 0 #8a8f98,
+      0 0.09em 0 #4a4e55,
+      0 0.16em 0.12em rgb(0 0 0 / 0.45);
   }
 
   /* Static mini versions of the game button / dark tile (inside visuals). */
@@ -985,30 +1010,7 @@ html.lenis body {
   [data-inview] .notif-in { animation-delay: 0.45s; }
 }
 
-
-
-/* UI finish for the existing application. The landing artwork and brand mark
-   remain intact. Scope the quieter panels to the signed-in and auth surfaces. */
-.text-display:not(.brand-wordmark) {
-  font-family: var(--font-sans);
-}
-:is(h1, h2, h3, h4).text-display {
-  font-weight: 650;
-  letter-spacing: -0.035em;
-}
-.text-display.font-black:not(.brand-wordmark),
-.text-display.font-extrabold:not(.brand-wordmark) {
-  font-weight: 650;
-}
-.text-display.font-bold:not(.brand-wordmark) {
-  font-weight: 600;
-}
-.btn-game, .btn-game-dark {
-  background-image: none;
-}
-.btn-game, .btn-game-dark, .app-ui .input-game {
-  border-radius: 8px;
-}
+/* Quieter panels and inputs on signed-in and auth surfaces. */
 .app-ui .card-game, .app-ui .tile-dark {
   border: 1px solid rgb(255 255 255 / 0.09);
   background: #111317;
@@ -1033,6 +1035,7 @@ html.lenis body {
   box-shadow: none;
 }
 .app-ui .input-game {
+  border-radius: 8px;
   border: 1px solid rgb(255 255 255 / 0.13);
   background: #0c0e11;
   box-shadow: none;
@@ -1054,20 +1057,10 @@ html.lenis body {
 .app-ui .composer-invalid:has(:focus-visible) {
   box-shadow: inset 0 0 0 1px rgb(255 92 108 / 0.7);
 }
-.app-ui .btn-mini {
-  background: rgb(166 255 77 / 0.10);
-  color: var(--color-accent);
-  border-radius: 7px;
-  box-shadow: none;
-  font-family: var(--font-sans);
-  font-weight: 600;
-}
 .app-ui :is(button, a):focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .btn-game, .btn-game-dark, .app-ui .card-game-hover {
-    transition: none;
-  }
+  .app-ui .card-game-hover { transition: none; }
 }

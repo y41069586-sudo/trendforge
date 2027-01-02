@@ -113,7 +113,7 @@ Jahrespreise sind feste runde Beträge, durch 12 teilbar, mindestens 16 % unter 
 
 ## Website
 Anspruch wie vercel.com, aber kein Nachbau. Umsetzung im Detail steht in `DESIGN.md`.
-- **UI-Finish (Owner, 1.1.2027, Testbranch):** Geist, flache Buttons, ruhige App-Flächen, Profil mit Initialen und Icons. Layout, Logo, Artwork und Funktionen erhalten. Nur die separate Netlify-Testseite veröffentlichen; risebrick.com unverändert.
+- **UI-Finish (Owner, 2.1.2027, Testbranch):** Ursprüngliche Typografie und Buttons wiederhergestellt. Ruhige App-Flächen, Eingaben und Profil mit Initialen und Icons bleiben erhalten. Nur die separate Netlify-Testseite veröffentlichen; risebrick.com unverändert.
 
 **Entscheidungen des Owners**
 - „Soll einfach, schön, minimalistisch sein“, clean, smooth, wenig Text, nichts, das „nach KI“ aussieht. Trotzdem Wow und „krassen Roblox-Vibe“: Spiel-UI mit harten Unterkanten, Noppen, Ziegeln, durchgehend dunkler Hintergrund, Lime. R-Logo überall, nicht im Hero. Kein Roblox-Logo, keine Builder Sans, nichts, das nach offizieller Partnerschaft aussieht.

@@ -34,8 +34,8 @@ function NavLink({ item, active }: { item: Item; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-11 items-center gap-3 rounded-lg px-3.5 text-[14px] font-medium transition-colors duration-150",
-        active ? "bg-white/[0.07] text-fg ring-1 ring-inset ring-white/[0.06] [&>svg]:text-accent" : "text-muted hover:bg-white/[0.05] hover:text-fg",
+        "text-display flex h-11 items-center gap-3 rounded-[12px] px-3.5 text-[14.5px] font-bold transition-[background-color,color,transform] duration-200",
+        active ? "btn-mini text-[#0a1404]" : "text-muted hover:bg-white/[0.05] hover:text-fg",
       )}
     >
       {item.icon}
@@ -150,7 +150,7 @@ export function Sidebar({
                     active ? "text-accent" : "text-muted",
                   )}
                 >
-                  <span className={cn("grid h-7 w-11 place-items-center rounded-[9px]", active && "bg-accent/10 text-accent")}>{item.icon}</span>
+                  <span className={cn("grid h-7 w-11 place-items-center rounded-[9px]", active && "btn-mini text-[#0a1404]")}>{item.icon}</span>
                   {item.short}
                 </Link>
               </li>

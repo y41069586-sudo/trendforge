@@ -2,8 +2,8 @@
 
 The visual system for risebrick.com. Owner decisions are binding and marked **(Owner)**. Everything else is our own rule, written so the generic AI/template look does not creep back in. Research behind it: `reports/Premium UI statt Vibe Coding.md`.
 
-## UI-Finish (Owner, 1.1.2027, Testbranch)
-Geist für UI-Schrift, Buttons und Überschriften mit moderaten Gewichten; Montserrat bleibt am unveränderten Wortlogo. Kompakte flache Aktionsbuttons in Risebrick-Lime, dezente Hover- und Fokusringe. Dashboard und Anmeldung erhalten ruhigere Flächen, Eingaben und eine klare Profilnavigation mit Initialen und Icons. Die Regeln zu schweren Schlagschatten, extrudierter Schrift und Button-Kanten sind für diese Oberflächen entsprechend überholt. Landing-Artwork, Aufbau, Farben und alle Funktionen bleiben erhalten.
+## UI-Finish (Owner, 2.1.2027, Testbranch)
+Ursprüngliche Typografie und Button-Stile wiederhergestellt. Die ruhigeren App-Flächen, Eingaben und klare Profilnavigation mit Initialen und Icons bleiben erhalten. Landing-Artwork, Aufbau, Farben und alle Funktionen bleiben erhalten.
 
 ## World
 
