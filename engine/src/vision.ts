@@ -353,6 +353,9 @@ async function listen(v: Vision, ask: Asker, found: unknown, may: number) {
         ...known(v),
         ...(found ? { gamesOfThisKind: found } : {}),
         mind: [
+          ...(process.env.RISEBRICK_COMPACT_PLAN === "1" ? [
+            "If the action and goal are clear, ask nothing unless wishes conflict. Otherwise prefer one question with two or three distinct actions, 2–5 words each. The app supplies skip, surprise and write-in. Never add those options. A second question is only for a separate choice that would change the core game.",
+          ] : []),
           "Use short, concrete choices. Ask about actions the player can picture. No abstract dilemmas, lore trivia, repeated questions or requests to type. Aim for 12 words per question and 7 per option. Never ask about something the player already specified.",
           "Their words weigh more than your taste. Do not make their idea into another one because you like it better.",
           "Keep every requirement on its own, the small ones too, and what belongs together stays connected in your words.",
@@ -386,6 +389,7 @@ function conceptFor(v: Vision, direction: unknown, ask: Asker) {
           ...v.open,
         ],
         mind: [
+          "The first sentence is the collapsed preview: describe the player's action, goal and twist in at most 18 words. Put backstory later.",
           "Aim for three short sentences, one idea each. Put the playable goal and hook first. Prefer at most three important decisions and two useful dials. Keep every explicit customer requirement even when more space is needed.",
           "sentences: who one is, what one does, where, what goes wrong, what one does together, how it goes on. As one sees it while playing. Everything they said is in there or follows from it.",
           "decided: only what they did not say and what makes it this game and no other. Say it openly as ours, they may refuse each one. Nothing they said stands here.",
@@ -613,7 +617,8 @@ export async function understandCustomer(
   );
   for (let round = 0; ; round++) {
     if (!waiting.length) {
-      const may = here && round < most ? talking.questions - v.asked.length : 0;
+      const compact = process.env.RISEBRICK_COMPACT_PLAN === "1";
+      const may = here && round < most ? Math.min(compact ? 2 : 3, talking.questions - v.asked.length) : 0;
       let l: Listening;
       try {
         l = await listen(v, o.ask, o.found?.(), may);
@@ -645,6 +650,11 @@ export async function understandCustomer(
     o.keep(v);
     // Whoever leaves every question to us does not want the next ones.
     if (!any) return v;
+    // A selected option already carries a complete wish. Re-read only new prose,
+    // a rejected set of options or a contradiction that needs interpretation.
+    if (process.env.RISEBRICK_COMPACT_PLAN === "1" &&
+        !v.against.some(a => !a.settled) &&
+        Object.values(v.answers).every(a => !a.own && !a.picks?.includes("other"))) return v;
   }
 }
 /**

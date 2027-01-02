@@ -634,9 +634,35 @@ export async function research(
         file: s.file!,
       })),
   );
+  let repaired = false;
   const result = await until<Research>(
-    (last) =>
-      ask("researcher", {
+    async (last) => {
+      // Only patch isolated evidence failures. A malformed patch falls back
+      // to the normal bounded retry. The full report is always revalidated.
+      if (last && !repaired && process.env.RISEBRICK_COMPACT_PLAN === "1" &&
+          last.findings.length > 0 && last.findings.length <= 6 &&
+          last.findings.every(f => /^reports [a-h]\.\w+:/.test(f))) {
+        const prior = Research.safeParse(last.answer);
+        const keys = [...new Set(last.findings.map(f => f.split(":")[0].slice(8)))];
+        if (prior.success && keys.every(k => questions.includes(k.slice(2) as Asked) &&
+            prior.data.reports.some(r => r.game === k[0]))) {
+          repaired = true;
+          const fields = z.strictObject(Object.fromEntries(keys.map(k => [k, Statement])));
+          const relevant = looked.filter(g => keys.some(k => k[0] === g.letter));
+          const ids = new Set(relevant.flatMap(g => g.sources.map(s => s.id)));
+          const patch = fields.safeParse(await ask("researcher", {
+            task: "Correct only the flagged statements using the supplied sources. Return one entry per exact schema key. Never invent evidence.",
+            findings: last.findings, questions: asked, rules: researchRules,
+            games: relevant.map(g => ({letter:g.letter, sources:g.sources.map(({id,text}) => text ? {id,text} : {id,picture:id})})),
+            pictures: pictures.filter(p => ids.has(p.name)),
+            ...ruled(fields),
+          }));
+          if (patch.success) for (const k of keys)
+            prior.data.reports.find(r => r.game === k[0])![k.slice(2) as Asked] = patch.data[k]!;
+          return prior.data;
+        }
+      }
+      return ask("researcher", {
         task: "Read and look, then write one report per game, the three lists and three exact kinds. Choose the kind that serves this customer best and say why.",
         customer: said,
         ...(process.env.RISEBRICK_COMPACT_PLAN === "1" ? {
@@ -670,7 +696,8 @@ export async function research(
         rules: researchRules,
         ...ruled(Research),
         ...last,
-      }),
+      });
+    },
     (a) => reviewResearch(a, looked, near),
   );
   const files = pictures.map((p) => p.file);

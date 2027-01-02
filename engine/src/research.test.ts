@@ -157,7 +157,7 @@ const researcher = (first?: (r: Research) => void) => {
       asks.push(d);
       if (/what to search for/.test(d.task))
         return { words: ["scary survival", "horror story"], titles };
-      if (/Choose at least six/.test(d.task)) {
+      if (/Choose (?:at least|exactly) six/.test(d.task)) {
         const c = d.candidates as Candidate[];
         return {
           games: [0, 1, 2, c.length - 1, c.length - 2, c.length - 3].map(
@@ -451,4 +451,28 @@ test("the real shelf holds exact kinds, each without a name", () => {
     kinds.length + 1,
   );
   rmSync(dir, { recursive: true });
+});
+
+test("owner trial fixes a bad quote without regenerating six reports", async (t) => {
+  const prior = process.env;
+  process.env = { ...prior, RISEBRICK_COMPACT_PLAN: "1" };
+  t.after(() => { process.env = prior; });
+  await inFolder(async (dir, shelf) => {
+    const { get } = net();
+    const model = researcher(r => { r.reports[0].hands.quote = "This stands nowhere in the sources"; });
+    let patches = 0;
+    await research([idea], async (role, data) => {
+      const d = data as Record<string, any>;
+      if (d.task.startsWith("Correct only")) {
+        patches++;
+        assert.deepEqual(Object.keys(d.schema.properties), ["a.hands"]);
+        assert.equal(d.games.length, 1);
+        assert.equal(d.answer, undefined);
+        return { "a.hands": statement("a") };
+      }
+      return model.ask(role, data);
+    }, dir, { get, shelf });
+    assert.equal(patches, 1);
+    assert.equal(model.asks.length, 3);
+  });
 });

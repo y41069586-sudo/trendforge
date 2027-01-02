@@ -332,15 +332,17 @@ test("compact planning limits interview rounds and preserves the choice", async 
   process.env = { ...prior, RISEBRICK_COMPACT_PLAN: "1" };
   t.after(() => { process.env = prior; });
   let rounds = 0;
+  let calls = 0;
   const v = await understandCustomer(beginVision("A game about light"), {
-    ask: async (_, data) => listening({
+    ask: async (_, data) => { calls++; return listening({
       heard: [heard("A game about light")],
       ...(/None/.test((data as {questions: string}).questions) ? {} :
         {clear:false, ask:[ask("light", "Who carries the lantern?")]}),
-    }),
+    }); },
     keep,
     show: async () => { rounds++; return { answers: { light: { picks: ["share"] } } }; },
   });
   assert.equal(rounds, 1);
+  assert.equal(calls, 1);
   assert.ok(v.items.some(i => i.from === "picked"));
 });

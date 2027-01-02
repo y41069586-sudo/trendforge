@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { IconCheck } from "@/components/ui/icons";
+import { IconCheck, IconSparkle, IconPencil, IconArrow } from "@/components/ui/icons";
 import type { Question } from "@/engine/src/interview";
 import { useLanguage } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
@@ -22,8 +22,6 @@ export function Interview({ on, busy, refused, onBuild, ends }: { on: Interviewi
   const de = useLanguage() === "de";
   const head = useRef<HTMLHeadingElement>(null);
   const key = on.current?.id ?? "done";
-  const last = on.trail[on.at - 1];
-  const changed = last && on.effect?.(last);
   // Keyboard and screen reader follow to the next question.
   useEffect(() => head.current?.focus({ preventScroll: true }), [key]);
 
@@ -44,14 +42,8 @@ export function Interview({ on, busy, refused, onBuild, ends }: { on: Interviewi
         </div>
       )}
       <div>
-        {on.current && changed && (
-          <p className="mt-2 text-[14px] leading-relaxed font-semibold text-fg-2">
-            {de ? "Damit ändert sich: " : "That changes: "}
-            {changed}
-          </p>
-        )}
         <div key={key} className="ask-in mt-5">
-          <h2 ref={head} tabIndex={-1} className="text-display text-[2rem] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance text-white outline-none sm:text-[2.6rem]">
+          <h2 ref={head} tabIndex={-1} className="text-display text-[1.6rem] leading-tight font-bold tracking-[-0.025em] text-balance text-white outline-none sm:text-[2rem]">
             {on.current ? on.current.ask : (ends?.title ?? (de ? "Alles klar, das bauen wir" : "Got it, this is what we build"))}
           </h2>
           {on.current ? <Ask key={key} on={on} q={on.current} /> : <Summary on={on} busy={busy} onBuild={onBuild} button={ends?.button ?? (de ? "Spiel bauen" : "Build game")} />}
@@ -74,7 +66,8 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
   const [own, setOwn] = useState(before?.own ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const games = on.looked?.games.length ?? 0;
+  const extras = q.many ? [] : q.options.filter(o => o.id === "surprise" || o.id === "other");
+  const main = q.options.filter(o => !extras.includes(o));
 
   function pick(id: string) {
     if (!q.many) {
@@ -97,7 +90,7 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
     >
       {q.why && <details className="mt-3 text-sm text-muted"><summary className="cursor-pointer hover:text-fg">{de ? "Warum diese Frage?" : "Why this question?"}</summary><p className="mt-2">{q.why}</p></details>}
       <div role="group" aria-label={q.ask} className={cn("mt-6 grid gap-2 sm:grid-cols-2", q.id === "world" && "grid-cols-2")}>
-        {q.options.map((o) => {
+        {main.map((o, i) => {
           const active = picks.includes(o.id);
           return (
             <button
@@ -110,14 +103,9 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
                 active ? "bg-accent/10 text-fg ring-1 ring-accent/60" : "bg-white/[0.045] text-fg ring-1 ring-white/10 hover:bg-white/[0.09]",
               )}
             >
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] leading-snug font-semibold">{o.label}</span>
-                {o.hits && games > 0 ? (
-                  <span className={cn("mt-0.5 block text-[13px]", active ? "text-accent" : "text-muted")}>
-                    {de ? o.hits === 1 ? "Gibt es in einem gespielten Spiel dieser Art" : `Gibt es in ${o.hits} gespielten Spielen dieser Art` : o.hits === 1 ? "In one popular game like this" : `In ${o.hits} popular games like this`}
-                  </span>
-                ) : null}
-              </span>
+              {!q.many && <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-sm font-bold text-fg-2">{active ? <IconCheck className="text-accent" /> : String.fromCharCode(65+i)}</span>}
+              <span className="min-w-0 flex-1 text-[16px] leading-snug font-semibold">{o.label}</span>
+              {!q.many && <IconArrow className="text-muted" />}
               {q.many && (
                 <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-[6px]", active ? "bg-[#0a1404] text-accent" : "border-2 border-white/20")}>
                   {active && <IconCheck className="size-3" />}
@@ -127,8 +115,11 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
           );
         })}
       </div>
-      <details className="mt-5" open={Boolean(before?.own) || !q.options.length}>
-        <summary className="cursor-pointer text-sm font-medium text-fg-2 hover:text-fg">{de ? "Eigene Antwort schreiben" : "Write my own answer"}</summary>
+      {extras.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
+        {extras.map(o => <button key={o.id} type="button" onClick={() => pick(o.id)} aria-pressed={picks.includes(o.id)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 px-4 text-sm text-fg-2 hover:bg-white/5 aria-pressed:text-accent">{o.id === "surprise" && <IconSparkle />}{o.label}</button>)}
+      </div>}
+      <details className="mt-3" open={Boolean(before?.own) || !q.options.length}>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-fg-2 hover:text-fg"><IconPencil />{de ? "Eigene Antwort schreiben" : "Write my own answer"}</summary>
       <label htmlFor={"own-" + q.id} className="sr-only">
         {de ? "Oder in deinen Worten" : "Or in your own words"}
       </label>
@@ -141,11 +132,11 @@ function Ask({ on, q }: { on: Interviewing; q: Question }) {
           </Button>
         )}
         <Button type="button" variant="ghost" onClick={() => on.answer(q, [])}>
-          {de ? "Entscheide du" : "You decide"}
+          {de ? "Überspringen" : "Skip"}
         </Button>
-        <Button type="submit" disabled={!own.trim() && !(q.many && picks.length)} className="ml-auto sm:min-w-[104px]">
+        {(q.many || own.trim()) && <Button type="submit" disabled={!own.trim() && !(q.many && picks.length)} className="ml-auto sm:min-w-[104px]">
           {de ? "Weiter" : "Next"}
-        </Button>
+        </Button>}
       </div>
     </form>
   );
@@ -165,7 +156,7 @@ function Summary({ on, busy, onBuild, button }: { on: Interviewing; busy: boolea
               <button type="button" onClick={() => on.edit(q.id)} className="group grid w-full gap-0.5 py-3.5 text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4">
                 <span className="text-[15px] text-muted">{q.ask}</span>
                 <span className={cn("text-[15px] font-semibold group-hover:text-accent", said ? "text-fg" : "text-subtle")}>{said || (de ? "Risebrick entscheidet" : "Risebrick decides")}</span>
-                {said && on.effect?.(q) && <span className="text-[13.5px] leading-relaxed text-muted sm:col-start-2">{on.effect(q)}</span>}
+
               </button>
             </li>
           );

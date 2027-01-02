@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { answerBuild } from "@/app/[lang]/dashboard/actions";
+import { IconGamepad, IconPencil, IconPlay } from "@/components/ui/icons";
 import { Button } from "@/components/ui/Button";
 import type { Answers, Question, Round } from "@/engine/src/interview";
 import type { Build, TalkAnswer } from "@/lib/types";
@@ -108,7 +109,7 @@ function Questions({ talk, refused, onSend }: Sending) {
         busy={busy}
         refused={refused}
         onBuild={send}
-        ends={{ skip: de ? "Rest entscheidest du" : "You decide the rest", title: de ? "Das hast du entschieden" : "This is what you decided", button: de ? "Weiter" : "Next" }}
+        ends={{ skip: de ? "Rest überspringen" : "Skip remaining", title: de ? "Deine Auswahl" : "Your picks", button: de ? "Weiter" : "Next" }}
       />
       <Waiting minutes={talk.minutes} />
     </div>
@@ -137,16 +138,16 @@ function Outline({ talk, refused, onSend }: Sending) {
       <section className={PANEL} aria-live="polite">
         <div>
           <h2 className="text-display text-[2rem] leading-tight font-extrabold tracking-[-0.03em] text-white sm:text-[2.4rem]">{de ? "Dein Spielplan" : "Your game plan"}</h2>
-          <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.035] p-5">
+          <div className="mt-5 rounded-2xl border border-white/10 bg-linear-to-br from-accent/[0.07] to-white/[0.015] p-5">
+            <div className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-fg-2"><IconGamepad className="size-5 text-accent" />{de ? "Spielidee" : "Game concept"}</div>
             <p className="text-[18px] leading-relaxed font-medium text-fg">{talk.sentences![0]}</p>
-            {talk.sentences![1] && <p className="mt-3 leading-relaxed text-fg-2">{talk.sentences![1]}</p>}
-            {talk.sentences!.length > 2 && <details className="mt-4">
+            {talk.sentences!.length > 1 && <details className="mt-4">
               <summary className="cursor-pointer text-sm font-semibold text-fg-2 hover:text-fg">{de ? "Ganzen Ablauf lesen" : "Read the full story"}</summary>
-              {talk.sentences!.slice(2).map((s, i) => <p key={i} className="mt-3 leading-relaxed text-fg-2">{s}</p>)}
+              {talk.sentences!.slice(1).map((s, i) => <p key={i} className="mt-3 leading-relaxed text-fg-2">{s}</p>)}
             </details>}
           </div>
           <details className="mt-4 rounded-xl border border-white/10 px-4 open:pb-4">
-            <summary className="cursor-pointer py-4 font-semibold text-fg">{de ? "Spiel anpassen" : "Customize game"} <span className="ml-1 text-sm font-normal text-muted">{de ? "(optional)" : "(optional)"}</span></summary>
+            <summary className="flex min-h-14 cursor-pointer items-center gap-2 font-semibold text-fg"><IconPencil />{de ? "Spiel anpassen" : "Customize game"} <span className="ml-1 text-sm font-normal text-muted">{de ? "(optional)" : "(optional)"}</span></summary>
           {talk.questions.length > 0 && (
             <Button type="button" variant="ghost" className="mt-3 -ml-3" onClick={() => setEditing(true)}>
               {de ? "Antworten ändern" : "Change my answers"}
@@ -208,7 +209,7 @@ function Outline({ talk, refused, onSend }: Sending) {
           )}
           </details>
           <Button type="button" size="lg" disabled={busy} className="mt-5 w-full" onClick={() => send({ turned, points, say: say.trim() || undefined })}>
-            {other && talk.points ? (de ? "Neu denken" : "Rethink it") : de ? "Passt, so bauen" : "Yes, build this"}
+            <IconPlay /> {other && talk.points ? (de ? "Neu denken" : "Rethink it") : de ? "Passt, so bauen" : "Yes, build this"}
           </Button>
         </div>
         {refused && (
@@ -238,5 +239,5 @@ function Key({ on, onClick, children }: { on: boolean; onClick: () => void; chil
 
 function Waiting({ minutes }: { minutes: number }) {
   const de = useLanguage() === "de";
-  return <p className="mt-6 text-[14px] leading-relaxed text-muted">{de ? `Der Bau wartet auf dich. Nach ${minutes} Minuten ohne Antwort entscheidet Risebrick selbst. Du findest die Fragen auch unter Meine Spiele.` : `The build is waiting for you. After ${minutes} minutes without an answer, Risebrick decides on its own. You’ll also find the questions under My games.`}</p>;
+  return <p className="mt-6 text-[14px] leading-relaxed text-muted">{de ? `Nach ${minutes} Min. ohne Antwort entscheidet Risebrick.` : `Risebrick decides after ${minutes} min without a reply.`}</p>;
 }
