@@ -170,9 +170,9 @@ export function createScene(canvas: HTMLCanvasElement, { still, ground, trend, o
         hands.multiplyMatrices(rig.torso.matrixWorld, reach.makeRotationX(-0.1).setPosition(0, 0.56, 1.22));
         tile.step(time, dt, hands, mood, twist, shown, pictured && (snap || player.now.down(time) > 0.25), snap);
       }
-      if (mood === "build" && time - busyWave > 1.3) {
+      if (mood === "build" && time - busyWave > 4.2) {
         busyWave = time;
-        floor.wave(0, 0, 0.55, time);
+        floor.wave(0, 0, 0.26, time);
       }
     }
     floor.step(time, hand);

@@ -94,33 +94,48 @@ export function createPlayer(rig: Record<string, THREE.Object3D>, group: THREE.G
       const key = mood === "idle" || mood === "ask" ? Math.exp(-Math.max(0, time - typing) * 1.3) : 0;
       const nod = beat * Math.max(0, Math.sin(a * 10.5)) * 0.17;
       const lift = mood === "build" ? 1 : 0;
+      // A rehearsed work cycle rather than an endless alternating arm swing.
+      // Reach, fit a piece with two hands, check it, then set it aside.
+      const cycle = ((time - since) % 8.4 + 8.4) % 8.4;
+      const envelope = (start: number, end: number, fade = 0.38) =>
+        smooth((cycle - start) / fade) * smooth((end - cycle) / fade);
+      const reachL = lift * envelope(0.2, 1.65);
+      const assemble = lift * envelope(1.15, 3.25);
+      const check = lift * envelope(3.0, 4.65, 0.5);
+      const place = lift * envelope(4.4, 6.05, 0.55);
+      const inspect = lift * envelope(6.1, 8.1, 0.45);
+      const working = reachL + assemble + check + place;
+      const fitPulse = assemble * (0.5 + 0.5 * Math.sin(cycle * 10));
+      const side = Math.floor((time - since) / 8.4) % 2 ? -1 : 1;
       // At the start of the questions with a game in his hands: he throws it up.
       const toss = mood === "ask" && holds ? smooth(1 - (time - since - 0.1) / 0.7) : 0;
       const carry = mood === "idle" ? holds : 0;
 
-      group.rotation.y = s.turn.to((mood === "ask" ? -0.4 : carry ? -0.2 : -0.16) + look.x * 0.16, dt);
-      rig.torso.rotation.set(s.lean.to(carry * -0.05 + (air ? 0.12 : 0) - cheer * 0.06 + nod * 0.12, dt), s.twist.to(look.x * 0.1 + glance * 0.1 + lift * Math.sin(time * 1.6) * 0.07, dt), s.sway.to(shift * 0.016 + beat * Math.sin(a * 5.25) * 0.03, dt));
+      group.rotation.y = s.turn.to((mood === "ask" ? -0.4 : carry ? -0.2 : -0.16) + look.x * (lift ? 0.04 : 0.16) + side * (reachL * 0.22 - place * 0.32 + inspect * 0.12), dt);
+      rig.torso.rotation.set(s.lean.to(carry * -0.05 + (air ? 0.12 : 0) - cheer * 0.06 + nod * 0.12 + reachL * 0.12 + assemble * 0.08 + place * 0.14 - check * 0.06, dt), s.twist.to(look.x * (lift ? 0.025 : 0.1) + glance * 0.1 + side * (reachL * 0.15 - place * 0.17), dt), s.sway.to(shift * 0.016 + beat * Math.sin(a * 5.25) * 0.03 + side * (reachL * 0.045 - place * 0.04), dt));
       rig.torso.scale.y = 1 + breath * 0.006;
       rig.head.rotation.set(
-        s.nod.to(clamp(look.y * 0.28 + key * (carry ? 0.3 : 0.24) + nod - lift * 0.1 - toss * 0.3 - cheer * 0.12 + breath * 0.01, -0.4, 0.42), dt),
-        s.yaw.to(look.x * 0.55 - group.rotation.y * 0.7 + glance * 0.5 + lift * Math.sin(time * 0.8) * 0.28, dt),
+        s.nod.to(clamp(look.y * (lift ? 0.04 : 0.28) + key * (carry ? 0.3 : 0.24) + nod + working * 0.16 - check * 0.11 - inspect * 0.06 - toss * 0.3 - cheer * 0.12 + breath * 0.01, -0.4, 0.42), dt),
+        s.yaw.to(look.x * (lift ? 0.08 : 0.55) - group.rotation.y * 0.7 + glance * 0.5 + side * (reachL * 0.24 - place * 0.22 + inspect * 0.32), dt),
         s.tilt.to(-shift * 0.02 + beat * Math.sin(a * 5.25) * 0.05 + hi * 0.09, dt),
       );
       blink -= dt;
       if (blink < -0.14) blink = Math.random() < 0.2 ? 0.12 : 2 + Math.random() * 3.5;
       rig.eyes.scale.y = blink < 0 ? Math.max(0.1, Math.abs(blink + 0.07) / 0.07) : 1;
 
-      const swing = Math.sin(time * 2.1);
-      const lx = air ? -0.5 : cheer ? -2.9 : toss ? -2.6 * toss : carry ? HOLD.x : lift ? -0.5 - Math.max(0, -swing) * 0.85 : stretch * -2.7;
-      const rx = air ? -0.5 : cheer ? -2.9 : toss ? -2.6 * toss : carry ? HOLD.x : lift ? -0.5 - Math.max(0, swing) * 0.85 : Math.min(hi * -2.75, stretch * -2.7);
+      const support = -0.26 - assemble * 0.58 - check * 0.77 - place * 0.6;
+      const active = support - reachL * 0.68 - fitPulse * 0.22 - place * 0.19;
+      const lx = air ? -0.5 : cheer ? -2.9 : toss ? -2.6 * toss : carry ? HOLD.x : lift ? (side > 0 ? active : support) : stretch * -2.7;
+      const rx = air ? -0.5 : cheer ? -2.9 : toss ? -2.6 * toss : carry ? HOLD.x : lift ? (side > 0 ? support : active) : Math.min(hi * -2.75, stretch * -2.7);
       const holding = carry && !air;
-      const wide = holding ? HOLD.z : 0.035 + breath * 0.012 + (air ? 1.05 : 0) + lift * 0.1 + stretch * 0.12;
-      const fast = cheer ? 260 : 95;
-      rig.armL.rotation.set(s.lx.to(lx, dt, fast), 0, s.lz.to(wide, dt));
-      rig.armR.rotation.set(s.rx.to(rx, dt, fast), 0, s.rz.to(-wide - hi * (0.22 + Math.sin(a * 11) * 0.26), dt));
+      const wide = holding ? HOLD.z : 0.035 + breath * 0.012 + (air ? 1.05 : 0) + lift * 0.04 + stretch * 0.12;
+      const spread = reachL * 0.23 + place * 0.19;
+      const fast = cheer ? 260 : lift ? 58 : 95;
+      rig.armL.rotation.set(s.lx.to(lx, dt, fast), 0, s.lz.to(wide + (side > 0 ? spread : 0), dt));
+      rig.armR.rotation.set(s.rx.to(rx, dt, fast), 0, s.rz.to(-wide - (side < 0 ? spread : 0) - hi * (0.22 + Math.sin(a * 11) * 0.26), dt));
       // Hands: closed round the edges of the picture, open when he waves, cheers or builds, loose otherwise.
       const grip = clamp(s.grip.to(holding ? 1 : 0, dt), 0, 1.04);
-      const open = s.open.to(air || cheer || toss || lift || stretch ? 1 : 0, dt);
+      const open = s.open.to(air || cheer || toss || stretch ? 1 : lift ? 0.2 + place * 0.7 + inspect * 0.2 : 0, dt);
       grips.forEach((q, i) => {
         const [name, side] = i ? ["R", -1] : ["L", 1];
         const wave = i ? Math.max(open, hi) : open;

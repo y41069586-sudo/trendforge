@@ -1,7 +1,7 @@
 # The machine that builds what is ordered on the connected website. Free as long as the repository is public,
 # the Claude API is paid by whoever owns the key. Starts when engine/worker-job.json is pushed, or again with "Re-run".
 # Secrets of the repository: RISEBRICK_API_KEY, RISEBRICK_WORKER_TOKEN (WORKER_TOKEN of the website).
-# Variable of the repository: RISEBRICK_SITE. Without them it ends at once and spends nothing.
+# Variable of the repository: RISEBRICK_SITE (owner test branch is pinned to its isolated site). Without credentials it ends at once and spends nothing.
 name: Engine worker
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 355
     env:
       RISEBRICK_TYPES: /opt/roblox/globalTypes.d.luau
-      RISEBRICK_SITE: ${{ vars.RISEBRICK_SITE }}
+      RISEBRICK_SITE: ${{ github.ref_name == 'claude/loving-volta-3ku7o9' && 'https://risebrick-owner-3ku7o9.netlify.app' || vars.RISEBRICK_SITE }}
       RISEBRICK_STRONG: ${{ vars.RISEBRICK_STRONG }}
       RISEBRICK_SOLID: ${{ vars.RISEBRICK_SOLID }}
     steps:

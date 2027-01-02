@@ -112,9 +112,12 @@ export function TrendBuilder({ mechanics, sources, live = false, asks = false, c
       requestAnimationFrame(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
-  const talking = Boolean(asks && run?.build);
-  // While the engine still talks with them, its words come first and the player steps aside.
-  const mood = !run ? (ask.active ? "ask" : "idle") : progress >= 1 ? "done" : talking && !follow.build?.status.match(/done|failed|cancelled/) ? "ask" : "build";
+  const status = follow.build?.status;
+  const ended = status === "done" || status === "failed" || status === "cancelled";
+  // Once planning moves into implementation, let the actual build animation take over.
+  // A new question always takes priority, even if it arrives later.
+  const talking = Boolean(asks && run?.build && !ended && (follow.build?.talk || (follow.build?.progress ?? 0) < 12));
+  const mood = !run ? (ask.active ? "ask" : "idle") : status === "done" || (!run.build && progress >= 1) ? "done" : ended ? "idle" : talking ? "ask" : run.build && status !== "running" ? "idle" : "build";
   const fresh = !run && !ask.active;
   return (
     <div ref={panel} className="scroll-mt-20">
